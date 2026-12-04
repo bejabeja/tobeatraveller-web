@@ -148,11 +148,11 @@ describe('VanLogService', () => {
             expect(createArgs.itineraryId).toBe('trip-1');
         });
 
-        it('throws AuthError when the trip belongs to a different user', async () => {
+        it('answers not found, as if it did not exist, when the trip belongs to a different user', async () => {
             itineraryRepository.findById = async () => makeItinerary({ userId: 'someone-else' });
 
             await expect(service.createEntry({ category: 'fuel', itineraryId: 'trip-1' }, 'user-1'))
-                .rejects.toThrow('Unauthorized');
+                .rejects.toMatchObject({ statusCode: 404 });
         });
 
         it('throws NotFoundError when the trip does not exist', async () => {
@@ -171,11 +171,11 @@ describe('VanLogService', () => {
             await expect(service.deleteEntry('missing', 'user-1')).rejects.toThrow('Van log entry not found');
         });
 
-        it('throws AuthError when the entry belongs to a different user', async () => {
+        it('answers not found, as if it did not exist, when the entry belongs to a different user', async () => {
             repository.findById = async () => makeEntry({ userId: 'someone-else' });
 
-            await expect(service.updateEntry('entry-1', {}, 'user-1')).rejects.toThrow('Unauthorized');
-            await expect(service.deleteEntry('entry-1', 'user-1')).rejects.toThrow('Unauthorized');
+            await expect(service.updateEntry('entry-1', {}, 'user-1')).rejects.toMatchObject({ statusCode: 404 });
+            await expect(service.deleteEntry('entry-1', 'user-1')).rejects.toMatchObject({ statusCode: 404 });
         });
 
         it('updates the entry when the requester owns it', async () => {
@@ -193,11 +193,11 @@ describe('VanLogService', () => {
             expect(updateArgs.itineraryId).toBe('trip-1');
         });
 
-        it('throws AuthError when linking to a trip that belongs to a different user', async () => {
+        it('answers not found, as if it did not exist, when linking to a trip that belongs to a different user', async () => {
             itineraryRepository.findById = async () => makeItinerary({ userId: 'someone-else' });
 
             await expect(service.updateEntry('entry-1', { category: 'fuel', itineraryId: 'trip-1' }, 'user-1'))
-                .rejects.toThrow('Unauthorized');
+                .rejects.toMatchObject({ statusCode: 404 });
         });
 
         it('deletes the receipt photo from storage when the entry has one', async () => {
@@ -241,7 +241,7 @@ describe('VanLogService', () => {
             expect(result.receiptPhotoUrl).toBe('https://cdn.example.com/new.jpg');
         });
 
-        it('deletes the previous photo before uploading a replacement', async () => {
+        it('deletes the previous photo once the replacement is saved', async () => {
             repository.findById = async () => makeEntry({ receiptPhotoPublicId: 'van-log-receipts/old' });
             const deleteImage = vi.fn(async () => {});
             cloudinaryService.deleteImage = deleteImage;
@@ -251,11 +251,35 @@ describe('VanLogService', () => {
             expect(deleteImage).toHaveBeenCalledWith('van-log-receipts/old');
         });
 
-        it('throws AuthError when the entry belongs to a different user', async () => {
+        // Regression: the old photo was deleted before the upload, so a failed upload left the
+        // entry pointing at a file that no longer existed.
+        it('keeps the previous photo when the upload fails', async () => {
+            repository.findById = async () => makeEntry({ receiptPhotoPublicId: 'van-log-receipts/old' });
+            cloudinaryService.uploadImageFromBuffer = vi.fn(async () => { throw new Error('cloudinary down'); });
+            cloudinaryService.deleteImage = vi.fn(async () => {});
+
+            await expect(service.setReceiptPhoto('entry-1', 'user-1', { buffer: Buffer.from('x') })).rejects.toThrow('cloudinary down');
+
+            expect(cloudinaryService.deleteImage).not.toHaveBeenCalled();
+        });
+
+        it('discards the new upload and keeps the previous photo when saving it fails', async () => {
+            repository.findById = async () => makeEntry({ receiptPhotoPublicId: 'van-log-receipts/old' });
+            cloudinaryService.uploadImageFromBuffer = vi.fn(async () => ({ secure_url: 'https://cdn.example.com/new.jpg', public_id: 'van-log-receipts/new' }));
+            cloudinaryService.deleteImage = vi.fn(async () => {});
+            repository.updateReceiptPhoto = async () => { throw new Error('db down'); };
+
+            await expect(service.setReceiptPhoto('entry-1', 'user-1', { buffer: Buffer.from('x') })).rejects.toThrow('db down');
+
+            expect(cloudinaryService.deleteImage).toHaveBeenCalledWith('van-log-receipts/new');
+            expect(cloudinaryService.deleteImage).not.toHaveBeenCalledWith('van-log-receipts/old');
+        });
+
+        it('answers not found, as if it did not exist, when the entry belongs to a different user', async () => {
             repository.findById = async () => makeEntry({ userId: 'someone-else' });
 
             await expect(service.setReceiptPhoto('entry-1', 'user-1', { buffer: Buffer.from('x') }))
-                .rejects.toThrow('Unauthorized');
+                .rejects.toMatchObject({ statusCode: 404 });
         });
 
         it('throws NotFoundError when the entry does not exist', async () => {

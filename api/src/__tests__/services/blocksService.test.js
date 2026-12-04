@@ -53,8 +53,8 @@ describe('BlocksService', () => {
     });
 
     it('lists the people the viewer has blocked as public profiles', async () => {
-        const toDTO = vi.fn().mockReturnValue({ id: 'user-2', username: 'otherwalker' });
-        blocksRepository.getBlockedUsers.mockResolvedValue([{ toDTO }]);
+        const toPublicDTO = vi.fn().mockReturnValue({ id: 'user-2', username: 'otherwalker' });
+        blocksRepository.getBlockedUsers.mockResolvedValue([{ toPublicDTO }]);
 
         expect(await service.getBlockedUsers('user-1')).toEqual([{ id: 'user-2', username: 'otherwalker' }]);
         expect(blocksRepository.getBlockedUsers).toHaveBeenCalledWith('user-1');

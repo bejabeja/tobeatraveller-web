@@ -11,15 +11,13 @@ export class CommentsRepository {
          INSERT INTO itinerary_comments (id, user_id, itinerary_id, content)
          VALUES ($1, $2, $3, $4)
          RETURNING *
+       ), counted AS (
+         UPDATE itineraries SET comments_count = comments_count + 1 WHERE id = $3
        )
        SELECT inserted.*, u.username, u.avatar_url
        FROM inserted
        JOIN users u ON u.id = inserted.user_id;`,
       [id, userId, itineraryId, content]
-    );
-    await client.query(
-      `UPDATE itineraries SET comments_count = comments_count + 1 WHERE id = $1`,
-      [itineraryId]
     );
     return Comment.fromDB(result.rows[0]);
   }
@@ -60,16 +58,14 @@ export class CommentsRepository {
   }
 
   async deleteComment(commentId) {
-    const result = await client.query(
-      `DELETE FROM itinerary_comments WHERE id = $1 RETURNING itinerary_id;`,
+    await client.query(
+      `WITH removed AS (
+         DELETE FROM itinerary_comments WHERE id = $1 RETURNING itinerary_id
+       )
+       UPDATE itineraries SET comments_count = GREATEST(comments_count - 1, 0)
+       WHERE id IN (SELECT itinerary_id FROM removed);`,
       [commentId]
     );
-    if (result.rows[0]) {
-      await client.query(
-        `UPDATE itineraries SET comments_count = GREATEST(comments_count - 1, 0) WHERE id = $1`,
-        [result.rows[0].itinerary_id]
-      );
-    }
   }
 
   async getCommentById(commentId) {
@@ -85,31 +81,27 @@ export class CommentsRepository {
 
   // A comment taken down after a report stays in the table, out of sight, so it can be put back.
   async hideForModeration(commentId) {
-    const result = await client.query(
-      `UPDATE itinerary_comments SET moderation_hidden_at = NOW()
-       WHERE id = $1 AND moderation_hidden_at IS NULL RETURNING itinerary_id`,
+    await client.query(
+      `WITH hidden AS (
+         UPDATE itinerary_comments SET moderation_hidden_at = NOW()
+         WHERE id = $1 AND moderation_hidden_at IS NULL RETURNING itinerary_id
+       )
+       UPDATE itineraries SET comments_count = GREATEST(comments_count - 1, 0)
+       WHERE id IN (SELECT itinerary_id FROM hidden);`,
       [commentId]
     );
-    if (result.rows[0]) {
-      await client.query(
-        `UPDATE itineraries SET comments_count = GREATEST(comments_count - 1, 0) WHERE id = $1`,
-        [result.rows[0].itinerary_id]
-      );
-    }
   }
 
   async restoreAfterModeration(commentId) {
     const result = await client.query(
-      `UPDATE itinerary_comments SET moderation_hidden_at = NULL
-       WHERE id = $1 AND moderation_hidden_at IS NOT NULL RETURNING itinerary_id`,
+      `WITH restored AS (
+         UPDATE itinerary_comments SET moderation_hidden_at = NULL
+         WHERE id = $1 AND moderation_hidden_at IS NOT NULL RETURNING itinerary_id
+       )
+       UPDATE itineraries SET comments_count = comments_count + 1
+       WHERE id IN (SELECT itinerary_id FROM restored);`,
       [commentId]
     );
-    if (result.rows[0]) {
-      await client.query(
-        `UPDATE itineraries SET comments_count = comments_count + 1 WHERE id = $1`,
-        [result.rows[0].itinerary_id]
-      );
-    }
     return result.rowCount > 0;
   }
 }

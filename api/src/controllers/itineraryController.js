@@ -1,4 +1,4 @@
-import { createItineraryDataSchema, updateItineraryDataSchema } from "../utils/schemasValidation.js";
+import { createItineraryDataSchema, generateSmartItinerarySchema, updateItineraryDataSchema } from "../utils/schemasValidation.js";
 import { ValidationError } from "../errors/ValidationError.js";
 
 const parseItineraryBody = (rawBody) => {
@@ -86,11 +86,14 @@ export class ItineraryController {
     }
 
     async generateSmartItinerary(req, res, next) {
+        const validation = generateSmartItinerarySchema.safeParse(req.body);
+        if (!validation.success) {
+            const firstError = validation.error.errors[0];
+            return next(new ValidationError(firstError?.message || "Itinerary validation failed", firstError?.path?.[0]));
+        }
         try {
-            const { destination, days, category, numberOfTravellers, budget, currency, intention, language, pace } = req.body;
-            const itinerary = await this.itineraryService.generateSmartItinerary(destination, days, {
-                category, numberOfTravellers, budget, currency, intention, language, pace,
-            }, req.user);
+            const { destination, days, ...context } = validation.data;
+            const itinerary = await this.itineraryService.generateSmartItinerary(destination, days, context, req.user);
             res.status(200).json(itinerary)
         } catch (error) {
             next(error)

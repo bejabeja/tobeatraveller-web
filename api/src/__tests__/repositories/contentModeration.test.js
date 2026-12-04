@@ -18,23 +18,25 @@ describe('hiding a comment after a report', () => {
 
     // Regression-in-waiting: a removed comment used to be deleted, so there was nothing to put back.
     it('hides it, without deleting it, and takes it out of the trip\'s count', async () => {
-        client.query.mockResolvedValueOnce({ rows: [{ itinerary_id: 'itin-1' }] }).mockResolvedValueOnce({ rows: [] });
+        client.query.mockResolvedValueOnce({ rows: [] });
 
         await repo.hideForModeration('comment-1');
 
+        expect(client.query).toHaveBeenCalledTimes(1);
         expect(sqlOf(0)).toMatch(/SET moderation_hidden_at = NOW\(\)/);
         expect(sqlOf(0)).not.toMatch(/DELETE/);
-        expect(sqlOf(1)).toMatch(/comments_count = GREATEST\(comments_count - 1, 0\)/);
+        expect(sqlOf(0)).toMatch(/comments_count = GREATEST\(comments_count - 1, 0\)/);
     });
 
     it('puts it back, and into the count again, only if it was hidden', async () => {
-        client.query.mockResolvedValueOnce({ rows: [{ itinerary_id: 'itin-1' }], rowCount: 1 }).mockResolvedValueOnce({ rows: [] });
+        client.query.mockResolvedValueOnce({ rows: [{ itinerary_id: 'itin-1' }], rowCount: 1 });
 
         const restored = await repo.restoreAfterModeration('comment-1');
 
         expect(restored).toBe(true);
         expect(sqlOf(0)).toMatch(/moderation_hidden_at IS NOT NULL/);
-        expect(sqlOf(1)).toMatch(/comments_count = comments_count \+ 1/);
+        expect(client.query).toHaveBeenCalledTimes(1);
+        expect(sqlOf(0)).toMatch(/comments_count = comments_count \+ 1/);
     });
 
     it('does not touch the count of a comment that was not hidden', async () => {

@@ -7,6 +7,7 @@ import { requireRole } from "../middlewares/requireRole.js";
 import { upload } from "../middlewares/uploadImage.js";
 import { STAFF_ROLES } from "../utils/roles.js";
 import { BadgeRepository } from "../repositories/badgeRepository.js";
+import { BlocksRepository } from "../repositories/blocksRepository.js";
 import { FollowRepository } from "../repositories/followRepository.js";
 import { InventoryRepository } from "../repositories/inventoryRepository.js";
 import { ItineraryRepository } from "../repositories/itineraryRepository.js";
@@ -52,7 +53,7 @@ export const createUsersRouter = () => {
     // evaluation an action started, and then it's this router that announces it.
     const pushNotificationsService = new PushNotificationsService(pushTokensRepository, userRepository, itinerariesRepository);
     const notificationsService = new NotificationsService(new NotificationsRepository(), pushNotificationsService);
-    const badgeController = new BadgeController(new BadgeService(badgeRepository, notificationsService, userRepository));
+    const badgeController = new BadgeController(new BadgeService(badgeRepository, notificationsService, userRepository, new BlocksRepository()));
     const userService = new UserService(
         userRepository, itinerariesRepository, followRepository, emailService,
         lifeDiaryRepository, auditLogService, vanLogRepository,
@@ -65,7 +66,7 @@ export const createUsersRouter = () => {
     const userController = new UserController(userService, cloudinaryService, new AuthService(userRepository, null, null, null, new AuthSessionRepository()));
     const staffOnly = requireRole(...STAFF_ROLES);
 
-    router.get("/", authenticate, userController.getAllUsers.bind(userController));
+    router.get("/", authenticate, staffOnly, userController.getAllUsers.bind(userController));
     router.get("/me", authenticate, userController.getUserMe.bind(userController));
     router.post("/me/export", authenticate, wrongPasswordPerAccountRateLimit, userController.exportMyData.bind(userController));
     router.put("/me", authenticate, upload.single("avatar"), userController.updateUserMe.bind(userController));

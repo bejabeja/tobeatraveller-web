@@ -14,13 +14,17 @@ export class FollowRepository {
         return result.rows.length > 0;
     }
 
+    // False when the follow already existed: of two requests at once, only one creates it.
     async createFollow(followerId, followedId) {
         const followId = uuidv4();
         const query = `
           INSERT INTO user_followers (id, follower_id, followed_id, created_at)
           VALUES ($1, $2, $3, NOW())
+          ON CONFLICT DO NOTHING
+          RETURNING id
         `;
-        await client.query(query, [followId, followerId, followedId]);
+        const result = await client.query(query, [followId, followerId, followedId]);
+        return result.rowCount > 0;
     }
 
     async deleteFollow(followerId, followedId) {

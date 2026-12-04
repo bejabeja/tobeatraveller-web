@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { LikesController } from "../controllers/likesController.js";
+import { BlocksRepository } from "../repositories/blocksRepository.js";
 import { LikesRepository } from "../repositories/likesRepository.js";
 import { LikesService } from "../services/likesService.js";
 import { ItineraryRepository } from "../repositories/itineraryRepository.js";
@@ -18,7 +19,7 @@ export const createLikesRouter = () => {
     const userRepository = new UserRepository();
     const pushNotificationsService = new PushNotificationsService(new PushTokensRepository(), userRepository, itineraryRepository);
     const notificationsService = new NotificationsService(notificationsRepository, pushNotificationsService);
-    const likesService = new LikesService(likesRepository, notificationsService, itineraryRepository);
+    const likesService = new LikesService(likesRepository, notificationsService, itineraryRepository, new BlocksRepository());
     const likesController = new LikesController(likesService);
 
     router.post('/:itineraryId', likesController.toggleLike.bind(likesController));

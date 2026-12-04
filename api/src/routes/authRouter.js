@@ -7,6 +7,7 @@ import {
     passwordResetPerAccountRateLimit, passwordResetPerIpRateLimit, signupPerIpRateLimit,
     wrongPasswordPerAccountRateLimit,
 } from "../middlewares/authRateLimit.js";
+import { RateLimitRepository } from "../repositories/rateLimitRepository.js";
 import { perIpResendVerificationRateLimit, perUserResendVerificationRateLimit } from "../middlewares/emailVerificationRateLimit.js";
 import { AuthSessionRepository } from "../repositories/authSessionRepository.js";
 import { EmailVerificationRepository } from "../repositories/emailVerificationRepository.js";
@@ -47,7 +48,7 @@ export const createAuthRouter = () => {
         null, null, null, null, null, null, null, referralService,
         null, null, null, null, null, emailVerificationService
     );
-    const authService = new AuthService(userRepository, emailService, passwordResetRepository, auditLogService, new AuthSessionRepository());
+    const authService = new AuthService(userRepository, emailService, passwordResetRepository, auditLogService, new AuthSessionRepository(), new RateLimitRepository());
     const authController = new AuthController(userService, authService, emailVerificationService);
 
     router.post("/create", signupPerIpRateLimit, authController.create.bind(authController));

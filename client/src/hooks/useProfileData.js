@@ -4,11 +4,12 @@ import { getAllFollowers, getAllFollowing } from "../services/followers";
 import { getItinerariesByUserId } from "../services/itineraries";
 import { getUserById } from "../services/users";
 import { selectAuthUser, selectIsAuthenticated } from "../store/auth/authSelectors";
-import { selectMe, selectMyFollowers, selectMyFollowing, selectMyItineraries, selectMyItinerariesError, selectMyItinerariesLoaded, selectMyItinerariesLoading } from "../store/user/userInfoSelectors";
+import { selectMe, selectMeLoading, selectMyFollowers, selectMyFollowing, selectMyItineraries, selectMyItinerariesError, selectMyItinerariesLoaded, selectMyItinerariesLoading } from "../store/user/userInfoSelectors";
 
 export const useProfileData = (profileId, { withFollows = false } = {}) => {
     const authUser = useSelector(selectAuthUser)
     const userMe = useSelector(selectMe)
+    const userMeLoading = useSelector(selectMeLoading)
     const myItineraries = useSelector(selectMyItineraries)
     const myItinerariesLoading = useSelector(selectMyItinerariesLoading)
     const myItinerariesLoaded = useSelector(selectMyItinerariesLoaded)
@@ -36,14 +37,19 @@ export const useProfileData = (profileId, { withFollows = false } = {}) => {
     const itineraries = isMyProfile ? myItineraries : userItineraries;
 
     useEffect(() => {
+        let cancelled = false;
         const fetchData = async () => {
-            if (isAuthenticated && userMe === null) return;
+            if (isAuthenticated && userMe === null && userMeLoading) return;
             if (!isMyProfile) {
+                setLoadingUser(true);
+                setLoadingItineraries(true);
+                setError(null);
                 try {
                     const [userRes, itinerariesRes] = await Promise.all([
                         getUserById(profileId),
                         getItinerariesByUserId(profileId),
                     ]);
+                    if (cancelled) return;
                     setUserData(userRes);
                     setUserItineraries(itinerariesRes);
 
@@ -52,16 +58,19 @@ export const useProfileData = (profileId, { withFollows = false } = {}) => {
                             getAllFollowers(profileId),
                             getAllFollowing(profileId),
                         ]);
+                        if (cancelled) return;
                         setFollowersData(followersRes);
                         setFollowingData(followingRes);
                     }
                 } catch (err) {
-                    setError(err);
+                    if (!cancelled) setError(err);
                 } finally {
-                    setLoadingUser(false);
-                    setLoadingFollowers(false);
-                    setLoadingFollowing(false);
-                    setLoadingItineraries(false);
+                    if (!cancelled) {
+                        setLoadingUser(false);
+                        setLoadingFollowers(false);
+                        setLoadingFollowing(false);
+                        setLoadingItineraries(false);
+                    }
                 }
             } else {
                 setLoadingUser(false);
@@ -72,7 +81,8 @@ export const useProfileData = (profileId, { withFollows = false } = {}) => {
         };
 
         fetchData();
-    }, [profileId, isMyProfile, userMe, withFollows]);
+        return () => { cancelled = true; };
+    }, [profileId, isMyProfile, userMe, userMeLoading, withFollows]);
 
 
     return {

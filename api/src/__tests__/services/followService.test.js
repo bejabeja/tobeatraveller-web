@@ -10,7 +10,7 @@ describe('FollowService.followUser()', () => {
 
     beforeEach(() => {
         userRepository = { getUserById: vi.fn().mockResolvedValue({ id: 'user-2' }) };
-        followRepository = { isFollowing: vi.fn().mockResolvedValue(false), createFollow: vi.fn().mockResolvedValue() };
+        followRepository = { isFollowing: vi.fn().mockResolvedValue(false), createFollow: vi.fn().mockResolvedValue(true) };
         badgeService = { evaluateUserInBackground: vi.fn() };
         service = new FollowService(userRepository, followRepository, null, badgeService);
     });
@@ -32,10 +32,42 @@ describe('FollowService.followUser()', () => {
         expect(followRepository.createFollow).not.toHaveBeenCalled();
     });
 
+    // Regression: a double click sent two requests, both passed the check, and the second hit the
+    // unique constraint (500) after the first had already notified.
+    it('answers a conflict, and notifies nobody, when another request created the follow first', async () => {
+        const notificationsService = { createNotification: vi.fn().mockResolvedValue() };
+        followRepository.createFollow.mockResolvedValue(false);
+        service = new FollowService(userRepository, followRepository, notificationsService, badgeService);
+
+        await expect(service.followUser('user-1', 'user-2')).rejects.toMatchObject({ statusCode: 409 });
+        expect(notificationsService.createNotification).not.toHaveBeenCalled();
+        expect(badgeService.evaluateUserInBackground).not.toHaveBeenCalled();
+    });
+
     it('does not check badges when the follow is rejected', async () => {
         followRepository.isFollowing.mockResolvedValue(true);
 
         await expect(service.followUser('user-1', 'user-2')).rejects.toThrow('Already following this user');
         expect(badgeService.evaluateUserInBackground).not.toHaveBeenCalled();
+    });
+});
+
+describe('FollowService follower lists', () => {
+    const makeUser = () => ({
+        toPublicDTO: () => ({ id: 'user-3', username: 'walker' }),
+        toDTO: () => ({ id: 'user-3', username: 'walker', email: 'walker@example.com', referralCode: 'ABC123' }),
+    });
+
+    // Regression: these lists went to any signed-in user with each person's email and referral code.
+    it('lists followers and following without private fields', async () => {
+        const userRepository = { getUserById: vi.fn().mockResolvedValue({ id: 'user-2' }) };
+        const followRepository = { getFollowers: vi.fn().mockResolvedValue([makeUser()]), getFollowing: vi.fn().mockResolvedValue([makeUser()]) };
+        const service = new FollowService(userRepository, followRepository, null, null);
+
+        const followers = await service.getFollowers('user-2');
+        const following = await service.getFollowing('user-2');
+
+        expect(followers).toEqual([{ id: 'user-3', username: 'walker' }]);
+        expect(following).toEqual([{ id: 'user-3', username: 'walker' }]);
     });
 });

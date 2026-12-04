@@ -23,6 +23,10 @@ export class CloudinaryService {
         });
     }
 
+    async copyImage(imageUrl, folder = "itineraries") {
+        return cloudinary.uploader.upload(imageUrl, { resource_type: "image", folder, allowed_formats: PHOTO_FORMATS });
+    }
+
     async deleteImage(publicId) {
         if (!publicId) throw new Error("publicId is required to delete image");
 

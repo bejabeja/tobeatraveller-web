@@ -400,3 +400,36 @@ describe('UserRepository.updateUser()', () => {
         expect(new Set(usesOfName).size).toBe(1);
     });
 });
+
+describe('UserRepository.getUsersByIds()', () => {
+    const repo = new UserRepository();
+
+    beforeEach(() => {
+        db.query.mockReset();
+    });
+
+    it('reads all the users in one query', async () => {
+        db.query.mockResolvedValue({ rows: [] });
+
+        await repo.getUsersByIds(['user-1', 'user-2']);
+
+        expect(db.query).toHaveBeenCalledTimes(1);
+        expect(db.query.mock.calls[0][0]).toMatch(/id = ANY\(\$1::uuid\[\]\)/);
+        expect(db.query.mock.calls[0][1]).toEqual([['user-1', 'user-2']]);
+    });
+
+    it('does not read the password hash or any column a card does not show', async () => {
+        db.query.mockResolvedValue({ rows: [] });
+
+        await repo.getUsersByIds(['user-1']);
+
+        const [query] = db.query.mock.calls[0];
+        expect(query).not.toMatch(/\*/);
+        expect(query).not.toMatch(/password/);
+    });
+
+    it('does not query when there is nobody to look up', async () => {
+        expect(await repo.getUsersByIds([])).toEqual([]);
+        expect(db.query).not.toHaveBeenCalled();
+    });
+});

@@ -2,8 +2,10 @@ import { ConflictError } from "../errors/ConflictError.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { TooManyRequestsError } from "../errors/TooManyRequestsError.js";
 import { ValidationError } from "../errors/ValidationError.js";
+import { assertNotBlockedWith } from "../utils/blockAccess.js";
 import { assertItineraryOwner, assertItineraryVisible } from "../utils/itineraryAccess.js";
 import { AUDIT_EVENTS } from "../utils/auditEvents.js";
+import { logger } from "../utils/logger.js";
 import { toCalendarDay, tripLengthInDays } from "../utils/date.js";
 import { ITINERARY_SOURCES } from "../utils/itinerarySources.js";
 
@@ -23,7 +25,7 @@ const withTripLength = (data) => (data.startDate
 export class ItineraryService {
     constructor(
         itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
-        auditLogService = null, referralService = null, badgeService = null
+        auditLogService = null, referralService = null, badgeService = null, blocksRepository = null
     ) {
         this.itinerariesRepository = itinerariesRepository;
         this.placesRepository = placesRepository;
@@ -33,6 +35,7 @@ export class ItineraryService {
         this.auditLogService = auditLogService;
         this.referralService = referralService;
         this.badgeService = badgeService;
+        this.blocksRepository = blocksRepository;
     }
 
     // Fire-and-forget, same pattern as CommentsService -> NotificationsService:
@@ -50,10 +53,8 @@ export class ItineraryService {
     }
     async getItineraryById(id, requestingUserId) {
         const itinerary = await this.itinerariesRepository.findById(id);
-        if (!itinerary) {
-            throw new NotFoundError("Itinerary not found");
-        }
         assertItineraryVisible(itinerary, requestingUserId);
+        await assertNotBlockedWith(this.blocksRepository, requestingUserId, itinerary.userId, "Itinerary not found");
         const places = await this.placesRepository.getPlacesByItineraryId(itinerary.id);
         for (const place of places) {
             itinerary.addPlace(place);
@@ -89,11 +90,15 @@ export class ItineraryService {
             throw new ConflictError("It was not possible to create the itinerary");
         }
 
-        for (const placeData of itineraryData.places) {
+        // Each place's insert and link stay in order (the link needs the id the insert returns),
+        // but the places do not depend on each other: one after another, a trip of 15 places
+        // waited for 30 round trips to the database.
+        const places = await Promise.all(itineraryData.places.map(async (placeData) => {
             const place = await this.placesRepository.insertPlace(placeData);
             await this.itinerariesRepository.linkPlace(itinerary.id, place.id, placeData.orderIndex, placeData.dayNumber ?? 1, placeData.description ?? null);
-            itinerary.addPlace(place);
-        }
+            return place;
+        }));
+        places.forEach(place => itinerary.addPlace(place));
 
         await this._addGalleryImages(itinerary, images ?? []);
         await this._rewardIfFirstItinerary(userId, itinerary.id);
@@ -118,14 +123,32 @@ export class ItineraryService {
             && toCalendarDay(itinerary.endDate) === toCalendarDay(itineraryData.endDate);
     }
 
+    // The clone gets its own copy of an uploaded cover: sharing the file made the clone's cover
+    // disappear the day the original's owner deleted their trip. If the copy fails the clone
+    // still works, with the original's URL.
+    async _copyCover(source) {
+        if (!source.photoPublicId) return { photoUrl: source.photoUrl, photoPublicId: null };
+        try {
+            const copy = await this.cloudinaryService.copyImage(source.photoUrl);
+            return { photoUrl: copy.secure_url, photoPublicId: copy.public_id };
+        } catch (error) {
+            logger.warn('[itinerary] could not copy the cover for a clone', error);
+            return { photoUrl: source.photoUrl, photoPublicId: null };
+        }
+    }
+
+    // The copy was made before the clone was saved; if the clone is not, nothing else points at it.
+    async _discardCover(cover) {
+        if (cover.photoPublicId) await this._deleteStoredImage(cover.photoPublicId);
+    }
+
     async cloneItinerary(sourceId, userId) {
         const source = await this.itinerariesRepository.findById(sourceId);
-        if (!source) {
-            throw new NotFoundError("Itinerary not found");
-        }
         assertItineraryVisible(source, userId);
+        await assertNotBlockedWith(this.blocksRepository, userId, source.userId, "Itinerary not found");
 
         const places = await this.placesRepository.getPlacesByItineraryId(source.id);
+        const cover = await this._copyCover(source);
 
         const itinerary = await this.itinerariesRepository.create({
             userId,
@@ -139,14 +162,18 @@ export class ItineraryService {
             category: source.category,
             budget: source.budget,
             currency: source.currency,
-            photoUrl: source.photoUrl,
-            photoPublicId: null,
+            photoUrl: cover.photoUrl,
+            photoPublicId: cover.photoPublicId,
             isPublic: false,
             byVan: source.byVan,
             source: source.source,
             clonedFromItineraryId: source.id,
+        }).catch(async (error) => {
+            await this._discardCover(cover);
+            throw error;
         });
         if (!itinerary) {
+            await this._discardCover(cover);
             throw new ConflictError("It was not possible to clone the itinerary");
         }
 
@@ -178,18 +205,21 @@ export class ItineraryService {
         }
         assertItineraryOwner(itinerary, userId);
 
-        if (itinerary.photoPublicId) {
-            await this.cloudinaryService.deleteImage(itinerary.photoPublicId);
-        }
-
         const galleryImages = await this.itinerariesRepository.getImagesByItineraryId(id);
-        for (const image of galleryImages) {
-            if (image.photoPublicId) {
-                await this.cloudinaryService.deleteImage(image.photoPublicId);
-            }
-        }
+        const publicIds = [itinerary.photoPublicId, ...galleryImages.map(image => image.photoPublicId)].filter(Boolean);
 
+        // The row goes first and the files after, never fatally: the other way round, a
+        // Cloudinary failure left a trip whose photos were already destroyed.
         await this.itinerariesRepository.delete(id);
+        await Promise.all(publicIds.map(publicId => this._deleteStoredImage(publicId)));
+    }
+
+    async _deleteStoredImage(publicId) {
+        try {
+            await this.cloudinaryService.deleteImage(publicId);
+        } catch (error) {
+            logger.error('[itinerary] could not delete image', publicId, error);
+        }
     }
 
     async updateItinerary(id, itineraryData, file, images, userId) {
@@ -198,6 +228,7 @@ export class ItineraryService {
             throw new NotFoundError("Itinerary not found");
         }
         assertItineraryOwner(itinerary, userId);
+        itineraryData.isPublic ??= itinerary.isPublic;
         if (itinerary.moderationHiddenAt && itineraryData.isPublic) {
             throw new ConflictError("validation.tripHiddenByModeration", "isPublic");
         }
@@ -225,21 +256,24 @@ export class ItineraryService {
         const incomingPlaces = itineraryData.places || [];
         const incomingPlaceIds = new Set(incomingPlaces.map(p => p.id));
 
-        for (const place of currentPlaces) {
-            if (!incomingPlaceIds.has(place.id)) {
-                await this.itinerariesRepository.unlinkPlace(itinerary.id, place.id);
-            }
-        }
+        await Promise.all(currentPlaces
+            .filter(place => !incomingPlaceIds.has(place.id))
+            .map(place => this.itinerariesRepository.unlinkPlace(itinerary.id, place.id)));
 
-        for (const placeData of incomingPlaces) {
+        await Promise.all(incomingPlaces.map(async (placeData) => {
             if (currentPlaceIds.has(placeData.id)) {
-                await this.placesRepository.updatePlace(placeData);
-                await this.itinerariesRepository.updatePlaceOrder(itinerary.id, { ...placeData, description: placeData.description ?? null });
+                const place = await this.placesRepository.updatePlace(placeData, itinerary.id);
+                if (place.id === placeData.id) {
+                    await this.itinerariesRepository.updatePlaceOrder(itinerary.id, { ...placeData, description: placeData.description ?? null });
+                } else {
+                    await this.itinerariesRepository.unlinkPlace(itinerary.id, placeData.id);
+                    await this.itinerariesRepository.linkPlace(itinerary.id, place.id, placeData.orderIndex, placeData.dayNumber ?? 1, placeData.description ?? null);
+                }
             } else {
                 const newPlace = await this.placesRepository.insertPlace(placeData);
                 await this.itinerariesRepository.linkPlace(itinerary.id, newPlace.id, placeData.orderIndex, placeData.dayNumber ?? 1, placeData.description ?? null);
             }
-        }
+        }));
 
         const currentImages = await this.itinerariesRepository.getImagesByItineraryId(itinerary.id);
         // A caller that doesn't send keepImageIds at all (e.g. EditExperience, which

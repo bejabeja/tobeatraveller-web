@@ -1,6 +1,7 @@
 import rateLimit from "express-rate-limit";
 import { TooManyRequestsError } from "../errors/TooManyRequestsError.js";
 import { RATE_LIMIT_BEHIND_VERCEL } from "./rateLimitOptions.js";
+import { sharedStore } from "./postgresRateLimitStore.js";
 
 // Exact text: the apps match it to show it in the person's language
 // (shared/src/utils/authErrorMessages.js).
@@ -32,6 +33,7 @@ const baseOptions = {
 // guessing one password from many addresses is what these stop. Answered the
 // same for an email that has no account, so it reveals nothing about who has one.
 export const failedLoginPerAccountRateLimit = rateLimit({
+    store: sharedStore("failedLoginPerAccountRateLimit"),
     ...baseOptions,
     windowMs: FIFTEEN_MINUTES_MS,
     limit: MAX_FAILED_LOGINS_PER_ACCOUNT,
@@ -41,6 +43,7 @@ export const failedLoginPerAccountRateLimit = rateLimit({
 });
 
 export const failedLoginPerIpRateLimit = rateLimit({
+    store: sharedStore("failedLoginPerIpRateLimit"),
     ...baseOptions,
     windowMs: FIFTEEN_MINUTES_MS,
     limit: MAX_FAILED_LOGINS_PER_IP,
@@ -52,6 +55,7 @@ export const failedLoginPerIpRateLimit = rateLimit({
 // guess it. Runs after authenticate, keyed by the account and shared by all of them, so
 // spreading the guesses across them gains nothing; only the attempts that fail count.
 export const wrongPasswordPerAccountRateLimit = rateLimit({
+    store: sharedStore("wrongPasswordPerAccountRateLimit"),
     ...baseOptions,
     windowMs: FIFTEEN_MINUTES_MS,
     limit: MAX_WRONG_PASSWORDS_PER_ACCOUNT,
@@ -63,6 +67,7 @@ export const wrongPasswordPerAccountRateLimit = rateLimit({
 // it is bounded like the contact form: by the address that receives it and by
 // the network. It answers 200 for any email, so these count it all.
 export const passwordResetPerAccountRateLimit = rateLimit({
+    store: sharedStore("passwordResetPerAccountRateLimit"),
     ...baseOptions,
     windowMs: ONE_HOUR_MS,
     limit: MAX_PASSWORD_RESET_EMAILS_PER_ACCOUNT_PER_HOUR,
@@ -72,6 +77,7 @@ export const passwordResetPerAccountRateLimit = rateLimit({
 });
 
 export const passwordResetPerIpRateLimit = rateLimit({
+    store: sharedStore("passwordResetPerIpRateLimit"),
     ...baseOptions,
     windowMs: ONE_HOUR_MS,
     limit: MAX_PASSWORD_RESET_EMAILS_PER_IP_PER_HOUR,
@@ -81,6 +87,7 @@ export const passwordResetPerIpRateLimit = rateLimit({
 // Each signup sends a welcome email and can be farmed for invite rewards.
 // Rejected signups (a taken name, a bad email) do not count.
 export const signupPerIpRateLimit = rateLimit({
+    store: sharedStore("signupPerIpRateLimit"),
     ...baseOptions,
     windowMs: ONE_HOUR_MS,
     limit: MAX_SIGNUPS_PER_IP_PER_HOUR,

@@ -5,7 +5,7 @@ import {
     registerPushTokenSchema, createVanLogEntrySchema, vanLogEntrySchema as vanLogUpdateSchema,
     declaredCountriesSchema, contactSchema, updateLanguageSchema, updateUserTierSchema,
     createPackingListSchema, packingListSchema, updatePackingListSchema, createCheckoutSessionSchema, updateTravelStyleSchema,
-    reportSchema, reportDecisionSchema,
+    reportSchema, reportDecisionSchema, generateSmartItinerarySchema, lifeDiaryEntrySchema, supplyItemSchema, itineraryFiltersQuerySchema,
 } from '../../utils/schemasValidation.js';
 
 const validSignupData = {
@@ -510,5 +510,120 @@ describe('reportDecisionSchema', () => {
     it('accepts the three decisions and rejects anything else', () => {
         expect(['remove', 'dismiss', 'resolve'].every((decision) => reportDecisionSchema.safeParse({ decision }).success)).toBe(true);
         expect(reportDecisionSchema.safeParse({ decision: 'ban' }).success).toBe(false);
+    });
+});
+
+
+// Regression: each of these reached Postgres and answered 500 (invalid date, numeric overflow,
+// no ceiling on what one request could ask for).
+describe('values the database would refuse', () => {
+    const validTrip = {
+        title: 'Alps', location: { name: 'Chamonix', lat: 45.9, lon: 6.8 }, startDate: '2026-05-01', endDate: '2026-05-10',
+        numberOfPeople: 2, category: 'nature', places: [],
+    };
+    const validEntry = { category: 'fuel', entryDate: '2026-05-01', amount: 40 };
+
+    it.each([['abc'], ['2026-02-30']])('rejects the trip date %s', (date) => {
+        expect(createItineraryDataSchema.safeParse({ ...validTrip, startDate: date, endDate: '2026-12-31' }).success).toBe(false);
+    });
+
+    it('rejects a van log entry on a date that does not exist, and accepts a real one', () => {
+        expect(vanLogEntrySchema.safeParse({ ...validEntry, entryDate: '2026-02-30' }).success).toBe(false);
+        expect(vanLogEntrySchema.safeParse(validEntry).success).toBe(true);
+    });
+
+    it('rejects a diary entry on a date that does not exist', () => {
+        expect(lifeDiaryEntrySchema.safeParse({ entryDate: 'abc' }).success).toBe(false);
+    });
+
+    it('rejects an amount that overflows the money column', () => {
+        expect(vanLogEntrySchema.safeParse({ ...validEntry, amount: 1e9 }).success).toBe(false);
+    });
+
+    it('rejects coordinates outside the globe', () => {
+        expect(createItineraryDataSchema.safeParse({ ...validTrip, location: { name: 'X', lat: 1000, lon: 0 } }).success).toBe(false);
+        expect(createItineraryDataSchema.safeParse({ ...validTrip, location: { name: 'X', lat: 0, lon: 181 } }).success).toBe(false);
+    });
+
+    it('rejects a trip with an absurd number of places', () => {
+        const place = { orderIndex: 0, infoPlace: { name: 'P', lat: 1, lon: 1 } };
+
+        expect(createItineraryDataSchema.safeParse({ ...validTrip, places: Array.from({ length: 101 }, () => place) }).success).toBe(false);
+    });
+
+    it('turns a currency code into upper case and rejects one with digits', () => {
+        expect(vanLogEntrySchema.parse({ ...validEntry, currency: 'eur' }).currency).toBe('EUR');
+        expect(vanLogEntrySchema.safeParse({ ...validEntry, currency: 'ab1' }).success).toBe(false);
+    });
+
+    it('rejects a supply amount that rounds to zero in its column', () => {
+        expect(supplyItemSchema.safeParse({ name: 'Rice', unit: 'kg', amount: 0.004 }).success).toBe(false);
+    });
+});
+
+describe('generateSmartItinerarySchema', () => {
+    it('accepts what the apps send', () => {
+        expect(generateSmartItinerarySchema.safeParse({ destination: 'Lisbon', days: 5, pace: 'normal', category: 'city' }).success).toBe(true);
+    });
+
+    // Regression: the web forms send the travellers as text and an unchosen currency as an empty
+    // string, and the schema refused both, so generating with AI failed with a 400 on the web.
+    it('accepts what the web forms send: travellers as text and no currency yet', () => {
+        const result = generateSmartItinerarySchema.safeParse({ destination: 'Lisbon', days: 5, numberOfTravellers: '2', currency: '', budget: '' });
+
+        expect(result.success).toBe(true);
+        expect(result.data.numberOfTravellers).toBe(2);
+    });
+
+    it('accepts no travellers when the form leaves it empty', () => {
+        expect(generateSmartItinerarySchema.safeParse({ destination: 'Lisbon', days: 5, numberOfTravellers: '' }).success).toBe(true);
+    });
+
+    it.each([
+        ['a negative number of days', { destination: 'Lisbon', days: -3 }],
+        ['travellers that are not a number', { destination: 'Lisbon', days: 3, numberOfTravellers: 'many' }],
+        ['a currency that is not three letters', { destination: 'Lisbon', days: 3, currency: 'R$ ' }],
+        ['days that are not a number', { destination: 'Lisbon', days: 'many' }],
+        ['a destination that is not text', { destination: { a: 1 }, days: 3 }],
+        ['an intention that is pages long', { destination: 'Lisbon', days: 3, intention: 'x'.repeat(501) }],
+    ])('rejects %s', (_case, body) => {
+        expect(generateSmartItinerarySchema.safeParse(body).success).toBe(false);
+    });
+});
+
+describe('itineraryFiltersQuerySchema', () => {
+    it('gives the defaults for an empty query', () => {
+        expect(itineraryFiltersQuerySchema.parse({})).toMatchObject({ category: 'all', destination: '', sortBy: 'recent', byVan: false });
+    });
+
+    it('turns the numbers, dates and flag into the types the query needs', () => {
+        const filters = itineraryFiltersQuerySchema.parse({ budgetMin: '100', durationMax: '7', startDateMin: '2026-05-01', byVan: 'true' });
+
+        expect(filters).toMatchObject({ budgetMin: 100, durationMax: 7, byVan: true });
+        expect(filters.startDateMin).toBeInstanceOf(Date);
+    });
+
+    it('treats an empty box as no filter', () => {
+        const filters = itineraryFiltersQuerySchema.parse({ budgetMin: '', startDateMin: '', search: '' });
+
+        expect(filters.budgetMin).toBeUndefined();
+        expect(filters.startDateMin).toBeUndefined();
+        expect(filters.search).toBeUndefined();
+    });
+
+    // Regression: each of these reached Postgres and answered 500.
+    it.each([
+        ['a number that is not one', { durationMin: 'abc' }],
+        ['a date that does not exist', { startDateMin: 'abc' }],
+        ['a list where text is expected', { category: ['a', 'b'] }],
+    ])('rejects %s', (_case, query) => {
+        expect(itineraryFiltersQuerySchema.safeParse(query).success).toBe(false);
+    });
+
+    it('falls back to the default order for one that does not exist, and drops unknown keys', () => {
+        const filters = itineraryFiltersQuerySchema.parse({ sortBy: 'constructor', viewerId: 'someone-else' });
+
+        expect(filters.sortBy).toBe('recent');
+        expect(filters).not.toHaveProperty('viewerId');
     });
 });

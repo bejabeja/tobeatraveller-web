@@ -4,6 +4,7 @@ import { SUPPLY_CATEGORIES, SUPPLY_UNITS, SUPPLY_WHOLE_UNITS } from "./supplyCon
 import { PACKING_CATEGORIES } from "./packingConstants.js";
 import { ROLES } from "./roles.js";
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "./languages.js";
+import { PLACES_PER_DAY_BY_PACE } from "./aiGenerationPaces.js";
 import { TRAVEL_STYLES } from "./travelStyles.js";
 import { ISO_COUNTRY_CODES } from "./countryCodes.js";
 import { EXPERIENCE_MAX_DAYS, ITINERARY_SOURCES } from "./itinerarySources.js";
@@ -149,11 +150,32 @@ const PLACE_CATEGORIES = [
     "sport", "vineyard", "other",
 ];
 
+// Rejects what Postgres would refuse later as a 500: "2024-02-30" and "abc" are not dates,
+// and a latitude of 1000 overflows its column.
+const isRealDate = (value) => {
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return false;
+    return !/^\d{4}-\d{2}-\d{2}$/.test(value) || parsed.toISOString().slice(0, 10) === value;
+};
+const requiredDateSchema = z.string().min(1, "validation.dateRequired").refine(isRealDate, "validation.dateInvalid");
+
+const MAX_LATITUDE = 90;
+const MAX_LONGITUDE = 180;
+const latitudeSchema = z.number().min(-MAX_LATITUDE).max(MAX_LATITUDE);
+const longitudeSchema = z.number().min(-MAX_LONGITUDE).max(MAX_LONGITUDE);
+
+// Fits the DECIMAL(10,2) columns that hold money and quantities.
+const MAX_MONEY_AMOUNT = 99999999;
+const MAX_SUPPLY_AMOUNT = 1000000;
+const MIN_DECIMAL_STEP = 0.01;
+const MAX_PRICE_PER_LITER = 1000;
+const CURRENCY_CODE_PATTERN = /^[A-Za-z]{3}$/;
+
 const itineraryLocationSchema = z.object({
     name: z.string().min(1, "validation.destinationFromList"),
     label: z.string().nullable().optional(),
-    lat: z.number(),
-    lon: z.number(),
+    lat: latitudeSchema,
+    lon: longitudeSchema,
 });
 
 const itineraryPlaceSchema = z.object({
@@ -165,8 +187,8 @@ const itineraryPlaceSchema = z.object({
     infoPlace: z.object({
         name: z.string().min(1, "validation.placeFromList"),
         label: z.string().nullable().optional(),
-        lat: z.number(),
-        lon: z.number(),
+        lat: latitudeSchema,
+        lon: longitudeSchema,
     }),
 });
 
@@ -179,12 +201,15 @@ const itineraryBudgetSchema = z.union([z.number(), z.string()])
         return Number.isNaN(parsed) ? null : parsed;
     });
 
+// Each place costs two queries; a trip with more is abuse, not a plan.
+const MAX_ITINERARY_PLACES = 100;
+
 const itineraryDataFields = {
     title: z.string().min(2, "validation.titleRequired").max(255, "validation.tooLong"),
     description: z.string().max(500, "validation.tooLong").nullable().optional(),
     location: itineraryLocationSchema,
-    startDate: z.string().min(1, "validation.dateRequired").nullable().optional(),
-    endDate: z.string().min(1, "validation.dateRequired").nullable().optional(),
+    startDate: requiredDateSchema.nullable().optional(),
+    endDate: requiredDateSchema.nullable().optional(),
     // How long a trip without dates lasts; a dated one's comes from its dates.
     totalDays: z.number().int().min(1).max(EXPERIENCE_MAX_DAYS).optional(),
     numberOfPeople: z.number().int().positive("validation.travellersMin"),
@@ -193,7 +218,7 @@ const itineraryDataFields = {
     category: z.enum(ITINERARY_CATEGORIES, { errorMap: () => ({ message: "validation.chooseCategory" }) }),
     isPublic: z.boolean().optional(),
     byVan: z.boolean().optional(),
-    places: z.array(itineraryPlaceSchema).optional().default([]),
+    places: z.array(itineraryPlaceSchema).max(MAX_ITINERARY_PLACES, "validation.tooLong").optional().default([]),
 };
 
 // Either both dates, the end not before the start, or none and how many days
@@ -302,19 +327,19 @@ const vanLogLocationSchema = z.object({
     name: z.string().max(255).nullable().optional(),
     country: z.string().max(255).nullable().optional(),
     label: z.string().max(500).nullable().optional(),
-    lat: z.number().nullable().optional(),
-    lon: z.number().nullable().optional(),
+    lat: latitudeSchema.nullable().optional(),
+    lon: longitudeSchema.nullable().optional(),
 }).nullable().optional();
 
 const vanLogEntryFields = z.object({
     category: z.enum(VAN_LOG_CATEGORIES, { errorMap: () => ({ message: "validation.chooseCategory" }) }),
     title: z.string().max(255, "validation.tooLong").nullable().optional(),
-    amount: z.number().nonnegative("validation.amountNotNegative").nullable().optional(),
-    currency: z.string().length(3, "validation.currencyInvalid").nullable().optional(),
-    pricePerLiter: z.number().positive("validation.pricePositive").nullable().optional(),
+    amount: z.number().nonnegative("validation.amountNotNegative").max(MAX_MONEY_AMOUNT, "validation.tooLong").nullable().optional(),
+    currency: z.string().regex(CURRENCY_CODE_PATTERN, "validation.currencyInvalid").transform((code) => code.toUpperCase()).nullable().optional(),
+    pricePerLiter: z.number().positive("validation.pricePositive").max(MAX_PRICE_PER_LITER, "validation.tooLong").nullable().optional(),
     location: vanLogLocationSchema,
     notes: z.string().max(1000, "validation.tooLong").nullable().optional(),
-    entryDate: z.string().min(1, "validation.dateRequired"),
+    entryDate: requiredDateSchema,
     // The trip it's for, if any; null takes it off its trip.
     itineraryId: z.string().uuid("validation.invalid").nullable().optional(),
 });
@@ -329,7 +354,7 @@ export const createVanLogEntrySchema = withPricePerLiterOnlyForFuel(vanLogEntryF
 
 export const lifeDiaryEntrySchema = z.object({
     location: vanLogLocationSchema,
-    entryDate: z.string().min(1, "validation.dateRequired"),
+    entryDate: requiredDateSchema,
     bestMoment: z.string().max(500, "validation.tooLong").nullable().optional(),
     lessonLearned: z.string().max(500, "validation.tooLong").nullable().optional(),
     memories: z.string().max(3000, "validation.tooLong").nullable().optional(),
@@ -343,7 +368,7 @@ export const createLifeDiaryEntrySchema = lifeDiaryEntrySchema.extend(clientGene
 const supplyItemFields = z.object({
     name: z.string().min(1, "validation.nameRequired").max(255, "validation.tooLong"),
     category: z.enum(SUPPLY_CATEGORIES, { errorMap: () => ({ message: "validation.chooseCategory" }) }).optional().default('other'),
-    amount: z.number().positive("validation.amountPositive"),
+    amount: z.number().min(MIN_DECIMAL_STEP, "validation.amountPositive").max(MAX_SUPPLY_AMOUNT, "validation.tooLong"),
     unit: z.enum(SUPPLY_UNITS, { errorMap: () => ({ message: "validation.chooseUnit" }) }),
     notes: z.string().max(500, "validation.tooLong").nullable().optional(),
 });
@@ -357,25 +382,83 @@ export const supplyItemSchema = withWholeUnitsAsIntegers(supplyItemFields);
 export const createSupplyItemSchema = withWholeUnitsAsIntegers(supplyItemFields.extend(clientGeneratedIdField));
 
 export const purchaseAmountSchema = z.object({
-    purchasedAmount: z.number().positive("validation.amountPositive").optional(),
+    purchasedAmount: z.number().min(MIN_DECIMAL_STEP, "validation.amountPositive").max(MAX_SUPPLY_AMOUNT, "validation.tooLong").optional(),
 });
 
 export const consumeAmountSchema = z.object({
-    consumedAmount: z.number().positive("validation.amountPositive").optional(),
+    consumedAmount: z.number().min(MIN_DECIMAL_STEP, "validation.amountPositive").max(MAX_SUPPLY_AMOUNT, "validation.tooLong").optional(),
 });
 
 // How many of one thing a list can ask for; more is a typo, not a plan.
 const PACKING_ITEM_MAX_QUANTITY = 99;
+// Far above any real list, and well under what an INTEGER column holds.
+const PACKING_ITEM_MAX_POSITION = 100000;
 
 export const packingItemSchema = z.object({
     category: z.enum(PACKING_CATEGORIES, { errorMap: () => ({ message: "validation.chooseCategory" }) }),
     name: z.string().trim().min(1, "validation.nameRequired").max(255, "validation.tooLong"),
     quantity: z.number().int().min(1, "validation.amountPositive").max(PACKING_ITEM_MAX_QUANTITY, "validation.tooLong").nullable().optional(),
     checked: z.boolean().optional(),
-    position: z.number().int().min(1).optional(),
+    position: z.number().int().min(1).max(PACKING_ITEM_MAX_POSITION).optional(),
 });
 
 export const createPackingItemSchema = packingItemSchema.extend(clientGeneratedIdField);
+
+const GENERATE_MAX_DAYS = 90;
+const GENERATE_DESTINATION_MAX_LENGTH = 100;
+const GENERATE_INTENTION_MAX_LENGTH = 500;
+const GENERATE_SHORT_FIELD_MAX_LENGTH = 50;
+const GENERATE_MAX_TRAVELLERS = 100;
+const GENERATE_PACES = Object.keys(PLACES_PER_DAY_BY_PACE);
+
+// What goes into the AI prompt: bounded, so it cannot be made to ask for a negative or huge
+// number of tokens, nor carry pages of text into the prompt.
+// The web forms keep the number of travellers as text ("1") and send an empty string for what
+// was not filled in; the apps send numbers and null.
+const optionalWholeNumber = (min, max) => z.preprocess(
+    (value) => (value === "" || value == null ? null : Number(value)),
+    z.number().int().min(min).max(max).nullable().optional(),
+);
+
+export const generateSmartItinerarySchema = z.object({
+    destination: z.string().trim().min(1, "validation.destinationFromList").max(GENERATE_DESTINATION_MAX_LENGTH, "validation.tooLong"),
+    days: z.number().int().min(1).max(GENERATE_MAX_DAYS),
+    category: z.string().max(GENERATE_SHORT_FIELD_MAX_LENGTH).nullable().optional(),
+    numberOfTravellers: optionalWholeNumber(1, GENERATE_MAX_TRAVELLERS),
+    budget: z.union([z.number(), z.string().max(GENERATE_SHORT_FIELD_MAX_LENGTH)]).nullable().optional(),
+    currency: z.preprocess((value) => (value === "" ? null : value), z.string().regex(CURRENCY_CODE_PATTERN, "validation.currencyInvalid").nullable().optional()),
+    intention: z.string().max(GENERATE_INTENTION_MAX_LENGTH, "validation.tooLong").nullable().optional(),
+    language: z.string().max(GENERATE_SHORT_FIELD_MAX_LENGTH).nullable().optional(),
+    pace: z.enum(GENERATE_PACES).nullable().optional(),
+});
+
+const FILTER_TEXT_MAX_LENGTH = 200;
+const FILTER_SHORT_MAX_LENGTH = 50;
+const TRAVELERS_COUNT_FILTERS = ["solo", "couple", "group", "large"];
+const SORT_OPTIONS = ["liked", "commented", "cheapest", "recent", "official"];
+
+// An empty box in the filter form arrives as "": it means "no filter", not zero or an invalid date.
+const optionalQueryValue = (schema) => z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+
+// What GET /itineraries accepts. Only these keys reach the query, and each is the type the
+// query needs: an array (?category[]=a), a NaN or an impossible date used to reach Postgres
+// and answer 500.
+export const itineraryFiltersQuerySchema = z.object({
+    category: z.string().max(FILTER_SHORT_MAX_LENGTH).default("all"),
+    destination: z.string().max(FILTER_TEXT_MAX_LENGTH).default(""),
+    search: optionalQueryValue(z.string().max(FILTER_TEXT_MAX_LENGTH)),
+    query: optionalQueryValue(z.string().max(FILTER_TEXT_MAX_LENGTH)),
+    currency: optionalQueryValue(z.string().max(FILTER_SHORT_MAX_LENGTH)),
+    sortBy: z.enum(SORT_OPTIONS).catch("recent"),
+    byVan: z.string().optional().transform((value) => value === "true"),
+    travelersCount: optionalQueryValue(z.enum(TRAVELERS_COUNT_FILTERS)),
+    budgetMin: optionalQueryValue(z.coerce.number().finite()),
+    budgetMax: optionalQueryValue(z.coerce.number().finite()),
+    durationMin: optionalQueryValue(z.coerce.number().int().finite()),
+    durationMax: optionalQueryValue(z.coerce.number().int().finite()),
+    startDateMin: optionalQueryValue(z.string().refine(isRealDate, "validation.dateInvalid").transform((value) => new Date(value))),
+    startDateMax: optionalQueryValue(z.string().refine(isRealDate, "validation.dateInvalid").transform((value) => new Date(value))),
+});
 
 export const confirmPasswordSchema = z.object({
     currentPassword: z.string().min(1, "validation.currentPasswordRequired"),

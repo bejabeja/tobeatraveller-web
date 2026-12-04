@@ -1487,6 +1487,7 @@
     "chooseCategory": "Elige una categoría",
     "chooseUnit": "Elige una unidad",
     "dateRequired": "La fecha es obligatoria",
+    "dateInvalid": "La fecha no es válida",
     "pricePerLiterFuelOnly": "El precio por litro solo se usa en la categoría de combustible",
     "amountRequired": "La cantidad es obligatoria",
     "amountPositive": "La cantidad tiene que ser mayor que cero",
@@ -1498,6 +1499,8 @@
     "currentPasswordRequired": "Escribe tu contraseña actual",
     "passwordSameAsCurrent": "La nueva contraseña tiene que ser distinta de la actual",
     "imageTooLarge": "La imagen tiene que pesar menos de 5 MB",
+    "imageInvalid": "El archivo no es una imagen válida",
+    "packingListFull": "La lista está llena",
     "termsRequired": "Debes aceptar los Términos y la Política de Privacidad",
     "ageRequired": "Debes confirmar que tienes al menos 16 años",
     "reportNotRemoved": "Solo se puede restituir una retirada, y solo una vez"

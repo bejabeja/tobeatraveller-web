@@ -37,7 +37,7 @@ describe('EmailVerificationService', () => {
         emailVerificationRepository = {
             save: vi.fn(async () => ({})),
             findByTokenHash: vi.fn(async () => ({ id: 'record-1', user_id: 'user-1' })),
-            markAsUsed: vi.fn(async () => {}),
+            markAsUsed: vi.fn(async () => true),
         };
         emailService = { sendVerifyEmail: vi.fn(async () => {}) };
         auditLogService = { log: vi.fn() };
@@ -128,6 +128,15 @@ describe('EmailVerificationService', () => {
             expect(emailVerificationRepository.findByTokenHash).toHaveBeenCalledWith(hash(TOKEN));
         });
 
+        // Regression: two requests with the same link both passed, so the account was confirmed
+        // twice and a referral reward could be triggered twice.
+        it('rejects a link another request spent first, and confirms nothing', async () => {
+            emailVerificationRepository.markAsUsed.mockResolvedValue(false);
+
+            await expect(service.verify(TOKEN)).rejects.toMatchObject({ statusCode: 404 });
+            expect(userRepository.markEmailVerified).not.toHaveBeenCalled();
+        });
+
         it('confirms the account the link was issued for, and spends the link', async () => {
             await service.verify(TOKEN);
 
@@ -191,7 +200,7 @@ describe('EmailVerificationService', () => {
             const referrer = { id: 'referrer-1', username: 'bea', email: 'bea@example.com', language: 'es', isEmailUnconfirmed: () => false, isPremium: () => false, premiumUntil: null };
             const referralRepository = {
                 findPendingByReferredUserId: vi.fn(async () => ({ id: 'referral-1', referrerId: 'referrer-1', referredUserId: 'user-1' })),
-                markRewarded: vi.fn(async () => {}),
+                markRewarded: vi.fn(async () => true),
             };
             userRepository.getUserById = vi.fn(async (id) => (id === 'user-1' ? invited : referrer));
             userRepository.updatePremiumUntil = vi.fn(async () => {});

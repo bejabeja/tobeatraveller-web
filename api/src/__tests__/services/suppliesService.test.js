@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SuppliesService } from '../../services/suppliesService.js';
+import { STOCK_TAKE_RESULT } from '../../utils/supplyConstants.js';
 
 const makeShoppingListItem = (overrides = {}) => ({
     id: 'sl-1', userId: 'user-1', name: 'Pasta', category: 'food', amount: 500, unit: 'g', notes: null,
@@ -26,12 +27,16 @@ describe('SuppliesService', () => {
             update: async (id, data) => makeInventoryItem({ id, ...data }),
             findById: async () => makeInventoryItem(),
             delete: async () => {},
+            takeAmount: async () => STOCK_TAKE_RESULT.EMPTIED,
+            putBack: async () => {},
             countByUserId: async () => 0,
         };
         shoppingListRepository = {
             findById: async () => makeShoppingListItem(),
             findByNameAndUnit: async () => null,
             delete: async () => {},
+            takeAmount: async () => STOCK_TAKE_RESULT.EMPTIED,
+            putBack: async () => {},
             create: async (data) => makeShoppingListItem({ ...data, id: 'sl-new' }),
             update: async (id, data) => makeShoppingListItem({ id, ...data }),
             countByUserId: async () => 0,
@@ -256,29 +261,23 @@ describe('SuppliesService', () => {
             inventoryRepository.findByNameAndUnit = async () => null;
             let createArgs;
             inventoryRepository.create = async (data) => { createArgs = data; return makeInventoryItem({ ...data, id: 'inv-new' }); };
-            let updateArgs;
-            shoppingListRepository.update = async (id, data) => { updateArgs = { id, data }; return makeShoppingListItem({ id, ...data }); };
-            let deletedId;
-            shoppingListRepository.delete = async (id) => { deletedId = id; };
+            let taken;
+            shoppingListRepository.takeAmount = async (id, amount) => { taken = { id, amount }; return STOCK_TAKE_RESULT.EMPTIED; };
 
             await service.markPurchased('sl-1', 'user-1', 3);
 
             expect(createArgs.amount).toBe(3);
-            expect(updateArgs.data.amount).toBe(3); // 6 planned - 3 bought = 3 still needed
-            expect(deletedId).toBeUndefined(); // not fully purchased, stays on the list
+            expect(taken).toEqual({ id: 'sl-1', amount: 3 }); // the other 3 stay on the list
         });
 
         it('removes the shopping list item when the purchased amount covers everything planned', async () => {
             shoppingListRepository.findById = async () => makeShoppingListItem({ amount: 6, unit: 'units' });
-            let deletedId;
-            shoppingListRepository.delete = async (id) => { deletedId = id; };
-            let updateCalled = false;
-            shoppingListRepository.update = async () => { updateCalled = true; };
+            let taken;
+            shoppingListRepository.takeAmount = async (id, amount) => { taken = { id, amount }; return STOCK_TAKE_RESULT.EMPTIED; };
 
             await service.markPurchased('sl-1', 'user-1', 6);
 
-            expect(deletedId).toBe('sl-1');
-            expect(updateCalled).toBe(false);
+            expect(taken).toEqual({ id: 'sl-1', amount: 6 });
         });
 
         it('clamps purchasedAmount to what was actually on the list instead of fabricating extra stock', async () => {
@@ -286,22 +285,44 @@ describe('SuppliesService', () => {
             inventoryRepository.findByNameAndUnit = async () => null;
             let createArgs;
             inventoryRepository.create = async (data) => { createArgs = data; return makeInventoryItem({ ...data, id: 'inv-new' }); };
-            let deletedId;
-            shoppingListRepository.delete = async (id) => { deletedId = id; };
+            let taken;
+            shoppingListRepository.takeAmount = async (id, amount) => { taken = { id, amount }; return STOCK_TAKE_RESULT.EMPTIED; };
 
             await service.markPurchased('sl-1', 'user-1', 10);
 
             expect(createArgs.amount).toBe(3); // clamped to the 3 that were actually on the list
-            expect(deletedId).toBe('sl-1');
+            expect(taken.amount).toBe(3);
         });
 
-        it('removes the shopping list item once purchased', async () => {
-            let deletedId;
-            shoppingListRepository.delete = async (id) => { deletedId = id; };
+        it('takes the whole amount off the shopping list when no purchased amount is given', async () => {
+            let taken;
+            shoppingListRepository.takeAmount = async (id, amount) => { taken = { id, amount }; return STOCK_TAKE_RESULT.EMPTIED; };
 
             await service.markPurchased('sl-1', 'user-1');
 
-            expect(deletedId).toBe('sl-1');
+            expect(taken).toEqual({ id: 'sl-1', amount: 500 });
+        });
+
+        // Regression: two purchases of the same item at once both read it and both added it to the
+        // inventory, so the stock doubled. Now the one that cannot take the amount stops.
+        it('adds nothing to the inventory when another request already took the amount from the list', async () => {
+            shoppingListRepository.takeAmount = async () => false;
+            let added = false;
+            inventoryRepository.create = async () => { added = true; };
+            inventoryRepository.update = async () => { added = true; };
+
+            await expect(service.markPurchased('sl-1', 'user-1')).rejects.toMatchObject({ statusCode: 404 });
+            expect(added).toBe(false);
+        });
+
+        // Regression-in-waiting: with the amount already taken, a failure while saving must not make it vanish.
+        it('puts the amount back on the shopping list when it cannot be added to the inventory', async () => {
+            inventoryRepository.create = async () => { throw new Error('database down'); };
+            let putBack;
+            shoppingListRepository.putBack = async (item, amount) => { putBack = { id: item.id, amount }; };
+
+            await expect(service.markPurchased('sl-1', 'user-1')).rejects.toThrow('database down');
+            expect(putBack).toEqual({ id: 'sl-1', amount: 500 });
         });
 
         it('does not merge items with different units even if the name matches', async () => {
@@ -335,10 +356,67 @@ describe('SuppliesService', () => {
             await expect(service.markPurchased('missing', 'user-1')).rejects.toThrow('Shopping list item not found');
         });
 
-        it('throws AuthError when the shopping list item belongs to another user', async () => {
+        it('answers not found, as if it did not exist, when the shopping list item belongs to another user', async () => {
             shoppingListRepository.findById = async () => makeShoppingListItem({ userId: 'someone-else' });
 
-            await expect(service.markPurchased('sl-1', 'user-1')).rejects.toThrow('Unauthorized');
+            await expect(service.markPurchased('sl-1', 'user-1')).rejects.toMatchObject({ statusCode: 404 });
+        });
+    });
+
+    describe('free plan caps when items move between the lists', () => {
+        const FULL = 10;
+
+        // Regression: buying created an inventory row without the cap check, so a free user could
+        // grow the inventory past its limit just by buying.
+        it('does not let a free user buy a new item into a full inventory', async () => {
+            inventoryRepository.countByUserId = async () => FULL;
+
+            await expect(service.markPurchased('sl-1', 'user-1')).rejects.toMatchObject({ statusCode: 403 });
+        });
+
+        it('still lets a free user buy more of an item the inventory already has', async () => {
+            inventoryRepository.countByUserId = async () => FULL;
+            inventoryRepository.findByNameAndUnit = async () => makeInventoryItem();
+
+            await expect(service.markPurchased('sl-1', 'user-1')).resolves.toBeDefined();
+        });
+
+        it('does not let a free user use up an item into a full shopping list', async () => {
+            shoppingListRepository.countByUserId = async () => FULL;
+
+            await expect(service.markUsedUp('inv-1', 'user-1')).rejects.toMatchObject({ statusCode: 403 });
+        });
+    });
+
+    describe('amounts that do not fit the unit', () => {
+        // Regression: the whole-number rule only applied to adding, so buying 1.5 of a unit
+        // item stored a fractional count.
+        it('rejects a fractional purchase of something counted in units', async () => {
+            shoppingListRepository.findById = async () => makeShoppingListItem({ amount: 6, unit: 'units' });
+
+            await expect(service.markPurchased('sl-1', 'user-1', 1.5)).rejects.toMatchObject({ statusCode: 400 });
+        });
+
+        it('rejects using up a fraction of something counted in cans', async () => {
+            inventoryRepository.findById = async () => makeInventoryItem({ amount: 6, unit: 'cans' });
+
+            await expect(service.markUsedUp('inv-1', 'user-1', 0.5)).rejects.toMatchObject({ statusCode: 400 });
+        });
+    });
+
+    describe('renaming onto an item that already exists', () => {
+        // Regression: a rename could collide with another row of the same name and unit, which
+        // broke the one-row-per-name rule the merges rely on.
+        it('refuses to rename a shopping list item onto another one', async () => {
+            shoppingListRepository.findByNameAndUnit = async () => makeShoppingListItem({ id: 'sl-other', name: 'Rice' });
+
+            await expect(service.updateShoppingListItem('sl-1', { name: 'Rice', category: 'food', amount: 1, unit: 'g' }, 'user-1'))
+                .rejects.toMatchObject({ statusCode: 409 });
+        });
+
+        it('lets an item be edited without changing its name and unit', async () => {
+            await expect(service.updateInventoryItem('inv-1', { name: 'Pasta', category: 'food', amount: 5, unit: 'g' }, 'user-1'))
+                .resolves.toBeDefined();
         });
     });
 
@@ -356,17 +434,18 @@ describe('SuppliesService', () => {
 
         it('only lowers the amount and keeps the item in inventory when the consumed amount is less than what is in stock', async () => {
             inventoryRepository.findById = async () => makeInventoryItem({ name: 'Pasta', amount: 600, unit: 'g' });
-            let updateArgs;
-            inventoryRepository.update = async (id, data) => { updateArgs = { id, data }; return makeInventoryItem({ id, ...data }); };
+            let taken;
+            inventoryRepository.takeAmount = async (id, amount) => {
+                taken = { id, amount };
+                inventoryRepository.findById = async () => makeInventoryItem({ amount: 400 });
+                return STOCK_TAKE_RESULT.REDUCED;
+            };
             let createCalled = false;
             shoppingListRepository.create = async () => { createCalled = true; };
-            let deleteCalled = false;
-            inventoryRepository.delete = async () => { deleteCalled = true; };
 
             const result = await service.markUsedUp('inv-1', 'user-1', 200);
 
-            expect(updateArgs.data.amount).toBe(400); // 600 - 200 consumed
-            expect(deleteCalled).toBe(false);
+            expect(taken).toEqual({ id: 'inv-1', amount: 200 });
             expect(createCalled).toBe(false);
             expect(result.amount).toBe(400);
         });
@@ -393,13 +472,45 @@ describe('SuppliesService', () => {
             expect(updateArgs.data.notes).toBe('3x for pie, 2x last batch');
         });
 
-        it('deletes the inventory item after moving it to the shopping list', async () => {
-            let deletedId;
-            inventoryRepository.delete = async (id) => { deletedId = id; };
+        it('takes the whole stock out of the inventory when it is used up', async () => {
+            let taken;
+            inventoryRepository.takeAmount = async (id, amount) => { taken = { id, amount }; return STOCK_TAKE_RESULT.EMPTIED; };
 
             await service.markUsedUp('inv-1', 'user-1');
 
-            expect(deletedId).toBe('inv-1');
+            expect(taken).toEqual({ id: 'inv-1', amount: 100 });
+        });
+
+        // Regression: the stock was judged from a stale read, so a request that really used up what
+        // was left treated it as a partial use, found nothing and answered 404 with the stock gone.
+        it('moves what was used up to the shopping list even if the stock read was stale and only part of it was asked', async () => {
+            inventoryRepository.findById = async () => makeInventoryItem({ amount: 5 });
+            inventoryRepository.takeAmount = async () => STOCK_TAKE_RESULT.EMPTIED;
+            let createArgs;
+            shoppingListRepository.create = async (data) => { createArgs = data; return makeShoppingListItem({ ...data, id: 'sl-new' }); };
+
+            await service.markUsedUp('inv-1', 'user-1', 3);
+
+            expect(createArgs.amount).toBe(3);
+        });
+
+        // Regression: two uses of the same item at once both moved it to the shopping list.
+        it('adds nothing to the shopping list when another request already took the stock', async () => {
+            inventoryRepository.takeAmount = async () => false;
+            let added = false;
+            shoppingListRepository.create = async () => { added = true; };
+
+            await expect(service.markUsedUp('inv-1', 'user-1')).rejects.toMatchObject({ statusCode: 404 });
+            expect(added).toBe(false);
+        });
+
+        it('puts the stock back in the inventory when it cannot be added to the shopping list', async () => {
+            shoppingListRepository.create = async () => { throw new Error('database down'); };
+            let putBack;
+            inventoryRepository.putBack = async (item, amount) => { putBack = { id: item.id, amount }; };
+
+            await expect(service.markUsedUp('inv-1', 'user-1')).rejects.toThrow('database down');
+            expect(putBack).toEqual({ id: 'inv-1', amount: 100 });
         });
 
         it('throws NotFoundError when the inventory item does not exist', async () => {
@@ -408,10 +519,10 @@ describe('SuppliesService', () => {
             await expect(service.markUsedUp('missing', 'user-1')).rejects.toThrow('Inventory item not found');
         });
 
-        it('throws AuthError when the inventory item belongs to another user', async () => {
+        it('answers not found, as if it did not exist, when the inventory item belongs to another user', async () => {
             inventoryRepository.findById = async () => makeInventoryItem({ userId: 'someone-else' });
 
-            await expect(service.markUsedUp('inv-1', 'user-1')).rejects.toThrow('Unauthorized');
+            await expect(service.markUsedUp('inv-1', 'user-1')).rejects.toMatchObject({ statusCode: 404 });
         });
     });
 });

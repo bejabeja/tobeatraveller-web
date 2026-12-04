@@ -1,7 +1,7 @@
 import { AuthError } from '../errors/AuthError.js';
+import { NotFoundError } from '../errors/NotFoundError.js';
 import { ValidationError } from '../errors/ValidationError.js';
 import { loginSchema, signupSchema, forgotPasswordSchema, resetPasswordSchema, verifyEmailSchema, changeUnverifiedEmailSchema } from '../utils/schemasValidation.js';
-import { logger } from '../utils/logger.js';
 import { getRequestContext } from '../utils/requestContext.js';
 
 export class AuthController {
@@ -36,8 +36,12 @@ export class AuthController {
             const { email, password } = result.data;
             user = await this.authService.login({ email, password }, getRequestContext(req));
         } catch (error) {
-            logger.error("Login error:", error);
-            return next(new AuthError("Invalid credentials"));
+            // Only a wrong email or password answers "invalid credentials"; an outage
+            // must not look like one.
+            if (error instanceof AuthError || error instanceof NotFoundError) {
+                return next(new AuthError("Invalid credentials"));
+            }
+            return next(error);
         }
         // Apart: the session not being saved is a failure on our side, not a wrong password.
         try {
@@ -145,11 +149,11 @@ export class AuthController {
 
     async purgeExpired(req, res, next) {
         try {
-            const [{ sessions, passwordResetLinks }, emailVerificationLinks] = await Promise.all([
+            const [{ sessions, passwordResetLinks, rateLimitCounters }, emailVerificationLinks] = await Promise.all([
                 this.authService.purgeExpired(),
                 this.emailVerificationService.purgeExpiredLinks(),
             ]);
-            return res.status(200).json({ sessions, passwordResetLinks, emailVerificationLinks });
+            return res.status(200).json({ sessions, passwordResetLinks, rateLimitCounters, emailVerificationLinks });
         } catch (error) {
             next(error);
         }

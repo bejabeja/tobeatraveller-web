@@ -1,6 +1,7 @@
 import { AuthError } from "../errors/AuthError.js";
 import { ForbiddenError } from "../errors/ForbiddenError.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
+import { assertNotBlockedWith } from "../utils/blockAccess.js";
 import { assertItineraryVisible } from "../utils/itineraryAccess.js";
 
 export class CommentsService {
@@ -15,7 +16,7 @@ export class CommentsService {
     async addComment(userId, itineraryId, content) {
         const itinerary = await this.itineraryRepository?.findById(itineraryId);
         assertItineraryVisible(itinerary, userId);
-        if (itinerary && await this.blocksRepository?.isBlockedEitherWay(userId, itinerary.userId)) {
+        if (await this.blocksRepository?.isBlockedEitherWay(userId, itinerary.userId)) {
             throw new ForbiddenError("validation.blockedCannotComment");
         }
         const result = await this.commentsRepository.addComment(userId, itineraryId, content);
@@ -33,6 +34,7 @@ export class CommentsService {
     async getCommentsPageByItinerary(itineraryId, requestingUserId, { limit, offset }) {
         const itinerary = await this.itineraryRepository?.findById(itineraryId);
         assertItineraryVisible(itinerary, requestingUserId);
+        await assertNotBlockedWith(this.blocksRepository, requestingUserId, itinerary.userId, "Itinerary not found");
         const [comments, totalCount] = await Promise.all([
             this.commentsRepository.getCommentsByItinerary(itineraryId, { limit, offset, viewerId: requestingUserId }),
             this.commentsRepository.countByItinerary(itineraryId, requestingUserId),

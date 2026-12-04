@@ -227,6 +227,26 @@ describe('ContentReportsService', () => {
             expect(itineraryRepository.hideForModeration).toHaveBeenCalledWith('itin-1');
         });
 
+        // Regression: the content was hidden before the report was taken, so the loser of two
+        // simultaneous decisions hid content the winner had decided to keep.
+        it('hides nothing when another decision took the report first', async () => {
+            contentReportsRepository.findById.mockResolvedValue(openReport());
+            contentReportsRepository.resolve.mockResolvedValue(false);
+
+            await expect(service.decideReport('report-1', STAFF, { decision: 'remove' })).rejects.toBeInstanceOf(ConflictError);
+            expect(commentsRepository.hideForModeration).not.toHaveBeenCalled();
+        });
+
+        it('puts the report back to open when the removal fails', async () => {
+            contentReportsRepository.findById.mockResolvedValue(openReport());
+            contentReportsRepository.reopen = vi.fn();
+            commentsRepository.hideForModeration.mockRejectedValue(new Error('db down'));
+
+            await expect(service.decideReport('report-1', STAFF, { decision: 'remove' })).rejects.toThrow('db down');
+
+            expect(contentReportsRepository.reopen).toHaveBeenCalledWith('report-1');
+        });
+
         it('cannot remove a profile from here', async () => {
             contentReportsRepository.findById.mockResolvedValue(openReport({ targetType: 'user', targetId: 'author-1' }));
 

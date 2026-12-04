@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthError } from '../../errors/AuthError.js';
 import { ConflictError } from '../../errors/ConflictError.js';
 import { NotFoundError } from '../../errors/NotFoundError.js';
 import { ValidationError } from '../../errors/ValidationError.js';
@@ -53,7 +52,7 @@ describe('ItineraryService', () => {
       getPlacesByItineraryId: vi.fn().mockResolvedValue([]),
       findByPlaceAttributes: vi.fn(),
       insertPlace: vi.fn(),
-      updatePlace: vi.fn(),
+      updatePlace: vi.fn(async (placeData) => ({ id: placeData.id })),
     };
     userRepository = {};
     cloudinaryService = {
@@ -154,6 +153,45 @@ describe('ItineraryService', () => {
         expect.objectContaining({ userId: 'cloner-1', isPublic: false, photoPublicId: null, photoUrl: source.photoUrl })
       );
       expect(result).toEqual({ id: 'itin-1', title: 'My trip', places: [] });
+    });
+
+    // Regression-in-waiting: the cover was copied before the clone was saved, so a clone that
+    // failed to save left a copy nobody pointed at.
+    it('deletes the copy of the cover when the clone cannot be saved', async () => {
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ id: 'itin-1', userId: 'author-1', photoPublicId: 'orig-id', photoUrl: 'https://cdn.example.com/orig.jpg' }));
+      itinerariesRepository.create.mockRejectedValue(new Error('database down'));
+      cloudinaryService.copyImage = vi.fn().mockResolvedValue({ secure_url: 'https://cdn.example.com/copy.jpg', public_id: 'copy-id' });
+      cloudinaryService.deleteImage = vi.fn().mockResolvedValue();
+
+      await expect(service.cloneItinerary('itin-1', 'cloner-1')).rejects.toThrow('database down');
+
+      expect(cloudinaryService.deleteImage).toHaveBeenCalledWith('copy-id');
+    });
+
+    // Regression: the clone shared the original's cover file, which disappeared when the
+    // original's owner deleted their trip.
+    it('gives the clone its own copy of an uploaded cover', async () => {
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ id: 'itin-1', userId: 'author-1', photoPublicId: 'orig-id', photoUrl: 'https://cdn.example.com/orig.jpg' }));
+      itinerariesRepository.create.mockResolvedValue(makeItinerary({ id: 'itin-2', userId: 'cloner-1' }));
+      cloudinaryService.copyImage = vi.fn().mockResolvedValue({ secure_url: 'https://cdn.example.com/copy.jpg', public_id: 'copy-id' });
+
+      await service.cloneItinerary('itin-1', 'cloner-1');
+
+      expect(itinerariesRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ photoUrl: 'https://cdn.example.com/copy.jpg', photoPublicId: 'copy-id' })
+      );
+    });
+
+    it('still clones, with the original cover URL, when the copy fails', async () => {
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ id: 'itin-1', userId: 'author-1', photoPublicId: 'orig-id', photoUrl: 'https://cdn.example.com/orig.jpg' }));
+      itinerariesRepository.create.mockResolvedValue(makeItinerary({ id: 'itin-2', userId: 'cloner-1' }));
+      cloudinaryService.copyImage = vi.fn().mockRejectedValue(new Error('cloudinary down'));
+
+      await service.cloneItinerary('itin-1', 'cloner-1');
+
+      expect(itinerariesRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ photoUrl: 'https://cdn.example.com/orig.jpg', photoPublicId: null })
+      );
     });
 
     it('keeps the clone as a trip by van when the source was one', async () => {
@@ -263,6 +301,25 @@ describe('ItineraryService', () => {
       await service.createItinerary(baseData, null, [], 'user-1');
 
       expect(badgeService.evaluateUserInBackground).toHaveBeenCalledWith('user-1');
+    });
+
+    // The places are saved at the same time, so one that finishes before another must not change
+    // the order the trip shows them in.
+    it('keeps the places in the order they were sent even when their inserts finish out of order', async () => {
+      const trip = makeItinerary();
+      const placed = [];
+      trip.addPlace = vi.fn((place) => placed.push(place.id));
+      itinerariesRepository.create.mockResolvedValue(trip);
+      placesRepository.insertPlace.mockImplementation(async (placeData) => {
+        await new Promise(resolve => setTimeout(resolve, placeData.delayMs));
+        return { id: placeData.name };
+      });
+      const places = [{ name: 'slow', delayMs: 20, orderIndex: 0 }, { name: 'fast', delayMs: 0, orderIndex: 1 }];
+
+      await service.createItinerary({ ...baseData, places }, null, [], 'user-1');
+
+      expect(placed).toEqual(['slow', 'fast']);
+      expect(itinerariesRepository.linkPlace).toHaveBeenCalledTimes(2);
     });
 
     it('keeps how long a dated trip lasts from its dates, whatever else was sent', async () => {
@@ -429,12 +486,12 @@ describe('ItineraryService', () => {
         .rejects.toThrow(NotFoundError);
     });
 
-    it('throws AuthError when the requester does not own the itinerary', async () => {
+    it('answers not found, not unauthorized, when the requester does not own the itinerary', async () => {
       const itinerary = makeItinerary();
       itinerariesRepository.findById.mockResolvedValue(itinerary);
 
       await expect(service.deleteItinerary('itin-1', 'someone-else'))
-        .rejects.toThrow(AuthError);
+        .rejects.toThrow(NotFoundError);
       expect(itinerariesRepository.delete).not.toHaveBeenCalled();
     });
 
@@ -448,6 +505,17 @@ describe('ItineraryService', () => {
       expect(itinerariesRepository.delete).toHaveBeenCalledWith('itin-1');
     });
 
+    // Regression: the files were deleted before the row, so a Cloudinary failure left a trip
+    // whose photos were already gone, and the owner could not delete it.
+    it('still deletes the itinerary when cloudinary fails', async () => {
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ photoPublicId: 'some-public-id' }));
+      cloudinaryService.deleteImage.mockRejectedValue(new Error('cloudinary down'));
+
+      await expect(service.deleteItinerary('itin-1', 'user-1')).resolves.toBeUndefined();
+
+      expect(itinerariesRepository.delete).toHaveBeenCalledWith('itin-1');
+    });
+
     it('skips cloudinary deletion when no photoPublicId', async () => {
       const itinerary = makeItinerary({ photoPublicId: null });
       itinerariesRepository.findById.mockResolvedValue(itinerary);
@@ -458,7 +526,7 @@ describe('ItineraryService', () => {
       expect(itinerariesRepository.delete).toHaveBeenCalledWith('itin-1');
     });
 
-    it('deletes every gallery image from cloudinary before deleting the itinerary', async () => {
+    it('deletes every gallery image from cloudinary along with the itinerary', async () => {
       const itinerary = makeItinerary({ photoPublicId: null });
       itinerariesRepository.findById.mockResolvedValue(itinerary);
       itinerariesRepository.getImagesByItineraryId.mockResolvedValue([
@@ -498,6 +566,24 @@ describe('ItineraryService', () => {
 
       await expect(service.updateItinerary('itin-1', { ...baseUpdateData, isPublic: true }, null, [], 'user-1'))
         .rejects.toBeInstanceOf(ConflictError);
+    });
+
+    // Regression: an edit that left isPublic out was written as public, which published
+    // a private trip and lifted the moderation hide.
+    it('does not publish a trip the team hid when the edit leaves isPublic out', async () => {
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ isPublic: true, moderationHiddenAt: new Date('2026-10-01') }));
+
+      await expect(service.updateItinerary('itin-1', { ...baseUpdateData }, null, [], 'user-1'))
+        .rejects.toBeInstanceOf(ConflictError);
+    });
+
+    it('keeps a private trip private when the edit leaves isPublic out', async () => {
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ isPublic: false }));
+      itinerariesRepository.update.mockResolvedValue(makeItinerary({ isPublic: false }));
+
+      await service.updateItinerary('itin-1', { ...baseUpdateData }, null, [], 'user-1');
+
+      expect(itinerariesRepository.update).toHaveBeenCalledWith('itin-1', expect.objectContaining({ isPublic: false }));
     });
 
     it('still lets the owner edit a hidden trip while it stays private', async () => {
@@ -562,12 +648,12 @@ describe('ItineraryService', () => {
         .rejects.toThrow(NotFoundError);
     });
 
-    it('throws AuthError when the requester does not own the itinerary', async () => {
+    it('answers not found, not unauthorized, when the requester does not own the itinerary', async () => {
       const itinerary = makeItinerary();
       itinerariesRepository.findById.mockResolvedValue(itinerary);
 
       await expect(service.updateItinerary('itin-1', { ...baseUpdateData }, null, [], 'someone-else'))
-        .rejects.toThrow(AuthError);
+        .rejects.toThrow(NotFoundError);
       expect(itinerariesRepository.update).not.toHaveBeenCalled();
     });
 
@@ -653,8 +739,24 @@ describe('ItineraryService', () => {
       const updateData = { ...baseUpdateData, places: [placeUpdate] };
       await service.updateItinerary('itin-1', updateData, null, [], 'user-1');
 
-      expect(placesRepository.updatePlace).toHaveBeenCalledWith(placeUpdate);
+      expect(placesRepository.updatePlace).toHaveBeenCalledWith(placeUpdate, 'itin-1');
       expect(itinerariesRepository.updatePlaceOrder).toHaveBeenCalledWith('itin-1', { ...placeUpdate, description: null });
+    });
+
+    // Regression: moving a stop of a trip whose place is shared (a cloned trip) was answered with
+    // success and changed nothing; the stop now goes to the place at the new coordinates.
+    it('moves a stop to the place at its new coordinates when the old place is shared', async () => {
+      const existing = makePlace('place-1', 0);
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary());
+      placesRepository.getPlacesByItineraryId.mockResolvedValue([existing]);
+      placesRepository.updatePlace.mockResolvedValue({ id: 'place-new' });
+
+      const placeUpdate = { id: 'place-1', orderIndex: 1, dayNumber: 2, description: 'new view' };
+      await service.updateItinerary('itin-1', { ...baseUpdateData, places: [placeUpdate] }, null, [], 'user-1');
+
+      expect(itinerariesRepository.unlinkPlace).toHaveBeenCalledWith('itin-1', 'place-1');
+      expect(itinerariesRepository.linkPlace).toHaveBeenCalledWith('itin-1', 'place-new', 1, 2, 'new view');
+      expect(itinerariesRepository.updatePlaceOrder).not.toHaveBeenCalled();
     });
 
     it('inserts and links new places not previously in the itinerary', async () => {

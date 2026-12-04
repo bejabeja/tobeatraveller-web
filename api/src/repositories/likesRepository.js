@@ -10,31 +10,32 @@ export class LikesRepository {
         return result.rowCount > 0;
     }
 
+    // One statement: the like and its counter are written together or not at all, and the
+    // counter only moves when the like was new (a double tap hits ON CONFLICT DO NOTHING).
     async addLike(itineraryId, userId) {
         const id = uuidv4();
         await client.query(
-            `INSERT INTO itinerary_likes (id, user_id, itinerary_id)
-             VALUES ($1, $2, $3)
-             ON CONFLICT (user_id, itinerary_id) DO NOTHING`,
+            `WITH added AS (
+                 INSERT INTO itinerary_likes (id, user_id, itinerary_id)
+                 VALUES ($1, $2, $3)
+                 ON CONFLICT (user_id, itinerary_id) DO NOTHING
+                 RETURNING 1
+             )
+             UPDATE itineraries SET likes_count = likes_count + (SELECT COUNT(*) FROM added)
+             WHERE id = $3`,
             [id, userId, itineraryId]
-        );
-        await client.query(
-            `UPDATE itineraries SET likes_count = likes_count + 1 WHERE id = $1`,
-            [itineraryId]
         );
     }
 
     async removeLike(itineraryId, userId) {
-        const result = await client.query(
-            `DELETE FROM itinerary_likes WHERE itinerary_id = $1 AND user_id = $2`,
+        await client.query(
+            `WITH removed AS (
+                 DELETE FROM itinerary_likes WHERE itinerary_id = $1 AND user_id = $2 RETURNING 1
+             )
+             UPDATE itineraries SET likes_count = GREATEST(likes_count - (SELECT COUNT(*) FROM removed), 0)
+             WHERE id = $1`,
             [itineraryId, userId]
         );
-        if (result.rowCount > 0) {
-            await client.query(
-                `UPDATE itineraries SET likes_count = GREATEST(likes_count - 1, 0) WHERE id = $1`,
-                [itineraryId]
-            );
-        }
     }
 
     async getLikesCount(itineraryId) {

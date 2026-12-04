@@ -8,6 +8,8 @@ import {
 import { assertItineraryVisible } from '../utils/itineraryAccess.js';
 import { logger } from '../utils/logger.js';
 
+const REMOVABLE_TARGET_TYPES = [REPORT_TARGET_TYPES.COMMENT, REPORT_TARGET_TYPES.ITINERARY];
+
 const STATUS_BY_DECISION = Object.freeze({
     [REPORT_DECISIONS.REMOVE]: REPORT_STATUSES.REMOVED,
     [REPORT_DECISIONS.DISMISS]: REPORT_STATUSES.DISMISSED,
@@ -70,10 +72,12 @@ export class ContentReportsService {
             throw new ConflictError('validation.reportAlreadyDecided');
         }
 
-        if (decision === REPORT_DECISIONS.REMOVE) {
-            await this._removeTarget(report);
+        if (decision === REPORT_DECISIONS.REMOVE && !REMOVABLE_TARGET_TYPES.includes(report.targetType)) {
+            throw new ValidationError('validation.reportCannotRemoveUser');
         }
 
+        // The report is taken before anything is removed: of two people deciding at once, the
+        // one who loses must not hide content the winner decided to keep.
         const decided = await this.contentReportsRepository.resolve(reportId, {
             status: STATUS_BY_DECISION[decision],
             resolvedBy: staff.id,
@@ -81,6 +85,15 @@ export class ContentReportsService {
         });
         if (!decided) {
             throw new ConflictError('validation.reportAlreadyDecided');
+        }
+
+        if (decision === REPORT_DECISIONS.REMOVE) {
+            try {
+                await this._removeTarget(report);
+            } catch (error) {
+                await this.contentReportsRepository.reopen(reportId);
+                throw error;
+            }
         }
 
         // The reporter hears the result; the reported person hears only when something of theirs
@@ -183,10 +196,8 @@ export class ContentReportsService {
     async _removeTarget(report) {
         if (report.targetType === REPORT_TARGET_TYPES.COMMENT) {
             await this.commentsRepository.hideForModeration(report.targetId);
-        } else if (report.targetType === REPORT_TARGET_TYPES.ITINERARY) {
-            await this.itineraryRepository.hideForModeration(report.targetId);
         } else {
-            throw new ValidationError('validation.reportCannotRemoveUser');
+            await this.itineraryRepository.hideForModeration(report.targetId);
         }
     }
 

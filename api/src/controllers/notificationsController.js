@@ -1,5 +1,6 @@
 import { ValidationError } from '../errors/ValidationError.js';
 import { updateNotificationPreferencesSchema } from '../utils/schemasValidation.js';
+import { pageNumberFrom } from '../utils/pagination.js';
 
 export class NotificationsController {
     constructor(notificationsService) {
@@ -9,8 +10,7 @@ export class NotificationsController {
     async getNotifications(req, res, next) {
         try {
             const userId = req.user.id;
-            const page = parseInt(req.query.page) || 1;
-            const result = await this.notificationsService.getNotifications(userId, page);
+            const result = await this.notificationsService.getNotifications(userId, pageNumberFrom(req.query.page));
             res.status(200).json(result);
         } catch (error) {
             next(error);

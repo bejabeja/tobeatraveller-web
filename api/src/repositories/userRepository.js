@@ -192,6 +192,17 @@ export class UserRepository {
         return User.fromDb(result.rows[0]);
     }
 
+    // Only what a card with an author needs (see User.toSimpleDTO): this runs on every listing,
+    // and SELECT * would carry the password hash and every other column of each author with it.
+    async getUsersByIds(ids) {
+        if (!ids.length) return [];
+        const result = await db.query(
+            "SELECT id, username, avatar_url, role, premium_until FROM users WHERE id = ANY($1::uuid[])",
+            [ids]
+        );
+        return result.rows.map(row => User.fromDb(row));
+    }
+
     async getFeaturedUsers(viewerId = null) {
         const result = await db.query(`
             SELECT users.*

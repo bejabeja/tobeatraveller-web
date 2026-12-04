@@ -185,7 +185,7 @@ export const getAllUsers = async ({ searchName = '', page = 1, limit = 9, sortBy
     params.append('limit', limit);
     params.append('sortBy', sortBy);
 
-    const response = await fetch(`${baseUrl()}/all?${params.toString()}`, {
+    const response = await authFetch(`${baseUrl()}/all?${params.toString()}`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",

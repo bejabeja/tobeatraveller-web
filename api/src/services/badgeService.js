@@ -1,3 +1,4 @@
+import { assertNotBlockedWith } from "../utils/blockAccess.js";
 import { NotFoundError } from '../errors/NotFoundError.js';
 import { BADGE_FAMILIES, BADGES } from '../utils/badges.js';
 import { logger } from '../utils/logger.js';
@@ -15,7 +16,8 @@ const DAILY_EVALUATION_BATCH_SIZE = 20;
 const isShownToOthers = (badge, metrics) => badge.publicMetric != null && metrics[badge.publicMetric] >= badge.threshold;
 
 export class BadgeService {
-    constructor(badgeRepository, notificationsService = null, userRepository = null) {
+    constructor(badgeRepository, notificationsService = null, userRepository = null, blocksRepository = null) {
+        this.blocksRepository = blocksRepository;
         this.badgeRepository = badgeRepository;
         this.notificationsService = notificationsService;
         this.userRepository = userRepository;
@@ -62,6 +64,7 @@ export class BadgeService {
     async getPassport(profileUserId, viewerId = null, { publicView = false } = {}) {
         const owner = await this.userRepository.getUserById(profileUserId);
         if (!owner) throw new NotFoundError("User not found");
+        await assertNotBlockedWith(this.blocksRepository, viewerId, profileUserId, "User not found");
 
         const isOwner = viewerId === profileUserId && !publicView;
         // The owner's own view also saves (and announces) anything not saved

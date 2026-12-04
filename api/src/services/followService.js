@@ -30,7 +30,10 @@ export class FollowService {
             throw new ConflictError("Already following this user");
         }
 
-        await this.followRepository.createFollow(followerId, followedId);
+        const created = await this.followRepository.createFollow(followerId, followedId);
+        if (!created) {
+            throw new ConflictError("Already following this user");
+        }
 
         this.notificationsService?.createNotification({
             userId: followedId, actorId: followerId, type: 'follow'
@@ -53,7 +56,7 @@ export class FollowService {
             throw new NotFoundError("User not found");
         }
         const followers = await this.followRepository.getFollowers(userId);
-        return followers.map(user => user.toDTO());
+        return followers.map(user => user.toPublicDTO());
     }
 
     async getFollowing(userId) {
@@ -62,6 +65,6 @@ export class FollowService {
             throw new NotFoundError("User not found");
         }
         const following = await this.followRepository.getFollowing(userId);
-        return following.map(user => user.toDTO());
+        return following.map(user => user.toPublicDTO());
     }
 }

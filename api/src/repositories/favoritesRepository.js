@@ -35,7 +35,7 @@ export class FavoritesRepository {
           SELECT i.*
           FROM favorites f
           JOIN itineraries i ON i.id = f.itinerary_id
-          WHERE f.user_id = $1
+          WHERE f.user_id = $1 AND (i.is_public OR i.user_id = $1)
           ORDER BY f.created_at DESC
         `;
         const result = await client.query(query, [userId]);

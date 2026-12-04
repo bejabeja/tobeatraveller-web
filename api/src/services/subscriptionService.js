@@ -177,6 +177,8 @@ export class SubscriptionService {
             cancelAtPeriodEnd: isScheduledToCancel(resumed),
         });
 
+        if (!updated) throw new NotFoundError('Subscription not found');
+
         // The webhook that follows finds the row already updated, so it would
         // never see this change: this is the one that records it.
         if (!updated.cancelAtPeriodEnd) {
@@ -217,8 +219,10 @@ export class SubscriptionService {
                 await this._sendTrialEndingEmail(trial);
                 sent += 1;
             } catch (error) {
-                await this.subscriptionRepository.releaseTrialReminder(trial.id);
                 logger.error('[subscription] trial reminder failed:', error);
+                // One failing release must not stop the reminders of everyone after this trial.
+                await this.subscriptionRepository.releaseTrialReminder(trial.id)
+                    .catch(releaseError => logger.error('[subscription] trial reminder release failed:', releaseError));
             }
         }
         return { sent };
@@ -283,9 +287,17 @@ export class SubscriptionService {
         // Stripe delivers webhooks at-least-once and retries on any non-2xx
         // response or timeout, so a retried delivery of an event already
         // processed must be a no-op instead of hitting the UNIQUE constraint
-        // on stripe_subscription_id.
+        // on stripe_subscription_id. The premium grant is repeated because the
+        // first delivery may have stored the row and then failed before granting it,
+        // and granting is safe to repeat.
         const alreadyProcessed = await this.subscriptionRepository.findByStripeSubscriptionId(session.subscription);
-        if (alreadyProcessed) return;
+        if (alreadyProcessed) {
+            const isStillActive = ACTIVE_SUBSCRIPTION_STATUSES.includes(alreadyProcessed.status);
+            if (isStillActive && alreadyProcessed.userId && alreadyProcessed.currentPeriodEnd) {
+                await this._syncPremiumUntil(alreadyProcessed.userId, new Date(alreadyProcessed.currentPeriodEnd));
+            }
+            return;
+        }
 
         const user = await this.userRepository.findByStripeCustomerId(session.customer);
         if (!user) return;
@@ -322,6 +334,9 @@ export class SubscriptionService {
     async _handleSubscriptionUpdated(subscription, eventCreatedSeconds) {
         const existing = await this.subscriptionRepository.findByStripeSubscriptionId(subscription.id);
         if (!existing) return;
+        // A canceled subscription never comes back (a new one gets a new id), so an update
+        // still arriving after its deletion is a late delivery that must not revive it.
+        if (existing.status === 'canceled') return;
 
         const currentPeriodEnd = currentPeriodEndOf(subscription);
         const cancelAtPeriodEnd = isScheduledToCancel(subscription);
@@ -431,12 +446,14 @@ export class SubscriptionService {
         const existing = await this.subscriptionRepository.findByStripeSubscriptionId(subscription.id);
         if (!existing || existing.status === 'canceled') return;
 
+        // Premium is taken back before the row is marked canceled: a failure in
+        // between makes Stripe retry, and a canceled row would stop that retry.
+        await this._capPremiumFromSubscription(existing, new Date());
         await this.subscriptionRepository.updateByStripeSubscriptionId(subscription.id, {
             status: 'canceled',
             currentPeriodEnd: existing.currentPeriodEnd,
             cancelAtPeriodEnd: true,
         });
-        await this._capPremiumFromSubscription(existing, new Date());
 
         const user = await this.userRepository.getUserById(existing.userId);
         this.auditLogService?.log({

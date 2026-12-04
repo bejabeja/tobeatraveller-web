@@ -34,6 +34,41 @@ describe('errorHandler', () => {
         expect(logger.error).toHaveBeenCalledWith('[ERROR]', databaseError);
     });
 
+    // Regression: an id that is not a UUID, an impossible date or a number too big for its
+    // column answered 500 and filled Sentry, though the request was what was wrong.
+    describe('a value the database refuses', () => {
+        const databaseError = (code) => Object.assign(new Error('database detail'), { code });
+
+        it.each([
+            ['an id that is not a UUID', '22P02'],
+            ['a date that does not exist', '22007'],
+            ['a number too big for its column', '22003'],
+        ])('answers 400 for %s, without the database message', (_case, code) => {
+            const { status, body } = handle(databaseError(code));
+
+            expect(status).toBe(400);
+            expect(JSON.stringify(body)).not.toContain('database detail');
+        });
+
+        it('answers 404 for a row that points to something that does not exist', () => {
+            expect(handle(databaseError('23503')).status).toBe(404);
+        });
+
+        it('answers 409 for a row that raced another one into a unique constraint', () => {
+            expect(handle(databaseError('23505')).status).toBe(409);
+        });
+
+        // Regression-in-waiting: editing a row that predates a CHECK constraint (an amount of 0, a
+        // currency with spaces) failed with 500 and reached Sentry.
+        it('answers 400 for a value a CHECK constraint refuses', () => {
+            expect(handle(databaseError('23514')).status).toBe(400);
+        });
+
+        it('still answers 500 for any other database failure', () => {
+            expect(handle(databaseError('57P01')).status).toBe(500);
+        });
+    });
+
     // Regression: what was wrong with the request itself answered 500, as if the server had
     // failed, and a photo over the limit showed a generic error instead of saying so.
     describe('a request that could not be read', () => {
@@ -45,6 +80,14 @@ describe('errorHandler', () => {
 
         it('turns down a file sent in a field that takes none', () => {
             expect(handle(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'photo')).status).toBe(400);
+        });
+
+        // Regression: a file that is not really an image, sent with an image content type, passed
+        // our check, was refused by Cloudinary, and answered 500.
+        it('says a file Cloudinary refuses is not a valid image, in a way the apps translate', () => {
+            const refused = Object.assign(new Error('Invalid image file'), { http_code: 400 });
+
+            expect(handle(refused)).toEqual({ status: 400, body: { error: 'validation.imageInvalid' } });
         });
 
         it('says JSON that does not parse is a bad request', () => {

@@ -4,6 +4,16 @@ import { Itinerary } from '../models/itinerary.js';
 import { countryCodeFromLabel } from '../utils/countryCodes.js';
 import { notBlockedWithViewer } from '../utils/blockFilter.js';
 
+const DEFAULT_ORDER_BY = 'ORDER BY created_at DESC';
+// Looked up with Object.hasOwn: a sortBy of "constructor" must not find something on the prototype.
+const ORDER_BY_SORT_OPTION = {
+  liked:     'ORDER BY likes_count DESC',
+  commented: 'ORDER BY comments_count DESC',
+  cheapest:  'ORDER BY budget ASC',
+  recent:    DEFAULT_ORDER_BY,
+  official:  "ORDER BY (users.role = 'official') DESC, created_at DESC",
+};
+
 export class ItineraryRepository {
   async findByUserId(userId) {
     const result = await client.query(
@@ -369,13 +379,9 @@ export class ItineraryRepository {
     const whereClause = `WHERE ${conditions.join(" AND ")}`;
     const offset = (filters.page - 1) * filters.limit;
 
-    const orderBy = {
-      liked:     'ORDER BY likes_count DESC',
-      commented: 'ORDER BY comments_count DESC',
-      cheapest:  'ORDER BY budget ASC',
-      recent:    'ORDER BY created_at DESC',
-      official:  "ORDER BY (users.role = 'official') DESC, created_at DESC",
-    }[filters.sortBy] ?? 'ORDER BY created_at DESC';
+    const orderBy = Object.hasOwn(ORDER_BY_SORT_OPTION, filters.sortBy)
+      ? ORDER_BY_SORT_OPTION[filters.sortBy]
+      : DEFAULT_ORDER_BY;
 
     const query = `
             SELECT itineraries.*

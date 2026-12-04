@@ -90,9 +90,11 @@ export class EmailVerificationService {
         const record = await this.emailVerificationRepository.findByTokenHash(hashToken(token));
         if (!record) throw new NotFoundError('Invalid or expired token');
 
+        const claimed = await this.emailVerificationRepository.markAsUsed(record.id);
+        if (!claimed) throw new NotFoundError('Invalid or expired token');
+
         const user = await this.userRepository.getUserById(record.user_id);
         await this.userRepository.markEmailVerified(record.user_id);
-        await this.emailVerificationRepository.markAsUsed(record.id);
 
         this.auditLogService?.log({
             actorId: record.user_id, actorUsername: user?.username, action: AUDIT_EVENTS.EMAIL_VERIFIED,

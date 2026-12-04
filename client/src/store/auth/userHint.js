@@ -10,9 +10,11 @@ export const getUserHint = () => {
 };
 
 export const saveUserHint = (user) => {
-    if (user) {
-        localStorage.setItem(USER_HINT_KEY, JSON.stringify({ id: user.id, username: user.username, avatarUrl: user.avatarUrl, role: user.role }));
-    } else {
-        localStorage.removeItem(USER_HINT_KEY);
-    }
+    try {
+        if (user) {
+            localStorage.setItem(USER_HINT_KEY, JSON.stringify({ id: user.id, username: user.username, avatarUrl: user.avatarUrl, role: user.role }));
+        } else {
+            localStorage.removeItem(USER_HINT_KEY);
+        }
+    } catch { /* storage blocked or full: the hint is only a convenience */ }
 };

@@ -431,6 +431,16 @@ describe('UserService.updateUserTier()', () => {
         service = new UserService(userRepository, {}, {}, null, null, auditLogService);
     });
 
+    // Regression: an admin could change the tier of a superadmin, or of themselves, because
+    // this was the one staff action that skipped the check on staff accounts.
+    it('does not let an admin change the tier of a staff account', async () => {
+        userRepository.getUserById = async (id) => makeUser({ id, role: 'superadmin', premiumUntil: null });
+        userRepository.updatePremiumUntil = vi.fn();
+
+        await expect(service.updateUserTier('boss', { tier: 'free' }, { id: 'admin-1', role: 'admin' })).rejects.toBeInstanceOf(ForbiddenError);
+        expect(userRepository.updatePremiumUntil).not.toHaveBeenCalled();
+    });
+
     it('grants a far-future premiumUntil when moving a free user to premium', async () => {
         const result = await service.updateUserTier('user-2', { tier: 'premium' }, { id: 'admin-1', username: 'root' });
 

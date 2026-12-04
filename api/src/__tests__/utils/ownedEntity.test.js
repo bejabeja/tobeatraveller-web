@@ -17,10 +17,10 @@ describe('getOwnedEntity()', () => {
             .rejects.toThrow('Custom not found message');
     });
 
-    it('throws AuthError when the entity belongs to a different user', async () => {
+    it('answers not found, as if it did not exist, when the entity belongs to a different user', async () => {
         const repository = { findById: async () => ({ id: 'e-1', userId: 'someone-else' }) };
 
         await expect(getOwnedEntity(repository, 'e-1', 'user-1', 'Not found'))
-            .rejects.toThrow('Unauthorized');
+            .rejects.toMatchObject({ statusCode: 404 });
     });
 });

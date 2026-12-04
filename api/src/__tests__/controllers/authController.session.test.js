@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthController } from '../../controllers/authController.js';
 import { AuthError } from '../../errors/AuthError.js';
+import { NotFoundError } from '../../errors/NotFoundError.js';
 
 const makeRes = () => {
     const res = { status: vi.fn(), json: vi.fn() };
@@ -24,7 +25,7 @@ describe('AuthController sessions', () => {
 
     describe('the daily purge', () => {
         it('deletes what expired, of the sessions and of both kinds of email link, and says how many', async () => {
-            authService.purgeExpired = vi.fn().mockResolvedValue({ sessions: 3, passwordResetLinks: 2 });
+            authService.purgeExpired = vi.fn().mockResolvedValue({ sessions: 3, passwordResetLinks: 2, rateLimitCounters: 5 });
             const emailVerificationService = { purgeExpiredLinks: vi.fn().mockResolvedValue(4) };
             controller = new AuthController({}, authService, emailVerificationService);
             const res = makeRes();
@@ -32,7 +33,36 @@ describe('AuthController sessions', () => {
             await controller.purgeExpired({}, res, vi.fn());
 
             expect(res.status).toHaveBeenCalledWith(200);
-            expect(res.json).toHaveBeenCalledWith({ sessions: 3, passwordResetLinks: 2, emailVerificationLinks: 4 });
+            expect(res.json).toHaveBeenCalledWith({ sessions: 3, passwordResetLinks: 2, rateLimitCounters: 5, emailVerificationLinks: 4 });
+        });
+    });
+
+    describe('logging in', () => {
+        const request = { body: { email: 'ana@example.com', password: 'Secret123!' }, headers: {}, ip: '1.1.1.1' };
+
+        it.each([
+            ['an unknown email', new NotFoundError('User not found')],
+            ['a wrong password', new AuthError('Invalid password')],
+        ])('answers invalid credentials for %s', async (_case, error) => {
+            authService.login = vi.fn().mockRejectedValue(error);
+            const next = vi.fn();
+
+            await controller.login(request, makeRes(), next);
+
+            expect(next.mock.calls[0][0]).toBeInstanceOf(AuthError);
+            expect(next.mock.calls[0][0].message).toBe('Invalid credentials');
+        });
+
+        // Regression: a database outage was answered "invalid credentials" and counted
+        // against the failed-login limit.
+        it('passes an outage on as it is instead of calling it a wrong password', async () => {
+            const outage = new Error('connection refused');
+            authService.login = vi.fn().mockRejectedValue(outage);
+            const next = vi.fn();
+
+            await controller.login(request, makeRes(), next);
+
+            expect(next).toHaveBeenCalledWith(outage);
         });
     });
 

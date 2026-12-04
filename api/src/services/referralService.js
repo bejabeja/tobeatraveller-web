@@ -1,4 +1,6 @@
+import { NotFoundError } from '../errors/NotFoundError.js';
 import { AUDIT_EVENTS } from '../utils/auditEvents.js';
+import { logger } from '../utils/logger.js';
 import { referralCodeFromUsername } from '../utils/referralCode.js';
 
 // Both sides win (Dropbox-style), rewarded only once the invitee shows real
@@ -50,7 +52,8 @@ export class ReferralService {
 
     async getOrCreateReferralCode(userId) {
         const user = await this.userRepository.getUserById(userId);
-        if (user?.referralCode) return user.referralCode;
+        if (!user) throw new NotFoundError('User not found');
+        if (user.referralCode) return user.referralCode;
 
         const updated = await this.userRepository.setReferralCodeIfUnset(userId, this.codeFromUsername(user.username));
         if (updated) return updated.referralCode;
@@ -116,11 +119,29 @@ export class ReferralService {
 
         const referrerCapped = await this._referrerHitMonthlyLimit(referral.referrerId);
 
-        const [referrer, referred] = await Promise.all([
-            referrerCapped ? null : this._grantPremiumDays(referral.referrerId),
-            this._grantPremiumDays(referredUserId),
-        ]);
-        await this.referralRepository.markRewarded(referral.id, { referrerCapped });
+        // Claimed before anything is paid, so a second request for the same referral stops here.
+        const claimed = await this.referralRepository.markRewarded(referral.id, { referrerCapped });
+        if (!claimed) return;
+
+        // One after the other: if the first fails nothing was paid and the referral can be tried
+        // again; if only the second fails the first is already paid, so reopening it would pay
+        // that one twice and the failure is left to be fixed by hand.
+        let referred;
+        try {
+            referred = await this._grantPremiumDays(referredUserId);
+        } catch (error) {
+            await this.referralRepository.markPending(referral.id);
+            throw error;
+        }
+        let referrer = null;
+        if (!referrerCapped) {
+            try {
+                referrer = await this._grantPremiumDays(referral.referrerId);
+            } catch (error) {
+                logger.error(`[referral] ${referral.id}: the invited user was paid but not the referrer`, error);
+                throw error;
+            }
+        }
 
         this.auditLogService?.log(referrerCapped ? {
             actorId: referredUserId,

@@ -61,30 +61,35 @@ export class UserController {
         }
         const validatedData = validation.data;
 
+        let replacedPublicId = null;
+        let uploadedPublicId = null;
         try {
             if (req.file) {
                 if (req.file.size > MAX_AVATAR_SIZE) {
                     return next(new ValidationError("validation.imageTooLarge"));
                 }
                 const currentUser = await this.userService.getUserForAuth(id);
-                const oldPublicId = extractCloudinaryPublicId(currentUser.avatarUrl);
-                if (oldPublicId) {
-                    await this.cloudinaryService.deleteImage(oldPublicId).catch(() => {});
-                }
+                replacedPublicId = extractCloudinaryPublicId(currentUser.avatarUrl);
                 const result = await this.cloudinaryService.uploadImageFromBuffer(req.file.buffer, "avatars");
+                uploadedPublicId = result.public_id;
                 validatedData.avatarUrl = result.secure_url;
             } else if (removeAvatar) {
                 const currentUser = await this.userService.getUserForAuth(id);
-                const oldPublicId = extractCloudinaryPublicId(currentUser.avatarUrl);
-                if (oldPublicId) {
-                    await this.cloudinaryService.deleteImage(oldPublicId).catch(() => {});
-                }
+                replacedPublicId = extractCloudinaryPublicId(currentUser.avatarUrl);
                 validatedData.avatarUrl = null;
             }
 
             const updatedUser = await this.userService.updateUser(id, validatedData, getRequestContext(req));
+            // Only once the new avatar is saved: deleting first left the profile pointing at a
+            // deleted image whenever the upload or the save failed.
+            if (replacedPublicId) {
+                await this.cloudinaryService.deleteImage(replacedPublicId).catch(() => {});
+            }
             res.status(200).json(updatedUser);
         } catch (error) {
+            if (uploadedPublicId) {
+                await this.cloudinaryService.deleteImage(uploadedPublicId).catch(() => {});
+            }
             next(error);
         }
     }

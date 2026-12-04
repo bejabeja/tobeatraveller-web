@@ -100,6 +100,7 @@ export const itinerariesReducer = (state = initialState, action) => {
                     ...state.exploreItineraries,
                     error: action.payload,
                     loading: false,
+                    loadingMore: false,
                 }
             };
 

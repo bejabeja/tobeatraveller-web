@@ -25,8 +25,14 @@ export class EmailVerificationRepository {
         return result.rows.length ? result.rows[0] : null;
     }
 
+    // One statement that only marks a link nobody has used yet: of two requests with the same
+    // link at the same time, only one gets true.
     async markAsUsed(id) {
-        await db.query('UPDATE email_verification_tokens SET used_at = NOW() WHERE id = $1', [id]);
+        const result = await db.query(
+            'UPDATE email_verification_tokens SET used_at = NOW() WHERE id = $1 AND used_at IS NULL RETURNING id',
+            [id]
+        );
+        return result.rowCount > 0;
     }
 
     async deleteExpired() {

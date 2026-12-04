@@ -1,5 +1,6 @@
 import { ValidationError } from '../errors/ValidationError.js';
 import { pageNumberFrom, pageSizeFrom } from '../utils/pagination.js';
+import { itineraryFiltersQuerySchema } from '../utils/schemasValidation.js';
 
 const DEFAULT_ITINERARIES_PAGE_SIZE = 10;
 
@@ -9,25 +10,18 @@ export class ItinerariesController {
     }
 
     async filterItinerariesBy(req, res, next) {
+        const parsed = itineraryFiltersQuerySchema.safeParse(req.query);
+        if (!parsed.success) {
+            const firstError = parsed.error.errors[0];
+            return next(new ValidationError(firstError?.message || "Invalid filters", firstError?.path?.[0]));
+        }
         try {
-            const { category = 'all', destination = '', page, limit, sortBy = 'recent', ...restFilters } = req.query;
             const filters = {
-                category,
-                destination,
-                sortBy,
-                page: pageNumberFrom(page),
-                limit: pageSizeFrom(limit, DEFAULT_ITINERARIES_PAGE_SIZE),
-                ...restFilters,
+                ...parsed.data,
+                page: pageNumberFrom(req.query.page),
+                limit: pageSizeFrom(req.query.limit, DEFAULT_ITINERARIES_PAGE_SIZE),
                 viewerId: req.user?.id,
             };
-
-            filters.byVan = filters.byVan === 'true';
-            if (filters.budgetMin) filters.budgetMin = parseFloat(filters.budgetMin);
-            if (filters.budgetMax) filters.budgetMax = parseFloat(filters.budgetMax);
-            if (filters.durationMin) filters.durationMin = parseInt(filters.durationMin);
-            if (filters.durationMax) filters.durationMax = parseInt(filters.durationMax);
-            if (filters.startDateMin) filters.startDateMin = new Date(filters.startDateMin);
-            if (filters.startDateMax) filters.startDateMax = new Date(filters.startDateMax);
 
             const {
                 itineraries,
@@ -96,8 +90,7 @@ export class ItinerariesController {
     async getFeed(req, res, next) {
         try {
             const userId = req.user.id;
-            const page = parseInt(req.query.page) || 1;
-            const result = await this.itinerariesService.getFeed(userId, page);
+            const result = await this.itinerariesService.getFeed(userId, pageNumberFrom(req.query.page));
             res.status(200).json(result);
         } catch (error) {
             next(error);
@@ -107,7 +100,7 @@ export class ItinerariesController {
     async getItinerariesByUserId(req, res, next) {
         try {
             const { id } = req.params;
-            const itineraries = await this.itinerariesService.getItinerariesByUserId(id);
+            const itineraries = await this.itinerariesService.getItinerariesByUserId(id, req.user?.id);
             res.status(200).json(itineraries)
         } catch (error) {
             next(error)

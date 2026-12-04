@@ -4,6 +4,8 @@ import { parseError } from "../utils/parseError";
 
 const baseUrl = () => `${getApiUrl()}/itineraries`;
 const GENERATE_TIMEOUT_MS = 60_000;
+const HTTP_NOT_FOUND = 404;
+
 export const GENERATE_TIMEOUT_MESSAGE = 'AI generation timed out';
 
 export const getStats = async () => {
@@ -24,7 +26,7 @@ export const getItinerariesByFilters = async (filters = {}) => {
     params.append('page', page)
     params.append('limit', limit)
 
-    const response = await fetch(`${baseUrl()}?${params.toString()}`, {
+    const response = await authFetch(`${baseUrl()}?${params.toString()}`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -98,10 +100,12 @@ export const getMyItineraries = async () => {
 };
 
 export const getItinerariesByUserId = async (id) => {
-    const response = await fetch(`${baseUrl()}/user/${id}`, {
+    const response = await authFetch(`${baseUrl()}/user/${id}`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
     });
+    // A profile whose owner blocked you (or you blocked) shows no trips; the profile itself still opens.
+    if (response.status === HTTP_NOT_FOUND) return [];
     if (!response.ok) {
         await parseError(response, 'Failed to get my itineraries');
     }

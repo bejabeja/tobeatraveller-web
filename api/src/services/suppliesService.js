@@ -1,6 +1,11 @@
+import { ConflictError } from '../errors/ConflictError.js';
+import { NotFoundError } from '../errors/NotFoundError.js';
 import { ForbiddenError } from '../errors/ForbiddenError.js';
+import { ValidationError } from '../errors/ValidationError.js';
+import { logger } from '../utils/logger.js';
 import { STAFF_ROLES } from '../utils/roles.js';
-import { findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js';
+import { STOCK_TAKE_RESULT, SUPPLY_WHOLE_UNITS } from '../utils/supplyConstants.js';
+import { assertStillExists, findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js';
 
 // Wraps a freshly-typed note with the quantity it came with (e.g. "2x for the pie"),
 // so once several contributions of the same item get merged together, each one's
@@ -21,6 +26,9 @@ const appendNotes = (existingNotes, incomingNotes) => {
 // merging an amount into an item the user already owns doesn't add a row, so
 // it never counts against the cap, only creating a net-new item does.
 const FREE_ITEM_LIMIT = 10;
+
+const SHOPPING_ITEM_NOT_FOUND_MESSAGE = "Shopping list item not found";
+const INVENTORY_ITEM_NOT_FOUND_MESSAGE = "Inventory item not found";
 
 export class SuppliesService {
     constructor(inventoryRepository, shoppingListRepository, userRepository) {
@@ -59,7 +67,8 @@ export class SuppliesService {
 
     async updateShoppingListItem(id, data, userId) {
         const item = await this._getOwnedShoppingListItem(id, userId);
-        const updated = await this.shoppingListRepository.update(item.id, data);
+        await this._assertNoDuplicate(this.shoppingListRepository, item, data, userId);
+        const updated = assertStillExists(await this.shoppingListRepository.update(item.id, data), SHOPPING_ITEM_NOT_FOUND_MESSAGE);
         return updated.toDTO();
     }
 
@@ -75,32 +84,19 @@ export class SuppliesService {
     // stays on the shopping list instead of disappearing.
     async markPurchased(id, userId, purchasedAmount) {
         const item = await this._getOwnedShoppingListItem(id, userId);
+        if (purchasedAmount != null) this._assertAmountFitsUnit(item.unit, purchasedAmount);
         const boughtAmount = purchasedAmount != null ? Math.min(purchasedAmount, item.amount) : item.amount;
 
-        const existing = await this.inventoryRepository.findByNameAndUnit(userId, item.name, item.unit);
-        const inventoryItem = existing
-            ? await this.inventoryRepository.update(existing.id, {
-                name: existing.name,
-                category: existing.category,
-                amount: existing.amount + boughtAmount,
-                unit: existing.unit,
-                notes: appendNotes(existing.notes, item.notes),
-            })
-            : await this.inventoryRepository.create({
-                userId, name: item.name, category: item.category, amount: boughtAmount,
-                unit: item.unit, notes: item.notes,
-            });
+        const taken = await this.shoppingListRepository.takeAmount(id, boughtAmount);
+        if (!taken) throw new NotFoundError(SHOPPING_ITEM_NOT_FOUND_MESSAGE);
 
-        const remaining = item.amount - boughtAmount;
-        if (remaining > 0) {
-            await this.shoppingListRepository.update(id, {
-                name: item.name, category: item.category, amount: remaining, unit: item.unit, notes: item.notes,
-            });
-        } else {
-            await this.shoppingListRepository.delete(id);
+        try {
+            const inventoryItem = await this._addToInventory(userId, item, boughtAmount);
+            return inventoryItem.toDTO();
+        } catch (error) {
+            await this._putBack(this.shoppingListRepository, item, boughtAmount);
+            throw error;
         }
-
-        return inventoryItem.toDTO();
     }
 
     // ─── Inventory ──────────────────────────────────────────────────────
@@ -134,7 +130,8 @@ export class SuppliesService {
 
     async updateInventoryItem(id, data, userId) {
         const item = await this._getOwnedInventoryItem(id, userId);
-        const updated = await this.inventoryRepository.update(item.id, data);
+        await this._assertNoDuplicate(this.inventoryRepository, item, data, userId);
+        const updated = assertStillExists(await this.inventoryRepository.update(item.id, data), INVENTORY_ITEM_NOT_FOUND_MESSAGE);
         return updated.toDTO();
     }
 
@@ -148,40 +145,98 @@ export class SuppliesService {
     // list - merging into an existing list entry for the same name + unit if there is one.
     async markUsedUp(id, userId, consumedAmount) {
         const item = await this._getOwnedInventoryItem(id, userId);
+        if (consumedAmount != null) this._assertAmountFitsUnit(item.unit, consumedAmount);
         const usedAmount = consumedAmount != null ? Math.min(consumedAmount, item.amount) : item.amount;
-        const remaining = item.amount - usedAmount;
+        const taken = await this.inventoryRepository.takeAmount(id, usedAmount);
+        if (!taken) throw new NotFoundError(INVENTORY_ITEM_NOT_FOUND_MESSAGE);
 
-        if (remaining > 0) {
-            const updated = await this.inventoryRepository.update(id, {
-                name: item.name, category: item.category, amount: remaining, unit: item.unit, notes: item.notes,
-            });
-            return updated.toDTO();
+        if (taken === STOCK_TAKE_RESULT.REDUCED) {
+            const stillInStock = assertStillExists(await this.inventoryRepository.findById(id), INVENTORY_ITEM_NOT_FOUND_MESSAGE);
+            return stillInStock.toDTO();
         }
 
-        const existing = await this.shoppingListRepository.findByNameAndUnit(userId, item.name, item.unit);
-        const shoppingListItem = existing
-            ? await this.shoppingListRepository.update(existing.id, {
-                name: existing.name,
-                category: existing.category,
-                amount: existing.amount + usedAmount,
-                unit: existing.unit,
-                notes: appendNotes(existing.notes, item.notes),
-            })
-            : await this.shoppingListRepository.create({
-                userId, name: item.name, category: item.category, amount: usedAmount, unit: item.unit, notes: item.notes,
-            });
+        try {
+            const shoppingListItem = await this._addToShoppingList(userId, item, usedAmount);
+            return shoppingListItem.toDTO();
+        } catch (error) {
+            await this._putBack(this.inventoryRepository, item, usedAmount);
+            throw error;
+        }
+    }
 
-        await this.inventoryRepository.delete(id);
-        return shoppingListItem.toDTO();
+    async _addToInventory(userId, item, amount) {
+        const existing = await this.inventoryRepository.findByNameAndUnit(userId, item.name, item.unit);
+        if (!existing) return this._createPurchasedInventoryItem(userId, item, amount);
+        return this.inventoryRepository.update(existing.id, {
+            name: existing.name,
+            category: existing.category,
+            amount: existing.amount + amount,
+            unit: existing.unit,
+            notes: appendNotes(existing.notes, item.notes),
+        });
+    }
+
+    async _addToShoppingList(userId, item, amount) {
+        const existing = await this.shoppingListRepository.findByNameAndUnit(userId, item.name, item.unit);
+        if (!existing) return this._createUsedUpShoppingListItem(userId, item, amount);
+        return this.shoppingListRepository.update(existing.id, {
+            name: existing.name,
+            category: existing.category,
+            amount: existing.amount + amount,
+            unit: existing.unit,
+            notes: appendNotes(existing.notes, item.notes),
+        });
+    }
+
+    // The amount was already taken out of its list; if it cannot be added to the other one it
+    // goes back, so a failure never makes stock disappear.
+    async _putBack(repository, item, amount) {
+        try {
+            await repository.putBack(item, amount);
+        } catch (error) {
+            logger.error(`[supplies] could not put back ${amount} of item ${item.id}:`, error.message);
+        }
+    }
+
+    // Buying or using something up moves it between the lists, but each list still has its own
+    // free-plan cap: moving a new item into one counts as adding it there.
+    async _createPurchasedInventoryItem(userId, item, amount) {
+        await this._assertCanAddInventoryItem(userId);
+        return this.inventoryRepository.create({
+            userId, name: item.name, category: item.category, amount, unit: item.unit, notes: item.notes,
+        });
+    }
+
+    async _createUsedUpShoppingListItem(userId, item, amount) {
+        await this._assertCanAddShoppingListItem(userId);
+        return this.shoppingListRepository.create({
+            userId, name: item.name, category: item.category, amount, unit: item.unit, notes: item.notes,
+        });
+    }
+
+    _assertAmountFitsUnit(unit, amount) {
+        if (SUPPLY_WHOLE_UNITS.includes(unit) && !Number.isInteger(amount)) {
+            throw new ValidationError("validation.unitNoDecimals", "amount");
+        }
+    }
+
+    // Renaming an item, or changing its unit, onto another one of the same name and unit would
+    // break the rule that each name and unit is one row, which the merges rely on.
+    async _assertNoDuplicate(repository, item, data, userId) {
+        if (data.name === item.name && data.unit === item.unit) return;
+        const other = await repository.findByNameAndUnit(userId, data.name, data.unit);
+        if (other && other.id !== item.id) {
+            throw new ConflictError("An item with this name and unit already exists", "name");
+        }
     }
 
     // ─── Ownership guards ───────────────────────────────────────────────
     async _getOwnedShoppingListItem(id, userId) {
-        return getOwnedEntity(this.shoppingListRepository, id, userId, "Shopping list item not found");
+        return getOwnedEntity(this.shoppingListRepository, id, userId, SHOPPING_ITEM_NOT_FOUND_MESSAGE);
     }
 
     async _getOwnedInventoryItem(id, userId) {
-        return getOwnedEntity(this.inventoryRepository, id, userId, "Inventory item not found");
+        return getOwnedEntity(this.inventoryRepository, id, userId, INVENTORY_ITEM_NOT_FOUND_MESSAGE);
     }
 
     // ─── Freemium ───────────────────────────────────────────────────────

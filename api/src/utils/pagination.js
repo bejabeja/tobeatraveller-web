@@ -5,4 +5,7 @@ export const MAX_PAGE_SIZE = 100;
 export const pageSizeFrom = (raw, defaultSize) =>
     Math.min(Math.max(Number.parseInt(raw, 10) || defaultSize, 1), MAX_PAGE_SIZE);
 
-export const pageNumberFrom = (raw) => Math.max(Number.parseInt(raw, 10) || 1, 1);
+// A page past this is never a real visit, and an unbounded one overflows the OFFSET.
+export const MAX_PAGE_NUMBER = 10000;
+
+export const pageNumberFrom = (raw) => Math.min(Math.max(Number.parseInt(raw, 10) || 1, 1), MAX_PAGE_NUMBER);

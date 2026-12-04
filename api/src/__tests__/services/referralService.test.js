@@ -21,7 +21,8 @@ describe('ReferralService', () => {
     referralRepository = {
       createPending: vi.fn().mockResolvedValue(undefined),
       findPendingByReferredUserId: vi.fn(),
-      markRewarded: vi.fn().mockResolvedValue(undefined),
+      markRewarded: vi.fn().mockResolvedValue(true),
+      markPending: vi.fn().mockResolvedValue(undefined),
       getStats: vi.fn(),
       getInvitesByReferrerId: vi.fn(),
       getPlatformStats: vi.fn(),
@@ -226,6 +227,48 @@ describe('ReferralService', () => {
       });
     });
 
+    // Regression: two triggers at once (a double-submitted verification, or verifying while
+    // creating the first trip) both saw the referral pending and both paid 30 days to both.
+    it('pays nothing when another request already took the referral', async () => {
+      referralRepository.findPendingByReferredUserId.mockResolvedValue({
+        id: 'referral-1', referrerId: 'referrer-1', referredUserId: 'new-user',
+      });
+      referralRepository.markRewarded.mockResolvedValue(false);
+
+      await service.rewardFirstItinerary('new-user');
+
+      expect(userRepository.updatePremiumUntil).not.toHaveBeenCalled();
+    });
+
+    it('puts the referral back to pending when paying it fails, so it is tried again', async () => {
+      referralRepository.findPendingByReferredUserId.mockResolvedValue({
+        id: 'referral-1', referrerId: 'referrer-1', referredUserId: 'new-user',
+      });
+      userRepository.getUserById.mockImplementation(async (id) => makeUser({ id, premiumUntil: null }));
+      userRepository.updatePremiumUntil.mockRejectedValue(new Error('db down'));
+
+      await expect(service.rewardFirstItinerary('new-user')).rejects.toThrow('db down');
+
+      expect(referralRepository.markPending).toHaveBeenCalledWith('referral-1');
+    });
+
+    // Regression: both rewards were paid together, so if one failed the referral was reopened and the
+    // retry paid the other one a second time.
+    it('does not reopen the referral, and so does not pay the invited user twice, when only the referrer fails', async () => {
+      referralRepository.findPendingByReferredUserId.mockResolvedValue({
+        id: 'referral-1', referrerId: 'referrer-1', referredUserId: 'new-user',
+      });
+      userRepository.getUserById.mockImplementation(async (id) => makeUser({ id, premiumUntil: null }));
+      userRepository.updatePremiumUntil.mockImplementation(async (id) => {
+        if (id === 'referrer-1') throw new Error('db down');
+      });
+
+      await expect(service.rewardFirstItinerary('new-user')).rejects.toThrow('db down');
+
+      expect(userRepository.updatePremiumUntil).toHaveBeenCalledWith('new-user', expect.any(Date));
+      expect(referralRepository.markPending).not.toHaveBeenCalled();
+    });
+
     it('grants 30 days of premium to both the referrer and the referred user, from today', async () => {
       referralRepository.findPendingByReferredUserId.mockResolvedValue({
         id: 'referral-1', referrerId: 'referrer-1', referredUserId: 'new-user',
@@ -234,10 +277,10 @@ describe('ReferralService', () => {
 
       await service.rewardFirstItinerary('new-user');
 
-      const [referrerCall, referredCall] = userRepository.updatePremiumUntil.mock.calls;
+      const callFor = (userId) => userRepository.updatePremiumUntil.mock.calls.find(([id]) => id === userId);
+      const referrerCall = callFor('referrer-1');
       const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-      expect(referrerCall[0]).toBe('referrer-1');
-      expect(referredCall[0]).toBe('new-user');
+      expect(callFor('new-user')).toBeDefined();
       expect(referrerCall[1].getTime()).toBeCloseTo(Date.now() + THIRTY_DAYS_MS, -3);
       expect(referralRepository.markRewarded).toHaveBeenCalledWith('referral-1', { referrerCapped: false });
     });

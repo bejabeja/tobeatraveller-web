@@ -89,34 +89,41 @@ const Itinerary = () => {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchData = async () => {
       setLoading(true);
+      setError(null);
+      setIsFavorite(false);
       try {
         const itineraryData = await getItineraryById(id);
         // The trip is worth showing even if its author cannot be loaded.
         const userData = await getUserById(itineraryData.userId).catch(() => null);
+        if (cancelled) return;
         setItinerary(itineraryData);
         setUserItinerary(userData);
       } catch (err) {
-        setError(err.message || "An error occurred");
+        if (!cancelled) setError(err.message || "An error occurred");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     fetchData();
+    return () => { cancelled = true; };
   }, [id]);
 
   useEffect(() => {
     if (!isAuthenticated || !itinerary?.id) return;
+    let cancelled = false;
     const fetchIsFavorite = async () => {
       try {
         const response = await checkIsFavorite(itinerary.id);
-        setIsFavorite(response);
+        if (!cancelled) setIsFavorite(response);
       } catch (error) {
         console.error("Error checking favorite:", error);
       }
     };
     fetchIsFavorite();
+    return () => { cancelled = true; };
   }, [itinerary, isAuthenticated]);
 
   const itineraryDescription = itinerary?.description
@@ -266,6 +273,7 @@ const Hero = ({
   const loginState = returnToState(location);
   const { isLiked, likesCount, handleToggleLike } = useLike(itinerary.id, itinerary.likesCount);
   const goBack = useGoBack(EXPLORE_PATH);
+  const isSavingRef = useRef(false);
 
   const handleClone = async () => {
     if (!isAuthenticated) { navigate("/login", { state: loginState }); return; }
@@ -281,6 +289,8 @@ const Hero = ({
 
   const handleSave = async () => {
     if (!isAuthenticated) { navigate("/login", { state: loginState }); return; }
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
     const wasFavorite = isFavorite;
     setIsFavorite(!wasFavorite);
     try {
@@ -295,6 +305,8 @@ const Hero = ({
     } catch {
       setIsFavorite(wasFavorite);
       toast.error(t("itinerary.errorFavorites"));
+    } finally {
+      isSavingRef.current = false;
     }
   };
 

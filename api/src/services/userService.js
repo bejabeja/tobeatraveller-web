@@ -233,6 +233,7 @@ export class UserService {
     async updateUserTier(targetId, { tier, months = null }, actingUser, { ip, userAgent } = {}) {
         const previousUser = await this.userRepository.getUserById(targetId);
         if (!previousUser) throw new NotFoundError("User not found");
+        assertCanActOnAccount(previousUser, actingUser);
 
         const paidUntil = await this._paidPremiumUntil(targetId);
         const currentUntil = previousUser.isPremium() ? new Date(previousUser.premiumUntil) : null;
@@ -437,10 +438,10 @@ export class UserService {
 
         await this.subscriptionService?.closeBillingAccount(user);
 
+        await this.userRepository.deleteUser(id);
+
         this.emailService?.sendAccountDeleted({ username: user.username, email: user.email, language: user.language })
             .catch(err => logger.error('[email] account deleted failed:', err));
-
-        await this.userRepository.deleteUser(id);
 
         if (actingUser) {
             const action = actingUser.id === id ? AUDIT_EVENTS.ACCOUNT_DELETED_BY_SELF : AUDIT_EVENTS.ACCOUNT_DELETED_BY_ADMIN;

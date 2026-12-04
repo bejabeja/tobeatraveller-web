@@ -41,7 +41,7 @@ export const usersReducer = (state = initialState, action) => {
         case "@users/all/fail":
             return {
                 ...state,
-                all: { ...state.all, loading: false, error: action.payload },
+                all: { ...state.all, loading: false, loadingMore: false, error: action.payload },
             };
 
         case "@users/all/loadMoreStart":

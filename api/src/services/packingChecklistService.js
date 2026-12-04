@@ -1,11 +1,15 @@
 import { ConflictError } from '../errors/ConflictError.js';
 import { ForbiddenError } from '../errors/ForbiddenError.js';
+import { ValidationError } from '../errors/ValidationError.js';
 import { STAFF_ROLES } from '../utils/roles.js';
-import { findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js';
+import { assertStillExists, findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js';
 
 // Free accounts keep up to this many lists; Premium and staff, as many as
 // they want. Staff bypass it like requirePremium's own staff bypass.
 const FREE_LIST_LIMIT = 2;
+
+// The longest template has under a hundred things; a list this long is abuse, not a plan.
+const MAX_ITEMS_PER_LIST = 200;
 
 const itemKey = (item) => `${item.category}|${item.name.toLowerCase()}`;
 
@@ -43,7 +47,7 @@ export class PackingChecklistService {
         await this._assertCanCreateList(userId);
         if (itineraryId) await this._getOwnedItinerary(itineraryId, userId);
         const list = await this.packingListRepository.create({ userId, name, itineraryId });
-        await this.packingChecklistRepository.createMany(userId, list.id, withoutRepeats(items));
+        await this._fillList(userId, list.id, withoutRepeats(items));
         return this._listDTO(list.id);
     }
 
@@ -52,8 +56,18 @@ export class PackingChecklistService {
         await this._assertCanCreateList(userId);
         const items = await this.packingChecklistRepository.findByListId(listId);
         const copy = await this.packingListRepository.create({ userId, name });
-        await this.packingChecklistRepository.createMany(userId, copy.id, items);
+        await this._fillList(userId, copy.id, withoutRepeats(items));
         return this._listDTO(copy.id);
+    }
+
+    // A list left empty by a failed fill would still count against the free cap, so it is removed.
+    async _fillList(userId, listId, items) {
+        try {
+            await this.packingChecklistRepository.createMany(userId, listId, items);
+        } catch (error) {
+            await this.packingListRepository.delete(listId).catch(() => {});
+            throw error;
+        }
     }
 
     // Renaming it, or linking it to one of the user's trips (or to none,
@@ -61,10 +75,10 @@ export class PackingChecklistService {
     async updateList(listId, { name, itineraryId }, userId) {
         const list = await this._getOwnedList(listId, userId);
         if (itineraryId) await this._getOwnedItinerary(itineraryId, userId);
-        const updated = await this.packingListRepository.update(listId, {
+        const updated = assertStillExists(await this.packingListRepository.update(listId, {
             name: name ?? list.name,
             itineraryId: itineraryId === undefined ? list.itineraryId : itineraryId,
-        });
+        }), "Packing list not found");
         return updated.toDTO();
     }
 
@@ -89,6 +103,9 @@ export class PackingChecklistService {
         const existing = await this.packingChecklistRepository.findByListId(listId);
         if (existing.some(item => itemKey(item) === itemKey(data))) {
             throw new ConflictError('Item already in this category');
+        }
+        if (existing.length >= MAX_ITEMS_PER_LIST) {
+            throw new ValidationError('validation.packingListFull');
         }
 
         const item = await this.packingChecklistRepository.create({ ...data, userId, listId });
@@ -122,7 +139,7 @@ export class PackingChecklistService {
             }
         }
 
-        const updated = await this.packingChecklistRepository.update(item.id, next);
+        const updated = assertStillExists(await this.packingChecklistRepository.update(item.id, next), "Packing checklist item not found");
         return updated.toDTO();
     }
 

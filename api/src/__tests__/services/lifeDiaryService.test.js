@@ -110,6 +110,63 @@ describe('LifeDiaryService', () => {
         });
     });
 
+    describe('createEntry() when a photo fails to upload', () => {
+        // Regression: the entry stayed saved with the photos before the failure, so retrying the
+        // create with the same id returned it as a success and the rest of the photos were lost.
+        it('discards the half-made entry so the retry starts clean', async () => {
+            const entry = makeEntry();
+            repository.create = async () => entry;
+            repository.delete = vi.fn(async () => {});
+            const files = [{ buffer: Buffer.from('a') }, { buffer: Buffer.from('b') }];
+            let uploads = 0;
+            cloudinaryService.uploadImageFromBuffer = async () => {
+                uploads += 1;
+                if (uploads === 2) throw new Error('cloudinary down');
+                return { secure_url: 'https://cdn.example.com/a.jpg', public_id: 'pub-a' };
+            };
+            cloudinaryService.deleteImage = vi.fn(async () => {});
+
+            await expect(service.createEntry({ entryDate: '2026-03-01' }, files, 'user-1')).rejects.toThrow('cloudinary down');
+
+            expect(repository.delete).toHaveBeenCalledWith('entry-1');
+            expect(cloudinaryService.deleteImage).toHaveBeenCalledWith('pub-a');
+        });
+
+        // Regression-in-waiting: the photos were deleted before the row, so a row that could not be
+        // deleted stayed pointing at files that were gone.
+        it('keeps the photos when the half-made entry itself cannot be deleted', async () => {
+            repository.create = async () => makeEntry();
+            repository.delete = vi.fn(async () => { throw new Error('database down'); });
+            repository.linkImage = async (entryId, url, publicId, order) => ({ id: 'img-1', photoUrl: url, photoPublicId: publicId, orderIndex: order });
+            let uploads = 0;
+            cloudinaryService.uploadImageFromBuffer = async () => {
+                uploads += 1;
+                if (uploads === 2) throw new Error('cloudinary down');
+                return { secure_url: 'https://cdn.example.com/a.jpg', public_id: 'pub-a' };
+            };
+            cloudinaryService.deleteImage = vi.fn(async () => {});
+
+            await expect(service.createEntry({ entryDate: '2026-03-01' }, [{ buffer: Buffer.from('a') }, { buffer: Buffer.from('b') }], 'user-1'))
+                .rejects.toThrow('cloudinary down');
+
+            expect(cloudinaryService.deleteImage).not.toHaveBeenCalled();
+        });
+
+        // Regression-in-waiting: a photo uploaded whose link could not be saved was never on the entry,
+        // so nothing ever deleted it from Cloudinary.
+        it('deletes a photo that was uploaded but could not be linked to the entry', async () => {
+            repository.create = async () => makeEntry();
+            repository.delete = vi.fn(async () => {});
+            repository.linkImage = async () => { throw new Error('database down'); };
+            cloudinaryService.uploadImageFromBuffer = async () => ({ secure_url: 'https://cdn.example.com/a.jpg', public_id: 'pub-a' });
+            cloudinaryService.deleteImage = vi.fn(async () => {});
+
+            await expect(service.createEntry({ entryDate: '2026-03-01' }, [{ buffer: Buffer.from('a') }], 'user-1')).rejects.toThrow('database down');
+
+            expect(cloudinaryService.deleteImage).toHaveBeenCalledWith('pub-a');
+        });
+    });
+
     describe('getFreeTierUsage()', () => {
         it('reports how many entries a free user has used', async () => {
             repository.countByUserId = async () => 4;
@@ -164,6 +221,28 @@ describe('LifeDiaryService', () => {
         });
     });
 
+    describe('deleteEntry() when Cloudinary fails', () => {
+        // Regression: a Cloudinary error aborted the delete, so the person could not remove their own entry.
+        it('still deletes the entry', async () => {
+            repository.getImagesByEntryIds = async () => [{ id: 'img-1', photoPublicId: 'pub-1' }];
+            repository.delete = vi.fn(async () => {});
+            cloudinaryService.deleteImage = async () => { throw new Error('cloudinary down'); };
+
+            await expect(service.deleteEntry('entry-1', 'user-1')).resolves.toBeUndefined();
+
+            expect(repository.delete).toHaveBeenCalledWith('entry-1');
+        });
+    });
+
+    describe('updateEntry() when the entry was deleted meanwhile', () => {
+        // Regression: the update came back empty and reading its images threw a TypeError (500).
+        it('answers not found', async () => {
+            repository.update = async () => null;
+
+            await expect(service.updateEntry('entry-1', { entryDate: '2026-03-01' }, [], 'user-1')).rejects.toMatchObject({ statusCode: 404 });
+        });
+    });
+
     describe('updateEntry() / deleteEntry()', () => {
         it('throws NotFoundError when the entry does not exist', async () => {
             repository.findById = async () => null;
@@ -172,11 +251,11 @@ describe('LifeDiaryService', () => {
             await expect(service.deleteEntry('missing', 'user-1')).rejects.toThrow('Life diary entry not found');
         });
 
-        it('throws AuthError when the entry belongs to a different user', async () => {
+        it('answers not found, as if it did not exist, when the entry belongs to a different user', async () => {
             repository.findById = async () => makeEntry({ userId: 'someone-else' });
 
-            await expect(service.updateEntry('entry-1', {}, [], 'user-1')).rejects.toThrow('Unauthorized');
-            await expect(service.deleteEntry('entry-1', 'user-1')).rejects.toThrow('Unauthorized');
+            await expect(service.updateEntry('entry-1', {}, [], 'user-1')).rejects.toMatchObject({ statusCode: 404 });
+            await expect(service.deleteEntry('entry-1', 'user-1')).rejects.toMatchObject({ statusCode: 404 });
         });
 
         it('updates the entry when the requester owns it', async () => {

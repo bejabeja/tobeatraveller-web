@@ -4,13 +4,25 @@ import { pageSizeFrom } from '../utils/pagination.js';
 
 const DEFAULT_PAGE_SIZE = 30;
 
+// The entry travels as JSON in a multipart field next to its photos; a missing or broken one
+// is a bad request, not a crash.
+const parseEntryField = (rawEntry) => {
+    try {
+        return { data: JSON.parse(rawEntry) };
+    } catch {
+        return { error: new ValidationError("Invalid life diary entry data") };
+    }
+};
+
 export class LifeDiaryController {
     constructor(lifeDiaryService) {
         this.lifeDiaryService = lifeDiaryService;
     }
 
     async createEntry(req, res, next) {
-        const result = createLifeDiaryEntrySchema.safeParse(JSON.parse(req.body.entry));
+        const { data, error } = parseEntryField(req.body.entry);
+        if (error) return next(error);
+        const result = createLifeDiaryEntrySchema.safeParse(data);
         if (!result.success) {
             return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
         }
@@ -44,7 +56,9 @@ export class LifeDiaryController {
     }
 
     async updateEntry(req, res, next) {
-        const result = lifeDiaryEntrySchema.safeParse(JSON.parse(req.body.entry));
+        const { data, error } = parseEntryField(req.body.entry);
+        if (error) return next(error);
+        const result = lifeDiaryEntrySchema.safeParse(data);
         if (!result.success) {
             return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
         }

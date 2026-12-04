@@ -1,6 +1,6 @@
 import { ForbiddenError } from '../errors/ForbiddenError.js';
 import { STAFF_ROLES } from '../utils/roles.js';
-import { findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js';
+import { assertStillExists, findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js';
 
 // Freemium pilot: Van Log is free to browse and to add entries to up to this
 // many, then requires Premium for unlimited entries. Staff and premium users
@@ -8,6 +8,7 @@ import { findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js
 const FREE_ENTRY_LIMIT = 10;
 
 const RECEIPT_PHOTO_FOLDER = "van-log-receipts";
+const ENTRY_NOT_FOUND_MESSAGE = "Van log entry not found";
 
 export class VanLogService {
     constructor(vanLogRepository, cloudinaryService, itineraryRepository, userRepository, badgeService = null) {
@@ -39,7 +40,7 @@ export class VanLogService {
     async updateEntry(id, data, userId) {
         const entry = await this._getOwnedEntry(id, userId);
         if (data.itineraryId) await this._getOwnedItinerary(data.itineraryId, userId);
-        const updated = await this.vanLogRepository.update(entry.id, data);
+        const updated = assertStillExists(await this.vanLogRepository.update(entry.id, data), ENTRY_NOT_FOUND_MESSAGE);
         // An edit can add a location in a new country.
         this.badgeService?.evaluateUserInBackground(userId);
         return updated.toDTO();
@@ -55,23 +56,33 @@ export class VanLogService {
 
     async setReceiptPhoto(id, userId, file) {
         const entry = await this._getOwnedEntry(id, userId);
+        // The old photo goes only once the new one is saved: deleting it first left the entry
+        // pointing at a deleted file whenever the upload failed.
+        const result = await this.cloudinaryService.uploadImageFromBuffer(file.buffer, RECEIPT_PHOTO_FOLDER);
+        let updated;
+        try {
+            updated = assertStillExists(await this.vanLogRepository.updateReceiptPhoto(entry.id, {
+                url: result.secure_url,
+                publicId: result.public_id,
+            }), ENTRY_NOT_FOUND_MESSAGE);
+        } catch (error) {
+            await this.cloudinaryService.deleteImage(result.public_id).catch(() => {});
+            throw error;
+        }
         if (entry.receiptPhotoPublicId) {
             await this.cloudinaryService.deleteImage(entry.receiptPhotoPublicId).catch(() => {});
         }
-        const result = await this.cloudinaryService.uploadImageFromBuffer(file.buffer, RECEIPT_PHOTO_FOLDER);
-        const updated = await this.vanLogRepository.updateReceiptPhoto(entry.id, {
-            url: result.secure_url,
-            publicId: result.public_id,
-        });
         return updated.toDTO();
     }
 
     async removeReceiptPhoto(id, userId) {
         const entry = await this._getOwnedEntry(id, userId);
+        const updated = assertStillExists(
+            await this.vanLogRepository.updateReceiptPhoto(entry.id, { url: null, publicId: null }), ENTRY_NOT_FOUND_MESSAGE
+        );
         if (entry.receiptPhotoPublicId) {
             await this.cloudinaryService.deleteImage(entry.receiptPhotoPublicId).catch(() => {});
         }
-        const updated = await this.vanLogRepository.updateReceiptPhoto(entry.id, { url: null, publicId: null });
         return updated.toDTO();
     }
 
@@ -127,7 +138,7 @@ export class VanLogService {
     }
 
     async _getOwnedEntry(id, userId) {
-        return getOwnedEntity(this.vanLogRepository, id, userId, "Van log entry not found");
+        return getOwnedEntity(this.vanLogRepository, id, userId, ENTRY_NOT_FOUND_MESSAGE);
     }
 
     async _getOwnedItinerary(itineraryId, userId) {

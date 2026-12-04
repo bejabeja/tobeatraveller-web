@@ -27,6 +27,6 @@ export class BlocksService {
 
     async getBlockedUsers(blockerId) {
         const blockedUsers = await this.blocksRepository.getBlockedUsers(blockerId);
-        return blockedUsers.map(user => user.toDTO());
+        return blockedUsers.map(user => user.toPublicDTO());
     }
 }

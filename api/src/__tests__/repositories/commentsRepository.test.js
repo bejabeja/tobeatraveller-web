@@ -18,15 +18,34 @@ describe('CommentsRepository.addComment()', () => {
     // render this return value directly (optimistic inserts on web and mobile) showed
     // a blank "@" and a blank avatar right after posting.
     it('returns a comment with the poster\'s username, not just their id', async () => {
-        client.query
-            .mockResolvedValueOnce({
-                rows: [{ id: 'mock-uuid', content: 'Nice trip!', user_id: 'u1', username: 'jane', itinerary_id: 'itin-1', created_at: new Date() }],
-            })
-            .mockResolvedValueOnce({ rows: [] });
+        client.query.mockResolvedValueOnce({
+            rows: [{ id: 'mock-uuid', content: 'Nice trip!', user_id: 'u1', username: 'jane', itinerary_id: 'itin-1', created_at: new Date() }],
+        });
 
         const comment = await repo.addComment('u1', 'itin-1', 'Nice trip!');
 
         expect(comment.user).toEqual({ id: 'u1', username: 'jane' });
+    });
+});
+
+describe('CommentsRepository counter', () => {
+    const repo = new CommentsRepository();
+
+    // Regression: the comment and its counter were two statements, so a failure between them left
+    // the counter out of step with the comments for good.
+    it.each([
+        ['adding', () => repo.addComment('u1', 'itin-1', 'Hi')],
+        ['deleting', () => repo.deleteComment('c1')],
+        ['hiding', () => repo.hideForModeration('c1')],
+        ['restoring', () => repo.restoreAfterModeration('c1')],
+    ])('changes the comment and the counter in one statement when %s', async (_case, action) => {
+        client.query.mockReset();
+        client.query.mockResolvedValue({ rows: [{ id: 'c1', user_id: 'u1', username: 'jane', content: 'Hi', created_at: new Date() }], rowCount: 1 });
+
+        await action();
+
+        expect(client.query).toHaveBeenCalledTimes(1);
+        expect(client.query.mock.calls[0][0]).toMatch(/comments_count/);
     });
 });
 

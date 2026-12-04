@@ -7,6 +7,7 @@ vi.mock('../../db/clientPostgres.js', () => ({
 
 vi.mock('uuid', () => ({ v4: vi.fn(() => 'mock-uuid') }));
 
+import client from '../../db/clientPostgres.js';
 import { ItineraryRepository } from '../../repositories/itineraryRepository.js';
 
 describe('ItineraryRepository.buildFilters()', () => {
@@ -188,5 +189,17 @@ describe('ItineraryRepository.buildFilters()', () => {
     it('does not narrow anything down when the trips by van are not asked for', () => {
         expect(repo.buildFilters({}).conditions.some(c => c.includes('by_van'))).toBe(false);
         expect(repo.buildFilters({ byVan: false }).conditions.some(c => c.includes('by_van'))).toBe(false);
+    });
+});
+
+describe('ItineraryRepository.findByFilters() order', () => {
+    // Regression: "constructor" is not nullish in the lookup, so a function was written into the SQL.
+    it.each(['constructor', '__proto__', 'toString'])('uses the default order for the sortBy %s', async (sortBy) => {
+        client.query.mockReset();
+        client.query.mockResolvedValue({ rows: [] });
+
+        await new ItineraryRepository().findByFilters({ category: 'all', sortBy, page: 1, limit: 10 });
+
+        expect(client.query.mock.calls[0][0]).toContain('ORDER BY created_at DESC');
     });
 });

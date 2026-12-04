@@ -51,7 +51,7 @@ export const userInfoReducer = (state = initialState, action) => {
             return {
                 ...state,
                 me: {
-                    data: null,
+                    data: state.me.data,
                     loading: false,
                     error: action.payload,
                 },

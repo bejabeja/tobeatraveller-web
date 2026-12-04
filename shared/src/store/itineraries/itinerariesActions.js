@@ -1,4 +1,7 @@
 import { getItinerariesByFilters, getFeaturedItineraries, getStats, getFeedItineraries } from "../../services/itineraries.js";
+import { createLatestRequestTracker } from "../../utils/latestRequest.js";
+
+const exploreRequests = createLatestRequestTracker();
 
 export const START_LOADING_FEATURED_ITINERARIES = "@featuredItineraries/init/start";
 export const SET_FEATURED_ITINERARIES = "@featuredItineraries/init/success";
@@ -36,9 +39,11 @@ export const initFeaturedItineraries = () => {
 
 
 export const initExploreItineraries = (filters) => async (dispatch) => {
+    const requestId = exploreRequests.start();
     dispatch({ type: START_LOADING_EXPLORE_ITINERARIES });
     try {
         const response = await getItinerariesByFilters(filters);
+        if (!exploreRequests.isLatest(requestId)) return;
         const { itineraries, totalPages, totalItems, page } = response;
 
         dispatch({
@@ -46,6 +51,7 @@ export const initExploreItineraries = (filters) => async (dispatch) => {
             payload: { itineraries, totalPages, totalItems, page }
         });
     } catch (error) {
+        if (!exploreRequests.isLatest(requestId)) return;
         dispatch({
             type: SET_EXPLORE_ITINERARIES_ERROR,
             payload: 'Error fetching explore itineraries'
@@ -54,11 +60,15 @@ export const initExploreItineraries = (filters) => async (dispatch) => {
 };
 
 
+// A page the filters have since moved on from is dropped, and answered as loaded: it was
+// replaced, not failed, so the person must not see an error for it.
 export const loadMoreExploreItineraries = (filters) => async (dispatch) => {
+    const requestId = exploreRequests.start();
     dispatch({ type: START_LOADING_MORE_ITINERARIES });
 
     try {
         const response = await getItinerariesByFilters(filters);
+        if (!exploreRequests.isLatest(requestId)) return true;
         const { itineraries, totalPages, totalItems } = response;
 
         dispatch({
@@ -67,6 +77,7 @@ export const loadMoreExploreItineraries = (filters) => async (dispatch) => {
         });
         return true;
     } catch (error) {
+        if (!exploreRequests.isLatest(requestId)) return true;
         dispatch({
             type: SET_LOAD_MORE_ITINERARIES_FAILED,
             payload: { page: filters.page - 1 },

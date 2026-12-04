@@ -1464,6 +1464,7 @@
     "chooseCategory": "Choose a category",
     "chooseUnit": "Choose a unit",
     "dateRequired": "Date is required",
+    "dateInvalid": "The date is not valid",
     "pricePerLiterFuelOnly": "Price per litre only applies to the fuel category",
     "amountRequired": "Amount is required",
     "amountPositive": "Amount must be greater than zero",
@@ -1475,6 +1476,8 @@
     "currentPasswordRequired": "Enter your current password",
     "passwordSameAsCurrent": "The new password has to be different from the current one",
     "imageTooLarge": "The image has to be under 5 MB",
+    "imageInvalid": "The file is not a valid image",
+    "packingListFull": "The list is full",
     "termsRequired": "You must accept the Terms and Privacy Policy",
     "ageRequired": "You must confirm you are at least 16 years old",
     "reportNotRemoved": "Only a removal can be reinstated, and only once"

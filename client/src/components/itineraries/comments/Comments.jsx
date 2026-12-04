@@ -35,6 +35,7 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
   const [reportedCommentIds, setReportedCommentIds] = useState(() => new Set());
   const [highlightedCommentId, setHighlightedCommentId] = useState(null);
   const handledCommentHashRef = useRef(null);
+  const currentItineraryIdRef = useRef(itineraryId);
 
   const dispatch = useDispatch();
   const userMe = useSelector(selectMe);
@@ -46,14 +47,18 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
     dispatch(updateCommentsCount(itineraryId, count));
   };
 
+  // A reply for a trip the page has since left must not end up in the list of the new one.
   const fetchComments = async () => {
+    const requestedItineraryId = itineraryId;
     try {
-      const page = await getCommentsPage(itineraryId, { limit: COMMENTS_PAGE_SIZE });
+      const page = await getCommentsPage(requestedItineraryId, { limit: COMMENTS_PAGE_SIZE });
+      if (currentItineraryIdRef.current !== requestedItineraryId) return;
       setComments(page.comments);
       setLoadFailed(false);
       setLoadMoreFailed(false);
       syncCount(page.totalCount);
     } catch (error) {
+      if (currentItineraryIdRef.current !== requestedItineraryId) return;
       console.error("Failed to fetch comments", error);
       setLoadFailed(true);
     }
@@ -62,10 +67,12 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
   // From where the list ends, not from a page number: a comment added or deleted meanwhile
   // would otherwise make one skipped or shown twice.
   const loadMore = async () => {
+    const requestedItineraryId = itineraryId;
     setLoadingMore(true);
     setLoadMoreFailed(false);
     try {
-      const page = await getCommentsPage(itineraryId, { limit: COMMENTS_PAGE_SIZE, offset: comments.length });
+      const page = await getCommentsPage(requestedItineraryId, { limit: COMMENTS_PAGE_SIZE, offset: comments.length });
+      if (currentItineraryIdRef.current !== requestedItineraryId) return;
       // An empty page is the end, whatever the total says: asking again would never end.
       if (page.comments.length === 0) {
         setTotalCount(comments.length);
@@ -77,14 +84,22 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
       });
       syncCount(page.totalCount);
     } catch (error) {
+      if (currentItineraryIdRef.current !== requestedItineraryId) return;
       console.error("Failed to load more comments", error);
       setLoadMoreFailed(true);
     } finally {
-      setLoadingMore(false);
+      if (currentItineraryIdRef.current === requestedItineraryId) setLoadingMore(false);
     }
   };
 
   useEffect(() => {
+    currentItineraryIdRef.current = itineraryId;
+    setComments([]);
+    setTotalCount(0);
+    setLoadFailed(false);
+    setLoadMoreFailed(false);
+    setLoadingMore(false);
+    handledCommentHashRef.current = null;
     if (itineraryId) fetchComments();
   }, [itineraryId]);
 

@@ -1,8 +1,10 @@
 import { ForbiddenError } from '../errors/ForbiddenError.js';
+import { logger } from '../utils/logger.js';
 import { STAFF_ROLES } from '../utils/roles.js';
-import { findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js';
+import { assertStillExists, findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js';
 
 const CLOUDINARY_FOLDER = 'life-diary';
+const ENTRY_NOT_FOUND_MESSAGE = "Life diary entry not found";
 
 // Freemium: free to browse and to add entries up to this many, then requires
 // Premium for unlimited entries. Staff and premium users bypass it entirely,
@@ -28,7 +30,14 @@ export class LifeDiaryService {
 
         await this._assertCanCreateEntry(userId);
         const entry = await this.lifeDiaryRepository.create({ ...data, userId });
-        await this._addImages(entry, files ?? []);
+        try {
+            await this._addImages(entry, files ?? []);
+        } catch (error) {
+            // A half-made entry would be returned as a success when the client retries the
+            // create with the same id, and its missing photos would never be stored.
+            await this._discardEntry(entry);
+            throw error;
+        }
         this.badgeService?.evaluateUserInBackground(userId);
         return entry.toDTO();
     }
@@ -63,10 +72,8 @@ export class LifeDiaryService {
                 if (keepImageIds.has(image.id)) {
                     keptImages.push(image);
                 } else {
-                    if (image.photoPublicId) {
-                        await this.cloudinaryService.deleteImage(image.photoPublicId);
-                    }
                     await this.lifeDiaryRepository.unlinkImage(entry.id, image.id);
+                    await this._deleteStoredImage(image);
                 }
             }
 
@@ -75,7 +82,7 @@ export class LifeDiaryService {
 
         await this._addImages(entry, files ?? [], nextOrderIndex);
 
-        const updated = await this.lifeDiaryRepository.update(entry.id, data);
+        const updated = assertStillExists(await this.lifeDiaryRepository.update(entry.id, data), ENTRY_NOT_FOUND_MESSAGE);
         updated.images = await this.lifeDiaryRepository.getImagesByEntryIds([entry.id]);
         // An edit can add a location in a new country.
         this.badgeService?.evaluateUserInBackground(userId);
@@ -86,25 +93,46 @@ export class LifeDiaryService {
         const entry = await this._getOwnedEntry(id, userId);
 
         const images = await this.lifeDiaryRepository.getImagesByEntryIds([entry.id]);
-        for (const image of images) {
-            if (image.photoPublicId) {
-                await this.cloudinaryService.deleteImage(image.photoPublicId);
-            }
-        }
-
         await this.lifeDiaryRepository.delete(id);
+        await Promise.all(images.map(image => this._deleteStoredImage(image)));
+    }
+
+    // After the row is gone, and never fatal: a Cloudinary failure must not leave the person
+    // unable to delete their own entry, only an orphaned file that is logged.
+    async _deleteStoredImage(image) {
+        if (!image.photoPublicId) return;
+        await this.cloudinaryService.deleteImage(image.photoPublicId)
+            .catch(error => logger.error('[life diary] could not delete image', image.photoPublicId, error));
+    }
+
+    // Row first, as everywhere else: if it cannot be deleted its photos are kept, so the entry that
+    // stays is not left pointing at files that are gone.
+    async _discardEntry(entry) {
+        try {
+            await this.lifeDiaryRepository.delete(entry.id);
+        } catch (error) {
+            logger.error('[life diary] could not discard half-made entry', entry.id, error);
+            return;
+        }
+        await Promise.all(entry.images.map(image => this._deleteStoredImage(image)));
     }
 
     async _addImages(entry, files, startIndex = 0) {
         for (let i = 0; i < files.length; i++) {
             const result = await this.cloudinaryService.uploadImageFromBuffer(files[i].buffer, CLOUDINARY_FOLDER);
-            const image = await this.lifeDiaryRepository.linkImage(entry.id, result.secure_url, result.public_id, startIndex + i);
+            let image;
+            try {
+                image = await this.lifeDiaryRepository.linkImage(entry.id, result.secure_url, result.public_id, startIndex + i);
+            } catch (error) {
+                await this._deleteStoredImage({ photoPublicId: result.public_id });
+                throw error;
+            }
             entry.addImage(image);
         }
     }
 
     async _getOwnedEntry(id, userId) {
-        return getOwnedEntity(this.lifeDiaryRepository, id, userId, "Life diary entry not found");
+        return getOwnedEntity(this.lifeDiaryRepository, id, userId, ENTRY_NOT_FOUND_MESSAGE);
     }
 
     async getFreeTierUsage(userId) {

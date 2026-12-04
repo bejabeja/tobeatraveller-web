@@ -1,6 +1,7 @@
 import rateLimit from "express-rate-limit";
 import { TooManyRequestsError } from "../errors/TooManyRequestsError.js";
 import { RATE_LIMIT_BEHIND_VERCEL } from "./rateLimitOptions.js";
+import { sharedStore } from "./postgresRateLimitStore.js";
 
 const rateLimitHandler = (message) => (req, res, next) => next(new TooManyRequestsError(message));
 
@@ -8,6 +9,7 @@ const rateLimitHandler = (message) => (req, res, next) => next(new TooManyReques
 // hammering the (Groq-billed) AI endpoint, independent of the monthly quota
 // enforced in itineraryService.js.
 export const perUserAiRateLimit = rateLimit({
+    store: sharedStore("perUserAiRateLimit"),
     ...RATE_LIMIT_BEHIND_VERCEL,
     windowMs: 60 * 1000,
     limit: 5,
@@ -22,6 +24,7 @@ export const perUserAiRateLimit = rateLimit({
 // same time (e.g. credential stuffing) can't blow past Groq's own shared
 // rate limits.
 export const globalAiRateLimit = rateLimit({
+    store: sharedStore("globalAiRateLimit"),
     ...RATE_LIMIT_BEHIND_VERCEL,
     windowMs: 60 * 1000,
     limit: 60,

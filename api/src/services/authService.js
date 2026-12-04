@@ -26,12 +26,13 @@ const SESSION_ENDED_MESSAGE = 'Unauthorized: Session ended';
 // answer takes as long either way and its timing does not tell who has an account.
 const NO_ACCOUNT_PASSWORD_HASH = '$2b$10$Z/VzksABnWdpgVKhXc/aN.ngg/0Ssa1iFI..AMb8i3f48OojoadU6';
 export class AuthService {
-    constructor(userRepository, emailService = null, passwordResetRepository = null, auditLogService = null, authSessionRepository = null) {
+    constructor(userRepository, emailService = null, passwordResetRepository = null, auditLogService = null, authSessionRepository = null, rateLimitRepository = null) {
         this.userRepository = userRepository;
         this.emailService = emailService;
         this.passwordResetRepository = passwordResetRepository;
         this.auditLogService = auditLogService;
         this.authSessionRepository = authSessionRepository;
+        this.rateLimitRepository = rateLimitRepository;
     }
 
     async login({ email, password }, { ip, userAgent } = {}) {
@@ -167,11 +168,12 @@ export class AuthService {
 
     // A link to change the password is otherwise only deleted when the same person asks for another.
     async purgeExpired() {
-        const [sessions, passwordResetLinks] = await Promise.all([
+        const [sessions, passwordResetLinks, rateLimitCounters] = await Promise.all([
             this.authSessionRepository.deleteExpired(),
             this.passwordResetRepository.deleteExpired(),
+            this.rateLimitRepository.deleteExpired(),
         ]);
-        return { sessions, passwordResetLinks };
+        return { sessions, passwordResetLinks, rateLimitCounters };
     }
 
     setAuthCookies(res, accessToken, refreshToken) {

@@ -31,7 +31,7 @@ describe('ItinerariesService', () => {
       findTopByLikes: vi.fn(),
     };
     userRepository = {
-      getUserById: vi.fn(),
+      getUsersByIds: vi.fn().mockResolvedValue([]),
     };
     placesRepository = {
       getPlacesByItineraryId: vi.fn(),
@@ -64,7 +64,7 @@ describe('ItinerariesService', () => {
 
     it('returns pagination metadata with itineraries', async () => {
       const itin = makeItinerary('itin-1');
-      userRepository.getUserById.mockResolvedValue(makeUser());
+      userRepository.getUsersByIds.mockResolvedValue([makeUser()]);
       itinerariesRepository.countByFilters.mockResolvedValue(25);
       itinerariesRepository.findByFilters.mockResolvedValue([itin]);
 
@@ -81,19 +81,34 @@ describe('ItinerariesService', () => {
       const user = makeUser('user-1');
       itinerariesRepository.countByFilters.mockResolvedValue(1);
       itinerariesRepository.findByFilters.mockResolvedValue([itin]);
-      userRepository.getUserById.mockResolvedValue(user);
+      userRepository.getUsersByIds.mockResolvedValue([user]);
 
       await service.getFilteredItineraries(filters);
 
-      expect(userRepository.getUserById).toHaveBeenCalledWith('user-1');
+      expect(userRepository.getUsersByIds).toHaveBeenCalledWith(['user-1']);
       expect(itin.addUser).toHaveBeenCalledWith({ id: 'user-1', username: 'tester' });
+    });
+
+    // Regression: each trip of the page asked for its author on its own, so a page of 10 cost 10
+    // extra queries on the busiest endpoint.
+    it('asks for the authors of the whole page once, however many trips share one', async () => {
+      const trips = [makeItinerary('a', 'user-1'), makeItinerary('b', 'user-2'), makeItinerary('c', 'user-1')];
+      itinerariesRepository.countByFilters.mockResolvedValue(3);
+      itinerariesRepository.findByFilters.mockResolvedValue(trips);
+      userRepository.getUsersByIds.mockResolvedValue([makeUser('user-1'), makeUser('user-2')]);
+
+      await service.getFilteredItineraries(filters);
+
+      expect(userRepository.getUsersByIds).toHaveBeenCalledTimes(1);
+      expect(userRepository.getUsersByIds).toHaveBeenCalledWith(['user-1', 'user-2']);
+      trips.forEach(trip => expect(trip.addUser).toHaveBeenCalledTimes(1));
     });
 
     it('skips addUser when user is not found', async () => {
       const itin = makeItinerary('itin-1');
       itinerariesRepository.countByFilters.mockResolvedValue(1);
       itinerariesRepository.findByFilters.mockResolvedValue([itin]);
-      userRepository.getUserById.mockResolvedValue(null);
+      userRepository.getUsersByIds.mockResolvedValue([]);
 
       await service.getFilteredItineraries(filters);
 
@@ -118,7 +133,7 @@ describe('ItinerariesService', () => {
       const itin3 = makeItinerary('itin-3', 'user-1');
       const user = makeUser('user-1');
       itinerariesRepository.findTopByLikes.mockResolvedValue([itin1, itin2, itin3]);
-      userRepository.getUserById.mockResolvedValue(user);
+      userRepository.getUsersByIds.mockResolvedValue([user]);
 
       const result = await service.getFeaturedItineraries();
 
@@ -131,7 +146,7 @@ describe('ItinerariesService', () => {
     it('returns fewer results when repo returns fewer than 3', async () => {
       const itin = makeItinerary('itin-1', 'user-1');
       itinerariesRepository.findTopByLikes.mockResolvedValue([itin]);
-      userRepository.getUserById.mockResolvedValue(makeUser());
+      userRepository.getUsersByIds.mockResolvedValue([makeUser()]);
 
       const result = await service.getFeaturedItineraries();
 
@@ -141,7 +156,7 @@ describe('ItinerariesService', () => {
     it('skips addUser when user is not found', async () => {
       const itin = makeItinerary('itin-1');
       itinerariesRepository.findTopByLikes.mockResolvedValue([itin]);
-      userRepository.getUserById.mockResolvedValue(null);
+      userRepository.getUsersByIds.mockResolvedValue([]);
 
       await service.getFeaturedItineraries();
 

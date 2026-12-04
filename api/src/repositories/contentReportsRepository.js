@@ -82,6 +82,16 @@ export class ContentReportsRepository {
     return result.rowCount > 0;
   }
 
+  // Puts back a report whose decision could not be carried out, so it is not left looking decided.
+  async reopen(reportId) {
+    await client.query(
+      `UPDATE content_reports
+       SET status = $2, resolved_by = NULL, resolution_note = NULL, resolved_at = NULL
+       WHERE id = $1`,
+      [reportId, REPORT_STATUSES.OPEN]
+    );
+  }
+
   // Only a removal can be taken back, and only once: two people from the team must not both act on it.
   async reinstate(reportId, { reinstatedBy, note }) {
     const result = await client.query(

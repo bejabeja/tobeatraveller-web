@@ -1,5 +1,9 @@
+import { assertNotBlockedWith } from '../utils/blockAccess.js';
+import { attachAuthors } from '../utils/itineraryAuthors.js';
+
 export class ItinerariesService {
-    constructor(itinerariesRepository, userRepository, placesRepository) {
+    constructor(itinerariesRepository, userRepository, placesRepository, blocksRepository = null) {
+        this.blocksRepository = blocksRepository;
         this.itinerariesRepository = itinerariesRepository;
         this.userRepository = userRepository;
         this.placesRepository = placesRepository;
@@ -18,12 +22,7 @@ export class ItinerariesService {
             return { itineraries: [], totalPages, totalItems, page };
         }
 
-        await Promise.all(
-            itineraries.map(async (it) => {
-                const user = await this.userRepository.getUserById(it.userId);
-                if (user) it.addUser(user.toSimpleDTO());
-            })
-        );
+        await attachAuthors(this.userRepository, itineraries);
 
         return {
             itineraries: itineraries.map(it => it.toSimpleDTO()),
@@ -35,12 +34,7 @@ export class ItinerariesService {
 
     async getFeaturedItineraries() {
         const itineraries = await this.itinerariesRepository.findTopByLikes(3);
-        await Promise.all(
-            itineraries.map(async (itinerary) => {
-                const user = await this.userRepository.getUserById(itinerary.userId);
-                if (user) itinerary.addUser(user.toSimpleDTO());
-            })
-        );
+        await attachAuthors(this.userRepository, itineraries);
         return itineraries.map(it => it.toSimpleDTO());
     }
 
@@ -71,7 +65,8 @@ export class ItinerariesService {
         };
     }
 
-    async getItinerariesByUserId(userId) {
+    async getItinerariesByUserId(userId, viewerId = null) {
+        await assertNotBlockedWith(this.blocksRepository, viewerId, userId, "User not found");
         const itineraries = await this.itinerariesRepository.findPublicByUserId(userId);
         return this._enrichItineraries(itineraries);
     }

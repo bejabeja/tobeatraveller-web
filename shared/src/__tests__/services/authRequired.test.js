@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setApiUrl } from '../../utils/apiConfig.js';
 import { setTokenStorage } from '../../utils/tokenStorage.js';
 import { getItineraryById, createItinerary, deleteItinerary, updateItinerary } from '../../services/itinerary.js';
-import { getFeedItineraries, getMyItineraries, generateSmartItinerary } from '../../services/itineraries.js';
+import { getItinerariesByFilters, getItinerariesByUserId, getFeedItineraries, getMyItineraries, generateSmartItinerary } from '../../services/itineraries.js';
 import { getCommentsPage, addComment, deleteComment } from '../../services/comments.js';
 import { addFavorite, removeFavorite, getUserFavorites, checkIsFavorite } from '../../services/favorites.js';
 import { getBlockedUsers } from '../../services/blocks.js';
@@ -13,7 +13,7 @@ import { registerPushToken, unregisterPushToken } from '../../services/pushToken
 import { getMyPassportLeaderboard, getUserPassport, updateMyDeclaredCountries } from '../../services/passport.js';
 import { getMyRecap } from '../../services/recap.js';
 import { resendVerificationEmail, sendContact } from '../../services/auth.js';
-import { getUserForAuth, getUserById, updateUser, deleteMyAccount, exportMyData, getSuggestedUsers } from '../../services/users.js';
+import { getAllUsers, getUserForAuth, getUserById, updateUser, deleteMyAccount, exportMyData, getSuggestedUsers } from '../../services/users.js';
 
 const FAKE_TOKEN = 'test-access-token';
 
@@ -26,6 +26,11 @@ const AUTHENTICATED_CALLS = [
     ['createItinerary', () => createItinerary(new FormData())],
     ['deleteItinerary', () => deleteItinerary('itinerary-1')],
     ['updateItinerary', () => updateItinerary('itinerary-1', new FormData())],
+    // Open to anyone, but the API leaves out the people blocked with whoever asks, and it only
+    // knows who asks by the token: without it a blocked person's trips and profile stay visible.
+    ['getItinerariesByFilters', () => getItinerariesByFilters({ page: 1 })],
+    ['getItinerariesByUserId', () => getItinerariesByUserId('user-1')],
+    ['getAllUsers', () => getAllUsers()],
     ['getFeedItineraries', () => getFeedItineraries(1)],
     ['getMyItineraries', () => getMyItineraries()],
     ['generateSmartItinerary', () => generateSmartItinerary({ destination: 'Paris', days: 3 })],

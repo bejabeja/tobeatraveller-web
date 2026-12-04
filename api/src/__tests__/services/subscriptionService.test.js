@@ -539,6 +539,37 @@ describe('SubscriptionService', () => {
             expect(stripeClient.subscriptions.retrieve).not.toHaveBeenCalled();
         });
 
+        // Regression: when the first delivery stored the row and then failed before granting
+        // premium, the retry saw the row, returned, and a paying user stayed free.
+        it('grants the premium on a retried delivery whose first attempt stored the row but failed to grant it', async () => {
+            const periodEnd = new Date('2030-01-01');
+            subscriptionRepository.findByStripeSubscriptionId.mockResolvedValue({ id: 'local-sub-1', userId: 'user-1', status: 'active', currentPeriodEnd: periodEnd });
+
+            await service.handleWebhookEvent({
+                type: 'checkout.session.completed',
+                data: { object: { mode: 'subscription', subscription: 'sub_123', customer: 'cus_123' } },
+            });
+
+            expect(userRepository.updatePremiumUntil).toHaveBeenCalledWith('user-1', periodEnd);
+            expect(subscriptionRepository.create).not.toHaveBeenCalled();
+            expect(auditLogService.log).not.toHaveBeenCalled();
+        });
+
+        // Regression: a retried delivery after a refund or cancellation granted premium again, until
+        // the end of the period the canceled subscription still had stored.
+        it('does not grant premium again on a retried delivery of a subscription that was canceled', async () => {
+            subscriptionRepository.findByStripeSubscriptionId.mockResolvedValue({
+                id: 'local-sub-1', userId: 'user-1', status: 'canceled', currentPeriodEnd: new Date('2030-01-01'),
+            });
+
+            await service.handleWebhookEvent({
+                type: 'checkout.session.completed',
+                data: { object: { mode: 'subscription', subscription: 'sub_123', customer: 'cus_123' } },
+            });
+
+            expect(userRepository.updatePremiumUntil).not.toHaveBeenCalled();
+        });
+
         it('does not shorten a premiumUntil an admin already extended further out', async () => {
             const farFuture = new Date('2099-01-01');
             userRepository.getUserById.mockResolvedValue(makeUser({ premiumUntil: farFuture }));
@@ -587,6 +618,20 @@ describe('SubscriptionService', () => {
                 'sub_123', expect.objectContaining({ status: 'active' })
             );
             expect(userRepository.updatePremiumUntil).toHaveBeenCalledWith('user-1', new Date(1893456000 * 1000));
+        });
+
+        // Regression: Stripe does not guarantee order, so an update delivered after the deletion
+        // set the row back to active and gave the user premium again.
+        it('ignores an update that arrives after the subscription was canceled', async () => {
+            subscriptionRepository.findByStripeSubscriptionId.mockResolvedValue({ userId: 'user-1', stripeSubscriptionId: 'sub_123', status: 'canceled' });
+
+            await service.handleWebhookEvent({
+                type: 'customer.subscription.updated',
+                data: { object: makeStripeSubscription({ status: 'active' }) },
+            });
+
+            expect(subscriptionRepository.updateByStripeSubscriptionId).not.toHaveBeenCalled();
+            expect(userRepository.updatePremiumUntil).not.toHaveBeenCalled();
         });
 
         // Regression: Premium ended the moment a payment failed, while Stripe was
@@ -803,6 +848,22 @@ describe('SubscriptionService', () => {
             expect(auditLogService.log).toHaveBeenCalledWith(
                 expect.objectContaining({ action: 'subscription_canceled', targetUserId: 'user-1' })
             );
+        });
+
+        // Regression: the row was marked canceled before premium was taken back, so a failure
+        // in between made the retry return early and the user kept premium after a refund.
+        it('leaves the subscription open for the retry when taking premium back fails', async () => {
+            subscriptionRepository.findByStripeSubscriptionId.mockResolvedValue({
+                userId: 'user-1', stripeSubscriptionId: 'sub_123', status: 'active', currentPeriodEnd: new Date('2030-01-01'),
+            });
+            userRepository.updatePremiumUntil.mockRejectedValue(new Error('db down'));
+
+            await expect(service.handleWebhookEvent({
+                type: 'customer.subscription.deleted',
+                data: { object: makeStripeSubscription() },
+            })).rejects.toThrow('db down');
+
+            expect(subscriptionRepository.updateByStripeSubscriptionId).not.toHaveBeenCalled();
         });
 
         // The signal for a trial that ended without a card: the funnel needs it

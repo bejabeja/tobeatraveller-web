@@ -1,6 +1,9 @@
 import { v4 as uuidv4 } from 'uuid';
 import client from '../db/clientPostgres.js';
 import { InventoryItem } from '../models/inventoryItem.js';
+import { STOCK_TAKE_RESULT } from '../utils/supplyConstants.js';
+
+const TAKE_AMOUNT_ATTEMPTS = 2;
 
 export class InventoryRepository {
     async create(data) {
@@ -57,6 +60,33 @@ export class InventoryRepository {
         `;
         const result = await client.query(query, [name, category ?? 'other', amount, unit, notes ?? null, id]);
         return result.rows.length ? InventoryItem.fromDb(result.rows[0]) : null;
+    }
+
+    // Takes exactly `amount` out of the row, so two requests at once cannot both take the same
+    // stock: deleting only when it is all that is left, lowering only when more than that is.
+    // Answers what happened, or null when that much is no longer there. A second round covers
+    // a change by another request between the two statements.
+    async takeAmount(id, amount) {
+        for (let attempt = 0; attempt < TAKE_AMOUNT_ATTEMPTS; attempt += 1) {
+            const emptied = await client.query(`DELETE FROM inventory_items WHERE id = $1 AND amount = $2 RETURNING id`, [id, amount]);
+            if (emptied.rowCount > 0) return STOCK_TAKE_RESULT.EMPTIED;
+            const reduced = await client.query(
+                `UPDATE inventory_items SET amount = amount - $2, updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND amount > $2 RETURNING id`,
+                [id, amount]
+            );
+            if (reduced.rowCount > 0) return STOCK_TAKE_RESULT.REDUCED;
+        }
+        return null;
+    }
+
+    // Undoes takeAmount when what the amount was meant for could not be saved.
+    async putBack(item, amount) {
+        await client.query(
+            `INSERT INTO inventory_items (id, user_id, name, category, amount, unit, notes)
+             VALUES ($1,$2,$3,$4,$5,$6,$7)
+             ON CONFLICT (id) DO UPDATE SET amount = inventory_items.amount + EXCLUDED.amount, updated_at = CURRENT_TIMESTAMP`,
+            [item.id, item.userId, item.name, item.category ?? 'other', amount, item.unit, item.notes ?? null]
+        );
     }
 
     async delete(id) {
