@@ -173,6 +173,7 @@
     "worldMapItineraryCount_one": "{{count}} itinerary",
     "worldMapItineraryCount_other": "{{count}} itineraries",
     "worldMapSeeAll": "See all",
+    "worldMapUnavailable": "This browser can't show the map because it needs WebGL2. Everything else on the page works as usual.",
     "worldMapPlaceVisitedCount_one": "Visited in {{count}} itinerary",
     "worldMapPlaceVisitedCount_other": "Visited in {{count}} itineraries",
     "noFeedTrips": "No trips from people you follow yet.",

@@ -173,6 +173,7 @@
     "worldMapItineraryCount_one": "{{count}} Reiseplan",
     "worldMapItineraryCount_other": "{{count}} Reisepläne",
     "worldMapSeeAll": "Alle ansehen",
+    "worldMapUnavailable": "Dieser Browser kann die Karte nicht anzeigen, weil WebGL2 fehlt. Der Rest der Seite funktioniert wie gewohnt.",
     "worldMapPlaceVisitedCount_one": "In {{count}} Reiseplan besucht",
     "worldMapPlaceVisitedCount_other": "In {{count}} Reiseplänen besucht",
     "noFeedTrips": "Noch keine Reisen von Leuten, denen du folgst.",

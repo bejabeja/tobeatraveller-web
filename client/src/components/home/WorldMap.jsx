@@ -18,6 +18,15 @@ import "./WorldMap.scss";
 
 setWorkerUrl(maplibreWorkerUrl);
 
+// MapLibre draws the basemap with WebGL2 and throws without it (no graphics card, a virtual machine,
+// some automated browsers). Thrown from an effect, it took the whole page down: home and Explore
+// showed "Something went wrong". The trial context is released as soon as it has answered.
+const canDrawVectorMap = () => {
+  const context = document.createElement("canvas").getContext("webgl2");
+  context?.getExtension("WEBGL_lose_context")?.loseContext();
+  return !!context;
+};
+
 const BASEMAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const BASEMAP_ATTRIBUTION =
   '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> ' +
@@ -357,6 +366,7 @@ const PlacePinPreview = ({ place }) => {
 
 const WorldMap = () => {
   const { t } = useTranslation();
+  const [canDrawMap] = useState(canDrawVectorMap);
   const [destinations, setDestinations] = useState([]);
   const [places, setPlaces] = useState([]);
   const [zoom, setZoom] = useState(2);
@@ -364,10 +374,19 @@ const WorldMap = () => {
   const showPlaces = zoom >= PLACES_ZOOM_THRESHOLD;
 
   useEffect(() => {
+    if (!canDrawMap) return;
     getDestinations()
       .then(setDestinations)
       .catch(() => {});
-  }, []);
+  }, [canDrawMap]);
+
+  if (!canDrawMap) {
+    return (
+      <div className="world-map world-map--unavailable">
+        <p className="world-map__unavailable">{t("home.worldMapUnavailable")}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="world-map">
