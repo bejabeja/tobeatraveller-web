@@ -207,7 +207,9 @@ const CreateItinerary = () => {
       dispatch(setUserInfoItineraries());
       // To the trip itself, with the way to share it at hand; the profile if the answer has no id.
       navigate(created?.id ? `/itinerary/${created.id}` : `/profile/${userMe.id}`, { state: { justPublished: true } });
-    } catch {}
+    } catch {
+      // toast.promise has already told them it failed; the form stays as it was so they can try again.
+    }
   };
 
   const meta = STEP_META[step];

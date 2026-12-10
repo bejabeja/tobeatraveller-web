@@ -28,7 +28,7 @@ jest.mock("../sectionsForm/BasicInfoForm", () => {
   const { useController } = require("react-hook-form");
   return {
     __esModule: true,
-    default: ({ control }) => {
+    default: function MockBasicInfoForm({ control }) {
       const { field } = useController({ control, name: "title" });
       return React.createElement("input", { "aria-label": "title", ...field });
     },
@@ -45,7 +45,7 @@ jest.mock("../sectionsForm/VisibilityForm", () => {
   const { useController } = require("react-hook-form");
   return {
     __esModule: true,
-    default: ({ control, publishNotice }) => {
+    default: function MockVisibilityForm({ control, publishNotice }) {
       const { field } = useController({ control, name: "byVan" });
       return React.createElement(
         React.Fragment,

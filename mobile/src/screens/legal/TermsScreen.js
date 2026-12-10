@@ -29,7 +29,7 @@ const TermsScreen = ({ navigation }) => {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 32 }]}>
-        <Text style={styles.meta}>{lt('lastUpdated', { date: '6 October 2026' })}</Text>
+        <Text style={styles.meta}>{lt('lastUpdated', { date: '10 December 2026' })}</Text>
 
         <Section title={lt('s1Title')}>
           {lt('s1Body', { returnObjects: true }).map((p, i) => <Text key={i} style={styles.p}>{p}</Text>)}
