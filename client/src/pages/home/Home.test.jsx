@@ -17,7 +17,6 @@ jest.mock("../../components/featureShowcase/FeatureShowcase.jsx", () => () => nu
 jest.mock("../../components/hero/Hero.jsx", () => () => null);
 jest.mock("../../components/home/WorldMap.jsx", () => () => <div data-testid="world-map" />);
 jest.mock("../../components/home/VanToday.jsx", () => () => <div>van-today</div>);
-jest.mock("../../components/home/PassportSummary.jsx", () => () => <div>passport-summary</div>);
 jest.mock("../../components/home/HomeNews.jsx", () => () => <div>home-news</div>);
 jest.mock("../../components/users/UsersSection.jsx", () => () => null);
 jest.mock("../../components/LoadingButton.jsx", () => () => null);
@@ -27,7 +26,6 @@ jest.mock("../../components/itineraries/ItinerariesSection.jsx", () => ({ itiner
 jest.mock("../../utils/constants/constants.js", () => ({ FEATURES: { SHOW_HOME_STATS: false } }));
 jest.mock("@tobeatraveller/shared", () => ({
   ...jest.requireActual("@tobeatraveller/shared/src/utils/homeTab.js"),
-  TRAVEL_STYLES: { VAN: "van", OCCASIONAL: "occasional" },
   initFeaturedItineraries: () => "init-featured",
   initFeaturedUsers: () => "init-users",
   initFeed: () => "init-feed",
@@ -68,11 +66,12 @@ describe("Home for someone signed in", () => {
     expect(screen.queryByText("home.exploreSubtitle")).not.toBeInTheDocument();
   });
 
-  it("starts with what is theirs: what is new, and their passport", async () => {
+  // The app is for van life: nobody has to say they live in a van to get its panel.
+  it("starts with what is theirs: their day in the van and what is new", async () => {
     renderHome();
 
     expect(await screen.findByText("home-news")).toBeInTheDocument();
-    expect(screen.getByText("passport-summary")).toBeInTheDocument();
+    expect(screen.getByText("van-today")).toBeInTheDocument();
   });
 
   it("opens on the people they follow when they have something new", async () => {
@@ -131,14 +130,6 @@ describe("Home for someone signed in", () => {
     await waitFor(() => expect(screen.getByText("trips:Destacado")).toBeInTheDocument());
   });
 
-  it("shows the panel of the van, not the passport, to whoever lives in one", async () => {
-    mockMe = { id: "u1", travelStyle: "van", followingListIds: [] };
-
-    renderHome();
-
-    expect(await screen.findByText("van-today")).toBeInTheDocument();
-    expect(screen.queryByText("passport-summary")).not.toBeInTheDocument();
-  });
 });
 
 describe("Home for a visitor", () => {
@@ -151,6 +142,7 @@ describe("Home for a visitor", () => {
     expect(await screen.findByTestId("world-map")).toBeInTheDocument();
     expect(screen.getByText("home.featuredSubtitle")).toBeInTheDocument();
     expect(screen.queryByText("home-news")).not.toBeInTheDocument();
+    expect(screen.queryByText("van-today")).not.toBeInTheDocument();
   });
 
   it("puts the trips made by van first, with a way to see all of them", async () => {

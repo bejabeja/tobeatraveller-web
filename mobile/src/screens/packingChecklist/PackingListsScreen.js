@@ -9,7 +9,7 @@ import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
   ANALYTICS_EVENTS, createPackingList, getPackingLists, isNetworkError, isPackingListCapReachedError, localCalendarDay,
-  PACKING_TEMPLATES, packingTemplateItems, selectAuthUser, selectMe, selectMyItineraries, selectMyItinerariesLoaded, suggestedTemplateForTrip, toAppLanguage, TRAVEL_STYLES,
+  PACKING_TEMPLATES, packingTemplateItems, selectAuthUser, selectMyItineraries, selectMyItinerariesLoaded, suggestedTemplateForTrip, toAppLanguage,
   tripsToLinkTo,
 } from '@tobeatraveller/shared';
 import FeatureLoadState from '../../components/FeatureLoadState';
@@ -35,7 +35,6 @@ const PackingListsScreen = ({ navigation, route }) => {
   const cacheKey = packingListsCacheKey(authUser?.id);
   const trips = tripsToLinkTo(useSelector(selectMyItineraries), localCalendarDay());
   const tripsLoaded = useSelector(selectMyItinerariesLoaded);
-  const isInAVan = useSelector(selectMe)?.travelStyle === TRAVEL_STYLES.VAN;
   // Opened from a trip (the home card or its page) to start a list for it.
   const forTripId = route?.params?.forTripId ?? null;
   const forTrip = trips.find(trip => trip.id === forTripId);
@@ -115,7 +114,7 @@ const PackingListsScreen = ({ navigation, route }) => {
   // it isn't queued offline like ticking things off is.
   const createList = async ({ name, template, itineraryId }) => {
     try {
-      const list = await createPackingList({ name, items: packingTemplateItems(template, toAppLanguage(i18n.language), { isInAVan }), itineraryId });
+      const list = await createPackingList({ name, items: packingTemplateItems(template, toAppLanguage(i18n.language)), itineraryId });
       trackEvent(ANALYTICS_EVENTS.PACKING_LIST_CREATED, { template, for_trip: Boolean(itineraryId) });
       closeForm();
       openList(list);

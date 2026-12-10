@@ -1,11 +1,8 @@
-import toast from "react-hot-toast";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  followUser, getSuggestedUsers, selectAuthUser, setUserInfo, startStepsFor, TRAVEL_STYLES, unfollowUser, updateMyTravelStyle,
-} from "@tobeatraveller/shared";
+import { followUser, getSuggestedUsers, selectAuthUser, setUserInfo, unfollowUser } from "@tobeatraveller/shared";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
 import { generateAvatar } from "../../utils/constants/constants";
@@ -14,21 +11,13 @@ import "./Onboarding.scss";
 
 const DOTS = 3;
 
-const STEPS = { STYLE: "style", START: "start", FOLLOW: "follow" };
+const STEPS = { START: "start", FOLLOW: "follow" };
 
-const TRAVEL_STYLE_CHOICES = [
-  { style: TRAVEL_STYLES.VAN, emoji: "🚐" },
-  { style: TRAVEL_STYLES.OCCASIONAL, emoji: "🧳" },
-];
-
-// Where each first step leads, on the web.
+// What the day on the road starts with, and where each first step leads on the web.
 const START_ACTIONS = {
-  startExpense: { emoji: "⛽", path: () => "/van-log", state: { quickAdd: true } },
-  startSupplies: { emoji: "🛒", path: () => "/supplies" },
-  startChecklist: { emoji: "✅", path: () => "/packing-checklist" },
-  startTrip: { emoji: "🗺️", path: () => "/create-itinerary" },
-  startPassport: { emoji: "🛂", path: (userId) => `/profile/${userId}/passport` },
-  startPackingList: { emoji: "🎒", path: () => "/packing-checklist" },
+  startExpense: { emoji: "⛽", path: "/van-log", state: { quickAdd: true } },
+  startSupplies: { emoji: "🛒", path: "/supplies" },
+  startChecklist: { emoji: "✅", path: "/packing-checklist" },
 };
 
 const Onboarding = () => {
@@ -39,8 +28,7 @@ const Onboarding = () => {
   const location = useLocation();
   const redirectTo = location.state?.redirectTo;
   const authUser = useSelector(selectAuthUser);
-  const [step, setStep] = useState(STEPS.STYLE);
-  const [travelStyle, setTravelStyle] = useState(null);
+  const [step, setStep] = useState(STEPS.START);
   const [users, setUsers] = useState([]);
   const [following, setFollowing] = useState(new Set());
   const [loading, setLoading] = useState(true);
@@ -85,17 +73,9 @@ const Onboarding = () => {
     }
   };
 
-  // Whoever they followed, and how they said they travel, show from here on.
+  // Whoever they followed shows from here on.
   const refreshUser = () => {
     if (authUser?.id) dispatch(setUserInfo(authUser.id));
-  };
-
-  const chooseTravelStyle = (style) => {
-    setTravelStyle(style);
-    setStep(STEPS.START);
-    trackEvent(ANALYTICS_EVENTS.ONBOARDING_TRAVEL_STYLE_CHOSEN, { style });
-    // The person has already moved on: if it is not saved, Settings lets them say it again.
-    updateMyTravelStyle(style).then(refreshUser).catch(() => toast.error(t("onboarding.travelStyleSaveError")));
   };
 
   const handleFinish = () => {
@@ -112,11 +92,7 @@ const Onboarding = () => {
     ? t("onboarding.readyToGo")
     : t("onboarding.followedCount", { count });
 
-  const subtitle = {
-    [STEPS.STYLE]: t("onboarding.subtitleStyle"),
-    [STEPS.START]: travelStyle === TRAVEL_STYLES.VAN ? t("onboarding.subtitleStartVan") : t("onboarding.subtitleStart"),
-    [STEPS.FOLLOW]: t("onboarding.subtitle"),
-  }[step];
+  const subtitle = step === STEPS.START ? t("onboarding.subtitleStart") : t("onboarding.subtitle");
 
   return (
     <div className="onboarding">
@@ -127,49 +103,23 @@ const Onboarding = () => {
       </div>
 
       <div className="onboarding__inner">
-        {step === STEPS.STYLE && (
-          <>
-            <section className="onboarding__start" aria-labelledby="onboarding-style">
-              <h2 id="onboarding-style" className="onboarding__start-title" ref={stepHeadingRef} tabIndex={-1}>{t("travelStyle.question")}</h2>
-              <ul className="onboarding__start-list">
-                {TRAVEL_STYLE_CHOICES.map(({ style, emoji }) => (
-                  <li key={style}>
-                    <button type="button" className="onboarding__start-action" onClick={() => chooseTravelStyle(style)}>
-                      <span className="onboarding__start-emoji" aria-hidden="true">{emoji}</span>
-                      <span className="onboarding__start-text">
-                        <strong>{t(`travelStyle.${style}`)}</strong>
-                        <span>{t(`travelStyle.${style}Hint`)}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <div className="onboarding__footer">
-              <button type="button" className="onboarding__skip" onClick={() => setStep(STEPS.START)}>
-                {t("onboarding.skip")}
-              </button>
-            </div>
-          </>
-        )}
-
         {step === STEPS.START && (
           <>
             <section className="onboarding__start" aria-labelledby="onboarding-start">
               <h2 id="onboarding-start" className="onboarding__start-title" ref={stepHeadingRef} tabIndex={-1}>{t("onboarding.startTitle")}</h2>
               <ul className="onboarding__start-list">
-                {startStepsFor(travelStyle).map((key) => (
+                {Object.entries(START_ACTIONS).map(([key, { emoji, path, state }]) => (
                   <li key={key}>
                     <Link
-                      to={START_ACTIONS[key].path(authUser?.id)}
-                      state={START_ACTIONS[key].state}
+                      to={path}
+                      state={state}
                       className="onboarding__start-action"
                       onClick={() => {
                         trackEvent(ANALYTICS_EVENTS.ONBOARDING_START_STEP_CLICKED, { step: key });
                         refreshUser();
                       }}
                     >
-                      <span className="onboarding__start-emoji" aria-hidden="true">{START_ACTIONS[key].emoji}</span>
+                      <span className="onboarding__start-emoji" aria-hidden="true">{emoji}</span>
                       <span className="onboarding__start-text">
                         <strong>{t(`onboarding.${key}`)}</strong>
                         <span>{t(`onboarding.${key}Hint`)}</span>

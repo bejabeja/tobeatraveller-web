@@ -1,11 +1,11 @@
 # De la beta a los planes de pago
 
-Estado: diseño, nada de esto se ha anunciado. Mientras `BILLING_ENABLED` esté apagado, todo Premium está desbloqueado y la web y la app lo presentan como beta.
+Estado: diseño. Solo se han anunciado los precios y el año (2027), nunca un día. Mientras `BILLING_ENABLED` esté apagado, todo Premium está desbloqueado y la web y la app lo presentan como beta.
 
 ## Reglas ya decididas
 
 - Lo que alguien crea durante la beta es suyo. El día que se enciendan los límites conserva el acceso completo a lo que ya tiene (ver, editar, borrar, exportar); solo se bloquean las altas nuevas. Los tests de `vanLogService` lo fijan.
-- Aviso de al menos 30 días por correo y en la app antes de encender nada. No se da fecha pública hasta tener Stripe, las cuentas de las tiendas y el IVA resueltos.
+- Aviso de al menos 30 días por correo y en la app antes de encender nada. Durante la beta, la página de planes enseña los precios (2,99 €/mes, 14,99 €/año) con "Llega en 2027": solo el año, nunca un día, hasta tener Stripe, las cuentas de las tiendas y el IVA resueltos. El año está en `PLANS_LAUNCH_YEAR` (shared, `premiumFeatures.js`).
 - Quien ya paga una suscripción puede gestionarla, cancelarla o reanudarla aunque la facturación esté apagada: solo se bloquea empezar una nueva, y los avisos de fin de prueba siguen saliendo.
 - Los referidos se premian al lanzar: mientras la facturación está apagada el referido queda pendiente, y un cron diario (`/referrals/scheduled-settle`) lo liquida en cuanto `BILLING_ENABLED` está encendido. Pasa por el mismo tope mensual, auditoría y notificaciones que el pago en vivo. El tope cuenta por el mes en que se hizo la invitación, no por el mes en que se paga, para que el día del lanzamiento no se junten todos los meses de la beta en uno. Cada ejecución paga las que caben en 8 segundos y deja el resto (`deferred`) para la siguiente.
 - Qué va detrás de Premium se decide con datos: el panel interno "Límites" cuenta cuántos miembros gratis ya llegan al tope de cada herramienta.
@@ -20,7 +20,7 @@ Idea: quien se registra durante la beta conserva un precio anual reducido (propu
 2. Qué significa "para siempre". Propuesta: mientras la suscripción no se interrumpa. Si cancela y vuelve, paga el precio vigente. No transferible. Debe quedar escrito en los términos antes de anunciarlo.
 3. Precio por plataforma. En web se sostiene con un segundo precio en Stripe (o un cupón `forever`) elegido por el servidor al crear la sesión de pago según la elegibilidad. En móvil (RevenueCat) hace falta un producto aparte en cada tienda y una oferta dirigida solo a fundadores; las tiendas se quedan una comisión, así que el ingreso neto es menor. Alternativa: precio de fundador solo en web.
 4. Si hay equivalente mensual o solo anual.
-5. IVA: el precio mostrado a consumidores de la UE lleva el IVA incluido. Hasta decidir Stripe Tax no se muestran importes.
+5. IVA: el precio mostrado a consumidores de la UE lleva el IVA incluido. Los importes que ya se enseñan en la beta son los previstos: confirmar con el gestor que el IVA de la UE (sin umbral para una empresa de fuera de la UE que vende servicios digitales a particulares) cabe en ellos antes de cobrar.
 
 ### Lo que habría que construir una vez decidido
 

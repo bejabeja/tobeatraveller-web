@@ -1,36 +1,25 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Image, ImageBackground,
+  ActivityIndicator, Image, ImageBackground,
   ScrollView, StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import {
-  followUser, getSuggestedUsers, selectAuthUser, setUserInfo, startStepsFor, TRAVEL_STYLES, unfollowUser, updateMyTravelStyle,
-  ANALYTICS_EVENTS,
-} from '@tobeatraveller/shared';
+import { followUser, getSuggestedUsers, selectAuthUser, setUserInfo, unfollowUser, ANALYTICS_EVENTS } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import { useDispatch, useSelector } from 'react-redux';
 import { shadow } from '../../utils/styles';
 
 const DOTS = 3;
 
-const STEPS = { STYLE: 'style', START: 'start', FOLLOW: 'follow' };
+const STEPS = { START: 'start', FOLLOW: 'follow' };
 
-const TRAVEL_STYLE_CHOICES = [
-  { style: TRAVEL_STYLES.VAN, emoji: '🚐' },
-  { style: TRAVEL_STYLES.OCCASIONAL, emoji: '🧳' },
-];
-
-// Where each first step leads, in the app.
+// What the day on the road starts with, and where each first step leads in the app.
 const START_ACTIONS = {
   startExpense: { emoji: '⛽', screen: 'VanLog' },
   startSupplies: { emoji: '🛒', screen: 'Supplies' },
   startChecklist: { emoji: '✅', screen: 'PackingChecklist' },
-  startTrip: { emoji: '🗺️', screen: 'CreateItinerary' },
-  startPassport: { emoji: '🛂', screen: 'Passport', params: (userId) => ({ userId }) },
-  startPackingList: { emoji: '🎒', screen: 'PackingChecklist' },
 };
 
 const OnboardingScreen = ({ navigation }) => {
@@ -38,15 +27,14 @@ const OnboardingScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
   const authUser = useSelector(selectAuthUser);
-  const [step, setStep] = useState(STEPS.STYLE);
-  const [travelStyle, setTravelStyle] = useState(null);
+  const [step, setStep] = useState(STEPS.START);
   const [users, setUsers] = useState([]);
   const [following, setFollowing] = useState(new Set());
   const [loading, setLoading] = useState(true);
 
   const count = following.size;
 
-  // Whoever they followed, and how they said they travel, show from here on.
+  // Whoever they followed shows from here on.
   const refreshUser = () => {
     if (authUser?.id) dispatch(setUserInfo(authUser.id));
   };
@@ -57,17 +45,9 @@ const OnboardingScreen = ({ navigation }) => {
   };
 
   // Onboarding done, straight on to the chosen first step.
-  const startWith = (screen, params) => {
+  const startWith = (screen) => {
     handleFinish();
-    navigation.navigate(screen, params);
-  };
-
-  const chooseTravelStyle = (style) => {
-    setTravelStyle(style);
-    setStep(STEPS.START);
-    trackEvent(ANALYTICS_EVENTS.ONBOARDING_TRAVEL_STYLE_CHOSEN, { style });
-    // The person has already moved on: if it is not saved, Settings lets them say it again.
-    updateMyTravelStyle(style).then(refreshUser).catch(() => Alert.alert(t('onboarding.travelStyleSaveError')));
+    navigation.navigate(screen);
   };
 
   // After the first steps: someone to follow if there is anyone, the app if not.
@@ -110,11 +90,7 @@ const OnboardingScreen = ({ navigation }) => {
     ? t('onboarding.readyToGo')
     : t('onboarding.followedCount', { count });
 
-  const subtitle = {
-    [STEPS.STYLE]: t('onboarding.subtitleStyle'),
-    [STEPS.START]: travelStyle === TRAVEL_STYLES.VAN ? t('onboarding.subtitleStartVan') : t('onboarding.subtitleStart'),
-    [STEPS.FOLLOW]: t('onboarding.subtitle'),
-  }[step];
+  const subtitle = step === STEPS.START ? t('onboarding.subtitleStart') : t('onboarding.subtitle');
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -135,30 +111,14 @@ const OnboardingScreen = ({ navigation }) => {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 110 }]}
         showsVerticalScrollIndicator={false}
       >
-        {step === STEPS.STYLE && (
-          <View style={styles.start}>
-            <Text style={styles.startTitle} accessibilityRole="header">{t('travelStyle.question')}</Text>
-            {TRAVEL_STYLE_CHOICES.map(({ style, emoji }) => (
-              <TouchableOpacity key={style} style={styles.startAction} onPress={() => chooseTravelStyle(style)} accessibilityRole="button">
-                <Text style={styles.startEmoji}>{emoji}</Text>
-                <View style={styles.startText}>
-                  <Text style={styles.startActionTitle}>{t(`travelStyle.${style}`)}</Text>
-                  <Text style={styles.startActionHint}>{t(`travelStyle.${style}Hint`)}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
-
         {step === STEPS.START && (
           <View style={styles.start}>
             <Text style={styles.startTitle} accessibilityRole="header">{t('onboarding.startTitle')}</Text>
-            {startStepsFor(travelStyle).map((key) => {
-              const { emoji, screen, params } = START_ACTIONS[key];
+            {Object.entries(START_ACTIONS).map(([key, { emoji, screen }]) => {
               return (
                 <TouchableOpacity key={key} style={styles.startAction} onPress={() => {
                     trackEvent(ANALYTICS_EVENTS.ONBOARDING_START_STEP_CLICKED, { step: key });
-                    startWith(screen, params?.(authUser?.id));
+                    startWith(screen);
                   }} accessibilityRole="button">
                   <Text style={styles.startEmoji}>{emoji}</Text>
                   <View style={styles.startText}>
@@ -204,11 +164,11 @@ const OnboardingScreen = ({ navigation }) => {
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
-            onPress={step === STEPS.STYLE ? () => setStep(STEPS.START) : leaveStart}
-            disabled={step === STEPS.START && loading}
+            onPress={leaveStart}
+            disabled={loading}
             activeOpacity={0.7}
           >
-            <Text style={[styles.skip, step === STEPS.START && loading && styles.skipDisabled]}>{t('onboarding.skip')}</Text>
+            <Text style={[styles.skip, loading && styles.skipDisabled]}>{t('onboarding.skip')}</Text>
           </TouchableOpacity>
         )}
       </View>

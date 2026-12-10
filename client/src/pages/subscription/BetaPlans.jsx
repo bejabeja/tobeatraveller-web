@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { PLAN_PRICE_PREVIEW, PLANS_LAUNCH_YEAR } from "@tobeatraveller/shared";
 import { useTranslation } from "react-i18next";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { preloadImg } from "../../utils/preloadImg";
@@ -27,6 +28,24 @@ const BetaPlans = () => {
           <p className="subscription__subtitle">{t("subscription.betaSubtitle")}</p>
         </div>
       </header>
+
+      <section className="subscription__beta-prices section__container">
+        <h2 className="subscription__features-title">{t("subscription.betaPricesTitle")}</h2>
+        <p className="subscription__features-subtitle">{t("subscription.betaPricesSubtitle")}</p>
+        <div className="subscription__plans">
+          {PLAN_PRICE_PREVIEW.map((plan) => (
+            <div key={plan.id} className="subscription__plan subscription__plan--visible">
+              <span className="subscription__plan-badge">{t("subscription.betaComingIn", { year: PLANS_LAUNCH_YEAR })}</span>
+              <p className="subscription__plan-name">{t(plan.nameKey)}</p>
+              <p className="subscription__price">
+                <span className="subscription__price-amount">{t(plan.priceKey)}</span>
+                <span className="subscription__price-period">{t(plan.periodKey)}</span>
+              </p>
+              {plan.perMonthKey && <p className="subscription__price-equivalent">{t(plan.perMonthKey)}</p>}
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="subscription__compare-section section__container">
         <h2 className="subscription__features-title">{t("subscription.betaCompareTitle")}</h2>

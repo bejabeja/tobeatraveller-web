@@ -2,7 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key, vars) => (vars?.count !== undefined ? `${key}:${vars.count}` : key) }),
+  useTranslation: () => ({
+    t: (key, vars) => (vars?.count !== undefined ? `${key}:${vars.count}` : vars?.year !== undefined ? `${key}:${vars.year}` : key),
+  }),
 }));
 jest.mock("../../hooks/usePageMeta", () => ({ usePageMeta: jest.fn() }));
 
@@ -27,11 +29,15 @@ describe("BetaPlans", () => {
     expect(screen.getByRole("columnheader", { name: "subscription.comparePremium" })).toBeInTheDocument();
   });
 
-  it("shows no price and offers no way to buy or start a trial", () => {
+  it("shows what each plan will cost and the year they come, with no way to buy or start a trial", () => {
     const { container } = renderPage();
 
+    expect(screen.getByText("subscription.monthlyPriceAmount")).toBeInTheDocument();
+    expect(screen.getByText("subscription.annualPriceAmount")).toBeInTheDocument();
+    expect(screen.getByText("subscription.annualPerMonth")).toBeInTheDocument();
+    expect(screen.getAllByText("subscription.betaComingIn:2027")).toHaveLength(2);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/[€$]|ctaStartTrial|ctaSubscribe|ctaCreateAccount/);
+    expect(container.textContent).not.toMatch(/ctaStartTrial|ctaSubscribe|ctaCreateAccount/);
     expect(screen.queryByRole("link", { name: /subscription\.cta/ })).not.toBeInTheDocument();
   });
 

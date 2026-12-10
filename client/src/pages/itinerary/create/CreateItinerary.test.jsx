@@ -209,22 +209,13 @@ describe("CreateItinerary: trips by van", () => {
   });
 
   // Regression-in-waiting: almost nobody would tick it, and the van filter in Explore would be empty.
-  it("starts marked as by van for whoever said they live in a van", () => {
-    mockMe = { id: "user-1", travelStyle: "van" };
+  it("starts marked as by van for everyone, since the app is for van life", () => {
     openLastStep();
 
     expect(screen.getByRole("checkbox", { name: "by van" })).toBeChecked();
   });
 
-  it("starts unmarked for whoever travels from time to time, or has not said", () => {
-    mockMe = { id: "user-1", travelStyle: "occasional" };
-    openLastStep();
-
-    expect(screen.getByRole("checkbox", { name: "by van" })).not.toBeChecked();
-  });
-
-  it("respects the answer of someone who lives in a van and says this trip was not by van", () => {
-    mockMe = { id: "user-1", travelStyle: "van" };
+  it("respects the answer of someone who says this trip was not by van", () => {
     openLastStep();
 
     fireEvent.click(screen.getByRole("checkbox", { name: "by van" }));
@@ -233,8 +224,7 @@ describe("CreateItinerary: trips by van", () => {
   });
 
   // Regression: bringing a draft back applied the van default again over the answer saved in it.
-  it("brings back the answer saved in the draft, even for someone who lives in a van", () => {
-    mockMe = { id: "user-1", travelStyle: "van" };
+  it("brings back the answer saved in the draft instead of marking it again", () => {
     openLastStep({ byVan: false });
 
     expect(screen.getByRole("checkbox", { name: "by van" })).not.toBeChecked();

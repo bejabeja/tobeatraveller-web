@@ -14,15 +14,13 @@ import {
   selectFeaturedItineraries, selectFeaturedItinerariesLoading,
   selectFeaturedUsers, selectFeaturedUsersLoading,
   selectFeed, selectFeedLoading,
-  chooseHomeTab, greetingName, HOME_TAB_PATIENCE_MS, HOME_TABS, initNotifications, refreshUnreadCount, selectAuthUser, selectMeError, selectIsAuthenticated, selectMe, selectUnreadCount, TRAVEL_STYLES,
+  chooseHomeTab, greetingName, HOME_TAB_PATIENCE_MS, HOME_TABS, initNotifications, refreshUnreadCount, selectAuthUser, selectMeError, selectIsAuthenticated, selectMe, selectUnreadCount,
 } from '@tobeatraveller/shared';
 import { EmailVerificationBanner } from '../../components/EmailVerificationBanner';
 import ItineraryCard from '../../components/ItineraryCard';
 import NextTripCard from '../../components/NextTripCard';
 import VanToday from '../../components/VanToday';
 import HomeNews from '../../components/HomeNews';
-import PassportSummary from '../../components/PassportSummary';
-import YourTools from '../../components/YourTools';
 import AccountMenuButton from '../../components/AccountMenuButton';
 import WorldMapSection from '../../components/WorldMapSection';
 import { ItineraryCardSkeleton, UserAvatarSkeleton } from '../../components/Skeleton';
@@ -48,7 +46,6 @@ const HomeScreen = ({ navigation }) => {
   const me = useSelector(selectMe);
   const meError = useSelector(selectMeError);
   const authUser = useSelector(selectAuthUser);
-  const isInAVan = isAuthenticated && me?.travelStyle === TRAVEL_STYLES.VAN;
 
   useEffect(() => {
     if (!itineraries?.length) dispatch(initFeaturedItineraries());
@@ -154,12 +151,8 @@ const HomeScreen = ({ navigation }) => {
 
       {isAuthenticated && <EmailVerificationBanner />}
 
-      {/* Whoever said they live in a van starts the day from what a van needs. */}
-      {isInAVan && <VanToday navigation={navigation} userId={me.id} />}
-
-      {/* Whoever does not live in a van, once the profile says so: not before, or it would flash for those who do. */}
-      {isAuthenticated && me && !isInAVan && <PassportSummary navigation={navigation} userId={me.id} />}
-      {isAuthenticated && me && !isInAVan && <YourTools navigation={navigation} />}
+      {/* The day on the road starts from what the van needs. */}
+      {isAuthenticated && me && <VanToday navigation={navigation} userId={me.id} />}
 
       {isAuthenticated && <HomeNews navigation={navigation} />}
 

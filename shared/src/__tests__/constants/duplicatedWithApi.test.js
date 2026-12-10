@@ -3,7 +3,6 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { CONTACT_REASONS, PASSWORD_MIN_LENGTH } from '../../utils/schemasValidation.js';
-import { TRAVEL_STYLES } from '../../utils/travelStyle.js';
 import {
     REPORT_DECISIONS, REPORT_DETAILS_MAX_LENGTH, REPORT_ILLEGAL_DETAILS_MIN_LENGTH, REPORT_REASONS, REPORT_STATUSES, REPORT_TARGET_TYPES,
 } from '../../utils/contentReports.js';
@@ -26,10 +25,6 @@ const valuesInObject = (source, name) => {
 };
 
 describe('what the API and the shared code both define', () => {
-    it('the ways of travelling', () => {
-        expect(listIn(apiSource('travelStyles.js'), 'TRAVEL_STYLES')).toEqual(Object.values(TRAVEL_STYLES));
-    });
-
     it('the reasons to write to us', () => {
         expect(listIn(apiSource('schemasValidation.js'), 'CONTACT_REASONS')).toEqual(CONTACT_REASONS);
     });

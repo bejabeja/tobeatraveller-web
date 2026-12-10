@@ -74,7 +74,6 @@ export const createUsersRouter = () => {
     router.put("/me", authenticate, upload.single("avatar"), userController.updateUserMe.bind(userController));
     router.patch("/me/password", authenticate, wrongPasswordPerAccountRateLimit, userController.changePassword.bind(userController));
     router.patch("/me/language", authenticate, userController.updateMyLanguage.bind(userController));
-    router.patch("/me/travel-style", authenticate, userController.updateMyTravelStyle.bind(userController));
     router.put("/me/declared-countries", authenticate, badgeController.updateMyDeclaredCountries.bind(badgeController));
     router.get("/me/passport/leaderboard", authenticate, badgeController.getMyLeaderboard.bind(badgeController));
     router.delete("/me", authenticate, wrongPasswordPerAccountRateLimit, userController.deleteUserMe.bind(userController));

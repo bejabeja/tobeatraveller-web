@@ -15,14 +15,6 @@ jest.mock('../../components/VanToday', () => {
   const { Text } = require('react-native');
   return () => <Text>van-today</Text>;
 });
-jest.mock('../../components/YourTools', () => {
-  const { Text } = require('react-native');
-  return () => <Text>your-tools</Text>;
-});
-jest.mock('../../components/PassportSummary', () => {
-  const { Text } = require('react-native');
-  return () => <Text>passport-summary</Text>;
-});
 jest.mock('../../components/HomeNews', () => {
   const { Text } = require('react-native');
   return () => <Text>home-news</Text>;
@@ -47,7 +39,6 @@ jest.mock('../../i18n', () => ({
 
 jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/constants/languages.js'),
-  ...jest.requireActual('../../../../shared/src/utils/travelStyle.js'),
   ...jest.requireActual('../../../../shared/src/utils/greetingName.js'),
   ...jest.requireActual('../../../../shared/src/utils/homeTab.js'),
   initNotifications: () => 'init-notifications',
@@ -100,11 +91,12 @@ describe('Home for someone signed in', () => {
     expect(screen.queryByText('home.featuredSubtitle')).toBeNull();
   });
 
-  it('starts with what is theirs: what is new, and their passport', async () => {
+  // The app is for van life: nobody has to say they live in a van to get its panel.
+  it('starts with what is theirs: their day in the van and what is new', async () => {
     await renderHome();
 
     expect(screen.getByText('home-news')).toBeTruthy();
-    expect(screen.getByText('passport-summary')).toBeTruthy();
+    expect(screen.getByText('van-today')).toBeTruthy();
   });
 
   it('greets by first name, not by @username', async () => {
@@ -154,25 +146,6 @@ it('goes where they choose, whatever opened first', async () => {
     expect(screen.getByText('trip:Destacado')).toBeTruthy();
   });
 
-  it('shows the panel of the van, not the passport, to whoever lives in one', async () => {
-    mockMe = { id: 'u1', travelStyle: 'van', followingListIds: [] };
-
-    await renderHome();
-
-    expect(screen.getByText('van-today')).toBeTruthy();
-    expect(screen.queryByText('passport-summary')).toBeNull();
-    expect(screen.queryByText('your-tools')).toBeNull();
-  });
-
-  // Regression: expenses, lists and a diary are for any trip, but without the van panel they sat only behind the profile.
-  it('puts the same tools within reach of whoever does not live in a van', async () => {
-    mockMe = { id: 'u1', travelStyle: 'occasional', followingListIds: [] };
-
-    await renderHome();
-
-    expect(screen.getByText('your-tools')).toBeTruthy();
-    expect(screen.getByText('passport-summary')).toBeTruthy();
-  });
 });
 
 // Regression-in-waiting: the two tabs sat in the header, far from the trips they change, and a screen reader could not tell which one was on.
@@ -200,6 +173,7 @@ describe('Home for a visitor', () => {
     expect(screen.getByText('world-map')).toBeTruthy();
     expect(screen.getByText('home.featuredSubtitle')).toBeTruthy();
     expect(screen.queryByText('home-news')).toBeNull();
+    expect(screen.queryByText('van-today')).toBeNull();
   });
 
   it('puts the way in at the top, with both signing up and logging in', async () => {

@@ -14,7 +14,7 @@ import {
   isPremiumRequiredError, ITINERARY_DRAFT_KINDS, itineraryCategories, NEW_ITINERARY_DEFAULT_VISIBILITY, placeCategories,
   reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries,
-  stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, TRAVEL_STYLES, experienceDates, isCalendarDay, joinStepNote, tripCreatedProperties, userFacingError,
+  stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, experienceDates, isCalendarDay, joinStepNote, tripCreatedProperties, userFacingError,
 } from '@tobeatraveller/shared';
 import { ByVanSection } from './ItineraryFormShared';
 import { trackEvent } from '../../utils/analytics';
@@ -73,8 +73,8 @@ const PlanExperienceScreen = ({ navigation }) => {
   const [intention, setIntention]         = useState('');
   const [generating, setGenerating]       = useState(false);
   const [isPublic, setIsPublic]           = useState(NEW_ITINERARY_DEFAULT_VISIBILITY);
-  const [byVan, setByVan]                 = useState(me?.travelStyle === TRAVEL_STYLES.VAN);
-  const [byVanAnswered, setByVanAnswered] = useState(false);
+  // The app is for van life: a trip is by van unless the person says it was not.
+  const [byVan, setByVan]                 = useState(true);
 
   // Review state
   const [title, setTitle]         = useState('');
@@ -96,13 +96,6 @@ const PlanExperienceScreen = ({ navigation }) => {
   const { pendingDraft, loaded: draftLoaded, resolvePending, save: saveDraft, clear: clearDraft, finish: finishDraft } = useItineraryDraft(me?.id, ITINERARY_DRAFT_KINDS.AI_PLAN);
   // The plan the AI wrote is what is worth keeping: it cost a generation to get.
   const hasProgress = steps.length > 0 || !!destination?.name;
-
-  // The profile may arrive after the screen: whoever lives in a van starts with the trip marked as by van,
-  // unless they have already answered themselves.
-  const livesInAVan = me?.travelStyle === TRAVEL_STYLES.VAN;
-  useEffect(() => {
-    if (livesInAVan && !byVanAnswered && !pendingDraft) setByVan(true);
-  }, [livesInAVan, byVanAnswered, pendingDraft]);
 
   useEffect(() => {
     if (!draftLoaded || pendingDraft) return undefined;
@@ -129,8 +122,7 @@ const PlanExperienceScreen = ({ navigation }) => {
     setTravelers(saved.travelers ?? 1);
     setIntention(saved.intention ?? '');
     setIsPublic(saved.isPublic ?? NEW_ITINERARY_DEFAULT_VISIBILITY);
-    setByVan(saved.byVan ?? false);
-    setByVanAnswered(true);
+    setByVan(saved.byVan ?? true);
     setSteps(saved.places ?? []);
     if (pendingDraft.pace) setPace(pendingDraft.pace);
     setPhase(pendingDraft.step === REVIEW_STEP && saved.places?.length > 0 ? 'review' : 'input');
@@ -585,7 +577,7 @@ const PlanExperienceScreen = ({ navigation }) => {
               </View>
             </View>
 
-            <ByVanSection value={byVan} onChange={(value) => { setByVan(value); setByVanAnswered(true); }} />
+            <ByVanSection value={byVan} onChange={setByVan} />
 
             {/* Generate CTA */}
             <TouchableOpacity

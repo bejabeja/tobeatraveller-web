@@ -10,7 +10,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
   createItinerary, hasItineraryDraftProgress, localCalendarDay, NEW_ITINERARY_DEFAULT_VISIBILITY, reverseGeocode, searchDestinations, selectAuthUser, selectMe,
-  setUserInfo, setUserInfoItineraries, ANALYTICS_EVENTS, TRIP_KINDS, TRAVEL_STYLES, tripCreatedProperties,
+  setUserInfo, setUserInfoItineraries, ANALYTICS_EVENTS, TRIP_KINDS, tripCreatedProperties,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import {
@@ -54,8 +54,8 @@ const CreateItineraryScreen = ({ navigation }) => {
   const [currency, setCurrency] = useState('EUR');
   const [travellers, setTravellers] = useState(1);
   const [isPublic, setIsPublic] = useState(NEW_ITINERARY_DEFAULT_VISIBILITY);
-  const [byVan, setByVan] = useState(me?.travelStyle === TRAVEL_STYLES.VAN);
-  const [byVanAnswered, setByVanAnswered] = useState(false);
+  // The app is for van life: a trip is by van unless the person says it was not.
+  const [byVan, setByVan] = useState(true);
   const [places, setPlaces] = useState([]);
   const [days, setDays] = useState([1]);
   const [errors, setErrors] = useState({});
@@ -144,13 +144,6 @@ const CreateItineraryScreen = ({ navigation }) => {
     return Object.keys(e).length === 0;
   };
 
-  // The profile may arrive after the screen: whoever lives in a van starts with the trip marked as by van,
-  // unless they have already answered themselves.
-  const livesInAVan = me?.travelStyle === TRAVEL_STYLES.VAN;
-  useEffect(() => {
-    if (livesInAVan && !byVanAnswered && !pendingDraft) setByVan(true);
-  }, [livesInAVan, byVanAnswered, pendingDraft]);
-
   useEffect(() => {
     if (!draftLoaded || pendingDraft) return undefined;
     const values = { title, destination, description, category, startDate, endDate, budget, currency, travellers, isPublic, byVan, places };
@@ -175,8 +168,7 @@ const CreateItineraryScreen = ({ navigation }) => {
     setCurrency(saved.currency ?? 'EUR');
     setTravellers(saved.travellers ?? 1);
     setIsPublic(saved.isPublic ?? NEW_ITINERARY_DEFAULT_VISIBILITY);
-    setByVan(saved.byVan ?? false);
-    setByVanAnswered(true);
+    setByVan(saved.byVan ?? true);
     setPlaces(saved.places ?? []);
     setDays(pendingDraft.days);
     resolvePending();
@@ -441,7 +433,7 @@ const CreateItineraryScreen = ({ navigation }) => {
 
           <VisibilitySection value={isPublic} onChange={setIsPublic} />
 
-          <ByVanSection value={byVan} onChange={(value) => { setByVan(value); setByVanAnswered(true); }} isPublic={isPublic} />
+          <ByVanSection value={byVan} onChange={setByVan} isPublic={isPublic} />
 
           {/* Submit hint */}
           {missingItems.length > 0 && (

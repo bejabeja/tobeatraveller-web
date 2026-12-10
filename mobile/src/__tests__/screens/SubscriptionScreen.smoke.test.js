@@ -10,7 +10,10 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 const mockDispatch = jest.fn();
 jest.mock('react-redux', () => ({ useSelector: (selector) => selector(), useDispatch: () => mockDispatch }));
 jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key, vars) => (vars?.count !== undefined ? `${key}:${vars.count}` : vars?.date ? `${key}:${vars.date}` : key), i18n: { language: 'es' } }),
+  useTranslation: () => ({
+    t: (key, vars) => (vars?.count !== undefined ? `${key}:${vars.count}` : vars?.date ? `${key}:${vars.date}` : vars?.year !== undefined ? `${key}:${vars.year}` : key),
+    i18n: { language: 'es' },
+  }),
 }));
 jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/constants/premiumFeatures.js'),
@@ -584,15 +587,17 @@ describe('while billing is off (public beta)', () => {
     expect(screen.getByText('subscription.featureAiItineraries')).toBeTruthy();
   });
 
-  it('offers nothing to buy, no trial and no prices, to someone with no subscription running', async () => {
+  it('shows the prices and the year they come, with nothing to buy and no trial, to someone with no subscription running', async () => {
     mockUser = { ...mockUser, isPremium: true };
     await renderBeta();
 
     expect(screen.getByText('subscription.betaBadge')).toBeTruthy();
+    expect(screen.getByText('subscription.monthlyPriceAmount')).toBeTruthy();
+    expect(screen.getByText('subscription.annualPriceAmount')).toBeTruthy();
+    expect(screen.getAllByText('subscription.betaComingIn:2027')).toHaveLength(2);
     expect(screen.queryByText('subscription.ctaFreeTrial')).toBeNull();
     expect(screen.queryByText('subscription.ctaStartTrial')).toBeNull();
     expect(screen.queryByText('subscription.ctaSubscribe')).toBeNull();
-    expect(screen.queryByText('subscription.monthlyPriceAmount')).toBeNull();
   });
 
   // Regression: everyone got the beta preview, which has no way to manage or cancel a subscription

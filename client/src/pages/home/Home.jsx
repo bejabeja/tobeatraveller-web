@@ -16,14 +16,12 @@ import {
   selectFeaturedItineraries, selectFeaturedItinerariesLoading,
   selectFeed, selectFeedLoading, selectFeedPage, selectFeedTotalPages,
   selectStats,
-  TRAVEL_STYLES,
   initFeaturedUsers,
   selectFeaturedUsers,
   selectFeaturedUsersLoading,
 } from "@tobeatraveller/shared";
 import VanToday from "../../components/home/VanToday.jsx";
 import HomeNews from "../../components/home/HomeNews.jsx";
-import PassportSummary from "../../components/home/PassportSummary.jsx";
 import { lazyWithReload } from "../../utils/lazyWithReload";
 import { BY_VAN_ON } from "../../utils/exploreUrlState.js";
 import { useVanTrips } from "../../hooks/useVanTrips.js";
@@ -39,8 +37,6 @@ const Home = () => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const userMe = useSelector(selectMe);
   const meError = useSelector(selectMeError);
-  // Whoever said they live in a van starts the day from what a van needs.
-  const isInAVan = isAuthenticated && userMe?.travelStyle === TRAVEL_STYLES.VAN;
   // Until they choose, the feed of the people they follow is what opens, if it has anything.
   const [chosenTab, setChosenTab] = useState(null);
   const [feedChecked, setFeedChecked] = useState(false);
@@ -109,16 +105,10 @@ const Home = () => {
         </div>
       )}
 
-      {isInAVan && (
+      {/* The day on the road starts from what the van needs. */}
+      {isAuthenticated && (
         <div className="section__container">
           <VanToday />
-        </div>
-      )}
-
-      {/* Whoever does not live in a van, once the profile says so: not before, or it would flash for those who do. */}
-      {isAuthenticated && userMe && !isInAVan && (
-        <div className="section__container">
-          <PassportSummary userId={userMe.id} />
         </div>
       )}
 

@@ -136,6 +136,19 @@
     padding-bottom: 24px;
   }
 
+  &__beta-prices {
+    padding-top: 56px;
+
+    .subscription__plans {
+      margin-bottom: 0;
+    }
+
+    // No buy button under the price: the card's bottom room was for it.
+    .subscription__plan {
+      padding-bottom: 32px;
+    }
+  }
+
   // Own section (see Subscription.jsx), after the tinted preview band, so it
   // needs its own top/bottom breathing room instead of relying on &__content's.
   &__compare-section {

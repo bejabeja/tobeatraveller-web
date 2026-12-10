@@ -7,7 +7,7 @@ export class User {
         id, username, email, password, location, avatarUrl, avatarPublicId,
         createdAt, updatedAt, name, followersListIds,
         followingListIds, itineraries, bio, about, totalItineraries, role, premiumUntil,
-        stripeCustomerId, referralCode, language, usernameChangedAt, emailVerifiedAt, travelStyle, sessionsValidFrom
+        stripeCustomerId, referralCode, language, usernameChangedAt, emailVerifiedAt, sessionsValidFrom
     }) {
         this.id = id;
         this.username = username;
@@ -22,7 +22,6 @@ export class User {
         this.referralCode = referralCode || null;
         this.language = language || null;
         this.usernameChangedAt = usernameChangedAt || null;
-        this.travelStyle = travelStyle || null;
         this.sessionsValidFrom = sessionsValidFrom || null;
         this.emailVerifiedAt = emailVerifiedAt;
         this.createdAt = createdAt;
@@ -52,7 +51,6 @@ export class User {
             language: row.language,
             usernameChangedAt: row.username_changed_at,
             emailVerifiedAt: row.email_verified_at,
-            travelStyle: row.travel_style,
             sessionsValidFrom: row.sessions_valid_from,
             createdAt: row.created_at,
             updatedAt: row.updated_at,
@@ -108,7 +106,6 @@ export class User {
             username: this.username,
             email: this.email,
             emailVerified: this.emailVerifiedAt === undefined ? undefined : this.isEmailVerified(),
-            travelStyle: this.travelStyle,
             location: this.location,
             avatarUrl: this.avatarUrl,
             avatarPublicId: this.avatarPublicId,
@@ -138,7 +135,7 @@ export class User {
     }
 
     toPublicDTO() {
-        const { email, emailVerified, travelStyle, premiumUntil, isTrialEligible, referralCode, usernameChangeAvailableAt: _changeAvailableAt, ...publicFields } = this.toDTO();
+        const { email, emailVerified, premiumUntil, isTrialEligible, referralCode, usernameChangeAvailableAt: _changeAvailableAt, ...publicFields } = this.toDTO();
         return publicFields;
     }
 

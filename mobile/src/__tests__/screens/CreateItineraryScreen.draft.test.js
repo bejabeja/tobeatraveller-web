@@ -32,7 +32,6 @@ jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
   ...jest.requireActual('../../../../shared/src/utils/analyticsEvents.js'),
   ...jest.requireActual('../../../../shared/src/utils/nextTrip.js'),
-  ...jest.requireActual('../../../../shared/src/utils/travelStyle.js'),
   NEW_ITINERARY_DEFAULT_VISIBILITY: false,
   createItinerary: jest.fn(),
   reverseGeocode: jest.fn(),
@@ -173,22 +172,13 @@ it('forgets the draft when the person goes back and confirms discarding what the
 
 describe('trips by van', () => {
   // Regression-in-waiting: almost nobody would tick it, and the van filter in Explore would be empty.
-  it('starts marked as by van for whoever said they live in a van', async () => {
-    selectMe.mockReturnValue({ id: 'user-1', travelStyle: 'van' });
+  it('starts marked as by van for everyone, since the app is for van life', async () => {
     await renderScreen();
 
     expect(screen.getByTestId('by-van').props.value).toBe(true);
   });
 
-  it('starts unmarked for everyone else', async () => {
-    selectMe.mockReturnValue({ id: 'user-1', travelStyle: 'occasional' });
-    await renderScreen();
-
-    expect(screen.getByTestId('by-van').props.value).toBe(false);
-  });
-
-  it('respects the answer of someone who lives in a van and says this trip was not by van', async () => {
-    selectMe.mockReturnValue({ id: 'user-1', travelStyle: 'van' });
+  it('respects the answer of someone who says this trip was not by van', async () => {
     await renderScreen();
 
     fireEvent(screen.getByTestId('by-van'), 'valueChange', false);
@@ -197,7 +187,6 @@ describe('trips by van', () => {
   });
 
   it('keeps the answer in the draft', async () => {
-    selectMe.mockReturnValue({ id: 'user-1', travelStyle: 'van' });
     await renderScreen();
 
     fireEvent.changeText(screen.getByPlaceholderText(TITLE_PLACEHOLDER), 'Ruta por Galicia');

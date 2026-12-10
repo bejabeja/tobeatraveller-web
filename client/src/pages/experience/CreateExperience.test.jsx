@@ -231,21 +231,13 @@ describe("CreateExperience: trips by van", () => {
   const byVanBox = () => screen.getByRole("checkbox", { name: /tripByVan.question/ });
 
   // Regression-in-waiting: almost nobody would tick it, and the van filter in Explore would be empty.
-  it("starts marked as by van for whoever said they live in a van", () => {
-    mockMe = { id: "user-1", isPremium: true, travelStyle: "van" };
+  it("starts marked as by van for everyone, since the app is for van life", () => {
     renderPage();
 
     expect(byVanBox()).toBeChecked();
   });
 
-  it("starts unmarked for everyone else", () => {
-    renderPage();
-
-    expect(byVanBox()).not.toBeChecked();
-  });
-
-  it("respects the answer of someone who lives in a van and says this trip was not by van", () => {
-    mockMe = { id: "user-1", isPremium: true, travelStyle: "van" };
+  it("respects the answer of someone who says this trip was not by van", () => {
     renderPage();
 
     fireEvent.click(byVanBox());
@@ -261,7 +253,16 @@ describe("CreateExperience: trips by van", () => {
     fireEvent.click(byVanBox());
     act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
 
-    expect(storedDraftOf("user-1", AI_PLAN).values.byVan).toBe(true);
+    expect(storedDraftOf("user-1", AI_PLAN).values.byVan).toBe(false);
+  });
+
+  it("brings back as by van a draft saved before it had the answer, as a new trip starts", () => {
+    storeDraft("user-1", AI_PLAN);
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+
+    expect(byVanBox()).toBeChecked();
   });
 });
 
@@ -284,7 +285,7 @@ describe("CreateExperience: saving", () => {
     });
 
     const body = JSON.parse(createItinerary.mock.calls[0][0].get("itinerary"));
-    expect(body).toEqual(expect.objectContaining({ userId: "user-1", source: "experience", title: "Ruta por Portugal", byVan: false }));
+    expect(body).toEqual(expect.objectContaining({ userId: "user-1", source: "experience", title: "Ruta por Portugal", byVan: true }));
     expect(body.places).toEqual([expect.objectContaining({
       description: "Una playa\n\n✍️ Fuimos al amanecer",
       dayNumber: 1,

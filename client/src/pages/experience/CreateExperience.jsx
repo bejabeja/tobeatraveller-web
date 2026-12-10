@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { ITINERARY_DRAFT_KINDS, loadAppConfig, selectAppConfigFailed, selectAppConfigLoaded, selectBillingEnabled, TRAVEL_STYLES } from "@tobeatraveller/shared";
+import { ITINERARY_DRAFT_KINDS, loadAppConfig, selectAppConfigFailed, selectAppConfigLoaded, selectBillingEnabled } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import ItineraryDraftPrompt from "../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../hooks/useItineraryDraft";
@@ -33,12 +33,12 @@ const CreateExperience = () => {
   const ce = (key, vars) => t(`createExperience.${key}`, vars);
 
   const [saving, setSaving] = useState(false);
-  const [byVanAnswered, setByVanAnswered] = useState(false);
 
   const form = useExperienceForm({
     initialPhase: "input",
     initialIsPublic: NEW_ITINERARY_DEFAULT_VISIBILITY,
-    initialByVan: userMe?.travelStyle === TRAVEL_STYLES.VAN,
+    // The app is for van life: a trip is by van unless the person says it was not.
+    initialByVan: true,
     renameOnGenerate: true,
     onPremiumRequired: () => toast.error(`${t("premium.requiredTitle")}: ${t("subscription.featureAiItinerariesDesc")}`),
   });
@@ -73,8 +73,7 @@ const CreateExperience = () => {
     form.setTravelers(saved.travelers ?? MIN_TRAVELERS);
     form.setIntention(saved.intention ?? "");
     form.setIsPublic(saved.isPublic ?? NEW_ITINERARY_DEFAULT_VISIBILITY);
-    form.setByVan(saved.byVan ?? false);
-    setByVanAnswered(true);
+    form.setByVan(saved.byVan ?? true);
     form.setSteps(saved.places ?? []);
     if (pendingDraft.pace) form.setPace(pendingDraft.pace);
     form.setPhase(pendingDraft.step === REVIEW_STEP && saved.places?.length > 0 ? "review" : "input");
@@ -85,19 +84,6 @@ const CreateExperience = () => {
     clearDraft();
     resolvePending();
   };
-
-  const answerByVan = (value) => {
-    form.setByVan(value);
-    setByVanAnswered(true);
-  };
-
-  // The profile may arrive after the form: whoever lives in a van starts with the trip marked as by van,
-  // unless they have already answered themselves.
-  const livesInAVan = userMe?.travelStyle === TRAVEL_STYLES.VAN;
-  const { setByVan } = form;
-  useEffect(() => {
-    if (livesInAVan && !byVanAnswered && !pendingDraft) setByVan(true);
-  }, [livesInAVan, byVanAnswered, pendingDraft, setByVan]);
 
   const handleSave = async () => {
     if (!title.trim()) { toast.error(ce("addTitleError")); return; }
@@ -157,7 +143,7 @@ const CreateExperience = () => {
     );
   }
 
-  return <ExperienceForm form={form} saving={saving} onSave={handleSave} onByVanChange={answerByVan} />;
+  return <ExperienceForm form={form} saving={saving} onSave={handleSave} onByVanChange={form.setByVan} />;
 };
 
 export default CreateExperience;

@@ -1,5 +1,5 @@
 import { ValidationError } from "../errors/ValidationError.js";
-import { adminNoticeSchema, changePasswordSchema, confirmPasswordSchema, updateLanguageSchema, updateTravelStyleSchema, updateUserRoleSchema, updateUserSchema, updateUserTierSchema } from "../utils/schemasValidation.js";
+import { adminNoticeSchema, changePasswordSchema, confirmPasswordSchema, updateLanguageSchema, updateUserRoleSchema, updateUserSchema, updateUserTierSchema } from "../utils/schemasValidation.js";
 import { getRequestContext } from "../utils/requestContext.js";
 import { pageNumberFrom, pageSizeFrom } from '../utils/pagination.js';
 
@@ -101,19 +101,6 @@ export class UserController {
         }
         try {
             await this.userService.updateLanguage(req.user.id, result.data.language);
-            res.status(204).end();
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    async updateMyTravelStyle(req, res, next) {
-        const result = updateTravelStyleSchema.safeParse(req.body);
-        if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
-        }
-        try {
-            await this.userService.updateTravelStyle(req.user.id, result.data.travelStyle);
             res.status(204).end();
         } catch (error) {
             next(error);

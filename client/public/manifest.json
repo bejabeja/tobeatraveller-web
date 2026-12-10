@@ -1,7 +1,7 @@
 {
   "name": "ToBeATraveller",
   "short_name": "ToBeATraveller",
-  "description": "Track fuel and costs, keep your van stocked, plan road trips with AI and share your routes with other vanlifers.",
+  "description": "For life in a camper van or a motorhome: track fuel and costs, keep your pantry stocked, plan road trips with AI and share routes with other vanlifers.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

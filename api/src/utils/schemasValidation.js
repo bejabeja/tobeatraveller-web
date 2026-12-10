@@ -5,7 +5,6 @@ import { PACKING_CATEGORIES } from "./packingConstants.js";
 import { ROLES } from "./roles.js";
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "./languages.js";
 import { PLACES_PER_DAY_BY_PACE } from "./aiGenerationPaces.js";
-import { TRAVEL_STYLES } from "./travelStyles.js";
 import { ISO_COUNTRY_CODES } from "./countryCodes.js";
 import { EXPERIENCE_MAX_DAYS, ITINERARY_SOURCES } from "./itinerarySources.js";
 import {
@@ -281,10 +280,6 @@ export const adminNoticeSchema = z.object({
 
 export const updateLanguageSchema = z.object({
     language: z.enum(SUPPORTED_LANGUAGES, { errorMap: () => ({ message: "validation.invalid" }) }),
-});
-
-export const updateTravelStyleSchema = z.object({
-    travelStyle: z.enum(TRAVEL_STYLES, { errorMap: () => ({ message: "validation.invalid" }) }),
 });
 
 export const commentSchema = z.object({
