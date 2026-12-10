@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 jest.mock("react-redux", () => ({ useSelector: (selector) => selector(), useDispatch: () => jest.fn() }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }) }));
-jest.mock("react-hot-toast", () => ({ __esModule: true, default: Object.assign(jest.fn(), { error: jest.fn(), promise: (promise) => promise }) }));
+jest.mock("react-hot-toast", () => ({ __esModule: true, default: Object.assign(jest.fn(), { error: jest.fn(), promise: jest.fn((promise) => promise) }) }));
 jest.mock("../../../store/auth/authSelectors", () => ({ selectAuthUser: () => ({ id: "user-1" }) }));
 jest.mock("../../../store/user/userInfoSelectors", () => ({ selectMe: () => ({ id: "user-1" }) }));
 jest.mock("../../../store/user/userInfoActions", () => ({ setUserInfo: jest.fn(), loadMyUserInfo: jest.fn() }));
@@ -30,6 +30,7 @@ jest.mock("../sectionsForm/PlacesForm", () => ({ __esModule: true, default: () =
 jest.mock("../sectionsForm/TravellersForm", () => ({ __esModule: true, default: () => null }));
 
 import { getItineraryById, updateItinerary } from "../../../services/itinerary";
+import toast from "react-hot-toast";
 import EditItinerary from "./EditItinerary";
 
 const TRIP = {
@@ -104,5 +105,20 @@ describe("EditItinerary: after saving", () => {
     await save();
 
     expect(await screen.findByText("the trip page")).toBeInTheDocument();
+  });
+});
+
+// Regression: a trip the API refused (a step with a category it does not have) only said "Something went wrong".
+describe("EditItinerary: when saving fails", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it("says what the API refused, in the person's language", async () => {
+    renderPage(TRIP);
+
+    await save();
+
+    const { error: failureMessage } = toast.promise.mock.calls[0][1];
+    expect(failureMessage({ apiMessage: "validation.chooseCategory" })).toBe("validation.chooseCategory");
+    expect(failureMessage(new Error("Internal Server Error"))).toBe("errors.somethingWrong");
   });
 });

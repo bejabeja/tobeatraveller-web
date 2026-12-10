@@ -5,7 +5,7 @@ import { useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { checkIsLiked, toggleLike } from "../services/likes";
 import { selectIsAuthenticated } from "../store/auth/authSelectors";
-import { returnToState } from "../utils/returnTo";
+import { LOGIN_REASONS, returnToState } from "../utils/returnTo";
 import { trackEvent } from "../utils/analytics";
 import { ANALYTICS_EVENTS } from "../utils/analyticsEvents";
 
@@ -42,7 +42,7 @@ export const useLike = (itineraryId, initialLikesCount = 0) => {
         e.stopPropagation();
 
         if (!isAuthenticated) {
-            navigate("/login", { state: returnToState(location) });
+            navigate("/login", { state: returnToState(location, LOGIN_REASONS.like) });
             return;
         }
         if (isToggling) return;

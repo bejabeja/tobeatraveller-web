@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
@@ -17,6 +17,8 @@ jest.mock("../../components/form/InputForm", () => {
 });
 
 import LifeDiaryFormModal from "./LifeDiaryFormModal";
+import toast from "react-hot-toast";
+import { createLifeDiaryEntry } from "../../services/lifeDiary";
 
 const renderForm = (onClose = jest.fn()) => {
   render(<MemoryRouter><LifeDiaryFormModal onClose={onClose} onSaved={jest.fn()} /></MemoryRouter>);
@@ -66,5 +68,29 @@ describe("LifeDiaryFormModal: leaving", () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.queryByText("editProfile.discardChanges")).not.toBeInTheDocument();
     expect(screen.getByLabelText("lifeDiary.bestMomentLabel")).toHaveValue("Atardecer en Sagres");
+  });
+});
+
+// Regression: a page with nothing written was saved, and earned the "First page" badge.
+describe("LifeDiaryFormModal: an empty page", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it("asks to write something or add a photo, and does not save it", async () => {
+    renderForm();
+
+    fireEvent.click(screen.getByRole("button", { name: "save" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("validation.diaryEntryEmpty"));
+    expect(createLifeDiaryEntry).not.toHaveBeenCalled();
+  });
+
+  it("saves a page with something written", async () => {
+    createLifeDiaryEntry.mockResolvedValue({});
+    renderForm();
+    fireEvent.change(screen.getByLabelText("lifeDiary.bestMomentLabel"), { target: { value: "Atardecer en Sagres" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "save" }));
+
+    await waitFor(() => expect(createLifeDiaryEntry).toHaveBeenCalled());
   });
 });

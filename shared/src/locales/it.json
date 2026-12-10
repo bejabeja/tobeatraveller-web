@@ -73,6 +73,9 @@
     "signInLink": "Accedi",
     "noAccount": "Prima volta qui?",
     "createAccountLink": "Crea un account",
+    "joinReason": {
+      "like": "Per mettere mi piace e salvare i percorsi che ti ispirano, accedi o crea il tuo account gratuito."
+    },
     "alreadyHaveAccount": "Hai già un account?",
     "emailInUse": "Questa email è già registrata.",
     "invalidCredentials": "Email o password errate.",
@@ -1531,6 +1534,7 @@
     "reasonRequired": "Scegli un motivo",
     "messageMin": "Il messaggio deve avere almeno 10 caratteri",
     "chooseCategory": "Scegli una categoria",
+    "diaryEntryEmpty": "Scrivi qualcosa o aggiungi una foto per salvare la pagina",
     "chooseUnit": "Scegli un'unità",
     "dateRequired": "La data è obbligatoria",
     "dateInvalid": "La data non è valida",

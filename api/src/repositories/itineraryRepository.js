@@ -420,6 +420,7 @@ export class ItineraryRepository {
       JOIN users u ON i.user_id = u.id
       WHERE uf.follower_id = $1
         AND i.is_public = true
+        AND u.role != 'test'
       ORDER BY i.created_at DESC
       LIMIT $2 OFFSET $3
     `;
@@ -436,7 +437,8 @@ export class ItineraryRepository {
       `SELECT COUNT(*) AS total
        FROM itineraries i
        JOIN user_followers uf ON i.user_id = uf.followed_id
-       WHERE uf.follower_id = $1 AND i.is_public = true`,
+       JOIN users u ON i.user_id = u.id
+       WHERE uf.follower_id = $1 AND i.is_public = true AND u.role != 'test'`,
       [userId]
     );
     return parseInt(result.rows[0].total, 10);

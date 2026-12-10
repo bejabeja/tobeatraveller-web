@@ -150,7 +150,7 @@ const ITINERARY_CATEGORIES = [
     "adventure", "relax", "culture", "romantic", "roadtrip", "family",
     "backpacking", "wellness", "gastronomic", "party", "sport", "other",
 ];
-const PLACE_CATEGORIES = [
+export const PLACE_CATEGORIES = [
     "transport", "flight", "accommodation", "activity", "local_tip",
     "nature", "beach", "city", "park", "monument", "camping", "island",
     "sport", "vineyard", "other",

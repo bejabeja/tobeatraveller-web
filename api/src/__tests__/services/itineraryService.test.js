@@ -867,6 +867,60 @@ describe('ItineraryService', () => {
       expect(result).toEqual([{ day: 1, activities: ['Visit museum'] }]);
     });
 
+    // Regression: the model sometimes answers "museum", a category the app does not have, and
+    // saving the generated trip failed on it with "Something went wrong".
+    it('turns a place category the app does not have into "other", so the generated trip can be saved', async () => {
+      aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+        { title: 'Museo de Bellas Artes de Asturias', category: 'museum', dayNumber: 1 },
+        { title: 'Cudillero', category: 'city', dayNumber: 1 },
+      ] }));
+
+      const result = await service.generateSmartItinerary('Asturias', 1);
+
+      expect(result.places.map((place) => place.category)).toEqual(['other', 'city']);
+    });
+
+    // Regression: the model named campsites that do not exist ("Camping Gijón", "Camping Avilés").
+    describe('the place to sleep at the end of each day', () => {
+      const route = () => JSON.stringify({ places: [
+        { title: 'Gijón', category: 'city', dayNumber: 1, latitude: 43.54, longitude: -5.66, description: 'Paseo por Cimavilla.' },
+        { title: 'Camping Gijón', category: 'camping', dayNumber: 1, latitude: 43.5, longitude: -5.7, description: 'Día 1: unos 30 km. Parcelas junto al mar.' },
+        { title: 'Ribadesella', category: 'city', dayNumber: 2, latitude: 43.46, longitude: -5.06 },
+        { title: 'Camping Ribadesella', category: 'camping', dayNumber: 2, latitude: 43.4, longitude: -5.1 },
+      ] });
+      const withCampsites = (findCampsiteNear) => new ItineraryService(
+        itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
+        null, null, null, null, { findCampsiteNear },
+      );
+
+      it('is swapped for the nearest real campsite to that day\'s last stop, keeping what was written about the day', async () => {
+        aiService.generateTextPrompt.mockResolvedValue(route());
+        const findCampsiteNear = vi.fn()
+          .mockResolvedValueOnce({ name: 'Camping Deva', label: 'Camping Deva, Gijón, España', lat: 43.51, lon: -5.61 })
+          .mockResolvedValueOnce(null);
+
+        const result = await withCampsites(findCampsiteNear).generateSmartItinerary('Asturias', 2);
+
+        expect(findCampsiteNear).toHaveBeenNthCalledWith(1, { lat: 43.54, lon: -5.66 });
+        expect(result.places[1]).toMatchObject({
+          title: 'Camping Deva', label: 'Camping Deva, Gijón, España', latitude: 43.51, longitude: -5.61,
+          category: 'camping', dayNumber: 1, description: 'Día 1: unos 30 km. Parcelas junto al mar.',
+        });
+        expect(result.places[3].title).toBe('Camping Ribadesella');
+        expect(result.places[0].title).toBe('Gijón');
+      });
+
+      it('stays as the model gave it when the map cannot be asked, and the route still comes back', async () => {
+        aiService.generateTextPrompt.mockResolvedValue(route());
+        const findCampsiteNear = vi.fn().mockRejectedValue(new Error('Geoapify answered 429'));
+
+        const result = await withCampsites(findCampsiteNear).generateSmartItinerary('Asturias', 2);
+
+        expect(result.places.map((place) => place.title)).toEqual(['Gijón', 'Camping Gijón', 'Ribadesella', 'Camping Ribadesella']);
+        expect(findCampsiteNear).toHaveBeenCalledTimes(1);
+      });
+    });
+
     it('throws descriptive error when AI returns invalid JSON', async () => {
       aiService.generateTextPrompt.mockResolvedValue('not valid json {{');
 

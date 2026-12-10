@@ -16,12 +16,13 @@ import { toggleLike } from "../services/likes";
 import { useLike } from "./useLike";
 
 describe("useLike for a visitor", () => {
-  it("sends them to sign in and brings them back to the page they were on", async () => {
+  // Regression: it went to sign in with no word about why, nor a way back after creating an account.
+  it("sends them to sign in, saying it is to like the trip, and brings them back to the page they were on", async () => {
     const { result } = renderHook(() => useLike("abc", 3));
 
     await act(async () => { await result.current.handleToggleLike({ preventDefault: jest.fn(), stopPropagation: jest.fn() }); });
 
-    expect(mockNavigate).toHaveBeenCalledWith("/login", { state: { redirectTo: "/itinerary/abc?from=home" } });
+    expect(mockNavigate).toHaveBeenCalledWith("/login", { state: { redirectTo: "/itinerary/abc?from=home", reason: "like" } });
     expect(toggleLike).not.toHaveBeenCalled();
   });
 });

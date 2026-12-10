@@ -22,7 +22,7 @@ const PlacesForm = ({
   category, numberOfTravellers, budget, currency,
   pace: controlledPace, setPace: setControlledPace,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const f = (key, vars) => t(`itineraryForm.${key}`, vars);
 
   const maxDay = days.length > 0 ? Math.max(...days) : 0;
@@ -128,7 +128,7 @@ const PlacesForm = ({
     try {
       const data = await generateSmartItinerary({
         destination: destination.name, days: totalDays,
-        category, numberOfTravellers, budget, currency, pace,
+        category, numberOfTravellers, budget, currency, pace, language: i18n.language,
       });
       const generatedPlaces = data.places.map((p) => ({
         description: p.description,

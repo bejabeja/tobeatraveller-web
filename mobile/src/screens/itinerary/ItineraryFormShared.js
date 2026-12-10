@@ -438,7 +438,7 @@ export const PlacesSection = ({
   // AI + sync props (optional, only on Create)
   tripDays, destination, category, travellers, budget, currency,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [generating, setGenerating] = useState(false);
   const [pace, setPace] = useState(DEFAULT_AI_PACE);
   const [foldedDays, setFoldedDays] = useState(() => new Set());
@@ -571,6 +571,7 @@ export const PlacesSection = ({
         budget,
         currency,
         pace,
+        language: i18n.language,
       });
       const generated = (data.places ?? []).map((p, i) => ({
         _key: `ai-${i}-${Date.now()}`,

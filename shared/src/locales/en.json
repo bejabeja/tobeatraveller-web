@@ -73,6 +73,9 @@
     "signInLink": "Sign in",
     "noAccount": "New here?",
     "createAccountLink": "Create an account",
+    "joinReason": {
+      "like": "To like and keep the routes that inspire you, sign in or create your free account."
+    },
     "alreadyHaveAccount": "Already have an account?",
     "emailInUse": "This email is already registered.",
     "invalidCredentials": "Incorrect email or password.",
@@ -1508,6 +1511,7 @@
     "reasonRequired": "Pick what it is about",
     "messageMin": "Message must be at least 10 characters",
     "chooseCategory": "Choose a category",
+    "diaryEntryEmpty": "Write something or add a photo to save the page",
     "chooseUnit": "Choose a unit",
     "dateRequired": "Date is required",
     "dateInvalid": "The date is not valid",

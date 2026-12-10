@@ -9,6 +9,7 @@ const makeEntry = (overrides = {}) => ({
     toDTO() { return { id: this.id, userId: this.userId, entryDate: '2026-03-01', images: this.images }; },
     ...overrides,
 });
+const writtenPage = { entryDate: '2026-03-01', memories: 'A quiet night by the lake' };
 
 describe('LifeDiaryService', () => {
     let repository;
@@ -43,7 +44,7 @@ describe('LifeDiaryService', () => {
             const badgeService = { evaluateUserInBackground: vi.fn() };
             service = new LifeDiaryService(repository, cloudinaryService, userRepository, badgeService);
 
-            await service.createEntry({ entryDate: '2026-03-01' }, [], 'user-1');
+            await service.createEntry(writtenPage, [], 'user-1');
 
             expect(badgeService.evaluateUserInBackground).toHaveBeenCalledWith('user-1');
         });
@@ -63,7 +64,7 @@ describe('LifeDiaryService', () => {
         });
 
         it('creates the entry for the given user', async () => {
-            const result = await service.createEntry({ entryDate: '2026-03-01' }, [], 'user-1');
+            const result = await service.createEntry(writtenPage, [], 'user-1');
 
             expect(result.userId).toBe('user-1');
         });
@@ -71,7 +72,7 @@ describe('LifeDiaryService', () => {
         it('throws a ForbiddenError tagged "lifeDiaryCap" once a free user already has 10 entries', async () => {
             repository.countByUserId = async () => 10;
 
-            await expect(service.createEntry({ entryDate: '2026-03-01' }, [], 'user-1')).rejects.toMatchObject({
+            await expect(service.createEntry(writtenPage, [], 'user-1')).rejects.toMatchObject({
                 statusCode: 403,
                 field: 'lifeDiaryCap',
             });
@@ -81,7 +82,7 @@ describe('LifeDiaryService', () => {
             userRepository.getUserById = async () => ({ role: 'user', isPremium: () => true });
             repository.countByUserId = async () => 50;
 
-            const result = await service.createEntry({ entryDate: '2026-03-01' }, [], 'user-1');
+            const result = await service.createEntry(writtenPage, [], 'user-1');
 
             expect(result.userId).toBe('user-1');
         });
@@ -90,7 +91,7 @@ describe('LifeDiaryService', () => {
             userRepository.getUserById = async () => ({ role: 'admin', isPremium: () => false });
             repository.countByUserId = async () => 50;
 
-            const result = await service.createEntry({ entryDate: '2026-03-01' }, [], 'user-1');
+            const result = await service.createEntry(writtenPage, [], 'user-1');
 
             expect(result.userId).toBe('user-1');
         });
@@ -107,6 +108,25 @@ describe('LifeDiaryService', () => {
 
             expect(linked).toHaveLength(2);
             expect(result.images).toHaveLength(2);
+        });
+
+        // Regression: a page with only a place and a date was saved and earned the "First page" badge.
+        it('does not save a page with nothing written and no photo, nor give it a badge', async () => {
+            const badgeService = { evaluateUserInBackground: vi.fn() };
+            const create = vi.fn();
+            repository.create = create;
+            service = new LifeDiaryService(repository, cloudinaryService, userRepository, badgeService);
+
+            await expect(service.createEntry({ entryDate: '2026-03-01', bestMoment: '   ', memories: '' }, [], 'user-1'))
+                .rejects.toMatchObject({ statusCode: 400, message: 'validation.diaryEntryEmpty' });
+            expect(create).not.toHaveBeenCalled();
+            expect(badgeService.evaluateUserInBackground).not.toHaveBeenCalled();
+        });
+
+        it('saves a page that only has a photo', async () => {
+            const result = await service.createEntry({ entryDate: '2026-03-01' }, [{ buffer: Buffer.from('a') }], 'user-1');
+
+            expect(result.images).toHaveLength(1);
         });
     });
 

@@ -73,6 +73,9 @@
     "signInLink": "Se connecter",
     "noAccount": "Première visite ?",
     "createAccountLink": "Créer un compte",
+    "joinReason": {
+      "like": "Pour aimer et garder les itinéraires qui t’inspirent, connecte-toi ou crée ton compte gratuit."
+    },
     "alreadyHaveAccount": "Tu as déjà un compte ?",
     "emailInUse": "Cet e-mail est déjà enregistré.",
     "invalidCredentials": "E-mail ou mot de passe incorrect.",
@@ -1531,6 +1534,7 @@
     "reasonRequired": "Choisis un motif",
     "messageMin": "Le message doit contenir au moins 10 caractères",
     "chooseCategory": "Choisis une catégorie",
+    "diaryEntryEmpty": "Écris quelque chose ou ajoute une photo pour enregistrer la page",
     "chooseUnit": "Choisis une unité",
     "dateRequired": "La date est obligatoire",
     "dateInvalid": "La date n'est pas valide",

@@ -73,6 +73,9 @@
     "signInLink": "Inicia sesión",
     "noAccount": "¿Primera vez por aquí?",
     "createAccountLink": "Crea una cuenta",
+    "joinReason": {
+      "like": "Para dar me gusta y guardar las rutas que te inspiran, entra o crea tu cuenta gratis."
+    },
     "alreadyHaveAccount": "¿Ya tienes cuenta?",
     "emailInUse": "Este email ya está registrado.",
     "invalidCredentials": "Email o contraseña incorrectos.",
@@ -1531,6 +1534,7 @@
     "reasonRequired": "Elige un motivo",
     "messageMin": "El mensaje debe tener al menos 10 caracteres",
     "chooseCategory": "Elige una categoría",
+    "diaryEntryEmpty": "Escribe algo o añade una foto para guardar la página",
     "chooseUnit": "Elige una unidad",
     "dateRequired": "La fecha es obligatoria",
     "dateInvalid": "La fecha no es válida",

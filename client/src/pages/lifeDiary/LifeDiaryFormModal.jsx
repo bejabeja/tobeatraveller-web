@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { IoLockClosedOutline } from "react-icons/io5";
 import { Link } from "react-router-dom";
-import { isLifeDiaryCapReachedError, localCalendarDay, userFacingError } from "@tobeatraveller/shared";
+import { hasSomethingOnThePage, isLifeDiaryCapReachedError, localCalendarDay, userFacingError } from "@tobeatraveller/shared";
 import { InputForm, TextAreaForm } from "../../components/form/InputForm";
 import Modal from "../../components/modal/Modal";
 import AutocompleteObjectInput from "../../components/form/AutocompleteObjectInput";
@@ -76,6 +76,10 @@ const LifeDiaryFormModal = ({ entry, onClose, onSaved, initialCapReached = false
   };
 
   const onSubmit = async (data) => {
+    if (!isEditing && !hasSomethingOnThePage(data, photos.length)) {
+      toast.error(t("validation.diaryEntryEmpty"));
+      return;
+    }
     const hasLocation = data.location?.name;
     const payload = {
       entryDate: data.entryDate,

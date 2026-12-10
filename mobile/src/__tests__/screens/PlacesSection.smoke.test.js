@@ -6,11 +6,13 @@ jest.mock('@tobeatraveller/shared', () => ({
   DEFAULT_AI_PACE: 'balanced',
   stepNameHintKey: () => null,
   COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
+  generateSmartItinerary: jest.fn(),
 }));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key, vars) => (vars?.day ? `${key}:${vars.day}` : key) }) }));
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key, vars) => (vars?.day ? `${key}:${vars.day}` : key), i18n: { language: 'es' } }) }));
 
 import { useEffect, useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { generateSmartItinerary } from '@tobeatraveller/shared';
 import { PlacesSection } from '../../screens/itinerary/ItineraryFormShared';
 
 const place = (name, dayNumber) => ({ _key: `${dayNumber}-${name}`, name, label: name, description: '', category: 'other', dayNumber, lat: 0, lon: 0 });
@@ -74,4 +76,14 @@ it('leaves a short trip open', () => {
   render(<TripPlaces loaded={[place('Sagrada Família', 1), place('Park Güell', 2)]} loadedDays={[1, 2]} />);
 
   expect(placeNames()).toHaveLength(2);
+});
+
+// Regression: with the app in Spanish the generated route came back in English.
+it('asks for the route in the language of the app', () => {
+  generateSmartItinerary.mockReturnValue(new Promise(() => {}));
+  render(<PlacesSection places={[]} days={[1]} setPlaces={() => {}} setDays={() => {}} isPublic={false} tripDays={3} destination={{ name: 'Asturias' }} />);
+
+  fireEvent.press(screen.getByText('itineraryForm.generateWithAI'));
+
+  expect(generateSmartItinerary).toHaveBeenCalledWith(expect.objectContaining({ language: 'es' }));
 });

@@ -17,6 +17,7 @@ import { BadgeService } from "../services/badgeService.js";
 import { auditLogService } from "../services/sharedAuditLogService.js";
 import { CloudinaryService } from "../services/cloudinaryService.js";
 import { EmailService } from "../services/emailService.js";
+import { GeoapifyService } from "../services/geoapifyService.js";
 import { ItineraryService } from "../services/itineraryService.js";
 import { ItinerariesService } from "../services/itinerariesService.js";
 import { NotificationsService } from "../services/notificationsService.js";
@@ -45,7 +46,7 @@ export const createItinerariesRouter = () => {
 
     const badgeService = new BadgeService(new BadgeRepository(), notificationsService);
     const blocksRepository = new BlocksRepository();
-    const itineraryService = new ItineraryService(itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService, auditLogService, referralService, badgeService, blocksRepository);
+    const itineraryService = new ItineraryService(itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService, auditLogService, referralService, badgeService, blocksRepository, new GeoapifyService());
     const itinerariesService = new ItinerariesService(itinerariesRepository, userRepository, placesRepository, blocksRepository);
 
     const itineraryController = new ItineraryController(itineraryService);

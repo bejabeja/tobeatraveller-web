@@ -73,6 +73,9 @@
     "signInLink": "Anmelden",
     "noAccount": "Neu hier?",
     "createAccountLink": "Konto erstellen",
+    "joinReason": {
+      "like": "Um Routen zu liken und zu behalten, die dich inspirieren, melde dich an oder erstelle dein kostenloses Konto."
+    },
     "alreadyHaveAccount": "Du hast schon ein Konto?",
     "emailInUse": "Diese E-Mail-Adresse ist bereits registriert.",
     "invalidCredentials": "E-Mail oder Passwort ist falsch.",
@@ -1508,6 +1511,7 @@
     "reasonRequired": "Wähle einen Grund",
     "messageMin": "Die Nachricht muss mindestens 10 Zeichen haben",
     "chooseCategory": "Wähle eine Kategorie",
+    "diaryEntryEmpty": "Schreib etwas oder füge ein Foto hinzu, um die Seite zu speichern",
     "chooseUnit": "Wähle eine Einheit",
     "dateRequired": "Das Datum ist erforderlich",
     "dateInvalid": "Das Datum ist ungültig",

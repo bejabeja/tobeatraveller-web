@@ -3,7 +3,7 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 
 jest.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key, vars) => (vars?.day ? `${key}:${vars.day}` : key) }),
+  useTranslation: () => ({ t: (key, vars) => (vars?.day ? `${key}:${vars.day}` : key), i18n: { language: "es-ES" } }),
 }));
 jest.mock("../../../components/form/AutocompletePlaceInput", () => ({ name }) => <input aria-label={name} />);
 jest.mock("../../../components/aiGenerationUpsell/AiGenerationUpsell", () => () => null);
@@ -12,6 +12,7 @@ jest.mock("../../../utils/analytics", () => ({ trackEvent: jest.fn() }));
 jest.mock("../../../services/itineraries", () => ({ generateSmartItinerary: jest.fn(), GENERATE_TIMEOUT_MESSAGE: "timeout" }));
 
 import PlacesForm from "./PlacesForm";
+import { generateSmartItinerary } from "../../../services/itineraries";
 
 const place = (name, dayNumber) => ({ description: "", category: "other", dayNumber, infoPlace: { name, label: name } });
 
@@ -124,5 +125,17 @@ describe("PlacesForm days", () => {
     const dayOnePlaces = within(container.querySelector("#day-places-1")).getAllByRole("textbox");
     expect(dayOnePlaces).toHaveLength(2);
     expect(dayOnePlaces[1]).toHaveFocus();
+  });
+});
+
+describe("PlacesForm generating with AI", () => {
+  // Regression: with the web in Spanish the generated route came back in English.
+  it("asks for the route in the language of the web", () => {
+    generateSmartItinerary.mockReturnValue(new Promise(() => {}));
+    render(<TripForm places={[]} days={[1]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /itineraryForm.generateWithAI/ }));
+
+    expect(generateSmartItinerary).toHaveBeenCalledWith(expect.objectContaining({ language: "es-ES" }));
   });
 });

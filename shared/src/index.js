@@ -68,6 +68,7 @@ export * from './utils/formatLocale.js';
 export { formatTimeAgo, timeAgo } from './utils/timeAgo.js';
 export { translateApiError, userFacingError } from './utils/apiErrorMessages.js';
 export * from './utils/schemasValidation.js';
+export * from './utils/lifeDiaryPage.js';
 export * from './utils/itineraryDraft.js';
 export * from './utils/vanToday.js';
 export * from './utils/constants/colors.js';

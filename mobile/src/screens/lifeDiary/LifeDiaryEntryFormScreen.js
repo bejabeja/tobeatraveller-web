@@ -8,9 +8,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
-  createLifeDiaryEntry, isNetworkError, lifeDiaryEntrySchema, reverseGeocode, searchDestinations,
+  createLifeDiaryEntry, hasSomethingOnThePage, isNetworkError, lifeDiaryEntrySchema, reverseGeocode, searchDestinations,
   updateLifeDiaryEntry,
-  localCalendarDay,
+  localCalendarDay, userFacingError,
 } from '@tobeatraveller/shared';
 import { shadow } from '../../utils/styles';
 import { GEOAPIFY_KEY } from '../../utils/config';
@@ -177,9 +177,13 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
       return;
     }
     setErrors({});
+    const data = parsed.data;
+    if (!isEditing && !hasSomethingOnThePage(data, existingImages.length + newPhotos.length)) {
+      setSubmitError(t('validation.diaryEntryEmpty'));
+      return;
+    }
     setSubmitError(null);
     setSaving(true);
-    const data = parsed.data;
     const payload = {
       entryDate: data.entryDate,
       location: location
@@ -215,7 +219,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
       navigation.goBack();
     } catch (err) {
       // Photos are the one thing that can't be saved offline (see saveWithNewPhotos).
-      setSubmitError(isNetworkError(err) ? d('photosNeedConnection') : (err?.message || d('saveError')));
+      setSubmitError(isNetworkError(err) ? d('photosNeedConnection') : userFacingError(t, err, d('saveError')));
     } finally {
       setSaving(false);
     }

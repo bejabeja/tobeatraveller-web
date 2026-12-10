@@ -8,6 +8,7 @@ import { AUDIT_EVENTS } from "../utils/auditEvents.js";
 import { logger } from "../utils/logger.js";
 import { toCalendarDay, tripLengthInDays } from "../utils/date.js";
 import { ITINERARY_SOURCES } from "../utils/itinerarySources.js";
+import { PLACE_CATEGORIES } from "../utils/schemasValidation.js";
 
 // Each generation call costs real money (Groq). Not a real bill risk at
 // current usage (well under a cent each), but with no other cap on this
@@ -22,10 +23,27 @@ const withTripLength = (data) => (data.startDate
     ? { ...data, totalDays: tripLengthInDays(data.startDate, data.endDate) }
     : { ...data, startDate: null, endDate: null });
 
+const FALLBACK_PLACE_CATEGORY = "other";
+const PLACE_TO_SLEEP_CATEGORY = "camping";
+
+// The model sometimes answers with a category the app does not have (a "museum"), and the
+// generated trip then failed to save on it.
+const withKnownPlaceCategories = (itinerary) => {
+    if (!Array.isArray(itinerary?.places)) return itinerary;
+    return {
+        ...itinerary,
+        places: itinerary.places.map((place) => ({
+            ...place,
+            category: PLACE_CATEGORIES.includes(place.category) ? place.category : FALLBACK_PLACE_CATEGORY,
+        })),
+    };
+};
+
 export class ItineraryService {
     constructor(
         itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
-        auditLogService = null, referralService = null, badgeService = null, blocksRepository = null
+        auditLogService = null, referralService = null, badgeService = null, blocksRepository = null,
+        geoapifyService = null
     ) {
         this.itinerariesRepository = itinerariesRepository;
         this.placesRepository = placesRepository;
@@ -36,6 +54,7 @@ export class ItineraryService {
         this.referralService = referralService;
         this.badgeService = badgeService;
         this.blocksRepository = blocksRepository;
+        this.geoapifyService = geoapifyService;
     }
 
     // Fire-and-forget, same pattern as CommentsService -> NotificationsService:
@@ -341,6 +360,33 @@ export class ItineraryService {
             });
         }
 
-        return itinerary;
+        return this._withRealPlacesToSleep(withKnownPlaceCategories(itinerary));
+    }
+
+    // The model names campsites that do not exist ("Camping Gijón"): each day's last stop, where
+    // the van sleeps, is swapped for the nearest real campsite or motorhome area on the map. If
+    // the map cannot be asked, the route keeps the model's own and still comes back.
+    async _withRealPlacesToSleep(itinerary) {
+        if (!this.geoapifyService || !Array.isArray(itinerary?.places)) return itinerary;
+
+        const places = [...itinerary.places];
+        for (const [index, place] of places.entries()) {
+            const isLastOfItsDay = places[index + 1]?.dayNumber !== place.dayNumber;
+            if (place.category !== PLACE_TO_SLEEP_CATEGORY || !isLastOfItsDay) continue;
+
+            const previous = places[index - 1];
+            const dayLastStop = previous?.dayNumber === place.dayNumber ? previous : place;
+            let campsite;
+            try {
+                campsite = await this.geoapifyService.findCampsiteNear({ lat: dayLastStop.latitude, lon: dayLastStop.longitude });
+            } catch (error) {
+                logger.warn(`Could not look for real campsites, keeping the AI ones: ${error.message}`);
+                break;
+            }
+            if (campsite) {
+                places[index] = { ...place, title: campsite.name, label: campsite.label, latitude: campsite.lat, longitude: campsite.lon };
+            }
+        }
+        return { ...itinerary, places };
     }
 }

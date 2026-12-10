@@ -1,4 +1,5 @@
 import { ForbiddenError } from '../errors/ForbiddenError.js';
+import { ValidationError } from '../errors/ValidationError.js';
 import { logger } from '../utils/logger.js';
 import { hasFullAccess } from '../utils/entitlements.js';
 import { FREE_TIER_LIMITS } from '../utils/freeTierLimits.js';
@@ -11,6 +12,10 @@ const ENTRY_NOT_FOUND_MESSAGE = "Life diary entry not found";
 // Premium for unlimited entries. Staff and premium users bypass it entirely,
 // same model as VanLogService's FREE_ENTRY_LIMIT.
 const FREE_ENTRY_LIMIT = FREE_TIER_LIMITS.lifeDiaryEntries;
+
+const WRITTEN_FIELDS = ['bestMoment', 'lessonLearned', 'memories', 'peopleMet'];
+// A page with only a place and a date was saved, and earned the "First page" badge.
+const hasSomethingOnThePage = (data, files) => WRITTEN_FIELDS.some((field) => data[field]?.trim()) || files.length > 0;
 
 export class LifeDiaryService {
     constructor(lifeDiaryRepository, cloudinaryService, userRepository, badgeService = null) {
@@ -29,6 +34,7 @@ export class LifeDiaryService {
             return alreadyCreated.toDTO();
         }
 
+        if (!hasSomethingOnThePage(data, files ?? [])) throw new ValidationError('validation.diaryEntryEmpty');
         await this._assertCanCreateEntry(userId);
         const entry = await this.lifeDiaryRepository.create({ ...data, userId });
         try {

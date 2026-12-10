@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 process.env.GROQ_API_KEY ??= 'test-key';
 
 const { AIService } = await import('../../services/AIService.js');
+const { PLACE_CATEGORIES } = await import('../../utils/schemasValidation.js');
 
 const stubGroqResponse = (text) => ({
     choices: [{ message: { content: text } }],
@@ -19,7 +20,7 @@ describe('AIService.generateTextPrompt', () => {
     const capturePrompt = async (context) => {
         service.client.chat.completions.create.mockResolvedValue(stubGroqResponse('{}'));
         await service.generateTextPrompt('Rome', 3, context);
-        return service.client.chat.completions.create.mock.calls[0][0].messages[1].content;
+        return service.client.chat.completions.create.mock.calls.at(-1)[0].messages[1].content;
     };
 
     it('generates 3 places per day by default (no pace given)', async () => {
@@ -35,6 +36,36 @@ describe('AIService.generateTextPrompt', () => {
     it('generates 4 places per day for an intense pace', async () => {
         const prompt = await capturePrompt({ pace: 'intense' });
         expect(prompt).toContain('Generate exactly 12 places total: 4 per day');
+    });
+
+    // Regression: with the app in Spanish the route came back in English.
+    it('writes in the language of the app, also when it comes with a region (es-ES)', async () => {
+        expect(await capturePrompt({ language: 'es' })).toContain('in Spanish');
+        expect(await capturePrompt({ language: 'es-ES' })).toContain('in Spanish');
+    });
+
+    // Regression: the route had no place to sleep, no km per day, and day 4 joined places more than 150 km apart.
+    it('plans a route by van by stages: in driving order, a limited drive a day and where to sleep at the end of it', async () => {
+        const prompt = await capturePrompt({});
+
+        expect(prompt).toContain('never zigzags or backtracks');
+        expect(prompt).toMatch(/drive in a day[^.]*stays under about \d+ km/);
+        expect(prompt).toContain('The last place of every day is where to sleep');
+        expect(prompt).toContain('starts with the day\'s driving distance');
+        expect(prompt).toContain('without its name');
+    });
+
+    // Regression: with the rest of the route in Spanish, the distance still read "Day 2: about 80 km.".
+    it('gives the day\'s distance in the language of the app', async () => {
+        expect(await capturePrompt({ language: 'es' })).toContain('"Día 2: unos 80 km."');
+        expect(await capturePrompt({})).toContain('"Day 2: about 80 km."');
+    });
+
+    it('offers exactly the place categories the app can save', async () => {
+        const prompt = await capturePrompt({});
+        const [, categories] = prompt.match(/category: exactly one of \[([^\]]+)\]/);
+
+        expect(categories.split(', ')).toEqual(PLACE_CATEGORIES);
     });
 
     it('falls back to the normal pace for an unrecognized value', async () => {
@@ -55,6 +86,24 @@ describe('AIService.generateTextPrompt', () => {
         const manyPlacesTokens = service.client.chat.completions.create.mock.calls[1][0].max_tokens;
 
         expect(manyPlacesTokens).toBeGreaterThan(fewPlacesTokens);
+    });
+
+    // Measured on a 7-day route: about 1,150 tokens of reasoning and 3,000 in all, against a
+    // budget of 3,450 made only for the places, so a longer answer was cut short.
+    it('leaves room for the model\'s reasoning, which counts against max_tokens too', async () => {
+        service.client.chat.completions.create.mockResolvedValue(stubGroqResponse('{}'));
+        await service.generateTextPrompt('Asturias', 7, {});
+
+        expect(service.client.chat.completions.create.mock.calls[0][0].max_tokens).toBeGreaterThanOrEqual(4500);
+    });
+
+    // Regression: a route cut short at the token limit came back as its first place alone, with no places list.
+    it('fails clearly when the answer was cut short, instead of returning part of it', async () => {
+        service.client.chat.completions.create.mockResolvedValue({
+            choices: [{ finish_reason: 'length', message: { content: '{"places":[{"title":"Oviedo","category":"city"},{"title":"Gij' } }],
+        });
+
+        await expect(service.generateTextPrompt('Asturias', 7, {})).rejects.toThrow('cut short');
     });
 
     it('caps max_tokens at a safe ceiling for very long, intense-pace trips', async () => {

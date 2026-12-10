@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { DEFAULT_AI_PACE, localCalendarDay } from "@tobeatraveller/shared";
+import { DEFAULT_AI_PACE, localCalendarDay, userFacingError } from "@tobeatraveller/shared";
 import Modal from "../../../components/modal/Modal";
 import ItineraryDraftPrompt from "../../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../../hooks/useItineraryDraft";
@@ -197,7 +197,7 @@ const CreateItinerary = () => {
       const created = await toast.promise(createItinerary(formData), {
         loading: t("itinerary.createItinerary") + "...",
         success: <b>{t("itinerary.createdSuccess")} 🎉</b>,
-        error: <b>{t("errors.somethingWrong")}</b>,
+        error: (error) => <b>{userFacingError(t, error, t("errors.somethingWrong"))}</b>,
       });
       trackEvent(ANALYTICS_EVENTS.TRIP_CREATED, tripCreatedProperties({
         kind: TRIP_KINDS.ITINERARY, isPublic: data.isPublic, places: body.places.length, days: days.length,

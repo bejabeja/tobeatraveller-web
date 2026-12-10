@@ -14,7 +14,9 @@ import {
   selectimageAuthLoaded,
 } from "../../store/auth/authSelectors";
 import { authImage } from "../../utils/constants/constants";
+import { IS_DEV_BUILD } from "../../utils/devBuild";
 import { preloadImg } from "../../utils/preloadImg";
+import { LOGIN_REASONS } from "../../utils/returnTo";
 import { loginSchema } from "../../utils/schemasValidation";
 import "./Auth.scss";
 
@@ -30,6 +32,7 @@ const Login = () => {
   const errorInAuth = useSelector(selectAuthError);
   const location = useLocation();
   const redirectTo = location.state?.redirectTo;
+  const reason = Object.values(LOGIN_REASONS).includes(location.state?.reason) ? location.state.reason : null;
 
   useEffect(() => {
     if (imageAuthLoaded) return;
@@ -84,6 +87,7 @@ const Login = () => {
           <div className="auth__form-header">
             <h1 className="auth__form-title">{t("auth.welcomeBack")}</h1>
             <p className="auth__form-subtitle">{t("auth.signInSubtitle")}</p>
+            {reason && <p className="auth__form-reason">{t(`auth.joinReason.${reason}`)}</p>}
           </div>
 
           <InputForm name="email" label={t("auth.emailLabel")} type="email" control={control} error={errors.email} autoComplete="email" />
@@ -105,12 +109,12 @@ const Login = () => {
 
           <div className="auth__form-link">
             <SubmitButton label={t("auth.signIn")} loading={isSubmitting} />
-            {import.meta.env.DEV && (
+            {IS_DEV_BUILD && (
               <button type="button" className="auth__form-guest" onClick={loginAsGuest}>
                 {t("auth.continueAsGuest")}
               </button>
             )}
-            <Link to="/register">{t("auth.noAccount")} <strong>{t("auth.createAccountLink")}</strong></Link>
+            <Link to="/register" state={redirectTo ? { redirectTo } : undefined}>{t("auth.noAccount")} <strong>{t("auth.createAccountLink")}</strong></Link>
             <Link to="/explore" className="auth__form-browse">
               {t("auth.exploreWithout")}
             </Link>
