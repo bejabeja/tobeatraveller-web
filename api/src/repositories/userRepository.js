@@ -378,7 +378,7 @@ export class UserRepository {
         return result.rows.map(row => User.fromDb(row));
     }
 
-    async findByFilters({ searchName, offset = 0, limit = 9, sortBy = 'username', role, isPremium, viewerId, publicTripsOnly = false }) {
+    async findByFilters({ searchName, offset = 0, limit = 9, sortBy = 'username', role, isPremium, viewerId, publicTripsOnly = false, onlyWithPublicTrips = false }) {
         const searchTerm = `%${searchName}%`;
         const tripsCount = `(SELECT COUNT(*) FROM itineraries WHERE itineraries.user_id = users.id${publicTripsOnly ? ' AND itineraries.is_public = true' : ''})`;
 
@@ -405,6 +405,9 @@ export class UserRepository {
         if (viewerId) {
             values.push(viewerId);
             conditions.push(notBlockedWithViewer(`$${values.length}`, 'users.id'));
+        }
+        if (onlyWithPublicTrips) {
+            conditions.push('EXISTS (SELECT 1 FROM itineraries WHERE itineraries.user_id = users.id AND itineraries.is_public = true)');
         }
 
         const whereClause = conditions.join(' AND ');

@@ -119,6 +119,12 @@
     overflow: hidden;
     max-height: 300px;
     padding-top: 2rem;
+
+    // A preview nobody can press: under the fade its follow buttons read as broken, and
+    // following is what the sign-up below offers.
+    .user-card__follow {
+      display: none;
+    }
   }
 
   &__guest-blur {
@@ -126,7 +132,7 @@
     bottom: 0;
     left: 0;
     right: 0;
-    height: 180px;
+    height: 90px;
     background: linear-gradient(to bottom, transparent 0%, #fff 100%);
   }
 

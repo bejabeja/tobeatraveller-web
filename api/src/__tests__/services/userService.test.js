@@ -1350,6 +1350,25 @@ describe('UserService.getFilteredAllUsers()', () => {
 
         expect(userRepository.findByFilters).toHaveBeenCalledWith(expect.objectContaining({ publicTripsOnly: true }));
     });
+
+    // Regression: Community filled its page with profiles that had nothing to show (0 trips).
+    it('leaves out the people without a public trip while browsing', async () => {
+        const userRepository = { findByFilters: vi.fn().mockResolvedValue({ users: [], total: 0 }) };
+        const service = new UserService(userRepository, { findLastByUserId: vi.fn() }, null, null);
+
+        await service.getFilteredAllUsers({ searchName: '', page: 1, limit: 9, sortBy: 'itineraries' });
+
+        expect(userRepository.findByFilters).toHaveBeenCalledWith(expect.objectContaining({ onlyWithPublicTrips: true }));
+    });
+
+    it('still finds by name someone without trips, so they can be followed', async () => {
+        const userRepository = { findByFilters: vi.fn().mockResolvedValue({ users: [], total: 0 }) };
+        const service = new UserService(userRepository, { findLastByUserId: vi.fn() }, null, null);
+
+        await service.getFilteredAllUsers({ searchName: 'sandra', page: 1, limit: 9, sortBy: 'itineraries' });
+
+        expect(userRepository.findByFilters).toHaveBeenCalledWith(expect.objectContaining({ onlyWithPublicTrips: false }));
+    });
 });
 
 // Regression: an admin could take the role from, or delete the account of, the superadmin

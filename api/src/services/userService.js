@@ -144,6 +144,9 @@ export class UserService {
             sortBy,
             viewerId,
             publicTripsOnly: true,
+            // Browsing, a profile with nothing to show only fills the page; looked up by name, it is
+            // someone a person wants to find and follow.
+            onlyWithPublicTrips: !searchName,
         });
 
         // totalItineraries already comes from findByFilters' SQL; only

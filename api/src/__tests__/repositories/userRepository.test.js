@@ -254,6 +254,21 @@ describe('UserRepository.findByFilters() trip counts', () => {
 
         expect(listQueryOf()).not.toMatch(/is_public/);
     });
+
+    it('leaves out, in the list and in its total, the people without a public trip when asked to', async () => {
+        await repo.findByFilters({ searchName: '', publicTripsOnly: true, onlyWithPublicTrips: true });
+
+        const countQuery = db.query.mock.calls.find(([q]) => q.includes('SELECT COUNT(*) FROM users'))[0];
+        const withPublicTrip = 'EXISTS (SELECT 1 FROM itineraries WHERE itineraries.user_id = users.id AND itineraries.is_public = true)';
+        expect(listQueryOf()).toContain(withPublicTrip);
+        expect(countQuery).toContain(withPublicTrip);
+    });
+
+    it('keeps the people without trips by default', async () => {
+        await repo.findByFilters({ searchName: '' });
+
+        expect(listQueryOf()).not.toMatch(/EXISTS/);
+    });
 });
 
 describe('UserRepository.findByFilters() role and premium filters', () => {
