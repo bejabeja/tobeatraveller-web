@@ -6,6 +6,8 @@
 -- accounts and TBAT1 private (kept, not deleted).
 -- Safe to run again: a route that is there is left as it is,
 -- and one that was deleted is created again.
+-- created_at is set by hand to order Explore, which shows the
+-- newest first: Spain, then the rest of Europe, then the world.
 -- Photos: Unsplash, free under the Unsplash License.
 -- ============================================================
 
@@ -16,7 +18,7 @@ BEGIN;
 DO $route$
 BEGIN
 IF NOT EXISTS (SELECT 1 FROM itineraries WHERE id = 'a0000002-0000-0000-0000-000000000001') THEN
-INSERT INTO itineraries (id, user_id, title, description, location_name, location_label, latitude, longitude, location_country_code, start_date, end_date, photo_url, budget, currency, number_of_people, category, is_public, total_days, by_van)
+INSERT INTO itineraries (id, user_id, title, description, location_name, location_label, latitude, longitude, location_country_code, start_date, end_date, photo_url, budget, currency, number_of_people, category, is_public, total_days, by_van, created_at)
 VALUES (
   'a0000002-0000-0000-0000-000000000001',
   (SELECT id FROM users WHERE email = 'tobeatraveller+2@gmail.com'),
@@ -25,7 +27,8 @@ VALUES (
   'Costa Vicentina', 'Costa Vicentina, Portugal', 37.52, -8.79, 'PT',
   '2026-04-11', '2026-04-17',
   'https://images.unsplash.com/photo-1779052833040-9a231e2721ff?w=800&h=533&auto=format&fit=crop&crop=focalpoint&fp-y=0.62',
-  650.00, 'EUR', 2, 'roadtrip', true, 7, true
+  650.00, 'EUR', 2, 'roadtrip', true, 7, true,
+  '2026-12-10 16:55:00+00'
 );
 
 INSERT INTO places (id, title, label, latitude, longitude, category) VALUES
@@ -78,7 +81,7 @@ $route$;
 DO $route$
 BEGIN
 IF NOT EXISTS (SELECT 1 FROM itineraries WHERE id = 'a0000002-0000-0000-0000-000000000002') THEN
-INSERT INTO itineraries (id, user_id, title, description, location_name, location_label, latitude, longitude, location_country_code, start_date, end_date, photo_url, budget, currency, number_of_people, category, is_public, total_days, by_van)
+INSERT INTO itineraries (id, user_id, title, description, location_name, location_label, latitude, longitude, location_country_code, start_date, end_date, photo_url, budget, currency, number_of_people, category, is_public, total_days, by_van, created_at)
 VALUES (
   'a0000002-0000-0000-0000-000000000002',
   (SELECT id FROM users WHERE email = 'tobeatraveller+3@gmail.com'),
@@ -87,7 +90,8 @@ VALUES (
   'Cabo de Gata', 'Cabo de Gata-Níjar Natural Park, Almería, Spain', 36.82, -2.07, 'ES',
   '2026-02-14', '2026-02-18',
   'https://images.unsplash.com/photo-1784296113695-2d24ef33e939?w=800&h=533&auto=format&fit=crop',
-  450.00, 'EUR', 2, 'roadtrip', true, 5, true
+  450.00, 'EUR', 2, 'roadtrip', true, 5, true,
+  '2026-12-10 16:56:00+00'
 );
 
 INSERT INTO places (id, title, label, latitude, longitude, category) VALUES
@@ -129,7 +133,7 @@ $route$;
 DO $route$
 BEGIN
 IF NOT EXISTS (SELECT 1 FROM itineraries WHERE id = 'a0000002-0000-0000-0000-000000000003') THEN
-INSERT INTO itineraries (id, user_id, title, description, location_name, location_label, latitude, longitude, location_country_code, start_date, end_date, photo_url, budget, currency, number_of_people, category, is_public, total_days, by_van)
+INSERT INTO itineraries (id, user_id, title, description, location_name, location_label, latitude, longitude, location_country_code, start_date, end_date, photo_url, budget, currency, number_of_people, category, is_public, total_days, by_van, created_at)
 VALUES (
   'a0000002-0000-0000-0000-000000000003',
   (SELECT id FROM users WHERE email = 'tobeatraveller+4@gmail.com'),
@@ -138,7 +142,8 @@ VALUES (
   'Côte Atlantique', 'Atlantic Coast, Nouvelle-Aquitaine, France', 44, -1.3, 'FR',
   '2026-09-12', '2026-09-17',
   'https://images.unsplash.com/photo-1792265391846-05403bfc6467?w=800&h=533&auto=format&fit=crop&crop=focalpoint&fp-x=0.72&fp-y=0.62&fp-z=1.6',
-  600.00, 'EUR', 2, 'roadtrip', true, 6, true
+  600.00, 'EUR', 2, 'roadtrip', true, 6, true,
+  '2026-12-10 16:54:00+00'
 );
 
 INSERT INTO places (id, title, label, latitude, longitude, category) VALUES
@@ -184,7 +189,7 @@ $route$;
 DO $route$
 BEGIN
 IF NOT EXISTS (SELECT 1 FROM itineraries WHERE id = 'a0000002-0000-0000-0000-000000000004') THEN
-INSERT INTO itineraries (id, user_id, title, description, location_name, location_label, latitude, longitude, location_country_code, start_date, end_date, photo_url, budget, currency, number_of_people, category, is_public, total_days, by_van)
+INSERT INTO itineraries (id, user_id, title, description, location_name, location_label, latitude, longitude, location_country_code, start_date, end_date, photo_url, budget, currency, number_of_people, category, is_public, total_days, by_van, created_at)
 VALUES (
   'a0000002-0000-0000-0000-000000000004',
   (SELECT id FROM users WHERE email = 'tobeatraveller+5@gmail.com'),
@@ -193,7 +198,8 @@ VALUES (
   'Dolomites', 'Dolomites, Italy', 46.55, 11.95, 'IT',
   '2026-07-04', '2026-07-09',
   'https://images.unsplash.com/photo-1663806232064-3b0385cc4819?w=800&h=533&auto=format&fit=crop',
-  700.00, 'EUR', 2, 'roadtrip', true, 6, true
+  700.00, 'EUR', 2, 'roadtrip', true, 6, true,
+  '2026-12-10 16:52:00+00'
 );
 
 INSERT INTO places (id, title, label, latitude, longitude, category) VALUES
@@ -238,7 +244,7 @@ $route$;
 DO $route$
 BEGIN
 IF NOT EXISTS (SELECT 1 FROM itineraries WHERE id = 'a0000002-0000-0000-0000-000000000005') THEN
-INSERT INTO itineraries (id, user_id, title, description, location_name, location_label, latitude, longitude, location_country_code, start_date, end_date, photo_url, budget, currency, number_of_people, category, is_public, total_days, by_van)
+INSERT INTO itineraries (id, user_id, title, description, location_name, location_label, latitude, longitude, location_country_code, start_date, end_date, photo_url, budget, currency, number_of_people, category, is_public, total_days, by_van, created_at)
 VALUES (
   'a0000002-0000-0000-0000-000000000005',
   (SELECT id FROM users WHERE email = 'tobeatraveller+2@gmail.com'),
@@ -247,7 +253,8 @@ VALUES (
   'Fjord Norway', 'Western Norway, Norway', 61.4, 6.6, 'NO',
   '2026-06-13', '2026-06-20',
   'https://images.unsplash.com/photo-1794173194825-c5c42351bc2d?w=800&h=533&auto=format&fit=crop',
-  1400.00, 'EUR', 2, 'roadtrip', true, 8, true
+  1400.00, 'EUR', 2, 'roadtrip', true, 8, true,
+  '2026-12-10 16:47:00+00'
 );
 
 INSERT INTO places (id, title, label, latitude, longitude, category) VALUES
