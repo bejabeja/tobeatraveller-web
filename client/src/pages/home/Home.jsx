@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
@@ -24,8 +24,11 @@ import {
 import VanToday from "../../components/home/VanToday.jsx";
 import HomeNews from "../../components/home/HomeNews.jsx";
 import PassportSummary from "../../components/home/PassportSummary.jsx";
+import { lazyWithReload } from "../../utils/lazyWithReload";
+import { BY_VAN_ON } from "../../utils/exploreUrlState.js";
+import { useVanTrips } from "../../hooks/useVanTrips.js";
 // The map library is the heaviest thing in the app, and only a visitor who is not signed in sees this map.
-const WorldMap = lazy(() => import("../../components/home/WorldMap.jsx"));
+const WorldMap = lazyWithReload(() => import("../../components/home/WorldMap.jsx"));
 import LoadingButton from "../../components/LoadingButton.jsx";
 import { FEATURES } from "../../utils/constants/constants.js";
 import "./Home.scss";
@@ -48,6 +51,7 @@ const Home = () => {
   const featuredUsersLoading = useSelector(selectFeaturedUsersLoading);
   const stats = useSelector(selectStats);
 
+  const vanTrips = useVanTrips();
   const feed = useSelector(selectFeed);
   const feedLoading = useSelector(selectFeedLoading);
   const feedPage = useSelector(selectFeedPage);
@@ -184,6 +188,16 @@ const Home = () => {
         {/* Featured / Discover tab */}
         {(!isAuthenticated || (isTabDecided && tab === HOME_TABS.DISCOVER)) && (
           <>
+            {vanTrips.length > 0 && (
+              <div className="home__users">
+                <div className="home__section-header">
+                  <h2>{t("home.vanTrips")}</h2>
+                  <Link to={`/explore?van=${BY_VAN_ON}`} className="home__see-all">{t("common.seeAll")}</Link>
+                  {!isAuthenticated && <p>{t("home.vanTripsSubtitle")}</p>}
+                </div>
+                <ItinerariesSection itineraries={vanTrips} isLoading={false} />
+              </div>
+            )}
             <div className="home__users">
               <div className="home__section-header">
                 <h2>{t("home.featuredTrips")}</h2>

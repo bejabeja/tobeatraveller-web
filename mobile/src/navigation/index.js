@@ -25,6 +25,7 @@ import LoginScreen from '../screens/auth/LoginScreen';
 import RegisterScreen from '../screens/auth/RegisterScreen';
 import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
 import ContactScreen from '../screens/contact/ContactScreen';
+import FeedbackScreen from '../screens/feedback/FeedbackScreen';
 import NotificationsScreen from '../screens/notifications/NotificationsScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
 import EditProfileScreen from '../screens/profile/EditProfileScreen';
@@ -311,6 +312,7 @@ const Navigation = () => {
         <Stack.Screen name="LifeDiary" component={LifeDiaryScreen} />
         <Stack.Screen name="LifeDiaryEntryForm" component={LifeDiaryEntryFormScreen} />
         <Stack.Screen name="Contact" component={ContactScreen} />
+        <Stack.Screen name="Feedback" component={FeedbackScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         <Stack.Screen name="PendingChanges" component={PendingChangesScreen} />
         <Stack.Screen name="Passport" component={PassportScreen} />

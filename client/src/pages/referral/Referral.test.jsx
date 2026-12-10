@@ -1,5 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
+let mockBillingEnabled = true;
+let mockAppConfig = {};
+
+jest.mock("react-redux", () => ({
+  useSelector: (selector) => selector({ appConfig: { billingEnabled: mockBillingEnabled, loaded: true, failed: false, ...mockAppConfig } }),
+}));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
 jest.mock("../../services/referral", () => ({ getMyReferralInfo: jest.fn() }));
@@ -13,6 +19,11 @@ const INVITES = [
 ];
 
 describe("Referral page", () => {
+  beforeEach(() => {
+    mockBillingEnabled = true;
+    mockAppConfig = {};
+  });
+
   it("offers the reward for both, and ways to share the link", async () => {
     getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
 
@@ -88,5 +99,64 @@ describe("Referral page", () => {
 
     await waitFor(() => expect(screen.queryByText(/referral.loadErrorToast/)).not.toBeInTheDocument());
     expect(await screen.findByText("tbat")).toBeInTheDocument();
+  });
+
+  it("keeps the Premium wording and no beta note once billing is on", async () => {
+    getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
+
+    render(<Referral />);
+
+    expect(await screen.findByText("referral.subtitle")).toBeInTheDocument();
+    expect(screen.getByText("referral.howItWorksStep3")).toBeInTheDocument();
+    expect(screen.queryByText("referral.betaNote")).not.toBeInTheDocument();
+  });
+
+  it("says the rewards are paid when plans launch while billing is off", async () => {
+    mockBillingEnabled = false;
+    getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
+
+    render(<Referral />);
+
+    expect(await screen.findByText("referral.betaSubtitle")).toBeInTheDocument();
+    expect(screen.getByText("referral.betaHowItWorksStep3")).toBeInTheDocument();
+    expect(screen.getByText("referral.betaNote")).toBeInTheDocument();
+    expect(screen.queryByText("referral.subtitle")).not.toBeInTheDocument();
+    expect(screen.queryByText("referral.howItWorksStep3")).not.toBeInTheDocument();
+  });
+
+  it("shares the beta text while billing is off", async () => {
+    mockBillingEnabled = false;
+    getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
+
+    render(<Referral />);
+
+    await screen.findByText("tbat");
+    const href = screen.getByRole("link", { name: /referral.shareWhatsApp/ }).getAttribute("href");
+    expect(href).toContain(encodeURIComponent("referral.betaShareText"));
+  });
+
+  // Regression: after a failed answer the page fell back to "billing off" and told people the
+  // rewards wait for a launch that may already have happened, and shared that with their friends.
+  it("keeps the Premium wording when the billing setting could not be loaded", async () => {
+    mockAppConfig = { billingEnabled: false, failed: true };
+    getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
+
+    render(<Referral />);
+
+    await screen.findByText("tbat");
+    expect(screen.getByText("referral.subtitle")).toBeInTheDocument();
+    expect(screen.queryByText("referral.betaNote")).not.toBeInTheDocument();
+    const href = screen.getByRole("link", { name: /referral.shareWhatsApp/ }).getAttribute("href");
+    expect(href).toContain(encodeURIComponent("referral.shareText"));
+  });
+
+  it("does not let the link be shared until the billing setting is known", async () => {
+    mockAppConfig = { loaded: false };
+    getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
+
+    render(<Referral />);
+
+    await screen.findByText("tbat");
+    expect(screen.getByRole("button", { name: /referral.shareButton/ })).toBeDisabled();
   });
 });

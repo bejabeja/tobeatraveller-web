@@ -17,6 +17,7 @@ import {
 import { SIGNUP_SOURCE_PARAM } from "@tobeatraveller/shared";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
+import { getRememberedCampaign } from "../../utils/campaignAttribution";
 import { authImage } from "../../utils/constants/constants";
 import { preloadImg } from "../../utils/preloadImg";
 import { signupSchema } from "../../utils/schemasValidation";
@@ -114,7 +115,7 @@ const Signup = () => {
         return;
       }
       const referralCode = data.referralCode?.trim() || undefined;
-      return dispatch(createUser({ ...data, referralCode, termsAccepted, ageConfirmed, language: i18n.resolvedLanguage }, () => {
+      return dispatch(createUser({ ...data, referralCode, termsAccepted, ageConfirmed, language: i18n.resolvedLanguage, campaign: getRememberedCampaign() }, () => {
         trackEvent(ANALYTICS_EVENTS.USER_SIGNED_UP, { source: signupSource ?? null, referred: Boolean(referralCode) });
         navigate("/welcome", { state: redirectTo ? { redirectTo } : undefined });
       }));

@@ -29,8 +29,9 @@ export class AuditLogService {
     // Fire-and-forget, like NotificationsService's use elsewhere: a write to
     // the audit trail must never fail the request that triggered it. Any
     // service can call this directly instead of rolling its own try/catch.
+    // Returns the write so a job that must finish it before answering can wait for it; it never rejects.
     log({ actorId = null, actorUsername = null, action, targetUserId = null, targetUsername = null, metadata = {}, ipAddress = null, userAgent = null }) {
-        this.auditLogRepository.log({ actorId, actorUsername, action, targetUserId, targetUsername, metadata, ipAddress, userAgent })
+        return this.auditLogRepository.log({ actorId, actorUsername, action, targetUserId, targetUsername, metadata, ipAddress, userAgent })
             .catch(err => this._handleWriteFailure(action, err));
     }
 

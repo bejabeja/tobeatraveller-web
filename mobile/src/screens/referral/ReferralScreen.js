@@ -6,7 +6,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { getMyReferralInfo } from '@tobeatraveller/shared';
+import { useSelector } from 'react-redux';
+import { getMyReferralInfo, selectAppConfigLoaded, selectBillingConfirmedOff } from '@tobeatraveller/shared';
 import { WEB_URL } from '../../utils/config';
 import { COLORS, shadow } from '../../utils/styles';
 
@@ -21,12 +22,16 @@ const COPIED_FEEDBACK_DURATION_MS = 2000;
 const STEPS = [
   { key: 'howItWorksStep1', icon: 'link-outline' },
   { key: 'howItWorksStep2', icon: 'person-add-outline' },
-  { key: 'howItWorksStep3', icon: 'map-outline' },
+  { key: 'howItWorksStep3', betaKey: 'betaHowItWorksStep3', icon: 'map-outline' },
 ];
 
 const ReferralScreen = ({ navigation }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  // The beta wording only once the API has said billing is off: after a failed answer, saying the
+  // rewards wait for a launch that already happened would be false, the other wording is not.
+  const betaWording = useSelector(selectBillingConfirmedOff);
+  const appConfigLoaded = useSelector(selectAppConfigLoaded);
   const [info, setInfo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -73,7 +78,7 @@ const ReferralScreen = ({ navigation }) => {
   const handleShare = async () => {
     if (!inviteLink) return;
     try {
-      await Share.share({ message: `${t('referral.shareText')} ${inviteLink}`, url: inviteLink });
+      await Share.share({ message: `${t(betaWording ? 'referral.betaShareText' : 'referral.shareText')} ${inviteLink}`, url: inviteLink });
     } catch {
       Alert.alert(t('itinerary.couldntShareLink'));
     }
@@ -102,7 +107,7 @@ const ReferralScreen = ({ navigation }) => {
         <LinearGradient colors={[COLORS.accent, COLORS.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
           <Ionicons name="gift-outline" size={40} color="#fff" style={styles.heroIcon} />
           <Text style={styles.title}>{t('referral.title')}</Text>
-          <Text style={styles.subtitle}>{t('referral.subtitle')}</Text>
+          <Text style={styles.subtitle}>{t(betaWording ? 'referral.betaSubtitle' : 'referral.subtitle')}</Text>
           <View style={styles.rewards}>
             {[t('referral.rewardForYou'), t('referral.rewardForFriend')].map((forWhom) => (
               <View key={forWhom} style={styles.reward}>
@@ -114,7 +119,7 @@ const ReferralScreen = ({ navigation }) => {
         </LinearGradient>
 
         <View style={styles.card}>
-          <TouchableOpacity style={styles.shareBtn} onPress={handleShare} disabled={loading || !inviteLink} accessibilityRole="button">
+          <TouchableOpacity style={styles.shareBtn} onPress={handleShare} disabled={loading || !appConfigLoaded || !inviteLink} accessibilityRole="button">
             <Ionicons name="share-social-outline" size={18} color="#fff" />
             <Text style={styles.shareBtnText}>{t('referral.shareButton')}</Text>
           </TouchableOpacity>
@@ -153,17 +158,18 @@ const ReferralScreen = ({ navigation }) => {
 
         <View style={styles.how}>
           <Text style={styles.sectionTitle}>{t('referral.howItWorksTitle')}</Text>
-          {STEPS.map(({ key, icon }) => (
+          {STEPS.map(({ key, betaKey, icon }) => (
             <View key={key} style={styles.step}>
               <View style={styles.stepIcon}>
                 <Ionicons name={icon} size={20} color={COLORS.primary} />
               </View>
-              <Text style={styles.stepText}>{t(`referral.${key}`)}</Text>
+              <Text style={styles.stepText}>{t(`referral.${betaWording ? betaKey ?? key : key}`)}</Text>
             </View>
           ))}
           {!!info?.monthlyRewardLimit && (
             <Text style={styles.limitNote}>{t('referral.monthlyLimitNote', { limit: info.monthlyRewardLimit })}</Text>
           )}
+          {betaWording && <Text style={styles.limitNote}>{t('referral.betaNote')}</Text>}
         </View>
 
         {!loading && info && (

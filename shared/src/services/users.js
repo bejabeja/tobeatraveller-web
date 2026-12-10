@@ -227,6 +227,17 @@ export const getSignupBreakdown = async () => {
     return response.json();
 };
 
+export const getLimitPressure = async () => {
+    const response = await authFetch(`${getApiUrl()}/limit-pressure`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+    });
+    if (!response.ok) {
+        await parseError(response, "Failed to get the limits report");
+    }
+    return response.json();
+};
+
 export const updateUserRole = async (id, role) => {
     const response = await authFetch(`${baseUrl()}/${id}/role`, {
         method: 'PATCH',

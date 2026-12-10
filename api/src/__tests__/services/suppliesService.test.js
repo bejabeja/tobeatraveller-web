@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import config from '../../config/config.js';
 import { SuppliesService } from '../../services/suppliesService.js';
 import { STOCK_TAKE_RESULT } from '../../utils/supplyConstants.js';
 
@@ -217,6 +218,22 @@ describe('SuppliesService', () => {
             expect(usage).toEqual({
                 shoppingList: { limited: true, used: 3, limit: 10 },
                 inventory: { limited: true, used: 7, limit: 10 },
+            });
+        });
+
+        describe('while billing is off', () => {
+            afterEach(() => {
+                config.billingEnabled = true;
+            });
+
+            it('leaves a free user without a limit on both lists', async () => {
+                config.billingEnabled = false;
+                userRepository.getUserById = async () => ({ role: 'user', isPremium: () => false });
+
+                const usage = await service.getFreeTierUsage('user-1');
+
+                expect(usage.shoppingList.limited).toBe(false);
+                expect(usage.inventory.limited).toBe(false);
             });
         });
 

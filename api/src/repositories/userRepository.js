@@ -10,16 +10,19 @@ export class UserRepository {
     async save(user) {
         const {
             uuid, username, email, password, location, avatarUrl, termsAcceptedAt,
-            signupCountryCode, signupUserAgent, referralCode, language,
+            signupCountryCode, signupUserAgent, signupUtmSource, signupUtmMedium, signupUtmCampaign, referralCode, language,
         } = user;
         const result = await db.query(
             `INSERT INTO users (
                 id, username, email, password, location, avatar_url, terms_accepted_at,
-                signup_country_code, signup_user_agent, referral_code, language
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+                signup_country_code, signup_user_agent, signup_utm_source, signup_utm_medium, signup_utm_campaign,
+                referral_code, language
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING *`,
             [
                 uuid, username, email.trim().toLowerCase(), password, location, avatarUrl, termsAcceptedAt ?? null,
-                signupCountryCode ?? null, signupUserAgent ?? null, referralCode ?? null, language ?? null,
+                signupCountryCode ?? null, signupUserAgent ?? null,
+                signupUtmSource ?? null, signupUtmMedium ?? null, signupUtmCampaign ?? null,
+                referralCode ?? null, language ?? null,
             ]
         );
 
@@ -92,11 +95,20 @@ export class UserRepository {
 
     async getSignupMetadata(userId) {
         const result = await db.query(
-            "SELECT signup_country_code, signup_user_agent FROM users WHERE id = $1",
+            `SELECT signup_country_code, signup_user_agent, signup_utm_source, signup_utm_medium, signup_utm_campaign
+             FROM users WHERE id = $1`,
             [userId]
         );
         const row = result.rows[0];
-        return { countryCode: row?.signup_country_code ?? null, userAgent: row?.signup_user_agent ?? null };
+        return {
+            countryCode: row?.signup_country_code ?? null,
+            userAgent: row?.signup_user_agent ?? null,
+            campaign: {
+                source: row?.signup_utm_source ?? null,
+                medium: row?.signup_utm_medium ?? null,
+                campaign: row?.signup_utm_campaign ?? null,
+            },
+        };
     }
 
     // Sign-ups by country, in all and since a date. Test accounts are not part of the community.
@@ -109,6 +121,24 @@ export class UserRepository {
             [since]
         );
         return result.rows.map(row => ({ countryCode: row.signup_country_code, total: Number(row.total), recent: Number(row.recent) }));
+    }
+
+    async countSignupsByCampaign(since) {
+        const result = await db.query(
+            `SELECT signup_utm_source, signup_utm_medium, signup_utm_campaign,
+                    COUNT(*) AS total, COUNT(*) FILTER (WHERE created_at >= $1) AS recent
+             FROM users WHERE role != 'test'
+             GROUP BY signup_utm_source, signup_utm_medium, signup_utm_campaign
+             ORDER BY total DESC`,
+            [since]
+        );
+        return result.rows.map(row => ({
+            source: row.signup_utm_source,
+            medium: row.signup_utm_medium,
+            campaign: row.signup_utm_campaign,
+            total: Number(row.total),
+            recent: Number(row.recent),
+        }));
     }
 
     async countSignupsByUserAgent(since) {

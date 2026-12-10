@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 const DEFAULT_TITLE = "ToBeATraveller";
 const DEFAULT_PAGE_TITLE = "ToBeATraveller: your life on the road";
-const DEFAULT_DESCRIPTION = "Track your expenses and supplies on the road, plan trips and share your routes with other travellers.";
+const DEFAULT_DESCRIPTION = "Track fuel and costs, keep your van stocked, plan road trips with AI and share your routes with other vanlifers.";
 const DEFAULT_IMAGE_PATH = "/images/hero.jpg";
 const DESCRIPTION_MAX_LENGTH = 160;
 

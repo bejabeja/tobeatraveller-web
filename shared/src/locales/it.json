@@ -48,7 +48,7 @@
     "welcomeBack": "Che bello rivederti",
     "signInSubtitle": "Accedi per continuare il tuo viaggio",
     "createAccount": "Crea account",
-    "createAccountSubtitle": "Unisciti alla community di viaggiatori",
+    "createAccountSubtitle": "Unisciti alla community dei vanlifer",
     "emailLabel": "Email",
     "usernameLabel": "Nome utente",
     "passwordLabel": "Password",
@@ -154,8 +154,8 @@
     "noResults": "Nessun risultato per \"{{query}}\""
   },
   "home": {
-    "heroTitle": "La tua vita in viaggio, in un unico posto",
-    "heroSubtitle": "Tieni sotto controllo spese, scorte e tappe, pianifica i tuoi viaggi e condividi i tuoi itinerari con altri viaggiatori.",
+    "heroTitle": "L'app per la vita in van. Ogni euro, ogni km, ogni tappa.",
+    "heroSubtitle": "Tieni sotto controllo carburante e spese, rifornisci il tuo van, pianifica road trip con l'IA e condividi i tuoi percorsi con altri vanlifer.",
     "heroGreeting": "Ciao, {{username}}!",
     "tripsShared": "Viaggi condivisi",
     "travelers": "Viaggiatori",
@@ -202,7 +202,9 @@
     "yourTools": "I tuoi strumenti",
     "destinationsCount_one": "{{count}} destinazione",
     "destinationsCount_other": "{{count}} destinazioni",
-    "destinationsCount_many": "{{count}} destinazioni"
+    "destinationsCount_many": "{{count}} destinazioni",
+    "vanTrips": "Itinerari in van",
+    "vanTripsSubtitle": "Percorsi della community, fatti in van."
   },
   "vanToday": {
     "title": "Il tuo van oggi",
@@ -322,16 +324,16 @@
   },
   "subscription": {
     "title": "Passa a Premium",
-    "subtitle": "Tutto ciò che ti serve per i tuoi viaggi e la vita on the road, in tasca. Tieni traccia, prepara i bagagli, conserva i ricordi e lascia che l'IA pianifichi il prossimo viaggio.",
+    "subtitle": "Si ripaga da sola: scopri esattamente quanto costa la tua vita on the road. Registralo, preparalo, ricordalo, e lascia che l'IA pianifichi il prossimo viaggio.",
     "previewBadge": "Esempio generato dall'IA",
     "previewTitle": "Ecco cosa genera l'IA per te in pochi secondi",
-    "previewDestination": "2 giorni a Roma",
-    "previewPlace1Name": "Colosseo",
-    "previewPlace1Desc": "Esplora l'anfiteatro più iconico del mondo antico.",
-    "previewPlace2Name": "Trastevere",
-    "previewPlace2Desc": "Passeggia nel quartiere più vivace della città.",
-    "previewPlace3Name": "Musei Vaticani",
-    "previewPlace3Desc": "Scopri la Cappella Sistina e i suoi capolavori.",
+    "previewDestination": "7 giorni sulla costa portoghese in van",
+    "previewPlace1Name": "Praia do Guincho",
+    "previewPlace1Desc": "Spiaggia atlantica selvaggia, famosa per i suoi tramonti.",
+    "previewPlace2Name": "Peniche",
+    "previewPlace2Desc": "Città del surf con una fortezza e pesce fresco al porto.",
+    "previewPlace3Name": "Sagres",
+    "previewPlace3Desc": "La fine dell'Europa battuta dal vento: scogliere, faro e stelle.",
     "monthlyPlanName": "Mensile",
     "monthlyPriceAmount": "2,99 €",
     "monthlyPricePeriod": "/ mese",
@@ -421,10 +423,18 @@
     "paymentFailedTitle": "C'è un problema con il tuo ultimo pagamento",
     "paymentFailedDesc": "Non siamo riusciti ad addebitare la tua carta. Aggiorna il metodo di pagamento per mantenere l'accesso a Premium.",
     "metaTitle": "Piani Premium",
-    "metaDescription": "Tieni sotto controllo spese, scorte e diario in viaggio, lavora offline nell'app e pianifica i viaggi con l'IA. 7 giorni di prova gratuita, senza carta.",
+    "metaDescription": "Tieni sotto controllo spese, scorte e diario on the road, lavora offline nell'app e pianifica road trip con l'IA. Gratis durante la beta.",
     "guestTitle": "Ospite d'onore",
     "guestDesc": "Il tuo Premium è offerto da noi, senza data di fine. Grazie per essere una delle persone che rendono ToBeATraveller quello che è.",
-    "guestNote": "Non è un abbonamento a pagamento, quindi qui non c'è nulla da gestire."
+    "guestNote": "Non è un abbonamento a pagamento, quindi qui non c'è nulla da gestire.",
+    "betaBadge": "Beta",
+    "betaTitle": "Gratis durante la beta",
+    "betaSubtitle": "Tutte le funzioni Premium sono sbloccate per tutti mentre costruiamo ToBeATraveller. I piani Premium arriveranno più avanti, e ti avviseremo almeno 30 giorni prima che cambi qualcosa.",
+    "betaCompareTitle": "Come saranno i piani",
+    "betaCompareSubtitle": "Il piano gratuito avrà un numero limitato di voci in ogni strumento. Premium toglierà i limiti e aggiungerà gli itinerari con IA e la modifica offline.",
+    "betaKeepNote": "Tutto ciò che crei durante la beta resta tuo: se più avanti si applica un limite, potrai continuare a vedere, modificare ed eliminare tutto ciò che hai già. Sarà limitato solo aggiungerne altro.",
+    "betaNoticeTitle": "Gratis durante la beta",
+    "betaNoticeDesc": "Tutte le funzioni Premium sono sbloccate per te."
   },
   "admin": {
     "reportOpenTarget": "Apri",
@@ -566,7 +576,40 @@
       "desktop_web": "Web sul computer",
       "other": "Altro",
       "unknown": "Nessun dato"
-    }
+    },
+    "signupsByCampaign": "Per campagna",
+    "signupsNoCampaign": "Nessuna campagna",
+    "limitPressureTitle": "Limiti",
+    "limitPressureIntro": "Quanti membri gratuiti hanno già in ogni strumento tutto ciò che il piano gratuito permetterebbe. Solo conteggi, per decidere cosa va dietro Premium.",
+    "limitPressureMembers": "Membri gratuiti: {{count}}",
+    "limitPressureTool": "Strumento",
+    "limitPressureLimit": "Limite",
+    "limitPressureWithAny": "Lo usano",
+    "limitPressureAtLimit": "Al limite",
+    "limitPressureFeatures": {
+      "vanLogEntries": "Voci del Van Log",
+      "lifeDiaryEntries": "Voci del diario",
+      "packingLists": "Liste bagagli",
+      "shoppingListItems": "Voci della lista della spesa",
+      "inventoryItems": "Voci dell'inventario"
+    },
+    "feedbackTitle": "Opinioni",
+    "feedbackFilterAll": "Tutte",
+    "feedbackEmpty": "Nessun messaggio qui.",
+    "feedbackLoadError": "Impossibile caricare i messaggi.",
+    "feedbackStatus": {
+      "new": "Nuova",
+      "seen": "Vista",
+      "done": "Fatta"
+    },
+    "feedbackMarkSeen": "Segna come vista",
+    "feedbackMarkDone": "Segna come fatta",
+    "feedbackReopen": "Segna come nuova",
+    "feedbackBy": "Da {{name}}",
+    "feedbackUpdateError": "Impossibile cambiare lo stato.",
+    "feedbackUnknownPage": "Pagina sconosciuta",
+    "auditFeedbackStatusChanged": "{{actor}} ha segnato un messaggio di {{target}} come {{status}}",
+    "auditFeedbackPurged": "Le opinioni più vecchie di {{months}} mesi sono state eliminate ({{deletedCount}}, {{trigger}})"
   },
   "profile": {
     "shareProfile": "Condividi profilo",
@@ -1503,7 +1546,9 @@
     "packingListFull": "La lista è piena",
     "termsRequired": "Devi accettare i Termini e l'Informativa sulla privacy",
     "ageRequired": "Devi confermare di avere almeno 16 anni",
-    "reportNotRemoved": "Si può ripristinare solo una rimozione, e una sola volta"
+    "reportNotRemoved": "Si può ripristinare solo una rimozione, e una sola volta",
+    "feedbackKind": "Scegli di cosa si tratta",
+    "feedbackTooShort": "Scrivi qualche parola perché possiamo capirlo"
   },
   "errors": {
     "title": "Qualcosa è andato storto",
@@ -1797,11 +1842,12 @@
       "<strong>Dati tecnici:</strong> token di sessione usati per mantenere l'accesso.",
       "<strong>Preferenze:</strong> la lingua in cui usi l'app, così le email che ti inviamo sono in quella lingua.",
       "<strong>Dati del dispositivo (solo app mobile):</strong> se consenti le notifiche, conserviamo un token push che identifica il tuo dispositivo presso il servizio di notifiche, la piattaforma del dispositivo (iOS/Android) e la sua lingua. Viene rimosso quando esci dall'account, quando il dispositivo smette di accettare notifiche o dopo 90 giorni senza aprire l'app.",
-      "<strong>Dati di registrazione:</strong> quando crei un account, registriamo il paese da cui proviene la richiesta (ricavato dal tuo indirizzo IP, che per il resto non conserviamo) e il tipo di browser/dispositivo. Questo ci aiuta a capire da dove cresce la nostra community e non richiede il consenso ai cookie, perché viene letto direttamente dalla richiesta di registrazione e non memorizzato sul tuo dispositivo.",
+      "<strong>Dati di registrazione:</strong> quando crei un account, registriamo il paese da cui proviene la richiesta (ricavato dal tuo indirizzo IP, che per il resto non conserviamo) e il tipo di browser/dispositivo. Questo ci aiuta a capire da dove cresce la nostra community e non richiede il consenso ai cookie, perché viene letto direttamente dalla richiesta di registrazione e non memorizzato sul tuo dispositivo. Se arrivi da uno dei nostri annunci o link, conserviamo anche di quale campagna si trattava (i valori utm_source, utm_medium e utm_campaign dell'indirizzo), solo insieme alla tua iscrizione, per sapere quali campagne portano nuove persone. Non viene mai conservata sul tuo dispositivo.",
       "<strong>Dati analitici (solo se accetti i cookie):</strong> se accetti i cookie analitici nel banner dei cookie, raccogliamo tramite PostHog la posizione approssimativa (ricavata dal tuo indirizzo IP), il tipo di dispositivo e di browser e le pagine che visiti. Questi dati non vengono mai raccolti se rifiuti, e la registrazione delle sessioni è disattivata.",
       "<strong>Dati di abbonamento e pagamento:</strong> se ti abboni a Premium, il pagamento è gestito da Stripe e non vediamo né conserviamo mai i dati della tua carta. Conserviamo il tuo identificativo cliente Stripe, lo stato e le date del tuo abbonamento, e la data e la versione dei termini che hai accettato abbonandoti.",
       "<strong>Messaggi di contatto:</strong> se ci scrivi dalla pagina o dall'app di contatto, riceviamo il tuo nome, il tuo indirizzo email, il motivo, l'oggetto e il messaggio. Se lo fai con la sessione attiva, riceviamo anche il tuo nome utente, l'identificativo del tuo account, il tuo piano e lo stato del tuo abbonamento, per poter gestire la tua richiesta (ad esempio, un problema con un pagamento). Li usiamo solo per risponderti.",
-      "<strong>Segnalazioni e blocchi:</strong> se segnali un commento, un viaggio o un profilo, conserviamo la tua segnalazione (cosa hai segnalato, il motivo, la spiegazione che aggiungi e il tuo account) perché il nostro team la esamini; se blocchi qualcuno, conserviamo chi hai bloccato."
+      "<strong>Segnalazioni e blocchi:</strong> se segnali un commento, un viaggio o un profilo, conserviamo la tua segnalazione (cosa hai segnalato, il motivo, la spiegazione che aggiungi e il tuo account) perché il nostro team la esamini; se blocchi qualcuno, conserviamo chi hai bloccato.",
+      "<strong>Opinioni:</strong> se ci scrivi da «Aiutaci a migliorare», conserviamo ciò che hai scritto, di cosa si tratta, la pagina in cui eri, il tipo di dispositivo e il tuo account, perché il nostro team possa leggerlo e migliorare il servizio."
     ],
     "s3Title": "3. Come usiamo i tuoi dati",
     "s3Intro": "Usiamo i tuoi dati personali esclusivamente per:",
@@ -1811,7 +1857,8 @@
       "Offrire le funzioni social (follow, commenti, mi piace, viaggi salvati).",
       "Inviarti, se necessario, comunicazioni relative all'account (ad es. la conferma dell'eliminazione dell'account).",
       "Gestire il tuo abbonamento Premium e i tuoi pagamenti, inclusi i rimborsi e il diritto di recesso.",
-      "Esaminare le segnalazioni di contenuti che riceviamo, mantenere sicura la community e informare le persone coinvolte di ciò che è stato deciso (incluso a chi è stato rimosso un contenuto e perché, mai chi ha segnalato)."
+      "Esaminare le segnalazioni di contenuti che riceviamo, mantenere sicura la community e informare le persone coinvolte di ciò che è stato deciso (incluso a chi è stato rimosso un contenuto e perché, mai chi ha segnalato).",
+      "Leggere ciò che ci racconti da «Aiutaci a migliorare», per sistemare ciò che non funziona e decidere cosa costruire dopo."
     ],
     "s3Body2": "Non usiamo i tuoi dati per pubblicità o profilazione, né li vendiamo a terzi. Non inviamo email di marketing.",
     "s3Body3": "La base giuridica del trattamento è l'esecuzione di un contratto (art. 6, par. 1, lett. b) GDPR), ossia la fornitura del servizio che hai sottoscritto. Per il paese e il dispositivo di registrazione, la base giuridica è il nostro legittimo interesse (art. 6, par. 1, lett. f) GDPR) a capire da dove proviene la nostra community. Trattiamo i dati personali in conformità alla legge federale svizzera sulla protezione dei dati (LPD) e, per le persone nell'Unione europea e nello Spazio economico europeo, al GDPR.",
@@ -1827,7 +1874,7 @@
       "<strong>Brevo</strong>: usato per inviare le email del servizio (benvenuto, reimpostazione della password, conferme e messaggi di contatto). Riceve l'indirizzo email del destinatario e il contenuto del messaggio. Consulta la sua <a href=\"https://www.brevo.com/legal/privacypolicy/\">Informativa sulla privacy</a>."
     ],
     "s5Title": "5. Conservazione dei dati",
-    "s5Body": "Conserviamo i tuoi dati personali finché il tuo account è attivo. Se elimini il tuo account, tutti i tuoi dati personali (profilo, itinerari, commenti e connessioni social) vengono eliminati definitivamente dai nostri sistemi. Eventuali copie in cache o di backup possono persistere fino a 30 giorni prima di essere cancellate. Se elimini il tuo account, eliminiamo anche il tuo cliente su Stripe, il che annulla qualsiasi abbonamento; Stripe conserva i registri di pagamento che la legge lo obbliga a conservare. I messaggi di contatto vengono conservati nella nostra casella di posta finché la tua richiesta è in corso e fino a 12 mesi dopo l'ultimo scambio, poi vengono eliminati. Se vuoi che li cancelliamo prima, scrivici. Le segnalazioni risolte vengono eliminate dopo 12 mesi, e quelle ancora aperte vengono conservate finché il nostro team non le decide. Il tuo elenco di persone bloccate viene conservato finché non le sblocchi o elimini il tuo account.",
+    "s5Body": "Conserviamo i tuoi dati personali finché il tuo account è attivo. Se elimini il tuo account, tutti i tuoi dati personali (profilo, itinerari, commenti e connessioni social) vengono eliminati definitivamente dai nostri sistemi. Eventuali copie in cache o di backup possono persistere fino a 30 giorni prima di essere cancellate. Se elimini il tuo account, eliminiamo anche il tuo cliente su Stripe, il che annulla qualsiasi abbonamento; Stripe conserva i registri di pagamento che la legge lo obbliga a conservare. I messaggi di contatto vengono conservati nella nostra casella di posta finché la tua richiesta è in corso e fino a 12 mesi dopo l'ultimo scambio, poi vengono eliminati. Se vuoi che li cancelliamo prima, scrivici. Le segnalazioni risolte vengono eliminate dopo 12 mesi, e quelle ancora aperte vengono conservate finché il nostro team non le decide. Il tuo elenco di persone bloccate viene conservato finché non le sblocchi o elimini il tuo account. I messaggi inviati da «Aiutaci a migliorare» vengono eliminati dopo 24 mesi, o prima se elimini il tuo account.",
     "s6Title": "6. I tuoi diritti (GDPR)",
     "s6Intro": "Se ti trovi nello Spazio economico europeo, hai i seguenti diritti:",
     "s6Items": [
@@ -1917,7 +1964,12 @@
     "inviteStatusCapped": "Il tuo amico è dentro; questo mese hai raggiunto il limite di premi",
     "signupCodeLabel": "Codice invito (facoltativo)",
     "signupCodePlaceholder": "es. il nome utente di chi ti ha invitato",
-    "signupCodeHint": "Qualcuno ti ha invitato? Inserisci qui il suo nome utente."
+    "signupCodeHint": "Qualcuno ti ha invitato? Inserisci qui il suo nome utente.",
+    "betaSubtitle": "Per ogni amico che si iscrive con il tuo link e condivide il suo primo viaggio, ricevete entrambi 1 mese di Premium, che vi aspetta al lancio dei piani.",
+    "betaHowItWorksStep3": "Quando conferma l'e-mail e condivide il suo primo viaggio, ricevete entrambi 1 mese di Premium, accreditato al lancio dei piani",
+    "betaShareText": "Uso ToBeATraveller per pianificare e condividere viaggi on the road. Unisciti con il mio link e avremo entrambi un mese di Premium gratis al lancio dei piani!",
+    "betaAccountCardDesc": "Ottieni un mese di Premium gratis per ogni amico che si iscrive, pronto al lancio dei piani",
+    "betaNote": "Premium è gratis per tutti durante la beta, quindi i tuoi mesi ti aspettano e iniziano al lancio dei piani."
   },
   "offline": {
     "pendingSync": "In attesa di sincronizzazione",
@@ -2177,7 +2229,8 @@
     "stampsCount_one": "{{count}} timbro",
     "stampsCount_other": "{{count}} timbri",
     "stampsCount_many": "{{count}} timbri",
-    "celebrationWhere": "I tuoi timbri sono nel tuo passaporto, sul tuo profilo."
+    "celebrationWhere": "I tuoi timbri sono nel tuo passaporto, sul tuo profilo.",
+    "betaShareReward": "🎁 Se qualcuno si iscrive con il tuo link e pubblica il suo primo viaggio, ricevete entrambi 1 mese di Premium al lancio dei piani."
   },
   "recap": {
     "title": "Il tuo {{year}} on the road",
@@ -2314,6 +2367,7 @@
     "tooManyConfirmationEmails": "Ti abbiamo già inviato diverse email di conferma. Riprova più tardi.",
     "tooManyContactMessages": "Hai inviato diversi messaggi di seguito. Riprova più tardi.",
     "tooManyReports": "Hai inviato molte segnalazioni di seguito. Riprova più tardi.",
+    "tooManyFeedback": "Hai inviato molti messaggi di seguito. Riprova più tardi.",
     "tooManyGenerations": "Hai generato molti itinerari di seguito. Aspetta un minuto e riprova.",
     "generatorBusy": "Il generatore di itinerari è molto occupato. Riprova tra un minuto.",
     "insufficientPermissions": "Non hai il permesso di farlo.",
@@ -2321,5 +2375,23 @@
     "onlySuperadminGrantsSuperadmin": "Solo un superadmin può assegnare il ruolo di superadmin.",
     "cannotChangeOwnRole": "Non puoi cambiare il tuo ruolo.",
     "cannotNoticeYourself": "Non puoi inviare un avviso a te stesso."
+  },
+  "feedback": {
+    "entry": "Aiutaci a migliorare",
+    "title": "Aiutaci a migliorare",
+    "intro": "Dicci cosa non funziona, cosa ti piacerebbe avere o cosa non ti piace. Il team legge ogni messaggio.",
+    "kindLabel": "Di cosa si tratta?",
+    "kind": {
+      "bug": "Qualcosa non funziona",
+      "wish": "Mi piacerebbe avere",
+      "dislike": "Qualcosa non mi piace",
+      "other": "Altro"
+    },
+    "messageLabel": "Raccontaci di più",
+    "messagePlaceholder": "Cosa è successo, cosa aggiungeresti o cosa cambieresti",
+    "whatWeKeep": "Insieme al tuo messaggio conserviamo il tuo account, la pagina in cui eri e il tipo di dispositivo, per capirlo meglio. Nient'altro.",
+    "submit": "Invia",
+    "sent": "Grazie! Il team lo leggerà.",
+    "sendError": "Non siamo riusciti a inviare il tuo messaggio. Riprova."
   }
 }

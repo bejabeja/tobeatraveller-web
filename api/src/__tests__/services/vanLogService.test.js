@@ -163,6 +163,25 @@ describe('VanLogService', () => {
         });
     });
 
+    // The day the free plan's limits switch on, someone with far more entries than the limit
+    // keeps what they have: only adding more is stopped.
+    describe('a free user who already holds more entries than the limit', () => {
+        beforeEach(() => {
+            repository.countByUserId = async () => 40;
+            repository.findByUserId = async () => [makeEntry()];
+        });
+
+        it('still reads, edits and deletes their entries', async () => {
+            await expect(service.getEntriesByUser('user-1', {})).resolves.toHaveLength(1);
+            await expect(service.updateEntry('entry-1', { category: 'water_fresh' }, 'user-1')).resolves.toMatchObject({ id: 'entry-1' });
+            await expect(service.deleteEntry('entry-1', 'user-1')).resolves.toBeUndefined();
+        });
+
+        it('cannot add another one', async () => {
+            await expect(service.createEntry({ category: 'fuel' }, 'user-1')).rejects.toMatchObject({ statusCode: 403, field: 'vanLogCap' });
+        });
+    });
+
     describe('updateEntry() / deleteEntry()', () => {
         it('throws NotFoundError when the entry does not exist', async () => {
             repository.findById = async () => null;

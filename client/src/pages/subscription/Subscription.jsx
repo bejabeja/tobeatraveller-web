@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { FaCity } from "react-icons/fa";
-import { IoAlertCircleOutline, IoCheckmark, IoCheckmarkCircle, IoHourglassOutline, IoRemove, IoSparkles } from "react-icons/io5";
+import { IoAlertCircleOutline, IoCheckmarkCircle, IoHourglassOutline, IoSparkles } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -9,13 +9,14 @@ import { usePageMeta } from "../../hooks/usePageMeta";
 import { selectAuthUser, selectIsAuthenticated } from "../../store/auth/authSelectors";
 import { selectMe } from "../../store/user/userInfoSelectors";
 import { setUserInfo } from "../../store/user/userInfoActions";
-import { formatDate, getPremiumView, PLAN_COMPARISON, PREMIUM_WELCOME_FEATURES, SUBSCRIPTION_FAQ, userFacingError } from "@tobeatraveller/shared";
+import { formatDate, getPremiumView, PREMIUM_WELCOME_FEATURES, SUBSCRIPTION_FAQ, userFacingError } from "@tobeatraveller/shared";
 import { createCheckoutSession, createPortalSession, getMySubscription, resumeSubscription } from "../../services/subscription";
 import { getCategoryIcon } from "../../assets/icons";
 import { preloadImg } from "../../utils/preloadImg";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
+import PlanComparison from "./PlanComparison";
 import "./Subscription.scss";
 
 // A different photo from Home's hero.jpg (van-life specific, not the
@@ -28,20 +29,20 @@ const SUBSCRIPTION_HERO_IMAGE = "/images/subscription-hero.jpg";
 // Static example, not real AI output: shown so a free user sees what the
 // generator actually produces before paying for it, instead of only reading
 // a one-line feature description (see subscription.featureAiItinerariesDesc).
-// Kept short (2 days, 3 places) so the proof stays a compact aside rather
+// Kept short (the first 2 days, 3 places) so the proof stays a compact aside rather
 // than competing in size with the actual pricing content below it.
 const PREVIEW_ITINERARY = [
   {
     day: 1,
     places: [
-      { category: "monument", nameKey: "subscription.previewPlace1Name", descKey: "subscription.previewPlace1Desc" },
-      { category: "city", nameKey: "subscription.previewPlace2Name", descKey: "subscription.previewPlace2Desc" },
+      { category: "beach", nameKey: "subscription.previewPlace1Name", descKey: "subscription.previewPlace1Desc" },
+      { category: "activity", nameKey: "subscription.previewPlace2Name", descKey: "subscription.previewPlace2Desc" },
     ],
   },
   {
     day: 2,
     places: [
-      { category: "culture", nameKey: "subscription.previewPlace3Name", descKey: "subscription.previewPlace3Desc" },
+      { category: "nature", nameKey: "subscription.previewPlace3Name", descKey: "subscription.previewPlace3Desc" },
     ],
   },
 ];
@@ -529,45 +530,6 @@ const PlanCard = ({ plan, isAuthenticated, isTrialEligible, loadingPlanId, onSub
         </Link>
       )}
     </div>
-  );
-};
-
-// Free against Premium, feature by feature, with the free limits: the page
-// used to list everything as Premium, when most of it is also free up to a
-// limit.
-const PlanComparison = ({ t }) => {
-  const freeValue = (free) => {
-    if (free === true) return <IoCheckmark className="subscription__compare-yes" aria-label={t("subscription.compareIncluded")} />;
-    if (free === false) return <IoRemove className="subscription__compare-no" aria-label={t("subscription.compareNotIncluded")} />;
-    return t("subscription.compareUpTo", { count: free });
-  };
-
-  return (
-    <table className="subscription__compare">
-      <thead>
-        <tr>
-          <th scope="col">{t("subscription.compareFeature")}</th>
-          <th scope="col">{t("subscription.compareFree")}</th>
-          <th scope="col" className="subscription__compare-premium">{t("subscription.comparePremium")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {PLAN_COMPARISON.map(({ id, titleKey, descriptionKey, free }) => (
-          <tr key={id}>
-            <th scope="row">
-              <strong>{t(titleKey)}</strong>
-              <span>{t(descriptionKey)}</span>
-            </th>
-            <td>{freeValue(free)}</td>
-            <td className="subscription__compare-premium">
-              {typeof free === "number"
-                ? t("subscription.compareUnlimited")
-                : <IoCheckmark className="subscription__compare-yes" aria-label={t("subscription.compareIncluded")} />}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 };
 

@@ -16,4 +16,4 @@ Disallow: /experience/edit/
 Disallow: /itinerary/edit/
 Disallow: /profile/
 
-Sitemap: https://tobeatraveller.mabella.dev/sitemap.xml
+Sitemap: https://tobeatraveller.com/sitemap.xml

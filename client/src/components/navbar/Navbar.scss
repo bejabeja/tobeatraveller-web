@@ -755,6 +755,16 @@
   padding-bottom: 0.75rem;
 }
 
+// An action and not a page: a sidebar row like the others, without the button look.
+.navbar__feedback {
+  margin-bottom: 0.25rem;
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .loading-placeholder {
   gap: 1.5rem;
   line-height: 1.5;

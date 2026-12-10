@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { GoPerson, GoSignOut } from "react-icons/go";
 import {
   IoCardOutline,
+  IoChatbubbleEllipsesOutline,
   IoChevronDownOutline,
   IoGiftOutline,
   IoMailOutline,
@@ -17,6 +18,7 @@ import { selectMe, selectMeLoading } from "../../store/user/userInfoSelectors.js
 import { generateAvatar } from "../../utils/constants/constants";
 import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl.js";
 import { useLogout } from "../../hooks/useLogout";
+import FeedbackDialog from "../feedback/FeedbackDialog";
 import NotificationsPanel from "./NotificationsPanel";
 import "./Topbar.scss";
 
@@ -32,6 +34,7 @@ const Topbar = ({ onOpenSearch }) => {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const logout = useLogout();
   const userMe = useSelector(selectMe);
   const userMeLoading = useSelector(selectMeLoading);
@@ -116,6 +119,10 @@ const Topbar = ({ onOpenSearch }) => {
               <IoGiftOutline className="topbar__menu-icon" />
               <span>{t("referral.accountCardTitle")}</span>
             </Link>
+            <button type="button" className="topbar__menu-item" onClick={() => { setMenuOpen(false); setFeedbackOpen(true); }}>
+              <IoChatbubbleEllipsesOutline className="topbar__menu-icon" />
+              <span>{t("feedback.entry")}</span>
+            </button>
             <Link to="/contact" className="topbar__menu-item" onClick={() => setMenuOpen(false)}>
               <IoMailOutline className="topbar__menu-icon" />
               <span>{t("settings.contactUs")}</span>
@@ -128,6 +135,7 @@ const Topbar = ({ onOpenSearch }) => {
           </div>
         </div>
       </div>
+      <FeedbackDialog isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </section>
   );
 };

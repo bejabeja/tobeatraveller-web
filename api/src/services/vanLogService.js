@@ -1,11 +1,12 @@
 import { ForbiddenError } from '../errors/ForbiddenError.js';
-import { STAFF_ROLES } from '../utils/roles.js';
+import { hasFullAccess } from '../utils/entitlements.js';
+import { FREE_TIER_LIMITS } from '../utils/freeTierLimits.js';
 import { assertStillExists, findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js';
 
 // Freemium pilot: Van Log is free to browse and to add entries to up to this
 // many, then requires Premium for unlimited entries. Staff and premium users
 // bypass it entirely, mirroring requirePremium's own staff bypass.
-const FREE_ENTRY_LIMIT = 10;
+const FREE_ENTRY_LIMIT = FREE_TIER_LIMITS.vanLogEntries;
 
 const RECEIPT_PHOTO_FOLDER = "van-log-receipts";
 const ENTRY_NOT_FOUND_MESSAGE = "Van log entry not found";
@@ -118,7 +119,7 @@ export class VanLogService {
     // so the client never mistakes "not limited" for "used 0 of the limit".
     async getFreeTierUsage(userId) {
         const user = await this.userRepository.getUserById(userId);
-        if (STAFF_ROLES.includes(user?.role) || user?.isPremium()) {
+        if (hasFullAccess(user)) {
             return { limited: false, used: null, limit: FREE_ENTRY_LIMIT };
         }
 

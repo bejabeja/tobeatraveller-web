@@ -15,6 +15,8 @@ jest.mock("@tobeatraveller/shared", () => ({
   generateAvatar: (username) => `avatar:${username}`,
 }));
 
+jest.mock("../feedback/FeedbackDialog", () => ({ isOpen }) => (isOpen ? <div role="dialog" aria-label="feedback.title" /> : null));
+
 import Navbar from "./Navbar";
 
 const renderNavbar = () => render(<MemoryRouter initialEntries={["/explore"]}><Navbar onOpenSearch={jest.fn()} /></MemoryRouter>);
@@ -32,6 +34,12 @@ describe("Navbar signed out on a phone", () => {
     const bottom = within(container.querySelector(".bottom-nav"));
     expect(bottom.getByRole("link", { name: /community.title/ })).toHaveAttribute("href", "/community");
     expect(bottom.queryByRole("link", { name: /nav.subscription/ })).not.toBeInTheDocument();
+  });
+
+  it("offers no \"Help us improve\", which needs an account", () => {
+    renderNavbar();
+
+    expect(screen.queryByRole("button", { name: "feedback.entry" })).not.toBeInTheDocument();
   });
 });
 
@@ -59,5 +67,33 @@ describe("Navbar signed in", () => {
 
     fireEvent(dialog, new Event("cancel", { cancelable: true }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens \"Help us improve\" from the sidebar", () => {
+    const { container } = renderNavbar();
+
+    fireEvent.click(within(container.querySelector(".navbar")).getByRole("button", { name: "feedback.entry" }));
+
+    expect(screen.getByRole("dialog", { name: "feedback.title" })).toBeInTheDocument();
+  });
+});
+
+describe("Navbar over the home hero", () => {
+  beforeEach(() => { mockAuthenticated = false; });
+
+  const renderHome = (props) => render(<MemoryRouter initialEntries={["/"]}><Navbar onOpenSearch={jest.fn()} {...props} /></MemoryRouter>);
+
+  it("floats transparent, with the white logo, over the photo", () => {
+    const { container } = renderHome();
+
+    expect(container.querySelector(".marketing-navbar")).toHaveClass("marketing-navbar--transparent");
+  });
+
+  // Regression: when the page failed to draw there was no photo, and the white links and logo
+  // were left on a white bar, so the menu could not be seen.
+  it("is a solid bar when the home page failed to draw and there is no photo behind it", () => {
+    const { container } = renderHome({ pageFailed: true });
+
+    expect(container.querySelector(".marketing-navbar")).not.toHaveClass("marketing-navbar--transparent");
   });
 });

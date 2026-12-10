@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 import {
-  ANALYTICS_EVENTS, describePassportMoment, MOMENT_KINDS, PASSPORT_SHARE_METHODS, PASSPORT_SHARE_SOURCES, passportUrl,
+  ANALYTICS_EVENTS, describePassportMoment, MOMENT_KINDS, PASSPORT_SHARE_METHODS, PASSPORT_SHARE_SOURCES, passportUrl, selectAppConfigLoaded, selectBillingConfirmedOff,
 } from '@tobeatraveller/shared';
 import { useReferralCode } from '../hooks/useReferralCode';
 import { WEB_URL } from '../utils/config';
@@ -35,6 +36,8 @@ const MomentCard = ({ description, username, t }) => (
 // reveals it.
 const MomentShareModal = ({ moment, owner, visible, onClose, onShareWholePassport }) => {
   const { t, i18n } = useTranslation();
+  const betaWording = useSelector(selectBillingConfirmedOff);
+  const appConfigLoaded = useSelector(selectAppConfigLoaded);
   const cardRef = useRef(null);
   const [sharing, setSharing] = useState(false);
   const referral = useReferralCode(visible);
@@ -85,7 +88,7 @@ const MomentShareModal = ({ moment, owner, visible, onClose, onShareWholePasspor
               </View>
             )}
             {/* Only when the link really carries their code: otherwise the promise would be false. */}
-            {!!referral.code && <Text style={styles.reward}>{t('passport.shareReward')}</Text>}
+            {appConfigLoaded && !!referral.code && <Text style={styles.reward}>{t(betaWording ? 'passport.betaShareReward' : 'passport.shareReward')}</Text>}
 
             <View style={styles.actions}>
               <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>

@@ -14,7 +14,7 @@ describe('UserRepository sign-up counts', () => {
 
     beforeEach(() => db.query.mockReset());
 
-    it.each(['countSignupsByCountry', 'countSignupsByUserAgent'])('%s leaves out the test accounts and counts the recent ones from the date given', async (method) => {
+    it.each(['countSignupsByCountry', 'countSignupsByUserAgent', 'countSignupsByCampaign'])('%s leaves out the test accounts and counts the recent ones from the date given', async (method) => {
         db.query.mockResolvedValueOnce({ rows: [] });
 
         await repo[method](SINCE);
@@ -31,9 +31,33 @@ describe('UserRepository sign-up counts', () => {
         expect(await repo.countSignupsByCountry(SINCE)).toEqual([{ countryCode: 'CH', total: 3, recent: 1 }]);
     });
 
-    it('gives no country and no browser for an account that has none', async () => {
+    it('gives no country, no browser and no campaign for an account that has none', async () => {
         db.query.mockResolvedValueOnce({ rows: [{ signup_country_code: null, signup_user_agent: null }] });
 
-        expect(await repo.getSignupMetadata('user-1')).toEqual({ countryCode: null, userAgent: null });
+        expect(await repo.getSignupMetadata('user-1')).toEqual({
+            countryCode: null, userAgent: null, campaign: { source: null, medium: null, campaign: null },
+        });
+    });
+
+    it('gives the campaign an account came through', async () => {
+        db.query.mockResolvedValueOnce({ rows: [{
+            signup_country_code: 'CH', signup_user_agent: 'Mozilla/5.0',
+            signup_utm_source: 'instagram', signup_utm_medium: 'paid_social', signup_utm_campaign: 'launch',
+        }] });
+
+        expect((await repo.getSignupMetadata('user-1')).campaign)
+            .toEqual({ source: 'instagram', medium: 'paid_social', campaign: 'launch' });
+    });
+
+    it('counts the sign-ups of each campaign as numbers, the ones that came through none included', async () => {
+        db.query.mockResolvedValueOnce({ rows: [
+            { signup_utm_source: 'instagram', signup_utm_medium: 'paid_social', signup_utm_campaign: 'launch', total: '5', recent: '4' },
+            { signup_utm_source: null, signup_utm_medium: null, signup_utm_campaign: null, total: '2', recent: '0' },
+        ] });
+
+        expect(await repo.countSignupsByCampaign(SINCE)).toEqual([
+            { source: 'instagram', medium: 'paid_social', campaign: 'launch', total: 5, recent: 4 },
+            { source: null, medium: null, campaign: null, total: 2, recent: 0 },
+        ]);
     });
 });

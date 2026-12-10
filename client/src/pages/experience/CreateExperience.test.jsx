@@ -3,10 +3,21 @@ import { MemoryRouter } from "react-router-dom";
 import { ITINERARY_DRAFT_KINDS, itineraryDraftKey, serializeItineraryDraft } from "@tobeatraveller/shared";
 
 let mockMe = { id: "user-1", isPremium: true };
+let mockBillingEnabled = true;
+let mockAppConfigLoaded = true;
+let mockAppConfigFailed = false;
+const mockDispatch = jest.fn();
 
 jest.mock("react-redux", () => ({
   useSelector: (selector) => selector(),
-  useDispatch: () => jest.fn(),
+  useDispatch: () => mockDispatch,
+}));
+jest.mock("@tobeatraveller/shared", () => ({
+  ...jest.requireActual("@tobeatraveller/shared"),
+  selectBillingEnabled: () => mockBillingEnabled,
+  selectAppConfigLoaded: () => mockAppConfigLoaded,
+  selectAppConfigFailed: () => mockAppConfigFailed,
+  loadAppConfig: () => "load-app-config",
 }));
 jest.mock("../../store/auth/authSelectors", () => ({ selectAuthUser: () => ({ id: "user-1" }) }));
 jest.mock("../../store/user/userInfoSelectors", () => ({ selectMe: () => mockMe }));
@@ -25,7 +36,9 @@ jest.mock("../../hooks/useCurrentLocation", () => ({
   useCurrentLocation: () => ({ getCurrentLocation: jest.fn(), getLocationIfPermitted: jest.fn(), loading: false }),
 }));
 jest.mock("../../utils/analytics", () => ({ trackEvent: jest.fn() }));
-jest.mock("../../components/featureLoadState/FeatureLoadState", () => () => "premium-gate");
+jest.mock("../../components/featureLoadState/FeatureLoadState", () => ({ status, onRetry }) => (
+  status === "premium" ? "premium-gate" : <button type="button" onClick={onRetry}>{`${status}-state`}</button>
+));
 jest.mock("../../components/modal/Modal", () => () => null);
 jest.mock("../../components/form/UseCurrentLocationButton", () => () => null);
 jest.mock("../itinerary/sectionsForm/ImageUpload", () => () => null);
@@ -167,6 +180,46 @@ describe("CreateExperience draft", () => {
   });
 });
 
+describe("CreateExperience while every tool is free", () => {
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
+    localStorage.clear();
+    mockBillingEnabled = false;
+    mockMe = { id: "user-1", isPremium: false };
+  });
+  afterEach(() => {
+    mockBillingEnabled = true;
+    jest.useRealTimers();
+  });
+
+  it("lets someone without Premium plan with the AI instead of stopping them at a wall", () => {
+    renderPage();
+
+    expect(screen.queryByText("premium-gate")).not.toBeInTheDocument();
+    expect(screen.getByText("createExperience.heroInput")).toBeInTheDocument();
+  });
+});
+
+describe("CreateExperience before the app settings arrive", () => {
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
+    localStorage.clear();
+    mockAppConfigLoaded = false;
+    mockMe = { id: "user-1", isPremium: false };
+  });
+  afterEach(() => {
+    mockAppConfigLoaded = true;
+    jest.useRealTimers();
+  });
+
+  it("shows neither the form nor the Premium wall until it is known whether plans exist", () => {
+    renderPage();
+
+    expect(screen.queryByText("premium-gate")).not.toBeInTheDocument();
+    expect(screen.queryByText("createExperience.heroInput")).not.toBeInTheDocument();
+  });
+});
+
 describe("CreateExperience: trips by van", () => {
   beforeEach(() => {
     jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
@@ -237,5 +290,40 @@ describe("CreateExperience: saving", () => {
       dayNumber: 1,
       infoPlace: { name: "Praia da Bordeira", label: "Praia da Bordeira", lat: 1, lon: 2 },
     })]);
+  });
+});
+
+// Regression: a failed answer counted as "billing off", so a free member filled in the whole form
+// and only learnt at the end that it needs Premium.
+describe("CreateExperience when the app settings could not be loaded", () => {
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
+    localStorage.clear();
+    mockDispatch.mockClear();
+    mockBillingEnabled = false;
+    mockAppConfigFailed = true;
+    mockMe = { id: "user-1", isPremium: false };
+  });
+  afterEach(() => {
+    mockBillingEnabled = true;
+    mockAppConfigFailed = false;
+    mockMe = { id: "user-1", isPremium: true };
+    jest.useRealTimers();
+  });
+
+  it("asks to try again instead of guessing that it is free", () => {
+    renderPage();
+
+    expect(screen.queryByText("createExperience.heroInput")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "error-state" }));
+    expect(mockDispatch).toHaveBeenCalledWith("load-app-config");
+  });
+
+  it("lets a Premium member in all the same", () => {
+    mockMe = { id: "user-1", isPremium: true };
+
+    renderPage();
+
+    expect(screen.getByText("createExperience.heroInput")).toBeInTheDocument();
   });
 });

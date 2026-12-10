@@ -18,6 +18,7 @@ export const createSubscriptionCronRouter = () => {
     );
     const subscriptionController = new SubscriptionController(subscriptionService);
 
+    // Not behind the billing switch: a trial already running still ends in a charge, so its warning goes out.
     router.get('/', requireCronSecret, subscriptionController.sendTrialRemindersScheduled.bind(subscriptionController));
 
     return router;

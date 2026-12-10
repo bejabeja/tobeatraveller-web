@@ -15,6 +15,7 @@ export {
     getAllUsers,
     getAllUsersForAdmin,
     getSignupBreakdown,
+    getLimitPressure,
     updateUserRole,
     updateUserTier,
     sendAdminNotice,

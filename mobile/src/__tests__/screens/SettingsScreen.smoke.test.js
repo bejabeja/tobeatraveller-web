@@ -279,6 +279,15 @@ it('leads to help and contact', async () => {
   expect(navigation.navigate).toHaveBeenCalledWith('Contact');
 });
 
+it('leads to "Help us improve", to tell the team what fails or what is missing', async () => {
+  const navigation = { goBack: jest.fn(), navigate: jest.fn() };
+  render(<SettingsScreen navigation={navigation} />);
+
+  fireEvent.press(await screen.findByText('feedback.entry'));
+
+  expect(navigation.navigate).toHaveBeenCalledWith('Feedback');
+});
+
 describe('signing out', () => {
   // Regression: it always asked "Log out?", although with nothing unsent there is nothing to lose.
   it('signs out at once when there is nothing waiting to be sent', async () => {

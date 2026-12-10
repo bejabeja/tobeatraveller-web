@@ -1,6 +1,7 @@
 import { ForbiddenError } from '../errors/ForbiddenError.js';
 import { logger } from '../utils/logger.js';
-import { STAFF_ROLES } from '../utils/roles.js';
+import { hasFullAccess } from '../utils/entitlements.js';
+import { FREE_TIER_LIMITS } from '../utils/freeTierLimits.js';
 import { assertStillExists, findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js';
 
 const CLOUDINARY_FOLDER = 'life-diary';
@@ -9,7 +10,7 @@ const ENTRY_NOT_FOUND_MESSAGE = "Life diary entry not found";
 // Freemium: free to browse and to add entries up to this many, then requires
 // Premium for unlimited entries. Staff and premium users bypass it entirely,
 // same model as VanLogService's FREE_ENTRY_LIMIT.
-const FREE_ENTRY_LIMIT = 10;
+const FREE_ENTRY_LIMIT = FREE_TIER_LIMITS.lifeDiaryEntries;
 
 export class LifeDiaryService {
     constructor(lifeDiaryRepository, cloudinaryService, userRepository, badgeService = null) {
@@ -137,7 +138,7 @@ export class LifeDiaryService {
 
     async getFreeTierUsage(userId) {
         const user = await this.userRepository.getUserById(userId);
-        if (STAFF_ROLES.includes(user?.role) || user?.isPremium()) {
+        if (hasFullAccess(user)) {
             return { limited: false, used: null, limit: FREE_ENTRY_LIMIT };
         }
 

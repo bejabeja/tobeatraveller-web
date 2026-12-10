@@ -2,7 +2,7 @@
     "rewrites": [
         {
             "source": "/sitemap.xml",
-            "destination": "https://tfm-eta.vercel.app/sitemap.xml"
+            "destination": "https://api.tobeatraveller.com/sitemap.xml"
         },
         {
             "source": "/profile/:id/passport",
@@ -13,7 +13,7 @@
                     "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterestbot|redditbot|SkypeUriPreview|Embedly).*"
                 }
             ],
-            "destination": "https://tfm-eta.vercel.app/og/passport/:id"
+            "destination": "https://api.tobeatraveller.com/og/passport/:id"
         },
         {
             "source": "/itinerary/:id",
@@ -24,7 +24,7 @@
                     "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterestbot|redditbot|SkypeUriPreview|Embedly).*"
                 }
             ],
-            "destination": "https://tfm-eta.vercel.app/og/itinerary/:id"
+            "destination": "https://api.tobeatraveller.com/og/itinerary/:id"
         },
         {
             "source": "/profile/:id",
@@ -35,7 +35,7 @@
                     "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterestbot|redditbot|SkypeUriPreview|Embedly).*"
                 }
             ],
-            "destination": "https://tfm-eta.vercel.app/og/profile/:id"
+            "destination": "https://api.tobeatraveller.com/og/profile/:id"
         },
         {
             "source": "/friend-profile/:id",
@@ -46,7 +46,7 @@
                     "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterestbot|redditbot|SkypeUriPreview|Embedly).*"
                 }
             ],
-            "destination": "https://tfm-eta.vercel.app/og/profile/:id"
+            "destination": "https://api.tobeatraveller.com/og/profile/:id"
         },
         {
             "source": "/@:username",
@@ -57,7 +57,7 @@
                     "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterestbot|redditbot|SkypeUriPreview|Embedly).*"
                 }
             ],
-            "destination": "https://tfm-eta.vercel.app/og/user/:username"
+            "destination": "https://api.tobeatraveller.com/og/user/:username"
         },
         {
             "source": "/(.*)",
@@ -70,7 +70,7 @@
             "headers": [
                 {
                     "key": "Content-Security-Policy",
-                    "value": "default-src 'self'; script-src 'self' https://eu-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://ui-avatars.com https://images.unsplash.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://tiles.openfreemap.org; connect-src 'self' https://api.tobeatraveller.com https://tfm-eta.vercel.app https://eu.i.posthog.com https://eu-assets.i.posthog.com https://api.geoapify.com https://tiles.openfreemap.org; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+                    "value": "default-src 'self'; script-src 'self' https://eu-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://ui-avatars.com https://images.unsplash.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://tiles.openfreemap.org; connect-src 'self' https://api.tobeatraveller.com https://eu.i.posthog.com https://eu-assets.i.posthog.com https://api.geoapify.com https://tiles.openfreemap.org; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
                 },
                 {
                     "key": "X-Frame-Options",

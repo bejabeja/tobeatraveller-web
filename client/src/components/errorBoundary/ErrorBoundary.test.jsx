@@ -37,6 +37,17 @@ it("draws the page again when they try again and it works this time", () => {
   expect(screen.getByText("the page")).toBeInTheDocument();
 });
 
+it("tells the app when the page failed and when it is back, so nothing keeps waiting for its photo", () => {
+  const onFailedChange = jest.fn();
+  render(<MemoryRouter><ErrorBoundary onFailedChange={onFailedChange}><Page /></ErrorBoundary></MemoryRouter>);
+  expect(onFailedChange).toHaveBeenLastCalledWith(true);
+  shouldFail = false;
+
+  fireEvent.click(screen.getByRole("button", { name: "common.retry" }));
+
+  expect(onFailedChange).toHaveBeenLastCalledWith(false);
+});
+
 it("does not get in the way of a page that draws fine", () => {
   shouldFail = false;
 

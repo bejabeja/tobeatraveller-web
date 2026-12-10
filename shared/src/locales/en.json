@@ -48,7 +48,7 @@
     "welcomeBack": "Welcome back",
     "signInSubtitle": "Sign in to continue your journey",
     "createAccount": "Create account",
-    "createAccountSubtitle": "Join the community of travellers",
+    "createAccountSubtitle": "Join the community of vanlifers",
     "emailLabel": "Email",
     "usernameLabel": "Username",
     "passwordLabel": "Password",
@@ -154,8 +154,8 @@
     "noResults": "No results for \"{{query}}\""
   },
   "home": {
-    "heroTitle": "Your life on the road, in one place",
-    "heroSubtitle": "Keep track of your expenses, supplies and stops, plan your trips and share your routes with other travellers.",
+    "heroTitle": "The app for van life. Every euro, every km, every stop.",
+    "heroSubtitle": "Track fuel and costs, keep your van stocked, plan road trips with AI and share your routes with other vanlifers.",
     "heroGreeting": "Hi, {{username}}!",
     "tripsShared": "Trips shared",
     "travelers": "Travellers",
@@ -198,7 +198,9 @@
     "tripListProgress": "{{name}}: {{checked}} of {{total}} done",
     "yourTools": "Your tools",
     "destinationsCount_one": "{{count}} destination",
-    "destinationsCount_other": "{{count}} destinations"
+    "destinationsCount_other": "{{count}} destinations",
+    "vanTrips": "Trips by van",
+    "vanTripsSubtitle": "Routes from the community, made in a van."
   },
   "vanToday": {
     "title": "Your van today",
@@ -316,16 +318,16 @@
   },
   "subscription": {
     "title": "Go Premium",
-    "subtitle": "Everything you need for your trips and life on the road, in your pocket. Track it, pack it, remember it, and let AI plan the next one.",
+    "subtitle": "Pays for itself: know exactly what your life on the road costs. Track it, pack it, remember it, and let AI plan the next one.",
     "previewBadge": "AI-generated example",
     "previewTitle": "This is what the AI generates for you in seconds",
-    "previewDestination": "2 days in Rome",
-    "previewPlace1Name": "Colosseum",
-    "previewPlace1Desc": "Explore the most iconic amphitheater of the ancient world.",
-    "previewPlace2Name": "Trastevere",
-    "previewPlace2Desc": "Wander through the city's liveliest neighbourhood.",
-    "previewPlace3Name": "Vatican Museums",
-    "previewPlace3Desc": "Discover the Sistine Chapel and its masterpieces.",
+    "previewDestination": "7 days on the Portuguese coast by van",
+    "previewPlace1Name": "Praia do Guincho",
+    "previewPlace1Desc": "Wild Atlantic beach, famous for its sunsets.",
+    "previewPlace2Name": "Peniche",
+    "previewPlace2Desc": "Surf town with a fortress and fresh fish by the harbour.",
+    "previewPlace3Name": "Sagres",
+    "previewPlace3Desc": "The windswept end of Europe: cliffs, lighthouse and stars.",
     "monthlyPlanName": "Monthly",
     "monthlyPriceAmount": "2.99 €",
     "monthlyPricePeriod": "/ month",
@@ -415,10 +417,18 @@
     "paymentFailedTitle": "There's a problem with your last payment",
     "paymentFailedDesc": "We couldn't charge your card. Update your payment method to keep your Premium access.",
     "metaTitle": "Premium plans",
-    "metaDescription": "Track expenses, supplies and your diary on the road, work offline in the app and plan trips with AI. 7-day free trial, no card needed.",
+    "metaDescription": "Track expenses, supplies and your diary on the road, work offline in the app and plan road trips with AI. Free during the beta.",
     "guestTitle": "Guest of honour",
     "guestDesc": "Premium is on us, with no end date. Thank you for being one of the people who make ToBeATraveller what it is.",
-    "guestNote": "This is not a paid subscription, so there is nothing to manage here."
+    "guestNote": "This is not a paid subscription, so there is nothing to manage here.",
+    "betaBadge": "Beta",
+    "betaTitle": "Free during the beta",
+    "betaSubtitle": "All Premium features are unlocked for everyone while we build ToBeATraveller. Premium plans will come later, and we will tell you at least 30 days before anything changes.",
+    "betaCompareTitle": "What the plans will look like",
+    "betaCompareSubtitle": "The free plan will keep a limited number of entries in each tool. Premium will remove the limits and add AI itineraries and offline editing.",
+    "betaKeepNote": "Whatever you create during the beta stays yours: if a limit applies later, you will still be able to see, edit and delete everything you already have. Only adding more will be limited.",
+    "betaNoticeTitle": "Free during the beta",
+    "betaNoticeDesc": "Every Premium feature is unlocked for you."
   },
   "admin": {
     "reportOpenTarget": "Open",
@@ -556,7 +566,40 @@
       "desktop_web": "Web on a computer",
       "other": "Other",
       "unknown": "No data"
-    }
+    },
+    "signupsByCampaign": "By campaign",
+    "signupsNoCampaign": "No campaign",
+    "limitPressureTitle": "Limits",
+    "limitPressureIntro": "How many free members already hold as much as the free plan would allow in each tool. Counts only, to decide what goes behind Premium.",
+    "limitPressureMembers": "Free members: {{count}}",
+    "limitPressureTool": "Tool",
+    "limitPressureLimit": "Limit",
+    "limitPressureWithAny": "Use it",
+    "limitPressureAtLimit": "At the limit",
+    "limitPressureFeatures": {
+      "vanLogEntries": "Van Log entries",
+      "lifeDiaryEntries": "Life diary entries",
+      "packingLists": "Packing lists",
+      "shoppingListItems": "Shopping list items",
+      "inventoryItems": "Inventory items"
+    },
+    "feedbackTitle": "Feedback",
+    "feedbackFilterAll": "All",
+    "feedbackEmpty": "No messages here.",
+    "feedbackLoadError": "Could not load the messages.",
+    "feedbackStatus": {
+      "new": "New",
+      "seen": "Seen",
+      "done": "Done"
+    },
+    "feedbackMarkSeen": "Mark as seen",
+    "feedbackMarkDone": "Mark as done",
+    "feedbackReopen": "Mark as new",
+    "feedbackBy": "From {{name}}",
+    "feedbackUpdateError": "Could not change the status.",
+    "feedbackUnknownPage": "Page unknown",
+    "auditFeedbackStatusChanged": "{{actor}} marked a message from {{target}} as {{status}}",
+    "auditFeedbackPurged": "Feedback older than {{months}} months was purged ({{deletedCount}}, {{trigger}})"
   },
   "profile": {
     "shareProfile": "Share profile",
@@ -1480,7 +1523,9 @@
     "packingListFull": "The list is full",
     "termsRequired": "You must accept the Terms and Privacy Policy",
     "ageRequired": "You must confirm you are at least 16 years old",
-    "reportNotRemoved": "Only a removal can be reinstated, and only once"
+    "reportNotRemoved": "Only a removal can be reinstated, and only once",
+    "feedbackKind": "Choose what it is about",
+    "feedbackTooShort": "Write a few words so we can understand it"
   },
   "errors": {
     "title": "Something went wrong",
@@ -1773,11 +1818,12 @@
       "<strong>Technical data:</strong> session tokens used to keep you logged in.",
       "<strong>Preferences:</strong> the language you use the app in, so the emails we send you are in that language.",
       "<strong>Device data (mobile app only):</strong> if you allow notifications, we store a push token that identifies your device to the notification service, the device platform (iOS/Android) and its language. It is removed when you log out, when the device stops accepting notifications, or after 90 days without opening the app.",
-      "<strong>Sign-up data:</strong> when you create an account, we record the country your request came from (derived from your IP address, which we do not otherwise store) and your browser/device type. This helps us understand where our community is growing from and does not require cookie consent, as it is read directly from the sign-up request rather than stored on your device.",
+      "<strong>Sign-up data:</strong> when you create an account, we record the country your request came from (derived from your IP address, which we do not otherwise store) and your browser/device type. This helps us understand where our community is growing from and does not require cookie consent, as it is read directly from the sign-up request rather than stored on your device. If you arrive through one of our ads or links, we also keep which campaign it was (the utm_source, utm_medium and utm_campaign values in the address), only with your sign-up, to know which campaigns bring new people. It is never kept on your device.",
       "<strong>Analytics data (only if you accept cookies):</strong> if you accept analytics cookies in the cookie banner, we collect approximate location (derived from your IP address), device and browser type, and which pages you visit, via PostHog. This is never collected if you decline, and session recording is disabled.",
       "<strong>Subscription and payment data:</strong> if you subscribe to Premium, the payment is handled by Stripe and we never see or store your card details. We keep your Stripe customer identifier, your subscription status and dates, and the date and version of the terms you accepted when subscribing.",
       "<strong>Contact messages:</strong> if you write to us from the contact page or the app, we receive your name, email address, the reason, the subject and the message. If you do it while signed in, we also receive your username, your account identifier, your plan and the state of your subscription, so we can deal with your request (for example, a problem with a payment). We use them only to answer you.",
-      "<strong>Reports and blocks:</strong> if you report a comment, a trip or a profile, we keep your report (what you reported, the reason, any explanation you add and your account) so our team can review it; if you block someone, we keep who you blocked."
+      "<strong>Reports and blocks:</strong> if you report a comment, a trip or a profile, we keep your report (what you reported, the reason, any explanation you add and your account) so our team can review it; if you block someone, we keep who you blocked.",
+      "<strong>Feedback:</strong> if you write to us from \"Help us improve\", we keep what you wrote, what it is about, the page you were on, the kind of device and your account, so our team can read it and improve the service."
     ],
     "s3Title": "3. How we use your data",
     "s3Intro": "We use your personal data exclusively to:",
@@ -1787,7 +1833,8 @@
       "Provide social features (following, comments, likes, saved trips).",
       "Send you account-related communications if necessary (e.g. account deletion confirmation).",
       "Manage your Premium subscription and payments, including refunds and the right of withdrawal.",
-      "Review the reports of content we receive, keep the community safe and tell the people involved what was decided (including who had content removed and why, never who reported it)."
+      "Review the reports of content we receive, keep the community safe and tell the people involved what was decided (including who had content removed and why, never who reported it).",
+      "Read what you tell us from \"Help us improve\", to fix what is not working and decide what to build next."
     ],
     "s3Body2": "We do not use your data for advertising, profiling, or selling to third parties. We do not send marketing emails.",
     "s3Body3": "The legal basis for processing is the performance of a contract (Art. 6(1)(b) GDPR), i.e., providing the service you signed up for. For sign-up country and device data, the legal basis is our legitimate interest (Art. 6(1)(f) GDPR) in understanding where our community comes from. We process personal data in line with the Swiss Federal Act on Data Protection (FADP) and, for people in the European Union and the European Economic Area, with the GDPR.",
@@ -1803,7 +1850,7 @@
       "<strong>Brevo</strong>: used to send the emails of the service (welcome, password reset, confirmations and contact messages). It receives the recipient's email address and the content of the email. See its <a href=\"https://www.brevo.com/legal/privacypolicy/\">Privacy Policy</a>."
     ],
     "s5Title": "5. Data retention",
-    "s5Body": "We retain your personal data for as long as your account is active. If you delete your account, all your personal data (profile, itineraries, comments, and social connections) is permanently deleted from our systems. Cached or backed-up copies may persist for up to 30 days before being purged. If you delete your account, we also delete your customer at Stripe, which cancels any subscription; Stripe keeps the payment records it is required to keep by law. Contact messages are kept in our mailbox while your request is being dealt with and for up to 12 months after the last exchange, and are then deleted. If you want us to delete them sooner, write to us. Resolved reports are deleted after 12 months, and reports still open are kept until our team decides them. Your list of blocked people is kept until you unblock them or delete your account.",
+    "s5Body": "We retain your personal data for as long as your account is active. If you delete your account, all your personal data (profile, itineraries, comments, and social connections) is permanently deleted from our systems. Cached or backed-up copies may persist for up to 30 days before being purged. If you delete your account, we also delete your customer at Stripe, which cancels any subscription; Stripe keeps the payment records it is required to keep by law. Contact messages are kept in our mailbox while your request is being dealt with and for up to 12 months after the last exchange, and are then deleted. If you want us to delete them sooner, write to us. Resolved reports are deleted after 12 months, and reports still open are kept until our team decides them. Your list of blocked people is kept until you unblock them or delete your account. Messages sent from \"Help us improve\" are deleted after 24 months, or earlier if you delete your account.",
     "s6Title": "6. Your rights (GDPR)",
     "s6Intro": "If you are in the European Economic Area, you have the following rights:",
     "s6Items": [
@@ -1893,7 +1940,12 @@
     "inviteStatusCapped": "Your friend is in; you reached this month's reward limit",
     "signupCodeLabel": "Invite code (optional)",
     "signupCodePlaceholder": "e.g. a friend's username",
-    "signupCodeHint": "Were you invited by a friend? Enter their username here."
+    "signupCodeHint": "Were you invited by a friend? Enter their username here.",
+    "betaSubtitle": "For every friend who joins with your link and shares their first trip, you both get 1 month of Premium, waiting for you when the plans launch.",
+    "betaHowItWorksStep3": "Once they confirm their email and share their first trip, you both earn 1 month of Premium, paid when the plans launch",
+    "betaShareText": "I'm using ToBeATraveller to plan and share road trips. Join with my link and we both get a free month of Premium when the plans launch!",
+    "betaAccountCardDesc": "Earn a free month of Premium for every friend who joins, ready for when the plans launch",
+    "betaNote": "Premium is free for everyone during the beta, so your months wait for you and start when the plans launch."
   },
   "offline": {
     "pendingSync": "Waiting to sync",
@@ -2137,7 +2189,8 @@
     "shareText": "Check out my travel passport on ToBeATraveller",
     "stampsCount_one": "{{count}} stamp",
     "stampsCount_other": "{{count}} stamps",
-    "celebrationWhere": "Your stamps live in your passport, on your profile."
+    "celebrationWhere": "Your stamps live in your passport, on your profile.",
+    "betaShareReward": "🎁 If someone signs up with your link and posts their first trip, you both get 1 month of Premium when the plans launch."
   },
   "recap": {
     "title": "Your {{year}} on the road",
@@ -2255,6 +2308,7 @@
     "tooManyConfirmationEmails": "We've already sent you several confirmation emails. Please try again later.",
     "tooManyContactMessages": "You've sent several messages in a row. Please try again later.",
     "tooManyReports": "You've sent many reports in a row. Please try again later.",
+    "tooManyFeedback": "You've sent many messages in a row. Please try again later.",
     "tooManyGenerations": "You've generated many itineraries in a row. Wait a minute and try again.",
     "generatorBusy": "The itinerary generator is very busy. Try again in a minute.",
     "insufficientPermissions": "You don't have permission to do this.",
@@ -2262,5 +2316,23 @@
     "onlySuperadminGrantsSuperadmin": "Only a superadmin can give the superadmin role.",
     "cannotChangeOwnRole": "You can't change your own role.",
     "cannotNoticeYourself": "You can't send yourself a notice."
+  },
+  "feedback": {
+    "entry": "Help us improve",
+    "title": "Help us improve",
+    "intro": "Tell us what is not working, what you would like to have or what you do not like. The team reads every message.",
+    "kindLabel": "What is it about?",
+    "kind": {
+      "bug": "Something is not working",
+      "wish": "I would like to have",
+      "dislike": "Something I do not like",
+      "other": "Something else"
+    },
+    "messageLabel": "Tell us more",
+    "messagePlaceholder": "What happened, what you would add or what you would change",
+    "whatWeKeep": "Along with your message we keep your account, the page you were on and the kind of device, so we can understand it. Nothing else.",
+    "submit": "Send",
+    "sent": "Thank you! The team will read it.",
+    "sendError": "We could not send your message. Please try again."
   }
 }

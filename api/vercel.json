@@ -38,8 +38,16 @@
             "schedule": "0 5 * * *"
         },
         {
+            "path": "/referrals/scheduled-settle",
+            "schedule": "30 5 * * *"
+        },
+        {
             "path": "/reports/scheduled-purge",
             "schedule": "0 6 * * *"
+        },
+        {
+            "path": "/feedback/scheduled-purge",
+            "schedule": "30 6 * * *"
         },
         {
             "path": "/packing-checklist/scheduled-remind",

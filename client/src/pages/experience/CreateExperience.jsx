@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { ITINERARY_DRAFT_KINDS, TRAVEL_STYLES } from "@tobeatraveller/shared";
+import { ITINERARY_DRAFT_KINDS, loadAppConfig, selectAppConfigFailed, selectAppConfigLoaded, selectBillingEnabled, TRAVEL_STYLES } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import ItineraryDraftPrompt from "../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../hooks/useItineraryDraft";
@@ -26,6 +26,9 @@ const CreateExperience = () => {
   const dispatch  = useDispatch();
   const navigate  = useNavigate();
   const userMe    = useSelector(selectMe);
+  const billingEnabled = useSelector(selectBillingEnabled);
+  const appConfigLoaded = useSelector(selectAppConfigLoaded);
+  const appConfigFailed = useSelector(selectAppConfigFailed);
   const authUser  = useSelector(selectAuthUser);
   const ce = (key, vars) => t(`createExperience.${key}`, vars);
 
@@ -124,12 +127,26 @@ const CreateExperience = () => {
   // so a free user can never actually finish one. Gating this upfront (before
   // they fill in destination/days/category/pace/intention) instead of only
   // discovering it when Generate fails avoids wasting that effort.
+  // Premium can always use it. For everyone else it depends on whether billing is on, and a failed
+  // answer is asked again rather than guessed: a wrong "free" would waste the whole form.
   if (!userMe?.isPremium) {
-    return (
-      <div className="cexp section__container">
-        <FeatureLoadState status="premium" feature="aiItineraries" />
-      </div>
-    );
+    if (!appConfigLoaded) {
+      return <div className="cexp section__container" role="status" aria-busy="true" aria-label={t("common.loading")} />;
+    }
+    if (appConfigFailed) {
+      return (
+        <div className="cexp section__container">
+          <FeatureLoadState status="error" onRetry={() => dispatch(loadAppConfig())} />
+        </div>
+      );
+    }
+    if (billingEnabled) {
+      return (
+        <div className="cexp section__container">
+          <FeatureLoadState status="premium" feature="aiItineraries" />
+        </div>
+      );
+    }
   }
 
   if (pendingDraft) {

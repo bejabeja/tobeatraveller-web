@@ -3,6 +3,7 @@ import {
   IoBriefcaseOutline,
   IoCardOutline,
   IoCartOutline,
+  IoChatbubbleEllipsesOutline,
   IoChevronForward,
   IoGiftOutline,
   IoJournalOutline,
@@ -11,10 +12,13 @@ import {
   IoSparkles,
 } from "react-icons/io5";
 import { GoSignOut } from "react-icons/go";
+import { useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import FeedbackDialog from "../../components/feedback/FeedbackDialog";
 import { useLogout } from "../../hooks/useLogout";
+import { selectBillingConfirmedOff, selectBillingEnabled } from "@tobeatraveller/shared";
 import { selectMe } from "../../store/user/userInfoSelectors";
 import { generateAvatar } from "../../utils/constants/constants";
 import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl";
@@ -23,9 +27,12 @@ import "./Account.scss";
 const Account = () => {
   const { t } = useTranslation();
   const userMe = useSelector(selectMe);
+  const billingEnabled = useSelector(selectBillingEnabled);
+  const betaWording = useSelector(selectBillingConfirmedOff);
   const logout = useLogout();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
-  const isPremium = !!userMe?.isPremium;
+  const isPremium = billingEnabled && !!userMe?.isPremium;
 
   // This page is the sole destination for the mobile bottom-nav's "Me" tab
   // (no more intermediate quick-menu in between, see Navbar.jsx), so it
@@ -49,6 +56,7 @@ const Account = () => {
     {
       items: [
         { to: "/settings", Icon: IoSettingsOutline, label: t("settings.title") },
+        { onClick: () => setFeedbackOpen(true), Icon: IoChatbubbleEllipsesOutline, label: t("feedback.entry") },
         { to: "/contact", Icon: IoMailOutline, label: t("settings.contactUs") },
         { onClick: logout, Icon: GoSignOut, label: t("auth.logout"), mobileOnly: true },
       ],
@@ -113,7 +121,17 @@ const Account = () => {
         </Link>
       )}
 
-      {userMe && !isPremium && (
+      {userMe && betaWording && (
+        <Link to="/subscription" className="account__upsell">
+          <IoSparkles className="account__upsell-icon" aria-hidden="true" />
+          <div>
+            <p className="account__upsell-title">{t("subscription.betaNoticeTitle")}</p>
+            <p className="account__upsell-desc">{t("subscription.betaNoticeDesc")}</p>
+          </div>
+          <IoChevronForward className="account__upsell-arrow" aria-hidden="true" />
+        </Link>
+      )}
+      {billingEnabled && userMe && !isPremium && (
         <Link to="/subscription" className="account__upsell">
           <IoSparkles className="account__upsell-icon" aria-hidden="true" />
           <div>
@@ -137,12 +155,13 @@ const Account = () => {
         <IoGiftOutline className="account__upsell-icon" aria-hidden="true" />
         <div>
           <p className="account__upsell-title">{t("referral.accountCardTitle")}</p>
-          <p className="account__upsell-desc">{t("referral.accountCardDesc")}</p>
+          <p className="account__upsell-desc">{t(betaWording ? "referral.betaAccountCardDesc" : "referral.accountCardDesc")}</p>
         </div>
         <IoChevronForward className="account__upsell-arrow" aria-hidden="true" />
       </Link>
 
       {sections.map((section, i) => renderSection(section, section.title ?? i))}
+      <FeedbackDialog isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </section>
   );
 };

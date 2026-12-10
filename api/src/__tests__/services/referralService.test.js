@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ReferralService } from '../../services/referralService.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import config from '../../config/config.js';
+import { MONTHLY_REFERRAL_REWARD_LIMIT, ReferralService } from '../../services/referralService.js';
 
 const makeUser = (overrides = {}) => ({
   id: 'user-1',
@@ -23,6 +24,8 @@ describe('ReferralService', () => {
       findPendingByReferredUserId: vi.fn(),
       markRewarded: vi.fn().mockResolvedValue(true),
       markPending: vi.fn().mockResolvedValue(undefined),
+      findReadyToRewardReferredUserIds: vi.fn().mockResolvedValue([]),
+      countRewardedInvitedInMonthOf: vi.fn().mockResolvedValue(0),
       getStats: vi.fn(),
       getInvitesByReferrerId: vi.fn(),
       getPlatformStats: vi.fn(),
@@ -183,7 +186,129 @@ describe('ReferralService', () => {
     });
   });
 
+  describe('settlePendingRewards()', () => {
+    afterEach(() => {
+      config.billingEnabled = true;
+      vi.restoreAllMocks();
+    });
+
+    it('does not even look at the waiting invites while billing is off', async () => {
+      config.billingEnabled = false;
+
+      const result = await service.settlePendingRewards();
+
+      expect(result).toEqual({ skipped: true, checked: 0, failed: 0, deferred: 0 });
+      expect(referralRepository.findReadyToRewardReferredUserIds).not.toHaveBeenCalled();
+    });
+
+    it('pays the invites that waited for billing, referrer and invited person alike', async () => {
+      referralRepository.findReadyToRewardReferredUserIds.mockResolvedValue(['new-user']);
+      referralRepository.findPendingByReferredUserId.mockResolvedValue({ id: 'ref-1', referrerId: 'user-1' });
+      userRepository.getUserById.mockImplementation(async (id) => makeUser({ id }));
+
+      const result = await service.settlePendingRewards();
+
+      expect(result).toEqual({ skipped: false, checked: 1, failed: 0, deferred: 0 });
+      expect(referralRepository.markRewarded).toHaveBeenCalledWith('ref-1', { referrerCapped: false });
+      expect(userRepository.updatePremiumUntil).toHaveBeenCalledTimes(2);
+    });
+
+    it('waits for the audit entry and the notices of each reward before answering, so a job that ends right after loses none', async () => {
+      const finished = [];
+      const slow = (name) => new Promise((resolve) => setTimeout(() => { finished.push(name); resolve(); }, 5));
+      const auditLogService = { log: vi.fn(() => slow('audit')) };
+      const notificationsService = { createNotification: vi.fn(() => slow('notice')) };
+      const emailService = { sendReferralReward: vi.fn(() => slow('email')) };
+      service = new ReferralService(referralRepository, userRepository, auditLogService, notificationsService, emailService);
+      referralRepository.findReadyToRewardReferredUserIds.mockResolvedValue(['new-user']);
+      referralRepository.findPendingByReferredUserId.mockResolvedValue({ id: 'ref-1', referrerId: 'user-1' });
+      userRepository.getUserById.mockImplementation(async (id) => makeUser({ id }));
+
+      await service.settlePendingRewards();
+
+      expect(finished.sort()).toEqual(['audit', 'email', 'notice', 'notice']);
+    });
+
+    it('keeps a reward that is paid when its notice cannot be sent', async () => {
+      const notificationsService = { createNotification: vi.fn().mockRejectedValue(new Error('push down')) };
+      service = new ReferralService(referralRepository, userRepository, null, notificationsService);
+      referralRepository.findReadyToRewardReferredUserIds.mockResolvedValue(['new-user']);
+      referralRepository.findPendingByReferredUserId.mockResolvedValue({ id: 'ref-1', referrerId: 'user-1' });
+      userRepository.getUserById.mockImplementation(async (id) => makeUser({ id }));
+
+      await expect(service.settlePendingRewards()).resolves.toEqual({ skipped: false, checked: 1, failed: 0, deferred: 0 });
+      expect(referralRepository.markPending).not.toHaveBeenCalled();
+    });
+
+    // Regression: on launch day every waiting invite was paid in the same month, so a referrer with
+    // more than the monthly limit from the whole beta got only that many.
+    it('pays each month of waiting invites up to its own limit, not the month they are paid in', async () => {
+      const invites = {
+        'friend-august': { id: 'ref-august', referrerId: 'user-1', createdAt: '2026-08-20T10:00:00.000Z' },
+        'friend-september': { id: 'ref-september', referrerId: 'user-1', createdAt: '2026-09-03T10:00:00.000Z' },
+      };
+      referralRepository.findReadyToRewardReferredUserIds.mockResolvedValue(Object.keys(invites));
+      referralRepository.findPendingByReferredUserId.mockImplementation(async (id) => invites[id]);
+      referralRepository.countRewardedInvitedInMonthOf.mockImplementation(
+        async (referrerId, invitedAt) => (invitedAt.startsWith('2026-08') ? MONTHLY_REFERRAL_REWARD_LIMIT : 0)
+      );
+      userRepository.getUserById.mockImplementation(async (id) => makeUser({ id }));
+
+      await service.settlePendingRewards();
+
+      expect(referralRepository.markRewarded).toHaveBeenCalledWith('ref-august', { referrerCapped: true });
+      expect(referralRepository.markRewarded).toHaveBeenCalledWith('ref-september', { referrerCapped: false });
+    });
+
+    it('goes on with the rest when one invite fails, and says how many did', async () => {
+      referralRepository.findReadyToRewardReferredUserIds.mockResolvedValue(['broken-user', 'new-user']);
+      referralRepository.findPendingByReferredUserId.mockImplementation(async (id) => {
+        if (id === 'broken-user') throw new Error('db down');
+        return { id: 'ref-2', referrerId: 'user-1' };
+      });
+      userRepository.getUserById.mockImplementation(async (id) => makeUser({ id }));
+
+      const result = await service.settlePendingRewards();
+
+      expect(result).toEqual({ skipped: false, checked: 2, failed: 1, deferred: 0 });
+      expect(referralRepository.markRewarded).toHaveBeenCalledWith('ref-2', { referrerCapped: false });
+    });
+
+    // Regression: the job went through all two hundred in one run, long enough for the function to be
+    // cut off between claiming an invite and paying it, which left it marked as paid and unpaid.
+    it('stops starting new rewards once its time is up, and leaves the rest for the next run', async () => {
+      const SECONDS = 1000;
+      let clock = 0;
+      vi.spyOn(Date, 'now').mockImplementation(() => clock);
+      referralRepository.findReadyToRewardReferredUserIds.mockResolvedValue(['friend-1', 'friend-2', 'friend-3']);
+      referralRepository.findPendingByReferredUserId.mockImplementation(async (id) => ({ id: `ref-${id}`, referrerId: 'user-1' }));
+      userRepository.getUserById.mockImplementation(async (id) => makeUser({ id }));
+      userRepository.updatePremiumUntil.mockImplementation(async () => { clock += 3 * SECONDS; });
+
+      const result = await service.settlePendingRewards();
+
+      expect(result).toEqual({ skipped: false, checked: 2, failed: 0, deferred: 1 });
+      expect(referralRepository.markRewarded).not.toHaveBeenCalledWith('ref-friend-3', expect.anything());
+    });
+  });
+
   describe('rewardFirstItinerary()', () => {
+    describe('while billing is off', () => {
+      afterEach(() => {
+        config.billingEnabled = true;
+      });
+
+      it('pays nothing and leaves the referral pending, to be settled once billing is on', async () => {
+        config.billingEnabled = false;
+        referralRepository.findPendingByReferredUserId.mockResolvedValue({ id: 'ref-1', referrerId: 'user-1' });
+
+        await service.rewardFirstItinerary('new-user');
+
+        expect(referralRepository.markRewarded).not.toHaveBeenCalled();
+        expect(userRepository.updatePremiumUntil).not.toHaveBeenCalled();
+      });
+    });
+
     it('does nothing when there is no pending referral for this user', async () => {
       referralRepository.findPendingByReferredUserId.mockResolvedValue(null);
 
@@ -302,7 +427,7 @@ describe('ReferralService', () => {
     });
 
     it('logs a referral_reward_granted audit event', async () => {
-      const auditLogService = { log: vi.fn(), getFiltered: vi.fn().mockResolvedValue({ total: 0, entries: [] }) };
+      const auditLogService = { log: vi.fn() };
       const serviceWithAudit = new ReferralService(referralRepository, userRepository, auditLogService);
       referralRepository.findPendingByReferredUserId.mockResolvedValue({
         id: 'referral-1', referrerId: 'referrer-1', referredUserId: 'new-user',
@@ -320,25 +445,26 @@ describe('ReferralService', () => {
       );
     });
 
-    describe('monthly referrer cap (via the audit log)', () => {
+    describe('monthly referrer cap', () => {
       let auditLogService;
       let notificationsService;
       let emailService;
       let serviceWithCap;
+      const INVITED_AT = '2026-08-20T10:00:00.000Z';
 
       beforeEach(() => {
-        auditLogService = { log: vi.fn(), getFiltered: vi.fn() };
+        auditLogService = { log: vi.fn() };
         notificationsService = { createNotification: vi.fn().mockResolvedValue(undefined) };
         emailService = { sendReferralReward: vi.fn().mockResolvedValue(undefined) };
         serviceWithCap = new ReferralService(referralRepository, userRepository, auditLogService, notificationsService, emailService);
         referralRepository.findPendingByReferredUserId.mockResolvedValue({
-          id: 'referral-1', referrerId: 'referrer-1', referredUserId: 'new-user',
+          id: 'referral-1', referrerId: 'referrer-1', referredUserId: 'new-user', createdAt: INVITED_AT,
         });
         userRepository.getUserById.mockImplementation(async (id) => makeUser({ id, premiumUntil: null }));
       });
 
       it('still rewards, notifies and marks the referral rewarded when under the monthly limit', async () => {
-        auditLogService.getFiltered.mockResolvedValue({ total: 9, entries: [] });
+        referralRepository.countRewardedInvitedInMonthOf.mockResolvedValue(MONTHLY_REFERRAL_REWARD_LIMIT - 1);
 
         await serviceWithCap.rewardFirstItinerary('new-user');
 
@@ -348,7 +474,7 @@ describe('ReferralService', () => {
       });
 
       it("does not grant the referrer's premium once they've hit the monthly cap", async () => {
-        auditLogService.getFiltered.mockResolvedValue({ total: 10, entries: [] });
+        referralRepository.countRewardedInvitedInMonthOf.mockResolvedValue(MONTHLY_REFERRAL_REWARD_LIMIT);
 
         await serviceWithCap.rewardFirstItinerary('new-user');
 
@@ -356,7 +482,7 @@ describe('ReferralService', () => {
       });
 
       it("still grants the referred user's own reward when the referrer is capped, and records that the referrer got none", async () => {
-        auditLogService.getFiltered.mockResolvedValue({ total: 10, entries: [] });
+        referralRepository.countRewardedInvitedInMonthOf.mockResolvedValue(MONTHLY_REFERRAL_REWARD_LIMIT);
 
         await serviceWithCap.rewardFirstItinerary('new-user');
 
@@ -365,7 +491,7 @@ describe('ReferralService', () => {
       });
 
       it('logs referral_reward_capped instead of referral_reward_granted once capped', async () => {
-        auditLogService.getFiltered.mockResolvedValue({ total: 10, entries: [] });
+        referralRepository.countRewardedInvitedInMonthOf.mockResolvedValue(MONTHLY_REFERRAL_REWARD_LIMIT);
 
         await serviceWithCap.rewardFirstItinerary('new-user');
 
@@ -376,7 +502,7 @@ describe('ReferralService', () => {
       });
 
       it('still notifies the referred user but not the referrer once capped, and sends no email', async () => {
-        auditLogService.getFiltered.mockResolvedValue({ total: 10, entries: [] });
+        referralRepository.countRewardedInvitedInMonthOf.mockResolvedValue(MONTHLY_REFERRAL_REWARD_LIMIT);
 
         await serviceWithCap.rewardFirstItinerary('new-user', 'itin-1');
 
@@ -389,15 +515,10 @@ describe('ReferralService', () => {
         expect(emailService.sendReferralReward).not.toHaveBeenCalled();
       });
 
-      it("checks the referrer's reward count since the start of the current month", async () => {
-        auditLogService.getFiltered.mockResolvedValue({ total: 0, entries: [] });
-
+      it("counts the referrer's rewarded invites of the month the invite was made", async () => {
         await serviceWithCap.rewardFirstItinerary('new-user');
 
-        const filters = auditLogService.getFiltered.mock.calls[0][0];
-        expect(filters.targetUserId).toBe('referrer-1');
-        expect(filters.action).toBe('referral_reward_granted');
-        expect(new Date(filters.dateFrom).getDate()).toBe(1);
+        expect(referralRepository.countRewardedInvitedInMonthOf).toHaveBeenCalledWith('referrer-1', INVITED_AT);
       });
     });
 

@@ -6,6 +6,7 @@ import { getSignupBreakdown } from "../../services/users";
 import "./InternalSignups.scss";
 
 const SKELETON_ROWS = 3;
+const MISSING_CAMPAIGN_PART = "-";
 
 const BreakdownTable = ({ title, rows, recentDays, labelOf, cellOf = (row, column) => row[column] }) => {
   const { t } = useTranslation();
@@ -63,6 +64,7 @@ const InternalSignups = () => {
         <p className="internal-signups__intro">{t("admin.signupsIntro")}</p>
         <BreakdownTable title={t("admin.signupsByCountry")} rows={skeletonRows} labelOf={skeletonCell} cellOf={skeletonCell} />
         <BreakdownTable title={t("admin.signupsByDevice")} rows={skeletonRows} labelOf={skeletonCell} cellOf={skeletonCell} />
+        <BreakdownTable title={t("admin.signupsByCampaign")} rows={skeletonRows} labelOf={skeletonCell} cellOf={skeletonCell} />
       </div>
     );
   }
@@ -70,6 +72,12 @@ const InternalSignups = () => {
   const countryLabel = ({ countryCode }) => (countryCode
     ? `${countryFlag(countryCode)} ${countryName(countryCode, i18n.language)}`
     : t("admin.signupsUnknownCountry"));
+
+  // Every part keeps its place, empty or not, so two different campaigns never read the same.
+  const campaignLabel = ({ source, medium, campaign }) => {
+    const parts = [source, medium, campaign];
+    return parts.some(Boolean) ? parts.map((part) => part || MISSING_CAMPAIGN_PART).join(" / ") : t("admin.signupsNoCampaign");
+  };
 
   return (
     <div className="internal-signups">
@@ -85,6 +93,12 @@ const InternalSignups = () => {
         rows={breakdown.devices.map((row) => ({ ...row, key: row.device }))}
         recentDays={breakdown.recentDays}
         labelOf={({ device }) => t(`admin.signupDevices.${device}`)}
+      />
+      <BreakdownTable
+        title={t("admin.signupsByCampaign")}
+        rows={breakdown.campaigns.map((row) => ({ ...row, key: JSON.stringify([row.source, row.medium, row.campaign]) }))}
+        recentDays={breakdown.recentDays}
+        labelOf={campaignLabel}
       />
     </div>
   );

@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, AppState, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
-  createCheckoutSession, createPortalSession, getMySubscription, PLAN_COMPARISON, PREMIUM_WELCOME_FEATURES, resumeSubscription, SUBSCRIPTION_FAQ,
-  selectAuthUser, selectIsAuthenticated, selectMe, setUserInfo, formatDate, getPremiumView, ANALYTICS_EVENTS, userFacingError,
+  createCheckoutSession, createPortalSession, getMySubscription, PREMIUM_WELCOME_FEATURES, resumeSubscription, SUBSCRIPTION_FAQ,
+  selectAppConfigLoaded, selectAuthUser, selectBillingEnabled, selectIsAuthenticated, selectMe, setUserInfo, formatDate, getPremiumView, ANALYTICS_EVENTS, userFacingError,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import { shadow } from '../../utils/styles';
 import { SkeletonBox } from '../../components/Skeleton';
+import { useHasLiveSubscription } from '../../hooks/useHasLiveSubscription';
+import BetaPlans from './BetaPlans';
+import PlanComparison from './PlanComparison';
 
 // Premium is granted by the webhook, which can land a while after the customer
 // is back from the browser: the screen asks again a few times, and gives up
@@ -42,18 +45,6 @@ const PLANS = [
     highlighted: true,
   },
 ];
-
-// One cell of the free/Premium comparison: included, not included, a free
-// limit ("Up to 10") or unlimited.
-const PlanValue = ({ value, t }) => {
-  if (value === true) return <Ionicons name="checkmark" size={20} color="#16a34a" accessibilityLabel={t('subscription.compareIncluded')} />;
-  if (value === false) return <Ionicons name="remove" size={20} color="#9ca3af" accessibilityLabel={t('subscription.compareNotIncluded')} />;
-  return (
-    <Text style={styles.compareCell}>
-      {value === 'unlimited' ? t('subscription.compareUnlimited') : t('subscription.compareUpTo', { count: value })}
-    </Text>
-  );
-};
 
 // Right after paying is when they pay the most attention: point to what
 // changed for them instead of just confirming, with the tools whose free limit
@@ -92,7 +83,7 @@ const FaqItem = ({ questionKey, answerKey, t }) => {
   );
 };
 
-const SubscriptionScreen = ({ navigation }) => {
+const PurchaseScreen = ({ navigation }) => {
   const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
@@ -471,27 +462,7 @@ const SubscriptionScreen = ({ navigation }) => {
 
             <Text style={styles.featuresTitle}>{t('subscription.compareTitle')}</Text>
             <Text style={styles.compareSubtitle}>{t('subscription.compareSubtitle')}</Text>
-            <View style={styles.compare}>
-              <View style={[styles.compareRow, styles.compareHeader]}>
-                <Text style={[styles.compareName, styles.compareHeaderText]}>{t('subscription.compareFeature')}</Text>
-                <Text style={[styles.compareValue, styles.compareHeaderText]}>{t('subscription.compareFree')}</Text>
-                <Text style={[styles.compareValue, styles.comparePremium, styles.compareHeaderText, styles.comparePremiumHeader]}>{t('subscription.comparePremium')}</Text>
-              </View>
-              {PLAN_COMPARISON.map(({ id, titleKey, descriptionKey, free }) => (
-                <View key={id} style={styles.compareRow}>
-                  <View style={styles.compareName}>
-                    <Text style={styles.compareTitle}>{t(titleKey)}</Text>
-                    <Text style={styles.compareDesc}>{t(descriptionKey)}</Text>
-                  </View>
-                  <View style={styles.compareValue}>
-                    <PlanValue value={free} t={t} />
-                  </View>
-                  <View style={[styles.compareValue, styles.comparePremium]}>
-                    <PlanValue value={typeof free === 'number' ? 'unlimited' : true} t={t} />
-                  </View>
-                </View>
-              ))}
-            </View>
+            <PlanComparison t={t} />
 
             <Text style={styles.featuresTitle}>{t('subscription.faqTitle')}</Text>
             {SUBSCRIPTION_FAQ.map(({ id, questionKey, answerKey }) => (
@@ -624,21 +595,6 @@ const styles = StyleSheet.create({
     textAlign: 'center', marginTop: 12,
   },
   compareSubtitle: { fontSize: 13, color: '#6b7280', textAlign: 'center', marginTop: 4, marginBottom: 10, lineHeight: 18 },
-  // Free against Premium: the Premium column tinted, as the highlighted plan.
-  compare: { backgroundColor: '#fff', borderRadius: 14, overflow: 'hidden', ...shadow(2, 0.05, 6, 2) },
-  compareRow: {
-    flexDirection: 'row', alignItems: 'stretch',
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#e5e7eb',
-  },
-  compareHeader: { borderTopWidth: 0 },
-  compareHeaderText: { fontSize: 11, fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.4 },
-  compareName: { flex: 1, paddingVertical: 12, paddingHorizontal: 12, gap: 2 },
-  compareValue: { width: 76, alignItems: 'center', justifyContent: 'center', paddingVertical: 12, textAlign: 'center' },
-  comparePremium: { backgroundColor: '#FFF0E8' },
-  comparePremiumHeader: { color: '#B5501B' },
-  compareTitle: { fontSize: 14, fontWeight: '700', color: '#111827' },
-  compareDesc: { fontSize: 12, color: '#6b7280', lineHeight: 16 },
-  compareCell: { fontSize: 13, fontWeight: '600', color: '#111827', textAlign: 'center' },
 
   plans: { gap: 12, marginTop: 16 },
   plan: {
@@ -705,6 +661,25 @@ const styles = StyleSheet.create({
     fontSize: 12, color: '#6b7280', textAlign: 'center',
     marginTop: 6, lineHeight: 17,
   },
+  waiting: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });
+
+// Decided here, above the purchase screen's hooks, so they never run conditionally. Until the API
+// has said whether billing is on, neither is shown: the beta notice would be wrong once it is.
+// While billing is off, whoever still pays for a subscription gets the purchase screen, the one
+// with the way to manage or cancel it.
+const SubscriptionScreen = ({ navigation }) => {
+  const billingEnabled = useSelector(selectBillingEnabled);
+  const appConfigLoaded = useSelector(selectAppConfigLoaded);
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+  const hasLiveSubscription = useHasLiveSubscription(appConfigLoaded && !billingEnabled && isAuthenticated);
+
+  if (!appConfigLoaded || (!billingEnabled && hasLiveSubscription === null)) {
+    return <View style={styles.waiting}><ActivityIndicator color="#B5501B" /></View>;
+  }
+  return billingEnabled || hasLiveSubscription
+    ? <PurchaseScreen navigation={navigation} />
+    : <BetaPlans navigation={navigation} />;
+};
 
 export default SubscriptionScreen;

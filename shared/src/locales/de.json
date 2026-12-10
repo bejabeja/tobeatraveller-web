@@ -48,7 +48,7 @@
     "welcomeBack": "Willkommen zurück",
     "signInSubtitle": "Melde dich an, um deine Reise fortzusetzen",
     "createAccount": "Konto erstellen",
-    "createAccountSubtitle": "Werde Teil der Reise-Community",
+    "createAccountSubtitle": "Werde Teil der Vanlife-Community",
     "emailLabel": "E-Mail",
     "usernameLabel": "Benutzername",
     "passwordLabel": "Passwort",
@@ -154,8 +154,8 @@
     "noResults": "Keine Ergebnisse für „{{query}}“"
   },
   "home": {
-    "heroTitle": "Dein Leben unterwegs, an einem Ort",
-    "heroSubtitle": "Behalte Ausgaben, Vorräte und Stopps im Blick, plane deine Reisen und teile deine Routen mit anderen Reisenden.",
+    "heroTitle": "Die App fürs Vanlife. Jeder Euro, jeder Kilometer, jeder Stopp.",
+    "heroSubtitle": "Behalte Sprit und Kosten im Blick, halte deinen Van versorgt, plane Roadtrips mit KI und teile deine Routen mit anderen Vanlifern.",
     "heroGreeting": "Hallo, {{username}}!",
     "tripsShared": "Geteilte Reisen",
     "travelers": "Reisende",
@@ -198,7 +198,9 @@
     "tripListProgress": "{{name}}: {{checked}} von {{total}} erledigt",
     "yourTools": "Deine Tools",
     "destinationsCount_one": "{{count}} Reiseziel",
-    "destinationsCount_other": "{{count}} Reiseziele"
+    "destinationsCount_other": "{{count}} Reiseziele",
+    "vanTrips": "Touren mit dem Van",
+    "vanTripsSubtitle": "Routen aus der Community, im Van gefahren."
   },
   "vanToday": {
     "title": "Dein Van heute",
@@ -316,16 +318,16 @@
   },
   "subscription": {
     "title": "Hol dir Premium",
-    "subtitle": "Alles, was du für deine Reisen und das Leben unterwegs brauchst, in deiner Tasche. Behalte den Überblick, pack clever, halte Erinnerungen fest und lass die KI deine nächste Reise planen.",
+    "subtitle": "Zahlt sich selbst: Wisse genau, was dein Leben unterwegs kostet. Erfasse es, pack es, erinnere dich daran, und lass die KI die nächste Reise planen.",
     "previewBadge": "Von der KI erstelltes Beispiel",
     "previewTitle": "Das erstellt die KI in Sekunden für dich",
-    "previewDestination": "2 Tage in Rom",
-    "previewPlace1Name": "Kolosseum",
-    "previewPlace1Desc": "Erkunde das berühmteste Amphitheater der Antike.",
-    "previewPlace2Name": "Trastevere",
-    "previewPlace2Desc": "Schlendere durch das lebendigste Viertel der Stadt.",
-    "previewPlace3Name": "Vatikanische Museen",
-    "previewPlace3Desc": "Entdecke die Sixtinische Kapelle und ihre Meisterwerke.",
+    "previewDestination": "7 Tage an der portugiesischen Küste mit dem Van",
+    "previewPlace1Name": "Praia do Guincho",
+    "previewPlace1Desc": "Wilder Atlantikstrand, berühmt für seine Sonnenuntergänge.",
+    "previewPlace2Name": "Peniche",
+    "previewPlace2Desc": "Surferstadt mit Festung und frischem Fisch am Hafen.",
+    "previewPlace3Name": "Sagres",
+    "previewPlace3Desc": "Das windgepeitschte Ende Europas: Klippen, Leuchtturm und Sterne.",
     "monthlyPlanName": "Monatlich",
     "monthlyPriceAmount": "2,99 €",
     "monthlyPricePeriod": "/ Monat",
@@ -415,10 +417,18 @@
     "paymentFailedTitle": "Es gibt ein Problem mit deiner letzten Zahlung",
     "paymentFailedDesc": "Wir konnten deine Karte nicht belasten. Aktualisiere deine Zahlungsmethode, um deinen Premium-Zugang zu behalten.",
     "metaTitle": "Premium-Tarife",
-    "metaDescription": "Behalte Ausgaben, Vorräte und dein Tagebuch unterwegs im Blick, arbeite offline in der App und plane Reisen mit KI. 7 Tage kostenlos testen, ohne Karte.",
+    "metaDescription": "Behalte Ausgaben, Vorräte und dein Tagebuch unterwegs im Blick, arbeite offline in der App und plane Roadtrips mit KI. Kostenlos während der Beta.",
     "guestTitle": "Ehrengast",
     "guestDesc": "Dein Premium geht auf uns, ohne Enddatum. Danke, dass du zu denen gehörst, die ToBeATraveller ausmachen.",
-    "guestNote": "Das ist kein bezahltes Abo, daher gibt es hier nichts zu verwalten."
+    "guestNote": "Das ist kein bezahltes Abo, daher gibt es hier nichts zu verwalten.",
+    "betaBadge": "Beta",
+    "betaTitle": "Kostenlos während der Beta",
+    "betaSubtitle": "Alle Premium-Funktionen sind für alle freigeschaltet, während wir ToBeATraveller aufbauen. Die Premium-Pläne kommen später, und wir sagen dir mindestens 30 Tage vorher Bescheid, bevor sich etwas ändert.",
+    "betaCompareTitle": "So werden die Pläne aussehen",
+    "betaCompareSubtitle": "Der kostenlose Plan erlaubt in jedem Werkzeug eine begrenzte Zahl an Einträgen. Premium hebt die Grenzen auf und bringt KI-Reiserouten und Bearbeiten ohne Verbindung.",
+    "betaKeepNote": "Alles, was du während der Beta anlegst, bleibt deins: Gilt später eine Grenze, kannst du alles, was du schon hast, weiter ansehen, bearbeiten und löschen. Nur das Hinzufügen weiterer Einträge wird begrenzt.",
+    "betaNoticeTitle": "Kostenlos während der Beta",
+    "betaNoticeDesc": "Alle Premium-Funktionen sind für dich freigeschaltet."
   },
   "admin": {
     "reportOpenTarget": "Öffnen",
@@ -556,7 +566,40 @@
       "desktop_web": "Web auf dem Computer",
       "other": "Andere",
       "unknown": "Keine Daten"
-    }
+    },
+    "signupsByCampaign": "Nach Kampagne",
+    "signupsNoCampaign": "Ohne Kampagne",
+    "limitPressureTitle": "Grenzen",
+    "limitPressureIntro": "Wie viele kostenlose Mitglieder in jedem Werkzeug schon so viel haben, wie der kostenlose Plan erlauben würde. Nur Zahlen, um zu entscheiden, was hinter Premium kommt.",
+    "limitPressureMembers": "Kostenlose Mitglieder: {{count}}",
+    "limitPressureTool": "Werkzeug",
+    "limitPressureLimit": "Grenze",
+    "limitPressureWithAny": "Nutzen es",
+    "limitPressureAtLimit": "An der Grenze",
+    "limitPressureFeatures": {
+      "vanLogEntries": "Van-Log-Einträge",
+      "lifeDiaryEntries": "Tagebucheinträge",
+      "packingLists": "Packlisten",
+      "shoppingListItems": "Einkaufslisten-Einträge",
+      "inventoryItems": "Inventar-Einträge"
+    },
+    "feedbackTitle": "Feedback",
+    "feedbackFilterAll": "Alle",
+    "feedbackEmpty": "Hier gibt es keine Nachrichten.",
+    "feedbackLoadError": "Die Nachrichten konnten nicht geladen werden.",
+    "feedbackStatus": {
+      "new": "Neu",
+      "seen": "Gesehen",
+      "done": "Erledigt"
+    },
+    "feedbackMarkSeen": "Als gesehen markieren",
+    "feedbackMarkDone": "Als erledigt markieren",
+    "feedbackReopen": "Als neu markieren",
+    "feedbackBy": "Von {{name}}",
+    "feedbackUpdateError": "Der Status konnte nicht geändert werden.",
+    "feedbackUnknownPage": "Seite unbekannt",
+    "auditFeedbackStatusChanged": "{{actor}} hat eine Nachricht von {{target}} als {{status}} markiert",
+    "auditFeedbackPurged": "Feedback, das älter als {{months}} Monate war, wurde gelöscht ({{deletedCount}}, {{trigger}})"
   },
   "profile": {
     "shareProfile": "Profil teilen",
@@ -1480,7 +1523,9 @@
     "packingListFull": "Die Liste ist voll",
     "termsRequired": "Du musst die Nutzungsbedingungen und die Datenschutzerklärung akzeptieren",
     "ageRequired": "Du musst bestätigen, dass du mindestens 16 Jahre alt bist",
-    "reportNotRemoved": "Nur eine Entfernung kann wiederhergestellt werden, und nur einmal"
+    "reportNotRemoved": "Nur eine Entfernung kann wiederhergestellt werden, und nur einmal",
+    "feedbackKind": "Wähle, worum es geht",
+    "feedbackTooShort": "Schreib ein paar Worte, damit wir es verstehen"
   },
   "errors": {
     "title": "Etwas ist schiefgelaufen",
@@ -1773,11 +1818,12 @@
       "<strong>Technische Daten:</strong> Sitzungstokens, mit denen du angemeldet bleibst.",
       "<strong>Präferenzen:</strong> die Sprache, in der du die App nutzt, damit wir dir E-Mails in dieser Sprache schicken.",
       "<strong>Gerätedaten (nur mobile App):</strong> Wenn du Mitteilungen erlaubst, speichern wir einen Push-Token, der dein Gerät gegenüber dem Mitteilungsdienst identifiziert, sowie die Plattform des Geräts (iOS/Android) und seine Sprache. Er wird entfernt, wenn du dich abmeldest, wenn das Gerät keine Mitteilungen mehr annimmt oder nach 90 Tagen, in denen du die App nicht geöffnet hast.",
-      "<strong>Registrierungsdaten:</strong> Wenn du ein Konto erstellst, erfassen wir das Land, aus dem deine Anfrage kam (abgeleitet aus deiner IP-Adresse, die wir ansonsten nicht speichern), und deinen Browser- bzw. Gerätetyp. Das hilft uns zu verstehen, woher unsere Community wächst, und erfordert keine Cookie-Einwilligung, da diese Daten direkt aus der Registrierungsanfrage gelesen und nicht auf deinem Gerät gespeichert werden.",
+      "<strong>Registrierungsdaten:</strong> Wenn du ein Konto erstellst, erfassen wir das Land, aus dem deine Anfrage kam (abgeleitet aus deiner IP-Adresse, die wir ansonsten nicht speichern), und deinen Browser- bzw. Gerätetyp. Das hilft uns zu verstehen, woher unsere Community wächst, und erfordert keine Cookie-Einwilligung, da diese Daten direkt aus der Registrierungsanfrage gelesen und nicht auf deinem Gerät gespeichert werden. Wenn du über eine unserer Anzeigen oder Links kommst, speichern wir außerdem, um welche Kampagne es sich handelte (die Werte utm_source, utm_medium und utm_campaign in der Adresse), nur zusammen mit deiner Registrierung, um zu wissen, welche Kampagnen neue Menschen bringen. Sie wird nie auf deinem Gerät gespeichert.",
       "<strong>Analysedaten (nur wenn du Cookies akzeptierst):</strong> Wenn du im Cookie-Banner Analyse-Cookies akzeptierst, erheben wir über PostHog deinen ungefähren Standort (abgeleitet aus deiner IP-Adresse), Geräte- und Browsertyp sowie die Seiten, die du besuchst. Wenn du ablehnst, wird nichts davon erhoben, und die Sitzungsaufzeichnung ist deaktiviert.",
       "<strong>Abo- und Zahlungsdaten:</strong> Wenn du Premium abonnierst, wickelt Stripe die Zahlung ab und wir sehen oder speichern niemals deine Kartendaten. Wir speichern deine Stripe-Kundenkennung, den Status und die Daten deines Abos sowie das Datum und die Version der Bedingungen, denen du beim Abonnieren zugestimmt hast.",
       "<strong>Kontaktnachrichten:</strong> Wenn du uns über die Kontaktseite oder die App schreibst, erhalten wir deinen Namen, deine E-Mail-Adresse, den Grund, den Betreff und die Nachricht. Wenn du angemeldet schreibst, erhalten wir außerdem deinen Benutzernamen, die Kennung deines Kontos, deinen Tarif und den Status deines Abonnements, damit wir dein Anliegen bearbeiten können (zum Beispiel ein Problem mit einer Zahlung). Wir verwenden sie nur, um dir zu antworten.",
-      "<strong>Meldungen und Blockierungen:</strong> Wenn du einen Kommentar, eine Reise oder ein Profil meldest, speichern wir deine Meldung (was du gemeldet hast, den Grund, deine Erklärung und dein Konto), damit unser Team sie prüfen kann; wenn du jemanden blockierst, speichern wir, wen du blockiert hast."
+      "<strong>Meldungen und Blockierungen:</strong> Wenn du einen Kommentar, eine Reise oder ein Profil meldest, speichern wir deine Meldung (was du gemeldet hast, den Grund, deine Erklärung und dein Konto), damit unser Team sie prüfen kann; wenn du jemanden blockierst, speichern wir, wen du blockiert hast.",
+      "<strong>Feedback:</strong> Wenn du uns über „Hilf uns, besser zu werden“ schreibst, speichern wir, was du geschrieben hast, worum es geht, die Seite, auf der du warst, die Art des Geräts und dein Konto, damit unser Team es lesen und den Dienst verbessern kann."
     ],
     "s3Title": "3. Wie wir deine Daten nutzen",
     "s3Intro": "Wir nutzen deine personenbezogenen Daten ausschließlich, um:",
@@ -1787,7 +1833,8 @@
       "soziale Funktionen bereitzustellen (Folgen, Kommentare, Likes, gespeicherte Reisen).",
       "dir bei Bedarf kontobezogene Mitteilungen zu senden (z. B. die Bestätigung einer Kontolöschung).",
       "dein Premium-Abo und deine Zahlungen zu verwalten, einschließlich Erstattungen und Widerrufsrecht.",
-      "gemeldete Inhalte zu prüfen, die Community sicher zu halten und den Beteiligten mitzuteilen, was entschieden wurde (auch wem Inhalte entfernt wurden und warum, nie aber, wer gemeldet hat)."
+      "gemeldete Inhalte zu prüfen, die Community sicher zu halten und den Beteiligten mitzuteilen, was entschieden wurde (auch wem Inhalte entfernt wurden und warum, nie aber, wer gemeldet hat).",
+      "Lesen, was du uns über „Hilf uns, besser zu werden“ mitteilst, um zu beheben, was nicht funktioniert, und zu entscheiden, was wir als Nächstes bauen."
     ],
     "s3Body2": "Wir nutzen deine Daten nicht für Werbung oder Profiling und verkaufen sie nicht an Dritte. Wir versenden keine Marketing-E-Mails.",
     "s3Body3": "Rechtsgrundlage der Verarbeitung ist die Erfüllung eines Vertrags (Art. 6 Abs. 1 lit. b DSGVO), also die Bereitstellung des Dienstes, für den du dich registriert hast. Für das Registrierungsland und die Gerätedaten ist die Rechtsgrundlage unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO) daran, zu verstehen, woher unsere Community kommt. Wir verarbeiten personenbezogene Daten gemäß dem schweizerischen Bundesgesetz über den Datenschutz (DSG) und, für Personen in der Europäischen Union und im Europäischen Wirtschaftsraum, gemäß der DSGVO.",
@@ -1803,7 +1850,7 @@
       "<strong>Brevo</strong>: wird verwendet, um die E-Mails des Dienstes zu versenden (Willkommen, Passwort zurücksetzen, Bestätigungen und Kontaktnachrichten). Brevo erhält die E-Mail-Adresse des Empfängers und den Inhalt der E-Mail. Siehe die <a href=\"https://www.brevo.com/legal/privacypolicy/\">Datenschutzerklärung</a>."
     ],
     "s5Title": "5. Speicherdauer",
-    "s5Body": "Wir speichern deine personenbezogenen Daten, solange dein Konto aktiv ist. Wenn du dein Konto löschst, werden alle deine personenbezogenen Daten (Profil, Reisepläne, Kommentare und soziale Verbindungen) endgültig aus unseren Systemen gelöscht. Zwischengespeicherte oder gesicherte Kopien können bis zu 30 Tage bestehen bleiben, bevor sie entfernt werden. Wenn du dein Konto löschst, löschen wir auch deinen Kunden bei Stripe, wodurch jedes Abo gekündigt wird; Stripe bewahrt die Zahlungsunterlagen auf, zu deren Aufbewahrung es gesetzlich verpflichtet ist. Kontaktnachrichten werden in unserem Postfach aufbewahrt, solange dein Anliegen bearbeitet wird, und bis zu 12 Monate nach dem letzten Austausch; danach werden sie gelöscht. Wenn wir sie früher löschen sollen, schreib uns. Erledigte Meldungen werden nach 12 Monaten gelöscht, noch offene Meldungen bleiben, bis unser Team entschieden hat. Deine Liste blockierter Personen bleibt, bis du die Blockierung aufhebst oder dein Konto löschst.",
+    "s5Body": "Wir speichern deine personenbezogenen Daten, solange dein Konto aktiv ist. Wenn du dein Konto löschst, werden alle deine personenbezogenen Daten (Profil, Reisepläne, Kommentare und soziale Verbindungen) endgültig aus unseren Systemen gelöscht. Zwischengespeicherte oder gesicherte Kopien können bis zu 30 Tage bestehen bleiben, bevor sie entfernt werden. Wenn du dein Konto löschst, löschen wir auch deinen Kunden bei Stripe, wodurch jedes Abo gekündigt wird; Stripe bewahrt die Zahlungsunterlagen auf, zu deren Aufbewahrung es gesetzlich verpflichtet ist. Kontaktnachrichten werden in unserem Postfach aufbewahrt, solange dein Anliegen bearbeitet wird, und bis zu 12 Monate nach dem letzten Austausch; danach werden sie gelöscht. Wenn wir sie früher löschen sollen, schreib uns. Erledigte Meldungen werden nach 12 Monaten gelöscht, noch offene Meldungen bleiben, bis unser Team entschieden hat. Deine Liste blockierter Personen bleibt, bis du die Blockierung aufhebst oder dein Konto löschst. Nachrichten aus „Hilf uns, besser zu werden“ werden nach 24 Monaten gelöscht, oder früher, wenn du dein Konto löschst.",
     "s6Title": "6. Deine Rechte (DSGVO)",
     "s6Intro": "Wenn du dich im Europäischen Wirtschaftsraum befindest, hast du folgende Rechte:",
     "s6Items": [
@@ -1893,7 +1940,12 @@
     "inviteStatusCapped": "Dein Freund ist dabei; du hast das Prämienlimit dieses Monats erreicht",
     "signupCodeLabel": "Einladungscode (optional)",
     "signupCodePlaceholder": "z. B. der Benutzername einer befreundeten Person",
-    "signupCodeHint": "Hat dich jemand eingeladen? Gib hier den Benutzernamen ein."
+    "signupCodeHint": "Hat dich jemand eingeladen? Gib hier den Benutzernamen ein.",
+    "betaSubtitle": "Für jeden Freund, der über deinen Link beitritt und seine erste Reise teilt, bekommt ihr beide 1 Monat Premium, der auf euch wartet, sobald die Pläne starten.",
+    "betaHowItWorksStep3": "Sobald dein Freund seine E-Mail bestätigt und seine erste Reise geteilt hat, bekommt ihr beide 1 Monat Premium, gutgeschrieben beim Start der Pläne",
+    "betaShareText": "Ich nutze ToBeATraveller, um Roadtrips zu planen und zu teilen. Tritt über meinen Link bei, dann bekommen wir beide einen kostenlosen Monat Premium, sobald die Pläne starten!",
+    "betaAccountCardDesc": "Sichere dir für jeden Freund, der beitritt, einen kostenlosen Monat Premium, bereit zum Start der Pläne",
+    "betaNote": "Premium ist während der Beta für alle kostenlos, deine Monate warten also auf dich und beginnen, sobald die Pläne starten."
   },
   "offline": {
     "pendingSync": "Wartet auf Sync",
@@ -2137,7 +2189,8 @@
     "shareText": "Schau dir meinen Reisepass auf ToBeATraveller an",
     "stampsCount_one": "{{count}} Stempel",
     "stampsCount_other": "{{count}} Stempel",
-    "celebrationWhere": "Deine Stempel findest du in deinem Reisepass, in deinem Profil."
+    "celebrationWhere": "Deine Stempel findest du in deinem Reisepass, in deinem Profil.",
+    "betaShareReward": "🎁 Wenn sich jemand über deinen Link registriert und die erste Reise postet, bekommt ihr beide 1 Monat Premium, sobald die Pläne starten."
   },
   "recap": {
     "title": "Dein {{year}} unterwegs",
@@ -2255,6 +2308,7 @@
     "tooManyConfirmationEmails": "Wir haben dir schon mehrere Bestätigungs-E-Mails geschickt. Versuche es später noch einmal.",
     "tooManyContactMessages": "Du hast mehrere Nachrichten hintereinander geschickt. Versuche es später noch einmal.",
     "tooManyReports": "Du hast viele Meldungen hintereinander geschickt. Versuche es später noch einmal.",
+    "tooManyFeedback": "Du hast viele Nachrichten hintereinander geschickt. Versuche es später noch einmal.",
     "tooManyGenerations": "Du hast viele Reisepläne hintereinander erstellt. Warte eine Minute und versuche es noch einmal.",
     "generatorBusy": "Der Reiseplan-Generator ist gerade sehr ausgelastet. Versuche es in einer Minute noch einmal.",
     "insufficientPermissions": "Dazu hast du keine Berechtigung.",
@@ -2262,5 +2316,23 @@
     "onlySuperadminGrantsSuperadmin": "Nur ein Superadmin kann die Superadmin-Rolle vergeben.",
     "cannotChangeOwnRole": "Du kannst deine eigene Rolle nicht ändern.",
     "cannotNoticeYourself": "Du kannst dir selbst keinen Hinweis schicken."
+  },
+  "feedback": {
+    "entry": "Hilf uns, besser zu werden",
+    "title": "Hilf uns, besser zu werden",
+    "intro": "Sag uns, was nicht funktioniert, was du dir wünschst oder was dir nicht gefällt. Das Team liest jede Nachricht.",
+    "kindLabel": "Worum geht es?",
+    "kind": {
+      "bug": "Etwas funktioniert nicht",
+      "wish": "Ich hätte gern",
+      "dislike": "Etwas gefällt mir nicht",
+      "other": "Etwas anderes"
+    },
+    "messageLabel": "Erzähl uns mehr",
+    "messagePlaceholder": "Was passiert ist, was du ergänzen oder was du ändern würdest",
+    "whatWeKeep": "Zusammen mit deiner Nachricht speichern wir dein Konto, die Seite, auf der du warst, und die Art des Geräts, damit wir sie besser verstehen. Sonst nichts.",
+    "submit": "Senden",
+    "sent": "Danke! Das Team wird es lesen.",
+    "sendError": "Wir konnten deine Nachricht nicht senden. Bitte versuche es erneut."
   }
 }

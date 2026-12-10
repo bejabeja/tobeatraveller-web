@@ -1,21 +1,20 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { FREE_TIER_LIMITS } from '../../../../api/src/utils/freeTierLimits.js';
 import { FREE_PLAN_LIMITS, PLAN_COMPARISON, PREMIUM_FEATURES, PREMIUM_WELCOME_FEATURES } from '../../utils/constants/premiumFeatures.js';
 
 // The pricing page promises these limits; the API is what enforces them.
-const apiLimit = (service) => {
-    const source = readFileSync(new URL(`../../../../api/src/services/${service}`, import.meta.url), 'utf8');
-    return Number(source.match(/const FREE_(?:ENTRY|ITEM|LIST)_LIMIT = (\d+);/)[1]);
-};
-
 describe('FREE_PLAN_LIMITS', () => {
     it('promises the same free limits the API enforces', () => {
         expect(FREE_PLAN_LIMITS).toEqual({
-            vanLog: apiLimit('vanLogService.js'),
-            supplies: apiLimit('suppliesService.js'),
-            lifeDiary: apiLimit('lifeDiaryService.js'),
-            packingLists: apiLimit('packingChecklistService.js'),
+            vanLog: FREE_TIER_LIMITS.vanLogEntries,
+            supplies: FREE_TIER_LIMITS.shoppingListItems,
+            lifeDiary: FREE_TIER_LIMITS.lifeDiaryEntries,
+            packingLists: FREE_TIER_LIMITS.packingLists,
         });
+    });
+
+    it('promises one limit for the whole supplies tool, shopping list and inventory alike', () => {
+        expect(FREE_TIER_LIMITS.inventoryItems).toBe(FREE_TIER_LIMITS.shoppingListItems);
     });
 });
 

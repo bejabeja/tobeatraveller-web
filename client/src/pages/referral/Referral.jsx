@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import {
   IoCopyOutline, IoGiftOutline, IoLinkOutline, IoLogoWhatsapp, IoMailOutline,
   IoMapOutline, IoPersonAddOutline, IoShareSocialOutline,
 } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
+import { selectAppConfigLoaded, selectBillingConfirmedOff } from "@tobeatraveller/shared";
 import { getMyReferralInfo } from "../../services/referral";
 import { generateAvatar } from "../../utils/constants/constants";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
@@ -25,6 +27,13 @@ const INVITE_STATUS_LABEL_KEYS = {
 const Referral = () => {
   const { t } = useTranslation();
   usePageMeta({ title: t("referral.title") });
+  // The beta wording only once the API has said billing is off: after a failed answer, saying the
+  // rewards wait for a launch that already happened would be false, the other wording is not.
+  const betaWording = useSelector(selectBillingConfirmedOff);
+  const appConfigLoaded = useSelector(selectAppConfigLoaded);
+  const subtitleKey = betaWording ? "referral.betaSubtitle" : "referral.subtitle";
+  const shareTextKey = betaWording ? "referral.betaShareText" : "referral.shareText";
+  const steps = betaWording ? STEPS.map((step) => (step.key === "howItWorksStep3" ? { ...step, key: "betaHowItWorksStep3" } : step)) : STEPS;
   const [info, setInfo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -45,8 +54,9 @@ const Referral = () => {
   const inviteLink = info?.referralCode
     ? `${window.location.origin}/register?ref=${info.referralCode}`
     : "";
-  const shareMessage = `${t("referral.shareText")} ${inviteLink}`;
-  const canShare = !loading && Boolean(inviteLink);
+  const shareMessage = `${t(shareTextKey)} ${inviteLink}`;
+  // What is sent to friends waits for the setting, so it never goes out with the wrong wording.
+  const canShare = !loading && appConfigLoaded && Boolean(inviteLink);
 
   const handleCopy = () => {
     navigator.clipboard
@@ -57,7 +67,7 @@ const Referral = () => {
 
   const handleShare = () => {
     if (navigator.share) {
-      navigator.share({ title: t("referral.shareTitle"), text: t("referral.shareText"), url: inviteLink }).catch(() => {});
+      navigator.share({ title: t("referral.shareTitle"), text: t(shareTextKey), url: inviteLink }).catch(() => {});
     } else {
       handleCopy();
     }
@@ -72,7 +82,7 @@ const Referral = () => {
         <header className="referral__hero">
           <IoGiftOutline className="referral__hero-icon" aria-hidden="true" />
           <h1 className="referral__title">{t("referral.title")}</h1>
-          <p className="referral__subtitle">{t("referral.subtitle")}</p>
+          <p className="referral__subtitle">{t(subtitleKey)}</p>
           <ul className="referral__rewards">
             {[t("referral.rewardForYou"), t("referral.rewardForFriend")].map((forWhom) => (
               <li key={forWhom} className="referral__reward">
@@ -138,7 +148,7 @@ const Referral = () => {
       <section className="referral__how" aria-labelledby="referral-how">
         <h2 id="referral-how" className="referral__section-title">{t("referral.howItWorksTitle")}</h2>
         <ol className="referral__steps">
-          {STEPS.map((step, index) => {
+          {steps.map((step, index) => {
             const { Icon } = step;
             return (
               <li key={step.key} className="referral__step">
@@ -152,6 +162,7 @@ const Referral = () => {
         {info?.monthlyRewardLimit && (
           <p className="referral__limit-note">{t("referral.monthlyLimitNote", { limit: info.monthlyRewardLimit })}</p>
         )}
+        {betaWording && <p className="referral__limit-note">{t("referral.betaNote")}</p>}
       </section>
 
       {!loading && info && (

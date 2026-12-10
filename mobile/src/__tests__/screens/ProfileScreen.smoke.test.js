@@ -75,13 +75,15 @@ jest.mock('@tobeatraveller/shared', () => {
     selectAuthUser: jest.fn(),
     selectIsAuthenticated: jest.fn(),
     selectMe: jest.fn(),
+    selectBillingConfirmedOff: jest.fn(),
+    selectAppConfigLoaded: jest.fn(),
     selectMyItineraries: jest.fn(),
     selectMyItinerariesLoaded: jest.fn(),
   };
 });
 
 import {
-  blockUser, checkIsLiked, getBlockStatus, getMyReferralInfo, getUserById, getUserPassport, unblockUser, selectAuthUser, selectIsAuthenticated, selectMe, selectMyItineraries, selectMyItinerariesLoaded,
+  blockUser, checkIsLiked, getBlockStatus, getMyReferralInfo, getUserById, getUserPassport, unblockUser, selectAuthUser, selectAppConfigLoaded, selectBillingConfirmedOff, selectIsAuthenticated, selectMe, selectMyItineraries, selectMyItinerariesLoaded,
 } from '@tobeatraveller/shared';
 import { Alert, Share } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -97,6 +99,8 @@ const ME = {
 beforeEach(() => {
   jest.clearAllMocks();
   selectIsAuthenticated.mockReturnValue(true);
+  selectBillingConfirmedOff.mockReturnValue(false);
+  selectAppConfigLoaded.mockReturnValue(true);
   selectMe.mockReturnValue(ME);
   selectAuthUser.mockReturnValue(ME);
   selectMyItineraries.mockReturnValue([]);

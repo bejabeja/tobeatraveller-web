@@ -1,4 +1,6 @@
 let mockUser = { id: 'user-1', isPremium: false, isTrialEligible: true };
+let mockBillingEnabled = true;
+let mockAppConfigLoaded = true;
 
 jest.mock('@react-navigation/native', () => {
   const { useEffect } = jest.requireActual('react');
@@ -17,6 +19,8 @@ jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/subscriptionView.js'),
   ...jest.requireActual('../../../../shared/src/utils/analyticsEvents.js'),
   selectIsAuthenticated: () => true,
+  selectBillingEnabled: () => mockBillingEnabled,
+  selectAppConfigLoaded: () => mockAppConfigLoaded,
   selectMe: () => mockUser,
   selectAuthUser: () => mockUser,
   createCheckoutSession: jest.fn(),
@@ -41,6 +45,8 @@ const eventsNamed = (name) => trackEvent.mock.calls.filter(([event]) => event ==
 
 beforeEach(() => {
   mockUser = { id: 'user-1', isPremium: false, isTrialEligible: true };
+  mockBillingEnabled = true;
+  mockAppConfigLoaded = true;
 });
 
 // Either plan starts with the free trial the first time.
@@ -535,5 +541,78 @@ describe('consent to start right away', () => {
     await act(async () => { fireEvent.press(screen.getAllByText('subscription.ctaSubscribe')[1]); });
 
     expect(createCheckoutSession).toHaveBeenCalledWith('monthly', { startTrial: true });
+  });
+});
+
+// Regression: before the API answered, billing counted as off, so the beta notice flashed for
+// people who then got the purchase screen.
+it('shows neither the beta plans nor the purchase screen until it is known whether billing is on', () => {
+  mockAppConfigLoaded = false;
+  renderScreen();
+
+  expect(screen.queryByText('subscription.betaBadge')).toBeNull();
+  expect(screen.queryByText('subscription.ctaStartTrial')).toBeNull();
+});
+
+describe('while billing is off (public beta)', () => {
+  const renderBeta = async () => {
+    renderScreen();
+    await act(async () => {});
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockBillingEnabled = false;
+    getMySubscription.mockResolvedValue(null);
+  });
+
+  it('presents the plans as a free preview', async () => {
+    await renderBeta();
+
+    expect(screen.getByText('subscription.betaBadge')).toBeTruthy();
+    expect(screen.getByText('subscription.betaTitle')).toBeTruthy();
+    expect(screen.getByText('subscription.betaCompareTitle')).toBeTruthy();
+    expect(screen.getByText('subscription.betaKeepNote')).toBeTruthy();
+  });
+
+  it('compares the free limits with Premium', async () => {
+    await renderBeta();
+
+    expect(screen.getAllByText('subscription.compareUpTo:10')).toHaveLength(3);
+    expect(screen.getByText('subscription.compareUpTo:2')).toBeTruthy();
+    expect(screen.getAllByText('subscription.compareUnlimited')).toHaveLength(4);
+    expect(screen.getByText('subscription.featureAiItineraries')).toBeTruthy();
+  });
+
+  it('offers nothing to buy, no trial and no prices, to someone with no subscription running', async () => {
+    mockUser = { ...mockUser, isPremium: true };
+    await renderBeta();
+
+    expect(screen.getByText('subscription.betaBadge')).toBeTruthy();
+    expect(screen.queryByText('subscription.ctaFreeTrial')).toBeNull();
+    expect(screen.queryByText('subscription.ctaStartTrial')).toBeNull();
+    expect(screen.queryByText('subscription.ctaSubscribe')).toBeNull();
+    expect(screen.queryByText('subscription.monthlyPriceAmount')).toBeNull();
+  });
+
+  // Regression: everyone got the beta preview, which has no way to manage or cancel a subscription
+  // someone is still paying for.
+  it('keeps the way to manage or cancel it for someone still paying', async () => {
+    mockUser = { ...mockUser, isPremium: true, premiumUntil: new Date(Date.now() + 14 * 86400000).toISOString() };
+    getMySubscription.mockResolvedValue({ status: 'active', currentPeriodEnd: mockUser.premiumUntil, cancelAtPeriodEnd: false });
+    await renderBeta();
+
+    expect(screen.getByText('subscription.manageLink')).toBeTruthy();
+    expect(screen.queryByText('subscription.betaBadge')).toBeNull();
+  });
+
+  it('goes back from its header', async () => {
+    const navigation = { navigate: jest.fn(), goBack: jest.fn() };
+    render(<SubscriptionScreen navigation={navigation} />);
+    await act(async () => {});
+
+    fireEvent.press(screen.getByLabelText('common.back'));
+
+    expect(navigation.goBack).toHaveBeenCalled();
   });
 });

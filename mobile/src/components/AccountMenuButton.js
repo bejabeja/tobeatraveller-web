@@ -17,6 +17,7 @@ const TOOLS = [
 const ACCOUNT_ITEMS = [
   { screen: 'Subscription', icon: 'sparkles-outline', labelKey: 'nav.subscription' },
   { screen: 'Referral', icon: 'gift-outline', labelKey: 'referral.accountCardTitle' },
+  { screen: 'Feedback', icon: 'chatbubble-ellipses-outline', labelKey: 'feedback.entry' },
   { screen: 'Settings', icon: 'settings-outline', labelKey: 'nav.settings' },
 ];
 

@@ -100,6 +100,13 @@ const AUDIT_DESCRIPTIONS = {
   reports_purged: (entry, t) => t("admin.auditReportsPurged", {
     months: entry.metadata?.months, deletedCount: entry.metadata?.deletedCount, trigger: entry.metadata?.trigger,
   }),
+  feedback_status_changed: (entry, t) => t("admin.auditFeedbackStatusChanged", {
+    actor: entry.actorUsername, target: entry.targetUsername ?? entry.targetUserId,
+    status: t(`admin.feedbackStatus.${entry.metadata?.status}`),
+  }),
+  feedback_purged: (entry, t) => t("admin.auditFeedbackPurged", {
+    months: entry.metadata?.months, deletedCount: entry.metadata?.deletedCount, trigger: entry.metadata?.trigger,
+  }),
 };
 
 // "role_updated" -> "Role updated". Keeps the filter dropdown self-maintaining

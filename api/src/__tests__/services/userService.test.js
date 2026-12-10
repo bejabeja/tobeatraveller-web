@@ -642,6 +642,20 @@ describe('UserService.create()', () => {
         expect(savedUser.language).toBeNull();
     });
 
+    it('keeps the campaign link the person came through', async () => {
+        let savedUser;
+        userRepository.save = async (user) => { savedUser = user; return makeUser(user); };
+
+        await service.create({
+            username: 'jane', email: 'jane@example.com', password: 'secret1',
+            campaign: { source: 'instagram', medium: 'paid_social', campaign: 'launch' },
+        });
+
+        expect(savedUser.signupUtmSource).toBe('instagram');
+        expect(savedUser.signupUtmMedium).toBe('paid_social');
+        expect(savedUser.signupUtmCampaign).toBe('launch');
+    });
+
     it('stores null signup metadata when no request context is given', async () => {
         let savedUser;
         userRepository.save = async (user) => { savedUser = user; return makeUser(user); };
@@ -650,6 +664,7 @@ describe('UserService.create()', () => {
 
         expect(savedUser.signupCountryCode).toBeNull();
         expect(savedUser.signupUserAgent).toBeNull();
+        expect(savedUser.signupUtmSource).toBeNull();
     });
 
     describe('referral registration', () => {
@@ -747,6 +762,27 @@ describe('UserService.exportUserData()', () => {
             await expect(service.exportUserData('user-1', { id: 'user-1', username: 'jane' }))
                 .rejects.toMatchObject(WRONG_PASSWORD);
         });
+    });
+
+    it('includes what the person sent from "Help us improve", without repeating who sent it', async () => {
+        const userRepository = { getUserById: async () => accountWithPassword(), findRetiredReferralCodes: async () => [], getSignupMetadata: async () => NO_SIGNUP_METADATA };
+        const feedbackRepository = {
+            findByUserId: vi.fn(async () => [{
+                id: 'feedback-1', userId: 'user-1', username: 'jane', kind: 'wish', message: 'Offline maps',
+                page: '/explore', device: 'ios_app', status: 'seen', createdAt: '2026-11-02T09:00:00Z',
+            }]),
+        };
+        const service = new UserService(
+            userRepository, { findByUserId: async () => [] }, { getFollowers: async () => [], getFollowing: async () => [] },
+            null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, feedbackRepository
+        );
+
+        const exported = await service.exportUserData('user-1', { id: 'user-1', username: 'jane' }, {}, 'correct-password');
+
+        expect(feedbackRepository.findByUserId).toHaveBeenCalledWith('user-1');
+        expect(exported.feedback).toEqual([{
+            kind: 'wish', message: 'Offline maps', page: '/explore', device: 'ios_app', status: 'seen', createdAt: '2026-11-02T09:00:00Z',
+        }]);
     });
 
     it('includes the people the user has blocked, since it is their own data', async () => {
@@ -1383,6 +1419,7 @@ describe('UserService.getSignupBreakdown()', () => {
         const now = new Date('2026-11-18T12:00:00Z');
         const userRepository = {
             countSignupsByCountry: vi.fn(async () => [{ countryCode: 'CH', total: 3, recent: 1 }, { countryCode: null, total: 2, recent: 0 }]),
+            countSignupsByCampaign: vi.fn(async () => [{ source: 'instagram', medium: 'paid_social', campaign: 'launch', total: 4, recent: 4 }]),
             countSignupsByUserAgent: vi.fn(async () => [
                 { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7) Mobile/15E148', total: 2, recent: 1 },
                 { userAgent: 'Mozilla/5.0 (Linux; Android 14) Mobile Safari', total: 1, recent: 1 },
@@ -1398,6 +1435,7 @@ describe('UserService.getSignupBreakdown()', () => {
         expect(breakdown).toEqual({
             recentDays: 30,
             countries: [{ countryCode: 'CH', total: 3, recent: 1 }, { countryCode: null, total: 2, recent: 0 }],
+            campaigns: [{ source: 'instagram', medium: 'paid_social', campaign: 'launch', total: 4, recent: 4 }],
             devices: [
                 { device: 'mobile_web', total: 3, recent: 2 },
                 { device: 'android_app', total: 1, recent: 0 },

@@ -32,6 +32,9 @@ const config = {
     stripePriceIdMonthly: process.env.STRIPE_PRICE_ID_MONTHLY,
     stripePriceIdAnnual: process.env.STRIPE_PRICE_ID_ANNUAL,
     stripeAutomaticTax: process.env.STRIPE_AUTOMATIC_TAX === 'true',
+
+    // Off while every tool is free for everyone; turn it on once Stripe is set up.
+    billingEnabled: process.env.BILLING_ENABLED === 'true',
 };
 
 export default config;

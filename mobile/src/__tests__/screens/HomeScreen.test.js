@@ -68,6 +68,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   selectMe: () => mockMe,
   selectAuthUser: () => ({ id: 'u1', username: 'ana' }),
   selectUnreadCount: () => 0,
+  selectBillingEnabled: () => true,
 }));
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';

@@ -536,7 +536,8 @@ const SettingsScreen = ({ navigation }) => {
 
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{t('settings.help')}</Text>
-            <SettingsRow first label={t('settings.contactUs')} hint={t('settings.contactUsHint')} onPress={() => navigation.navigate('Contact')} />
+            <SettingsRow first label={t('feedback.entry')} onPress={() => navigation.navigate('Feedback')} />
+            <SettingsRow label={t('settings.contactUs')} hint={t('settings.contactUsHint')} onPress={() => navigation.navigate('Contact')} />
             <SettingsRow label={t('profile.signOut')} onPress={handleSignOutPress} />
           </View>
 

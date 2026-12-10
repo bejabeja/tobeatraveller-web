@@ -36,4 +36,6 @@ export const AUDIT_EVENTS = Object.freeze({
     CONTENT_REMOVED_BY_MODERATION: 'content_removed_by_moderation',
     CONTENT_REINSTATED_BY_MODERATION: 'content_reinstated_by_moderation',
     REPORTS_PURGED: 'reports_purged',
+    FEEDBACK_STATUS_CHANGED: 'feedback_status_changed',
+    FEEDBACK_PURGED: 'feedback_purged',
 });

@@ -30,6 +30,14 @@ export class ReferralController {
         }
     }
 
+    async settlePendingRewardsScheduled(req, res, next) {
+        try {
+            res.status(200).json(await this.referralService.settlePendingRewards());
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async getAdminOverview(req, res, next) {
         try {
             const overview = await this.referralService.getPlatformOverview();

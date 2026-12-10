@@ -5,7 +5,7 @@ import {
     registerPushTokenSchema, createVanLogEntrySchema, vanLogEntrySchema as vanLogUpdateSchema,
     declaredCountriesSchema, contactSchema, updateLanguageSchema, updateUserTierSchema,
     createPackingListSchema, packingListSchema, updatePackingListSchema, createCheckoutSessionSchema, updateTravelStyleSchema,
-    reportSchema, reportDecisionSchema, generateSmartItinerarySchema, lifeDiaryEntrySchema, supplyItemSchema, itineraryFiltersQuerySchema,
+    reportSchema, reportDecisionSchema, feedbackSchema, feedbackStatusSchema, generateSmartItinerarySchema, lifeDiaryEntrySchema, supplyItemSchema, itineraryFiltersQuerySchema,
 } from '../../utils/schemasValidation.js';
 
 const validSignupData = {
@@ -625,5 +625,78 @@ describe('itineraryFiltersQuerySchema', () => {
 
         expect(filters.sortBy).toBe('recent');
         expect(filters).not.toHaveProperty('viewerId');
+    });
+});
+
+describe('signupSchema campaign', () => {
+    const validSignup = {
+        username: 'jane', email: 'jane@example.com', password: 'longenough1', confirmPassword: 'longenough1',
+        termsAccepted: true, ageConfirmed: true,
+    };
+
+    it('keeps the campaign of the link in lowercase', () => {
+        const result = signupSchema.safeParse({ ...validSignup, campaign: { source: 'Instagram', medium: 'paid_social', campaign: 'Launch-2026' } });
+
+        expect(result.data.campaign).toEqual({ source: 'instagram', medium: 'paid_social', campaign: 'launch-2026' });
+    });
+
+    it('drops a part that is not a short plain label instead of refusing the sign-up', () => {
+        const result = signupSchema.safeParse({
+            ...validSignup, campaign: { source: '<script>alert(1)</script>', medium: 'x'.repeat(101), campaign: 'launch' },
+        });
+
+        expect(result.success).toBe(true);
+        expect(result.data.campaign).toEqual({ campaign: 'launch' });
+    });
+
+    it('still signs up when the campaign is not an object', () => {
+        const result = signupSchema.safeParse({ ...validSignup, campaign: 'instagram' });
+
+        expect(result.success).toBe(true);
+        expect(result.data.campaign).toBeUndefined();
+    });
+});
+
+describe('feedbackSchema', () => {
+    const feedback = { kind: 'bug', message: 'The map does not load' };
+
+    it('accepts a message without the page it was sent from', () => {
+        expect(feedbackSchema.parse(feedback)).toEqual(feedback);
+    });
+
+    it('accepts each of the four kinds, "something else" included', () => {
+        ['bug', 'wish', 'dislike', 'other'].forEach((kind) => expect(feedbackSchema.safeParse({ ...feedback, kind }).success).toBe(true));
+    });
+
+    it('rejects a kind that is not one of the list', () => {
+        expect(feedbackSchema.safeParse({ ...feedback, kind: 'spam' }).success).toBe(false);
+    });
+
+    it('rejects a message that is only spaces around a letter', () => {
+        const result = feedbackSchema.safeParse({ ...feedback, message: '   a   ' });
+
+        expect(result.success).toBe(false);
+        expect(result.error.errors[0].message).toBe('validation.feedbackTooShort');
+    });
+
+    it('rejects a message longer than the limit', () => {
+        expect(feedbackSchema.safeParse({ ...feedback, message: 'a'.repeat(1001) }).success).toBe(false);
+    });
+
+    // The page is a hint for the team: a long one must not cost the person their message.
+    it('cuts a page that is too long instead of rejecting the message', () => {
+        const result = feedbackSchema.parse({ ...feedback, page: `/${'a'.repeat(300)}` });
+
+        expect(result.page).toHaveLength(200);
+    });
+});
+
+describe('feedbackStatusSchema', () => {
+    it('accepts the statuses the team uses', () => {
+        ['new', 'seen', 'done'].forEach((status) => expect(feedbackStatusSchema.safeParse({ status }).success).toBe(true));
+    });
+
+    it('rejects any other status', () => {
+        expect(feedbackStatusSchema.safeParse({ status: 'deleted' }).success).toBe(false);
     });
 });

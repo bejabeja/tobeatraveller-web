@@ -50,7 +50,7 @@ export class UserService {
         inventoryRepository = null, shoppingListRepository = null, packingChecklistRepository = null,
         subscriptionRepository = null, referralService = null, pushTokensRepository = null,
         badgeRepository = null, packingListRepository = null, notificationsService = null,
-        subscriptionService = null, emailVerificationService = null
+        subscriptionService = null, emailVerificationService = null, feedbackRepository = null
     ) {
         this.userRepository = userRepository;
         this.itinerariesRepository = itinerariesRepository;
@@ -70,10 +70,11 @@ export class UserService {
         this.notificationsService = notificationsService;
         this.subscriptionService = subscriptionService;
         this.emailVerificationService = emailVerificationService;
+        this.feedbackRepository = feedbackRepository;
     }
 
     async create(userData, { ip, userAgent } = {}) {
-        const { password, username, email, location, termsAccepted, referralCode, language } = userData;
+        const { password, username, email, location, termsAccepted, referralCode, language, campaign } = userData;
 
         await this._ensureUsernameAvailable(username);
         await this._ensureEmailAvailable(email);
@@ -90,6 +91,9 @@ export class UserService {
             termsAcceptedAt: termsAccepted ? new Date() : null,
             signupCountryCode: await countryCodeFromIp(ip),
             signupUserAgent: userAgent || null,
+            signupUtmSource: campaign?.source || null,
+            signupUtmMedium: campaign?.medium || null,
+            signupUtmCampaign: campaign?.campaign || null,
             // This new user's own shareable code (not to be confused with the
             // `referralCode` they may have signed up *with*, handled below).
             referralCode: this.referralService?.codeFromUsername(username) ?? null,
@@ -464,6 +468,7 @@ export class UserService {
             itineraries, followers, following, commentsResult, likesResult, favoritesResult,
             lifeDiaryEntries, vanLogEntries, inventoryItems, shoppingListItems, packingChecklistItems, packingLists,
             pushDevices, badges, countryStamps, declaredCountries, previousReferralCodes, signup, subscriptions, blockedUsersResult,
+            feedback,
         ] = await Promise.all([
             this.itinerariesRepository.findByUserId(id),
             this.followRepository.getFollowers(id),
@@ -505,6 +510,7 @@ export class UserService {
                  JOIN users u ON u.id = b.blocked_id
                  WHERE b.blocker_id = $1 ORDER BY b.created_at DESC`, [id]
             ),
+            this.feedbackRepository ? this.feedbackRepository.findByUserId(id) : [],
         ]);
 
         // Same batched entry+images composition as LifeDiaryService.getEntriesByUser.
@@ -544,7 +550,7 @@ export class UserService {
                 emailVerifiedAt: user.emailVerifiedAt ?? null,
                 createdAt: user.createdAt,
                 // Where the account was created from: the country (worked out from the address,
-                // which is not kept) and the browser or device.
+                // which is not kept), the browser or device and the campaign link it came through.
                 signup,
             },
             billing: {
@@ -579,15 +585,17 @@ export class UserService {
             followers: followers.map(f => ({ id: f.id, username: f.username })),
             blockedUsers: blockedUsersResult.rows.map(row => ({ username: row.username, blockedAt: row.created_at })),
             following: following.map(f => ({ id: f.id, username: f.username })),
+            feedback: feedback.map(({ kind, message, page, device, status, createdAt }) => ({ kind, message, page, device, status, createdAt })),
         };
     }
 
     // Where the community grows from, for the team: counts only, never one person's sign-up.
     async getSignupBreakdown(now = new Date()) {
         const since = new Date(now.getTime() - SIGNUP_RECENT_DAYS * DAY_MS);
-        const [countries, userAgents] = await Promise.all([
+        const [countries, userAgents, campaigns] = await Promise.all([
             this.userRepository.countSignupsByCountry(since),
             this.userRepository.countSignupsByUserAgent(since),
+            this.userRepository.countSignupsByCampaign(since),
         ]);
 
         const devices = new Map();
@@ -600,6 +608,7 @@ export class UserService {
         return {
             recentDays: SIGNUP_RECENT_DAYS,
             countries,
+            campaigns,
             devices: [...devices.values()].sort((a, b) => b.total - a.total),
         };
     }

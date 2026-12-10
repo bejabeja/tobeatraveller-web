@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { describePassportMoment, MOMENT_KINDS } from "@tobeatraveller/shared";
+import { useSelector } from "react-redux";
+import { describePassportMoment, MOMENT_KINDS, selectAppConfigLoaded, selectBillingConfirmedOff } from "@tobeatraveller/shared";
 import { useMomentShareImage } from "../../hooks/useMomentShareImage";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS, PASSPORT_SHARE_SOURCES } from "../../utils/analyticsEvents";
@@ -17,6 +18,8 @@ const SHARE_FILE_NAME = "tobeatraveller-new-stamp.png";
 // it in their passport) comes with a warning, since sharing reveals it.
 const MomentShareDialog = ({ moment, owner, isOpen, onClose, onShareWholePassport }) => {
   const { t, i18n } = useTranslation();
+  const betaWording = useSelector(selectBillingConfirmedOff);
+  const appConfigLoaded = useSelector(selectAppConfigLoaded);
   const { blob, previewUrl, url, referralCode, loading, error } = useMomentShareImage(moment, owner, isOpen);
   const trackingProps = { source: PASSPORT_SHARE_SOURCES.NOTIFICATION, moment: moment?.kind, with_private: Boolean(moment?.isPrivate) };
 
@@ -57,9 +60,9 @@ const MomentShareDialog = ({ moment, owner, isOpen, onClose, onShareWholePasspor
             </button>
           </div>
           {/* Only when the link really carries their code: otherwise the promise would be false. */}
-          {referralCode && (
+          {appConfigLoaded && referralCode && (
             <div className="passport-share__section passport-share__sharing">
-              <p className="passport-share__reward">{t("passport.shareReward")}</p>
+              <p className="passport-share__reward">{t(betaWording ? "passport.betaShareReward" : "passport.shareReward")}</p>
             </div>
           )}
           <ShareImageActions

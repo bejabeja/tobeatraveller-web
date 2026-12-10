@@ -4,9 +4,10 @@ import {
 } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 import {
   ANALYTICS_EVENTS, BADGE_EMOJI, countryFlag, countryName, PASSPORT_SHARE_METHODS, PASSPORT_SHARE_SOURCES, PASSPORT_SHARE_STAMP_LAYOUT,
-  passportShareFlagLayout, passportShareMap, passportShareMapLayout, passportUrl, summarizePassportForSharing,
+  passportShareFlagLayout, passportShareMap, passportShareMapLayout, passportUrl, selectAppConfigLoaded, selectBillingConfirmedOff, summarizePassportForSharing,
 } from '@tobeatraveller/shared';
 import { useShareablePassport } from '../hooks/useShareablePassport';
 import {
@@ -163,6 +164,8 @@ const PassportShareModal = ({
   userId, visible, onClose, initialIncludeAchievements = false, source = PASSPORT_SHARE_SOURCES.PASSPORT_PAGE,
 }) => {
   const { t, i18n } = useTranslation();
+  const betaWording = useSelector(selectBillingConfirmedOff);
+  const appConfigLoaded = useSelector(selectAppConfigLoaded);
   const cardRef = useRef(null);
   const [sharing, setSharing] = useState(false);
   const [includeAchievements, setIncludeAchievements] = useState(false);
@@ -223,7 +226,7 @@ const PassportShareModal = ({
             )}
 
             {/* Only when the link really carries their code: otherwise the promise would be false. */}
-            {!!referralCode && <Text style={styles.reward}>{t('passport.shareReward')}</Text>}
+            {appConfigLoaded && !!referralCode && <Text style={styles.reward}>{t(betaWording ? 'passport.betaShareReward' : 'passport.shareReward')}</Text>}
             <View style={styles.toggle}>
               <Text style={styles.toggleLabel}>{t('passport.shareIncludeAchievements')}</Text>
               <Switch

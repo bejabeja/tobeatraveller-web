@@ -13,6 +13,7 @@ import { registerPushToken, unregisterPushToken } from '../../services/pushToken
 import { getMyPassportLeaderboard, getUserPassport, updateMyDeclaredCountries } from '../../services/passport.js';
 import { getMyRecap } from '../../services/recap.js';
 import { resendVerificationEmail, sendContact } from '../../services/auth.js';
+import { getFeedback, sendFeedback, updateFeedbackStatus } from '../../services/feedback.js';
 import { getAllUsers, getUserForAuth, getUserById, updateUser, deleteMyAccount, exportMyData, getSuggestedUsers } from '../../services/users.js';
 
 const FAKE_TOKEN = 'test-access-token';
@@ -64,6 +65,9 @@ const AUTHENTICATED_CALLS = [
     ['getMyPassportLeaderboard', () => getMyPassportLeaderboard()],
     ['getMyRecap', () => getMyRecap()],
     ['resendVerificationEmail', () => resendVerificationEmail()],
+    ['sendFeedback', () => sendFeedback({ kind: 'wish', message: 'Offline maps', page: '/explore' })],
+    ['getFeedback', () => getFeedback({ status: 'new', limit: 20 })],
+    ['updateFeedbackStatus', () => updateFeedbackStatus('feedback-1', 'seen')],
     // Open to anyone, but a signed-in sender must go with the token or support loses who wrote.
     ['sendContact', () => sendContact({ name: 'Ana', email: 'ana@example.com', reason: 'bug', subject: 'Hola', message: 'Un mensaje largo' })],
 ];

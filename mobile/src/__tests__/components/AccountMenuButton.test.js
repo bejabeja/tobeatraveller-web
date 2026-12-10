@@ -43,6 +43,7 @@ it.each([
   ['nav.lifeDiary', 'LifeDiary'],
   ['nav.subscription', 'Subscription'],
   ['referral.accountCardTitle', 'Referral'],
+  ['feedback.entry', 'Feedback'],
   ['nav.settings', 'Settings'],
 ])('reaches %s from the menu', (label, screenName) => {
   const navigation = renderButton();
@@ -68,10 +69,10 @@ describe('without a session', () => {
     expect(screen.getByText('guestPrompt.menuValue')).toBeTruthy();
   });
 
-  it('offers no tool, plan or settings, which need an account', () => {
+  it('offers no tool, plan, settings or feedback, which need an account', () => {
     renderGuestMenu();
 
-    ['nav.vanLog', 'nav.supplies', 'nav.subscription', 'referral.accountCardTitle', 'nav.settings']
+    ['nav.vanLog', 'nav.supplies', 'nav.subscription', 'referral.accountCardTitle', 'feedback.entry', 'nav.settings']
       .forEach((label) => expect(screen.queryByText(label)).toBeNull());
   });
 

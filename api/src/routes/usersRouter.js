@@ -19,6 +19,7 @@ import { ShoppingListRepository } from "../repositories/shoppingListRepository.j
 import { SubscriptionRepository } from "../repositories/subscriptionRepository.js";
 import { PushTokensRepository } from "../repositories/pushTokensRepository.js";
 import { ReferralRepository } from "../repositories/referralRepository.js";
+import { FeedbackRepository } from "../repositories/feedbackRepository.js";
 import { UserRepository } from "../repositories/userRepository.js";
 import { AuthSessionRepository } from "../repositories/authSessionRepository.js";
 import { VanLogRepository } from "../repositories/vanLogRepository.js";
@@ -60,7 +61,8 @@ export const createUsersRouter = () => {
         inventoryRepository, shoppingListRepository, packingChecklistRepository,
         subscriptionRepository, new ReferralService(new ReferralRepository(), userRepository, auditLogService),
         pushTokensRepository, badgeRepository, packingListRepository, notificationsService,
-        new SubscriptionService(subscriptionRepository, userRepository, auditLogService, stripeClient)
+        new SubscriptionService(subscriptionRepository, userRepository, auditLogService, stripeClient),
+        null, new FeedbackRepository()
     );
     const cloudinaryService = new CloudinaryService();
     const userController = new UserController(userService, cloudinaryService, new AuthService(userRepository, null, null, null, new AuthSessionRepository()));

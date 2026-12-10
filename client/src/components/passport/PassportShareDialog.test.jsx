@@ -1,4 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
+const storeWith = (billingEnabled, loaded = true, failed = false) => configureStore({ reducer: { appConfig: () => ({ billingEnabled, loaded, failed }) } });
 import PassportShareDialog from "./PassportShareDialog.jsx";
 import PhoneQrCode from "../share/PhoneQrCode";
 
@@ -44,7 +47,9 @@ const findEnabledShareButton = async () => {
   return button;
 };
 
-const renderDialog = () => render(<PassportShareDialog userId="user-1" isOpen onClose={jest.fn()} />);
+const renderDialog = ({ billingEnabled = true, loaded = true, failed = false } = {}) => render(
+  <Provider store={storeWith(billingEnabled, loaded, failed)}><PassportShareDialog userId="user-1" isOpen onClose={jest.fn()} /></Provider>
+);
 
 describe("PassportShareDialog", () => {
   beforeEach(() => {
@@ -57,6 +62,35 @@ describe("PassportShareDialog", () => {
     createPassportShareImage.mockResolvedValue(new Blob(["png"], { type: "image/png" }));
     delete navigator.share;
     delete navigator.canShare;
+  });
+
+  it("promises the Premium month for a friend's first trip while billing is on", async () => {
+    renderDialog();
+
+    expect(await screen.findByText("passport.shareReward")).toBeInTheDocument();
+  });
+
+  it("promises the beta reward while every tool is free, since Premium is not on sale yet", async () => {
+    renderDialog({ billingEnabled: false });
+
+    expect(await screen.findByText("passport.betaShareReward")).toBeInTheDocument();
+    expect(screen.queryByText("passport.shareReward")).not.toBeInTheDocument();
+  });
+
+  it("says nothing about the reward until it is known whether billing is on", async () => {
+    renderDialog({ loaded: false });
+
+    await screen.findByRole("img");
+    expect(screen.queryByText("passport.shareReward")).not.toBeInTheDocument();
+    expect(screen.queryByText("passport.betaShareReward")).not.toBeInTheDocument();
+  });
+
+  // Regression: a failed answer counted as "billing off" and promised the month for a launch that may have happened.
+  it("keeps the usual promise when the billing setting could not be loaded", async () => {
+    renderDialog({ billingEnabled: false, failed: true });
+
+    expect(await screen.findByText("passport.shareReward")).toBeInTheDocument();
+    expect(screen.queryByText("passport.betaShareReward")).not.toBeInTheDocument();
   });
 
   it("builds the image from the public countries only by default, and says so", async () => {
@@ -144,8 +178,8 @@ describe("PassportShareDialog", () => {
     fireEvent.click(screen.getByLabelText("passport.shareIncludePrivate"));
     fireEvent.click(screen.getByLabelText("passport.shareIncludeAchievements"));
 
-    rerender(<PassportShareDialog userId="user-1" isOpen={false} onClose={jest.fn()} />);
-    rerender(<PassportShareDialog userId="user-1" isOpen onClose={jest.fn()} />);
+    rerender(<Provider store={storeWith(true)}><PassportShareDialog userId="user-1" isOpen={false} onClose={jest.fn()} /></Provider>);
+    rerender(<Provider store={storeWith(true)}><PassportShareDialog userId="user-1" isOpen onClose={jest.fn()} /></Provider>);
 
     expect(await screen.findByLabelText("passport.shareIncludePrivate")).not.toBeChecked();
     expect(await screen.findByLabelText("passport.shareIncludeAchievements")).not.toBeChecked();
@@ -232,7 +266,7 @@ describe("PassportShareDialog", () => {
   });
 
   it("opens with the achievements on when asked, as from a badge notification", async () => {
-    render(<PassportShareDialog userId="user-1" isOpen onClose={jest.fn()} initialIncludeAchievements />);
+    render(<Provider store={storeWith(true)}><PassportShareDialog userId="user-1" isOpen onClose={jest.fn()} initialIncludeAchievements /></Provider>);
 
     await waitFor(() => expect(screen.getByLabelText("passport.shareIncludeAchievements")).toBeChecked());
     await waitFor(() => expect(createPassportShareImage.mock.calls.at(-1)[0].summary.showAchievements).toBe(true));
@@ -349,7 +383,7 @@ describe("PassportShareDialog", () => {
   });
 
   it("records where it was opened from", async () => {
-    render(<PassportShareDialog userId="user-1" isOpen onClose={jest.fn()} source="notification" />);
+    render(<Provider store={storeWith(true)}><PassportShareDialog userId="user-1" isOpen onClose={jest.fn()} source="notification" /></Provider>);
 
     await waitFor(() => expect(trackEvent).toHaveBeenCalledWith("passport_share_opened", { source: "notification" }));
   });

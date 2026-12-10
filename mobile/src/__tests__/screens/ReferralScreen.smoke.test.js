@@ -2,16 +2,20 @@ jest.mock('@react-navigation/native', () => {
   const { useEffect } = jest.requireActual('react');
   return { useFocusEffect: (callback) => { useEffect(() => callback(), [callback]); } };
 });
+let mockAppConfig;
+jest.mock('react-redux', () => ({ useSelector: (selector) => selector({ appConfig: mockAppConfig }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: ({ children }) => children }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
 jest.mock('@tobeatraveller/shared', () => ({
   getMyReferralInfo: jest.fn(),
+  ...jest.requireActual('../../../../shared/src/store/appConfig/appConfigSelectors.js'),
   COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
 }));
 jest.mock('../../utils/config', () => ({ WEB_URL: 'https://tobeatraveller.test' }));
 
 import { getMyReferralInfo } from '@tobeatraveller/shared';
+import { Share } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ReferralScreen from '../../screens/referral/ReferralScreen';
@@ -26,6 +30,11 @@ const renderScreen = async () => {
   );
   await act(async () => {});
 };
+
+beforeEach(() => {
+  mockAppConfig = { billingEnabled: true, loaded: true, failed: false };
+  jest.spyOn(Share, 'share').mockResolvedValue({});
+});
 
 // Regression: a first visit showed "0" and "0" as the progress.
 it('offers the reward for both and nudges to a first invite instead of showing zeros', async () => {
@@ -82,4 +91,65 @@ it('says the link could not be loaded and lets them try again', async () => {
 
   expect(screen.queryByText('referral.loadErrorToast')).toBeNull();
   expect(screen.getByText('https://tobeatraveller.test/register?ref=tbat')).toBeTruthy();
+});
+
+describe('while billing is off (public beta)', () => {
+  beforeEach(() => {
+    mockAppConfig = { billingEnabled: false, loaded: true, failed: false };
+    getMyReferralInfo.mockResolvedValue({ referralCode: 'tbat', invited: 0, rewarded: 0, invites: [] });
+  });
+
+  it('words the invitation as a beta promise, the month being paid when the plans launch', async () => {
+    await renderScreen();
+
+    expect(screen.getByText('referral.betaSubtitle')).toBeTruthy();
+    expect(screen.getByText('referral.betaHowItWorksStep3')).toBeTruthy();
+    expect(screen.getByText('referral.betaNote')).toBeTruthy();
+    expect(screen.queryByText('referral.subtitle')).toBeNull();
+    expect(screen.queryByText('referral.howItWorksStep3')).toBeNull();
+  });
+
+  it('shares the beta message with the link', async () => {
+    await renderScreen();
+
+    await act(async () => { fireEvent.press(screen.getByText('referral.shareButton')); });
+
+    expect(Share.share).toHaveBeenCalledWith({
+      message: 'referral.betaShareText https://tobeatraveller.test/register?ref=tbat',
+      url: 'https://tobeatraveller.test/register?ref=tbat',
+    });
+  });
+});
+
+it('keeps the usual wording and shares the usual message while billing is on', async () => {
+  getMyReferralInfo.mockResolvedValue({ referralCode: 'tbat', invited: 0, rewarded: 0, invites: [] });
+  await renderScreen();
+
+  await act(async () => { fireEvent.press(screen.getByText('referral.shareButton')); });
+
+  expect(screen.getByText('referral.subtitle')).toBeTruthy();
+  expect(screen.queryByText('referral.betaNote')).toBeNull();
+  expect(Share.share).toHaveBeenCalledWith(expect.objectContaining({ message: 'referral.shareText https://tobeatraveller.test/register?ref=tbat' }));
+});
+
+// Regression: after a failed answer the screen fell back to "billing off" and told people the
+// rewards wait for a launch that may already have happened, and shared that with their friends.
+it('keeps the usual wording and message when the billing setting could not be loaded', async () => {
+  mockAppConfig = { billingEnabled: false, loaded: true, failed: true };
+  getMyReferralInfo.mockResolvedValue({ referralCode: 'tbat', invited: 0, rewarded: 0, invites: [] });
+  await renderScreen();
+
+  await act(async () => { fireEvent.press(screen.getByText('referral.shareButton')); });
+
+  expect(screen.getByText('referral.subtitle')).toBeTruthy();
+  expect(screen.queryByText('referral.betaNote')).toBeNull();
+  expect(Share.share).toHaveBeenCalledWith(expect.objectContaining({ message: 'referral.shareText https://tobeatraveller.test/register?ref=tbat' }));
+});
+
+it('does not share until the billing setting is known', async () => {
+  mockAppConfig = { billingEnabled: false, loaded: false, failed: false };
+  getMyReferralInfo.mockResolvedValue({ referralCode: 'tbat', invited: 0, rewarded: 0, invites: [] });
+  await renderScreen();
+
+  expect(screen.getByRole('button', { name: /referral.shareButton/ })).toBeDisabled();
 });

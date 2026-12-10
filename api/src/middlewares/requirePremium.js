@@ -1,8 +1,9 @@
 import { ForbiddenError } from '../errors/ForbiddenError.js';
+import { isBillingEnabled } from '../utils/entitlements.js';
 import { STAFF_ROLES } from '../utils/roles.js';
 
 export const requirePremium = (userRepository) => async (req, res, next) => {
-    if (STAFF_ROLES.includes(req.user?.role)) {
+    if (!isBillingEnabled() || STAFF_ROLES.includes(req.user?.role)) {
         return next();
     }
 

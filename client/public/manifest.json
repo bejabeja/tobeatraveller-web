@@ -1,7 +1,7 @@
 {
   "name": "ToBeATraveller",
   "short_name": "ToBeATraveller",
-  "description": "Track your expenses and supplies on the road, plan trips and share your routes with other travellers.",
+  "description": "Track fuel and costs, keep your van stocked, plan road trips with AI and share your routes with other vanlifers.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

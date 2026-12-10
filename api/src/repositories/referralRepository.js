@@ -32,6 +32,35 @@ export class ReferralRepository {
         return result.rows.length ? mapRow(result.rows[0]) : null;
     }
 
+    // Pending invites that only wait for the reward to exist: the invited person confirmed their
+    // email and has a public trip, the same bar as the live reward. The rest are paid by the event that completes them.
+    async findReadyToRewardReferredUserIds(limit) {
+        const result = await db.query(
+            `SELECT r.referred_user_id
+             FROM referrals r
+             JOIN users u ON u.id = r.referred_user_id AND u.email_verified_at IS NOT NULL
+             WHERE r.status = 'pending'
+               AND EXISTS (SELECT 1 FROM itineraries i WHERE i.user_id = r.referred_user_id AND i.is_public = true)
+             ORDER BY r.created_at
+             LIMIT $1`,
+            [limit]
+        );
+        return result.rows.map(row => row.referred_user_id);
+    }
+
+    // The invites of a referrer made in the same calendar month as `invitedAt` that already paid them.
+    async countRewardedInvitedInMonthOf(referrerId, invitedAt) {
+        const result = await db.query(
+            `SELECT COUNT(*)::int AS total
+             FROM referrals
+             WHERE referrer_id = $1 AND status = $2
+               AND created_at >= date_trunc('month', $3::timestamptz)
+               AND created_at < date_trunc('month', $3::timestamptz) + INTERVAL '1 month'`,
+            [referrerId, REFERRAL_STATUS.REWARDED, invitedAt]
+        );
+        return result.rows[0].total;
+    }
+
     // 'capped': the friend was rewarded but the referrer had reached the monthly limit, so
     // their list must not claim a reward they never got.
     // One statement that only takes a referral still pending: of two requests rewarding the

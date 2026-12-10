@@ -5,6 +5,7 @@ import {
   IoBookOutline,
   IoBriefcaseOutline,
   IoCartOutline,
+  IoChatbubbleEllipsesOutline,
   IoChevronBack,
   IoChevronDownOutline,
   IoChevronForward,
@@ -27,6 +28,7 @@ import { generateAvatar } from "../../utils/constants/constants";
 import { returnToState } from "../../utils/returnTo";
 import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl";
 import Dialog from "../dialog/Dialog";
+import FeedbackDialog from "../feedback/FeedbackDialog";
 import "./Navbar.scss";
 
 
@@ -102,7 +104,7 @@ const LanguageSwitcher = () => {
 const SIDEBAR_AUTO_COLLAPSE_BELOW_WIDTH = 900;
 const SIDEBAR_COLLAPSED_STORAGE_KEY = "sidebar-collapsed";
 
-const Navbar = ({ onOpenSearch }) => {
+const Navbar = ({ onOpenSearch, pageFailed = false }) => {
   const { t } = useTranslation();
   const navigate   = useNavigate();
   const isAuthenticated = useSelector(selectIsAuthenticated);
@@ -111,6 +113,7 @@ const Navbar = ({ onOpenSearch }) => {
   const location   = useLocation();
 
   const [createOpen, setCreateOpen]     = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [isCollapsed, setIsCollapsed]   = useState(() => {
     const stored = localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY);
     return stored !== null ? stored === "true" : window.innerWidth < SIDEBAR_AUTO_COLLAPSE_BELOW_WIDTH;
@@ -136,7 +139,7 @@ const Navbar = ({ onOpenSearch }) => {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isHomePage]);
-  const isTransparentNav = isHomePage && !isScrolledPastHero;
+  const isTransparentNav = isHomePage && !isScrolledPastHero && !pageFailed;
 
   // Anonymous visitors get the horizontal marketing nav (see the ternary
   // below), never the collapsible sidebar, so this class must not linger on
@@ -272,6 +275,15 @@ const Navbar = ({ onOpenSearch }) => {
 
           <div className="navbar__bottom">
             <button
+              type="button"
+              className="nav-item navbar__feedback"
+              onClick={() => setFeedbackOpen(true)}
+              title={t("feedback.entry")}
+            >
+              <IoChatbubbleEllipsesOutline className="nav-icon" />
+              <span>{t("feedback.entry")}</span>
+            </button>
+            <button
               className="navbar__toggle"
               onClick={toggleSidebar}
               title={isCollapsed ? t("nav.expandSidebar") : t("nav.collapseSidebar")}
@@ -351,6 +363,8 @@ const Navbar = ({ onOpenSearch }) => {
           </NavLink>
         )}
       </nav>
+
+      {isAuthenticated && <FeedbackDialog isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />}
 
       {/* Create sheet */}
       {createOpen && (

@@ -4,6 +4,7 @@ export * from './services/itineraries.js';
 export * from './services/itinerary.js';
 export * from './services/comments.js';
 export * from './services/contentReports.js';
+export * from './services/feedback.js';
 export * from './services/blocks.js';
 export * from './services/favorites.js';
 export * from './services/followers.js';
@@ -23,6 +24,9 @@ export * from './services/geocoding.js';
 
 // Store
 export * from './store/store.js';
+export * from './store/appConfig/appConfigActions.js';
+export * from './store/appConfig/appConfigReducer.js';
+export * from './store/appConfig/appConfigSelectors.js';
 export * from './store/notifications/notificationsActions.js';
 export * from './store/notifications/notificationsReducer.js';
 export * from './store/notifications/notificationsSelectors.js';
@@ -56,7 +60,7 @@ export {
     isShoppingListCapReachedError, isInventoryCapReachedError, isPackingListCapReachedError, isNetworkError, isTimeoutError,
 } from './utils/parseError.js';
 export { normalizeSearchText } from './utils/normalizeSearchText.js';
-export { getPremiumView, isIndefinitePremium } from './utils/subscriptionView.js';
+export { getPremiumView, isIndefinitePremium, isLiveSubscription } from './utils/subscriptionView.js';
 export { findSupplyByName, groupSuppliesByCategory, resolveQuickAddSupply, suggestSupplies } from './utils/supplies.js';
 export { initialVanLogTripId, vanLogEntryToFormValues, vanLogFormValuesToPayload } from './utils/vanLogEntryForm.js';
 export { groupVanLogEntriesByMonth, groupVanLogEntriesByTrip, getVanLogFuelPriceTrend, getTripBudgetProgress, getVanLogDateRangePresets, getVanLogSpendingByCurrency, getVanLogBreakdownByCurrency } from './utils/vanLogStats.js';
@@ -82,6 +86,8 @@ export * from './utils/nextTrip.js';
 export * from './utils/unfinishedDraft.js';
 export * from './utils/greetingName.js';
 export * from './utils/contentReports.js';
+export * from './utils/feedback.js';
+export * from './utils/latestRequest.js';
 export * from './utils/locationLine.js';
 export * from './utils/homeTab.js';
 export * from './utils/constants/packingTemplates.js';

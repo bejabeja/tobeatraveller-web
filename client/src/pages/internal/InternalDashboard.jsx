@@ -22,8 +22,14 @@ const InternalDashboard = () => {
           <NavLink to="/internal/reports" className="internal-dashboard__tab">
             {t("admin.reportsTitle")}
           </NavLink>
+          <NavLink to="/internal/feedback" className="internal-dashboard__tab">
+            {t("admin.feedbackTitle")}
+          </NavLink>
           <NavLink to="/internal/signups" className="internal-dashboard__tab">
             {t("admin.signupsTitle")}
+          </NavLink>
+          <NavLink to="/internal/limits" className="internal-dashboard__tab">
+            {t("admin.limitPressureTitle")}
           </NavLink>
         </nav>
       </header>

@@ -1,4 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
+const storeWith = (billingEnabled, loaded = true, failed = false) => configureStore({ reducer: { appConfig: () => ({ billingEnabled, loaded, failed }) } });
 import MomentShareDialog from "./MomentShareDialog.jsx";
 
 const mockT = (key, vars) => (vars ? `${key}:${JSON.stringify(vars)}` : key);
@@ -13,8 +16,10 @@ import { trackEvent } from "../../utils/analytics";
 import { createMomentShareImage } from "../../utils/momentShareImage";
 
 const OWNER = { id: "u1", username: "jane" };
-const renderDialog = (moment, props = {}) => render(
-  <MomentShareDialog moment={moment} owner={OWNER} isOpen onClose={jest.fn()} onShareWholePassport={jest.fn()} {...props} />
+const renderDialog = (moment, { billingEnabled = true, loaded = true, failed = false, ...props } = {}) => render(
+  <Provider store={storeWith(billingEnabled, loaded, failed)}>
+    <MomentShareDialog moment={moment} owner={OWNER} isOpen onClose={jest.fn()} onShareWholePassport={jest.fn()} {...props} />
+  </Provider>
 );
 
 describe("MomentShareDialog", () => {
@@ -48,6 +53,32 @@ describe("MomentShareDialog", () => {
     } finally {
       delete window.matchMedia;
     }
+  });
+
+  it("promises the Premium month while billing is on, and the beta reward while every tool is free", async () => {
+    const { unmount } = renderDialog({ kind: "country", code: "IT", isPrivate: false });
+    expect(await screen.findByText("passport.shareReward")).toBeInTheDocument();
+    unmount();
+
+    renderDialog({ kind: "country", code: "IT", isPrivate: false }, { billingEnabled: false });
+    expect(await screen.findByText("passport.betaShareReward")).toBeInTheDocument();
+    expect(screen.queryByText("passport.shareReward")).not.toBeInTheDocument();
+  });
+
+  it("says nothing about the reward until it is known whether billing is on", async () => {
+    renderDialog({ kind: "country", code: "IT", isPrivate: false }, { loaded: false });
+
+    await screen.findByRole("img");
+    expect(screen.queryByText("passport.shareReward")).not.toBeInTheDocument();
+    expect(screen.queryByText("passport.betaShareReward")).not.toBeInTheDocument();
+  });
+
+  // Regression: a failed answer counted as "billing off" and promised the month for a launch that may have happened.
+  it("keeps the usual promise when the billing setting could not be loaded", async () => {
+    renderDialog({ kind: "country", code: "IT", isPrivate: false }, { billingEnabled: false, failed: true });
+
+    expect(await screen.findByText("passport.shareReward")).toBeInTheDocument();
+    expect(screen.queryByText("passport.betaShareReward")).not.toBeInTheDocument();
   });
 
   it("draws the card of a new badge with its emoji and name", async () => {

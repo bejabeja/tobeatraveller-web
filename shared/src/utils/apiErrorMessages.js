@@ -28,6 +28,7 @@ const API_ERROR_TRANSLATION_KEYS = {
     "Too many confirmation emails, please try again later.": "apiErrors.tooManyConfirmationEmails",
     "Too many contact messages, please try again later.": "apiErrors.tooManyContactMessages",
     "Too many reports, please try again later.": "apiErrors.tooManyReports",
+    "Too many feedback messages, please try again later.": "apiErrors.tooManyFeedback",
     "Too many itinerary generations, please slow down and try again in a minute.": "apiErrors.tooManyGenerations",
     "The AI itinerary generator is busy right now, please try again in a minute.": "apiErrors.generatorBusy",
     "Forbidden: insufficient permissions": "apiErrors.insufficientPermissions",

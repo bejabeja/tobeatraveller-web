@@ -7,6 +7,15 @@ import { AuditLogService } from '../../services/auditLogService.js';
 
 describe('AuditLogService', () => {
     describe('log()', () => {
+        it('gives back the write, which finishes even when it failed, for a job that has to wait for it', async () => {
+            const auditLogRepository = { log: vi.fn().mockRejectedValue(new Error('db down')) };
+            const service = new AuditLogService(auditLogRepository);
+            vi.spyOn(service, '_handleWriteFailure').mockResolvedValue();
+
+            await expect(service.log({ action: 'login_success' })).resolves.toBeUndefined();
+            expect(service._handleWriteFailure).toHaveBeenCalled();
+        });
+
         it('forwards the event to the repository with defaults filled in', () => {
             const auditLogRepository = { log: vi.fn().mockResolvedValue() };
             const service = new AuditLogService(auditLogRepository);

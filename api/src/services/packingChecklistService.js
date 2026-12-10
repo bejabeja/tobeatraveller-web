@@ -1,12 +1,13 @@
 import { ConflictError } from '../errors/ConflictError.js';
 import { ForbiddenError } from '../errors/ForbiddenError.js';
 import { ValidationError } from '../errors/ValidationError.js';
-import { STAFF_ROLES } from '../utils/roles.js';
+import { hasFullAccess } from '../utils/entitlements.js';
+import { FREE_TIER_LIMITS } from '../utils/freeTierLimits.js';
 import { assertStillExists, findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js';
 
 // Free accounts keep up to this many lists; Premium and staff, as many as
 // they want. Staff bypass it like requirePremium's own staff bypass.
-const FREE_LIST_LIMIT = 2;
+const FREE_LIST_LIMIT = FREE_TIER_LIMITS.packingLists;
 
 // The longest template has under a hundred things; a list this long is abuse, not a plan.
 const MAX_ITEMS_PER_LIST = 200;
@@ -152,7 +153,7 @@ export class PackingChecklistService {
     // client never mistakes "not limited" for "used 0 of the limit".
     async getFreeTierUsage(userId) {
         const user = await this.userRepository.getUserById(userId);
-        if (STAFF_ROLES.includes(user?.role) || user?.isPremium()) {
+        if (hasFullAccess(user)) {
             return { limited: false, used: null, limit: FREE_LIST_LIMIT };
         }
 

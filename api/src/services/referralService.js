@@ -1,5 +1,6 @@
 import { NotFoundError } from '../errors/NotFoundError.js';
 import { AUDIT_EVENTS } from '../utils/auditEvents.js';
+import { isBillingEnabled } from '../utils/entitlements.js';
 import { logger } from '../utils/logger.js';
 import { referralCodeFromUsername } from '../utils/referralCode.js';
 
@@ -17,6 +18,11 @@ const REWARD_DURATION_MS = REFERRAL_REWARD_DAYS * 24 * 60 * 60 * 1000;
 // constraint), so this only bounds the payout, not genuine sharing.
 // Generous enough that no real power-user invite streak would hit it.
 export const MONTHLY_REFERRAL_REWARD_LIMIT = 10;
+
+const SETTLE_BATCH_SIZE = 200;
+// Under the shortest time Vercel gives a function (10 s): an invite cut off between its claim and its
+// payment would stay marked as paid without being paid. What is left waits for the next run.
+const SETTLE_TIME_BUDGET_MS = 8_000;
 
 export class ReferralService {
     constructor(
@@ -109,6 +115,9 @@ export class ReferralService {
     // has done elsewhere. Only the referrer's side is gated on the monthly
     // cap, since that's the side someone farming fake accounts is after.
     async rewardFirstItinerary(referredUserId, itineraryId = null) {
+        // The reward is Premium time, which means nothing while every tool is free.
+        if (!isBillingEnabled()) return;
+
         const referral = await this.referralRepository.findPendingByReferredUserId(referredUserId);
         if (!referral) return;
 
@@ -117,7 +126,7 @@ export class ReferralService {
         const invited = await this.userRepository.getUserById(referredUserId);
         if (!invited || invited.isEmailUnconfirmed()) return;
 
-        const referrerCapped = await this._referrerHitMonthlyLimit(referral.referrerId);
+        const referrerCapped = await this._referrerHitMonthlyLimit(referral);
 
         // Claimed before anything is paid, so a second request for the same referral stops here.
         const claimed = await this.referralRepository.markRewarded(referral.id, { referrerCapped });
@@ -143,7 +152,9 @@ export class ReferralService {
             }
         }
 
-        this.auditLogService?.log(referrerCapped ? {
+        // Awaited from here to the end: the daily job answers as soon as its loop is over, and a
+        // serverless function can be frozen with anything still loose.
+        await this.auditLogService?.log(referrerCapped ? {
             actorId: referredUserId,
             action: AUDIT_EVENTS.REFERRAL_REWARD_CAPPED,
             targetUserId: referral.referrerId,
@@ -155,41 +166,57 @@ export class ReferralService {
             metadata: { referralId: referral.id, rewardDays: REFERRAL_REWARD_DAYS },
         });
 
-        this.notificationsService?.createNotification({
+        const notices = [this.notificationsService?.createNotification({
             userId: referredUserId, actorId: referral.referrerId, type: 'referral_reward', itineraryId,
-        }).catch(() => {});
+        })];
 
-        if (referrerCapped) return;
+        if (!referrerCapped) {
+            notices.push(this.notificationsService?.createNotification({
+                userId: referral.referrerId, actorId: referredUserId, type: 'referral_reward', itineraryId,
+            }));
 
-        this.notificationsService?.createNotification({
-            userId: referral.referrerId, actorId: referredUserId, type: 'referral_reward', itineraryId,
-        }).catch(() => {});
-
-        // Email only goes to the referrer, not the referred user: the referred
-        // user is already mid-session (they just created this itinerary) and
-        // gets the in-app notification above, while the referrer may not be
-        // active right now, so a re-engagement email is the one worth sending.
-        if (referrer?.email) {
-            this.emailService?.sendReferralReward({
-                username: referrer.username, email: referrer.email, friendUsername: referred?.username, language: referrer.language,
-            }).catch(() => {});
+            // Email only goes to the referrer, not the referred user: the referred
+            // user is already mid-session (they just created this itinerary) and
+            // gets the in-app notification above, while the referrer may not be
+            // active right now, so a re-engagement email is the one worth sending.
+            if (referrer?.email) {
+                notices.push(this.emailService?.sendReferralReward({
+                    username: referrer.username, email: referrer.email, friendUsername: referred?.username, language: referrer.language,
+                }));
+            }
         }
+
+        // A notice that fails must not undo a reward already paid.
+        await Promise.allSettled(notices);
     }
 
-    async _referrerHitMonthlyLimit(referrerId) {
-        if (!this.auditLogService) return false;
+    // While billing is off the rewards wait; once it is on, the invites that were waiting are paid
+    // by the daily job, as many as fit in SETTLE_TIME_BUDGET_MS. Safe to repeat: a referral is claimed once.
+    async settlePendingRewards() {
+        if (!isBillingEnabled()) return { skipped: true, checked: 0, failed: 0, deferred: 0 };
 
-        const startOfMonth = new Date();
-        startOfMonth.setDate(1);
-        startOfMonth.setHours(0, 0, 0, 0);
+        const startedAt = Date.now();
+        const referredUserIds = await this.referralRepository.findReadyToRewardReferredUserIds(SETTLE_BATCH_SIZE);
+        let checked = 0;
+        let failed = 0;
+        for (const referredUserId of referredUserIds) {
+            if (Date.now() - startedAt >= SETTLE_TIME_BUDGET_MS) break;
+            checked += 1;
+            try {
+                await this.rewardFirstItinerary(referredUserId);
+            } catch (error) {
+                failed += 1;
+                logger.error(`[referral] settling the reward of ${referredUserId} failed:`, error);
+            }
+        }
+        return { skipped: false, checked, failed, deferred: referredUserIds.length - checked };
+    }
 
-        const { total } = await this.auditLogService.getFiltered({
-            targetUserId: referrerId,
-            action: AUDIT_EVENTS.REFERRAL_REWARD_GRANTED,
-            dateFrom: startOfMonth.toISOString(),
-            limit: 1,
-        });
-        return total >= MONTHLY_REFERRAL_REWARD_LIMIT;
+    // By the month the invite was made, not the month it is paid: the invites that waited for billing
+    // are all paid on the same day, and each month of them keeps its own limit.
+    async _referrerHitMonthlyLimit(referral) {
+        const rewarded = await this.referralRepository.countRewardedInvitedInMonthOf(referral.referrerId, referral.createdAt);
+        return rewarded >= MONTHLY_REFERRAL_REWARD_LIMIT;
     }
 
     async _grantPremiumDays(userId) {

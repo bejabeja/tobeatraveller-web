@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getPremiumView, isIndefinitePremium } from '../../utils/subscriptionView.js';
+import { getPremiumView, isIndefinitePremium, isLiveSubscription } from '../../utils/subscriptionView.js';
 
 const IN_TWO_WEEKS = '2026-10-13T00:00:00.000Z';
 const PREMIUM_UNTIL = '2026-12-28T00:00:00.000Z';
@@ -99,5 +99,19 @@ describe('guests of honour', () => {
 
     it('does not mark a grant that ends', () => {
         expect(grantedView('2026-12-28T00:00:00.000Z').indefinite).toBeFalsy();
+    });
+});
+
+describe('isLiveSubscription', () => {
+    it.each(['active', 'trialing', 'past_due'])('counts a %s subscription as one that still has something to manage', (status) => {
+        expect(isLiveSubscription(subscription({ status }))).toBe(true);
+    });
+
+    it.each(['canceled', 'unpaid', 'incomplete_expired'])('counts a %s subscription as over', (status) => {
+        expect(isLiveSubscription(subscription({ status }))).toBe(false);
+    });
+
+    it('counts no subscription at all as none to manage', () => {
+        expect(isLiveSubscription(null)).toBe(false);
     });
 });

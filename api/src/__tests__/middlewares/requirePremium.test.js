@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import config from '../../config/config.js';
 import { requirePremium } from '../../middlewares/requirePremium.js';
 import { ForbiddenError } from '../../errors/ForbiddenError.js';
 
@@ -58,5 +59,21 @@ describe('requirePremium()', () => {
         await middleware(req, {}, next);
 
         expect(next).toHaveBeenCalledWith(expect.any(ForbiddenError));
+    });
+    describe('while billing is off', () => {
+        afterEach(() => {
+            config.billingEnabled = true;
+        });
+
+        it('lets a free user through without checking the database', async () => {
+            config.billingEnabled = false;
+            mockUserRepository.getUserById.mockResolvedValue({ isPremium: () => false });
+            const next = vi.fn();
+
+            await middleware({ user: { id: 'user-1', role: 'user' } }, {}, next);
+
+            expect(mockUserRepository.getUserById).not.toHaveBeenCalled();
+            expect(next).toHaveBeenCalledWith();
+        });
     });
 });

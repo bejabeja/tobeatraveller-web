@@ -11,6 +11,7 @@ import { EXPERIENCE_MAX_DAYS, ITINERARY_SOURCES } from "./itinerarySources.js";
 import {
     REPORT_DECISIONS, REPORT_DETAILS_MAX_LENGTH, REPORT_ILLEGAL_DETAILS_MIN_LENGTH, REPORT_REASONS, REPORT_TARGET_TYPES,
 } from "./contentReports.js";
+import { FEEDBACK_KINDS, FEEDBACK_MESSAGE_MAX_LENGTH, FEEDBACK_MESSAGE_MIN_LENGTH, FEEDBACK_PAGE_MAX_LENGTH, FEEDBACK_STATUSES } from "./feedback.js";
 
 // Messages a person can run into are the translation keys the apps share
 // (`validation.*` in shared/src/locales), shown in their language; checks
@@ -79,6 +80,11 @@ export const updateUserSchema = z.object({
 // Keep in sync with shared/src/utils/schemasValidation.js (api/ has no dependency on shared/).
 const PASSWORD_MIN_LENGTH = 8;
 
+// Where the sign-up came from (the utm_ parameters of the link). Anything that is not a short
+// plain label is dropped instead of refusing the sign-up over a campaign tag.
+const CAMPAIGN_PART_MAX_LENGTH = 100;
+const campaignPart = z.string().trim().toLowerCase().max(CAMPAIGN_PART_MAX_LENGTH).regex(/^[\w .+-]+$/).optional().catch(undefined);
+
 export const signupSchema = z.object({
     username: z.string()
         .min(2, "validation.usernameMin")
@@ -105,6 +111,7 @@ export const signupSchema = z.object({
     // The app's language when signing up, for the welcome email and the
     // ones after it.
     language: z.enum(SUPPORTED_LANGUAGES).optional(),
+    campaign: z.object({ source: campaignPart, medium: campaignPart, campaign: campaignPart }).optional().catch(undefined),
 }).refine((data) => {
     return data.password === data.confirmPassword;
 }, {
@@ -301,6 +308,19 @@ export const reportDecisionSchema = z.object({
 
 export const reportReinstatementSchema = z.object({
     note: z.string().trim().max(REPORT_DETAILS_MAX_LENGTH, "validation.tooLong").optional(),
+});
+
+export const feedbackSchema = z.object({
+    kind: z.enum(Object.values(FEEDBACK_KINDS), { errorMap: () => ({ message: "validation.feedbackKind" }) }),
+    message: z.string().trim()
+        .min(FEEDBACK_MESSAGE_MIN_LENGTH, "validation.feedbackTooShort")
+        .max(FEEDBACK_MESSAGE_MAX_LENGTH, "validation.tooLong"),
+    // Where the person was is only a hint: a longer path is cut, never a reason to lose the message.
+    page: z.string().trim().transform((page) => page.slice(0, FEEDBACK_PAGE_MAX_LENGTH) || undefined).optional(),
+});
+
+export const feedbackStatusSchema = z.object({
+    status: z.enum(Object.values(FEEDBACK_STATUSES), { errorMap: () => ({ message: "Invalid status" }) }),
 });
 
 export const userIdParamSchema = z.string().uuid("Invalid user id");

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { passportSharePath } from "@tobeatraveller/shared";
+import { useSelector } from "react-redux";
+import { selectAppConfigLoaded, selectBillingConfirmedOff, passportSharePath } from "@tobeatraveller/shared";
 import { usePassportShareImage } from "../../hooks/usePassportShareImage";
 import ShareImageActions from "../share/ShareImageActions";
 import { trackEvent } from "../../utils/analytics";
@@ -21,6 +22,8 @@ const PassportShareDialog = ({
   userId, isOpen, onClose, initialIncludeAchievements = false, source = PASSPORT_SHARE_SOURCES.PASSPORT_PAGE,
 }) => {
   const { t } = useTranslation();
+  const betaWording = useSelector(selectBillingConfirmedOff);
+  const appConfigLoaded = useSelector(selectAppConfigLoaded);
   const [includeAchievements, setIncludeAchievements] = useState(false);
   const [includePrivate, setIncludePrivate] = useState(false);
   const { blob, previewUrl, summary, updating, url, referralCode, loading, error } = usePassportShareImage(
@@ -104,7 +107,9 @@ const PassportShareDialog = ({
           <section className="passport-share__section passport-share__sharing" aria-labelledby="passport-share-how">
             <h3 id="passport-share-how" className="passport-share__section-title">{t("passport.shareHowTitle")}</h3>
             {/* Only when the link really carries their code: otherwise the promise would be false. */}
-            {referralCode && <p className="passport-share__reward">{t("passport.shareReward")}</p>}
+            {appConfigLoaded && referralCode && (
+              <p className="passport-share__reward">{t(betaWording ? "passport.betaShareReward" : "passport.shareReward")}</p>
+            )}
           </section>
           <ShareImageActions
             blob={blob}

@@ -10,6 +10,8 @@ jest.mock("react-redux", () => ({ useDispatch: () => mockDispatch, useSelector: 
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
 jest.mock("../../store/auth/authSelectors.js", () => ({ selectIsAuthenticated: () => mockAuthenticated }));
 let mockMeError = null;
+let mockVanTrips = [];
+jest.mock("../../hooks/useVanTrips.js", () => ({ useVanTrips: () => mockVanTrips }));
 jest.mock("../../store/user/userInfoSelectors.js", () => ({ selectMe: () => mockMe, selectMeError: () => mockMeError }));
 jest.mock("../../components/featureShowcase/FeatureShowcase.jsx", () => () => null);
 jest.mock("../../components/hero/Hero.jsx", () => () => null);
@@ -52,6 +54,7 @@ beforeEach(() => {
   mockMe = { id: "u1", followingListIds: [] };
   mockFeed = [];
   mockMeError = null;
+  mockVanTrips = [];
 });
 
 describe("Home for someone signed in", () => {
@@ -148,5 +151,29 @@ describe("Home for a visitor", () => {
     expect(await screen.findByTestId("world-map")).toBeInTheDocument();
     expect(screen.getByText("home.featuredSubtitle")).toBeInTheDocument();
     expect(screen.queryByText("home-news")).not.toBeInTheDocument();
+  });
+
+  it("puts the trips made by van first, with a way to see all of them", async () => {
+    mockAuthenticated = false;
+    mockMe = null;
+    mockVanTrips = [{ id: "v1", title: "Costa portuguesa en furgo" }];
+
+    renderHome();
+
+    expect(await screen.findByText("trips:Costa portuguesa en furgo")).toBeInTheDocument();
+    expect(screen.getByText("home.vanTrips")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "common.seeAll" })[0]).toHaveAttribute("href", "/explore?van=true");
+    const shelves = screen.getAllByText(/^trips:/).map((shelf) => shelf.textContent);
+    expect(shelves[0]).toBe("trips:Costa portuguesa en furgo");
+  });
+
+  it("shows no van shelf when there are no trips by van yet", async () => {
+    mockAuthenticated = false;
+    mockMe = null;
+
+    renderHome();
+
+    expect(await screen.findByTestId("world-map")).toBeInTheDocument();
+    expect(screen.queryByText("home.vanTrips")).not.toBeInTheDocument();
   });
 });

@@ -201,6 +201,7 @@ describe('EmailVerificationService', () => {
             const referralRepository = {
                 findPendingByReferredUserId: vi.fn(async () => ({ id: 'referral-1', referrerId: 'referrer-1', referredUserId: 'user-1' })),
                 markRewarded: vi.fn(async () => true),
+                countRewardedInvitedInMonthOf: vi.fn(async () => 0),
             };
             userRepository.getUserById = vi.fn(async (id) => (id === 'user-1' ? invited : referrer));
             userRepository.updatePremiumUntil = vi.fn(async () => {});

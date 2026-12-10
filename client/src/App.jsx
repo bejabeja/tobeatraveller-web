@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import "./App.scss";
@@ -17,12 +17,16 @@ import {
   PASSPORT_MOMENT_BADGE_PARAM,
   PASSPORT_MOMENT_COUNTRY_PARAM,
   PASSPORT_SHARE_PARAM,
+  loadAppConfig,
   refreshUnreadCount,
   CELEBRATION_CHECK_DELAY_MS,
   selectUnreadCount,
 } from "@tobeatraveller/shared";
 import { useCanonicalUrl } from "./hooks/useCanonicalUrl";
 import { identifyUser, initAnalyticsIfConsented } from "./utils/analytics";
+import { rememberCampaignFrom } from "./utils/campaignAttribution";
+import { lazyWithReload } from "./utils/lazyWithReload";
+import { useRetryAppConfig } from "./hooks/useRetryAppConfig";
 import { useSyncPendingDeclaredCountries } from "./hooks/useSyncPendingDeclaredCountries";
 import { useSyncUserLanguage } from "./hooks/useSyncUserLanguage";
 import { useAchievementCelebrations } from "./hooks/useAchievementCelebrations";
@@ -39,47 +43,49 @@ import { initFilters } from "./store/filters/filterActions";
 import { loadMyUserInfo } from "./store/user/userInfoActions";
 
 // Code-split per route so the initial bundle isn't the whole app.
-const Home = lazy(() => import("./pages/home/Home"));
-const Login = lazy(() => import("./pages/auth/Login"));
-const Signup = lazy(() => import("./pages/auth/Signup"));
-const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
-const ResetPassword = lazy(() => import("./pages/auth/ResetPassword"));
-const Explore = lazy(() => import("./pages/explore/Explore"));
-const Community = lazy(() => import("./pages/community/Community"));
-const Contact = lazy(() => import("./pages/legal/Contact"));
-const VerifyEmail = lazy(() => import("./pages/auth/VerifyEmail"));
-const PrivacyPolicy = lazy(() => import("./pages/legal/PrivacyPolicy"));
-const Terms = lazy(() => import("./pages/legal/Terms"));
-const Profile = lazy(() => import("./pages/profile/Profile"));
-const ProfileByHandle = lazy(() => import("./pages/profile/ProfileByHandle"));
-const NotFound = lazy(() => import("./pages/error/NotFound"));
-const Itinerary = lazy(() => import("./pages/itinerary/Itinerary"));
-const FollowersList = lazy(() => import("./pages/follows/FollowersList"));
-const Passport = lazy(() => import("./pages/passport/Passport"));
-const Recap = lazy(() => import("./pages/recap/Recap"));
-const FollowingList = lazy(() => import("./pages/follows/FollowingList"));
-const Onboarding = lazy(() => import("./pages/onboarding/Onboarding"));
-const Notifications = lazy(() => import("./pages/notifications/Notifications"));
-const EditProfile = lazy(() => import("./pages/profile/EditProfile"));
-const Settings = lazy(() => import("./pages/settings/Settings"));
-const Subscription = lazy(() => import("./pages/subscription/Subscription"));
-const Referral = lazy(() => import("./pages/referral/Referral"));
-const Account = lazy(() => import("./pages/account/Account"));
-const VanLog = lazy(() => import("./pages/vanLog/VanLog"));
-const Supplies = lazy(() => import("./pages/supplies/Supplies"));
-const PackingLists = lazy(() => import("./pages/packingChecklist/PackingLists"));
-const PackingList = lazy(() => import("./pages/packingChecklist/PackingList"));
-const LifeDiary = lazy(() => import("./pages/lifeDiary/LifeDiary"));
-const CreateItinerary = lazy(() => import("./pages/itinerary/create/CreateItinerary"));
-const CreateExperience = lazy(() => import("./pages/experience/CreateExperience"));
-const EditExperience = lazy(() => import("./pages/experience/EditExperience"));
-const EditItinerary = lazy(() => import("./pages/itinerary/edit/EditItinerary"));
-const InternalDashboard = lazy(() => import("./pages/internal/InternalDashboard"));
-const InternalUsers = lazy(() => import("./pages/internal/InternalUsers"));
-const InternalAuditLog = lazy(() => import("./pages/internal/InternalAuditLog"));
-const InternalReferrals = lazy(() => import("./pages/internal/InternalReferrals"));
-const InternalReports = lazy(() => import("./pages/internal/InternalReports"));
-const InternalSignups = lazy(() => import("./pages/internal/InternalSignups"));
+const Home = lazyWithReload(() => import("./pages/home/Home"));
+const Login = lazyWithReload(() => import("./pages/auth/Login"));
+const Signup = lazyWithReload(() => import("./pages/auth/Signup"));
+const ForgotPassword = lazyWithReload(() => import("./pages/auth/ForgotPassword"));
+const ResetPassword = lazyWithReload(() => import("./pages/auth/ResetPassword"));
+const Explore = lazyWithReload(() => import("./pages/explore/Explore"));
+const Community = lazyWithReload(() => import("./pages/community/Community"));
+const Contact = lazyWithReload(() => import("./pages/legal/Contact"));
+const VerifyEmail = lazyWithReload(() => import("./pages/auth/VerifyEmail"));
+const PrivacyPolicy = lazyWithReload(() => import("./pages/legal/PrivacyPolicy"));
+const Terms = lazyWithReload(() => import("./pages/legal/Terms"));
+const Profile = lazyWithReload(() => import("./pages/profile/Profile"));
+const ProfileByHandle = lazyWithReload(() => import("./pages/profile/ProfileByHandle"));
+const NotFound = lazyWithReload(() => import("./pages/error/NotFound"));
+const Itinerary = lazyWithReload(() => import("./pages/itinerary/Itinerary"));
+const FollowersList = lazyWithReload(() => import("./pages/follows/FollowersList"));
+const Passport = lazyWithReload(() => import("./pages/passport/Passport"));
+const Recap = lazyWithReload(() => import("./pages/recap/Recap"));
+const FollowingList = lazyWithReload(() => import("./pages/follows/FollowingList"));
+const Onboarding = lazyWithReload(() => import("./pages/onboarding/Onboarding"));
+const Notifications = lazyWithReload(() => import("./pages/notifications/Notifications"));
+const EditProfile = lazyWithReload(() => import("./pages/profile/EditProfile"));
+const Settings = lazyWithReload(() => import("./pages/settings/Settings"));
+const SubscriptionRoute = lazyWithReload(() => import("./pages/subscription/SubscriptionRoute"));
+const Referral = lazyWithReload(() => import("./pages/referral/Referral"));
+const Account = lazyWithReload(() => import("./pages/account/Account"));
+const VanLog = lazyWithReload(() => import("./pages/vanLog/VanLog"));
+const Supplies = lazyWithReload(() => import("./pages/supplies/Supplies"));
+const PackingLists = lazyWithReload(() => import("./pages/packingChecklist/PackingLists"));
+const PackingList = lazyWithReload(() => import("./pages/packingChecklist/PackingList"));
+const LifeDiary = lazyWithReload(() => import("./pages/lifeDiary/LifeDiary"));
+const CreateItinerary = lazyWithReload(() => import("./pages/itinerary/create/CreateItinerary"));
+const CreateExperience = lazyWithReload(() => import("./pages/experience/CreateExperience"));
+const EditExperience = lazyWithReload(() => import("./pages/experience/EditExperience"));
+const EditItinerary = lazyWithReload(() => import("./pages/itinerary/edit/EditItinerary"));
+const InternalDashboard = lazyWithReload(() => import("./pages/internal/InternalDashboard"));
+const InternalUsers = lazyWithReload(() => import("./pages/internal/InternalUsers"));
+const InternalAuditLog = lazyWithReload(() => import("./pages/internal/InternalAuditLog"));
+const InternalReferrals = lazyWithReload(() => import("./pages/internal/InternalReferrals"));
+const InternalReports = lazyWithReload(() => import("./pages/internal/InternalReports"));
+const InternalFeedback = lazyWithReload(() => import("./pages/internal/InternalFeedback"));
+const InternalSignups = lazyWithReload(() => import("./pages/internal/InternalSignups"));
+const InternalLimits = lazyWithReload(() => import("./pages/internal/InternalLimits"));
 
 const App = () => {
   const dispatch = useDispatch();
@@ -88,12 +94,14 @@ const App = () => {
   const userAuthenticated = useSelector(selectAuthUser);
   const unreadCount = useSelector(selectUnreadCount);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [pageFailed, setPageFailed] = useState(false);
   const celebrations = useAchievementCelebrations(isAuthenticated ? userAuthenticated?.id : null, unreadCount);
 
   useCanonicalUrl(location.pathname);
   // Countries marked as a visitor on a shared passport, saved once signed in.
   useSyncPendingDeclaredCountries(isAuthenticated ? userAuthenticated?.id : null);
   useSyncUserLanguage(isAuthenticated ? userAuthenticated?.id : null);
+  useRetryAppConfig();
 
   // Shared between Navbar's mobile bottom-nav trigger and Topbar's desktop
   // trigger, which are siblings (not parent/child), so the modal itself
@@ -102,8 +110,10 @@ const App = () => {
 
   useEffect(() => {
     initAnalyticsIfConsented();
+    rememberCampaignFrom(window.location.search);
     dispatch(initAuthUser());
     dispatch(initFilters());
+    dispatch(loadAppConfig());
   }, []);
 
   useEffect(() => {
@@ -171,7 +181,7 @@ const App = () => {
       <CustomToaster />
       <CookieConsentBanner />
       <div className={`side-content${isAuthRoute ? " side-content--hidden" : ""}`}>
-        <Navbar onOpenSearch={() => setSearchOpen(true)} />
+        <Navbar onOpenSearch={() => setSearchOpen(true)} pageFailed={pageFailed} />
       </div>
       <div className={`main-content${isAuthRoute ? " main-content--auth" : ""}`}>
         {isAuthenticated && !isAuthRoute && <Topbar onOpenSearch={() => setSearchOpen(true)} />}
@@ -182,7 +192,7 @@ const App = () => {
               then the page's own. Kept across pages, the router's transition keeps the page on screen
               until the next one's code is there, and that one shows only its own skeleton. */}
           <Suspense fallback={isAuthRoute ? <Spinner /> : <PageSkeleton />}>
-            <ErrorBoundary key={location.pathname}>
+            <ErrorBoundary key={location.pathname} onFailedChange={setPageFailed}>
               <Routes>
                 {/* public routes */}
                 <Route path="/login" element={<Login />} />
@@ -192,7 +202,7 @@ const App = () => {
                 <Route path="/" element={<Home />} />
                 <Route path="/explore" element={<Explore />} />
                 <Route path="/community" element={<Community />} />
-                <Route path="/subscription" element={<Subscription />} />
+                <Route path="/subscription" element={<SubscriptionRoute />} />
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/contact" element={<Contact />} />
@@ -244,7 +254,9 @@ const App = () => {
                       <Route path="audit-log" element={<InternalAuditLog />} />
                       <Route path="referrals" element={<InternalReferrals />} />
                       <Route path="reports" element={<InternalReports />} />
+                      <Route path="feedback" element={<InternalFeedback />} />
                       <Route path="signups" element={<InternalSignups />} />
+                      <Route path="limits" element={<InternalLimits />} />
                     </Route>
                   </Route>
                 </Route>

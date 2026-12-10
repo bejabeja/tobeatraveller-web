@@ -5,12 +5,19 @@ jest.mock('react-i18next', () => {
   return { useTranslation: () => ({ t, i18n }) };
 });
 
+let mockBillingEnabled = true;
+let mockAppConfigLoaded = true;
+let mockAppConfigFailed = false;
+jest.mock('react-redux', () => ({
+  useSelector: (selector) => selector({ appConfig: { billingEnabled: mockBillingEnabled, loaded: mockAppConfigLoaded, failed: mockAppConfigFailed } }),
+}));
+
 jest.mock('@tobeatraveller/shared', () => {
   const badges = jest.requireActual('../../../../shared/src/utils/constants/badges.js');
   const countries = jest.requireActual('../../../../shared/src/utils/constants/countries.js');
   const analyticsEvents = jest.requireActual('../../../../shared/src/utils/analyticsEvents.js');
   const passportMap = jest.requireActual('../../../../shared/src/utils/passportMap.js');
-  return { ...analyticsEvents, ...badges, ...countries, ...passportMap, getUserPassport: jest.fn(), getMyReferralInfo: jest.fn() };
+  return { ...analyticsEvents, ...badges, ...countries, ...passportMap, getUserPassport: jest.fn(), getMyReferralInfo: jest.fn(), ...jest.requireActual('../../../../shared/src/store/appConfig/appConfigSelectors.js') };
 });
 
 jest.mock('../../utils/config', () => ({ WEB_URL: 'https://tobeatraveller.test' }));
@@ -116,10 +123,47 @@ it('tells the owner what they win when someone signs up from their link, only if
   expect(screen.getByText('passport.shareReward')).toBeTruthy();
 });
 
+it('words the reward as a beta promise while every tool is free, only if the link credits them', async () => {
+  mockBillingEnabled = false;
+  try {
+    await renderModal();
+    expect(screen.getByText('passport.betaShareReward')).toBeTruthy();
+    expect(screen.queryByText('passport.shareReward')).toBeNull();
+  } finally {
+    mockBillingEnabled = true;
+  }
+});
+
+it('says nothing about the reward until it is known whether billing is on', async () => {
+  mockAppConfigLoaded = false;
+  try {
+    await renderModal();
+    expect(screen.queryByText('passport.shareReward')).toBeNull();
+    expect(screen.queryByText('passport.betaShareReward')).toBeNull();
+  } finally {
+    mockAppConfigLoaded = true;
+  }
+});
+
+// Regression: a failed answer counted as "billing off" and promised the month for a launch that may have happened.
+it('keeps the usual promise when the billing setting could not be loaded', async () => {
+  mockBillingEnabled = false;
+  mockAppConfigFailed = true;
+  try {
+    await renderModal();
+    expect(screen.getByText('passport.shareReward')).toBeTruthy();
+    expect(screen.queryByText('passport.betaShareReward')).toBeNull();
+  } finally {
+    mockBillingEnabled = true;
+    mockAppConfigFailed = false;
+  }
+});
+
 it('does not promise the reward when the referral code cannot be loaded', async () => {
   getMyReferralInfo.mockRejectedValue(new Error('offline'));
   await renderModal();
   expect(screen.queryByText('passport.shareReward')).toBeNull();
+  expect(screen.queryByText('passport.betaShareReward')).toBeNull();
 });
 
 it('does not let the owner share before the referral code is known', async () => {

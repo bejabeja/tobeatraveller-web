@@ -1,0 +1,86 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+
+let mockState;
+
+jest.mock("react-redux", () => ({
+  useSelector: (selector) => selector(mockState),
+}));
+jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
+jest.mock("../../hooks/useLogout", () => ({ useLogout: () => jest.fn() }));
+jest.mock("../../store/user/userInfoSelectors", () => ({
+  selectMe: (state) => state.me,
+  selectMeLoading: (state) => state.meLoading,
+}));
+
+import Account from "./Account";
+
+const stateWith = ({ billingEnabled, isPremium = false, loaded = true, failed = false }) => ({
+  appConfig: { billingEnabled, loaded, failed },
+  me: { id: "u1", username: "tbat", isPremium },
+  meLoading: false,
+});
+
+const renderAccount = () => render(<MemoryRouter><Account /></MemoryRouter>);
+
+describe("Account", () => {
+  // Regression: before the settings arrived, billing counted as off, so a Premium person saw
+  // "Free during the beta" in place of their plan for a moment.
+  it("shows neither the beta notice nor a plan card until it is known whether billing is on", () => {
+    mockState = stateWith({ billingEnabled: false, loaded: false });
+
+    renderAccount();
+
+    expect(screen.queryByText("subscription.betaNoticeTitle")).not.toBeInTheDocument();
+    expect(screen.queryByText("subscription.title")).not.toBeInTheDocument();
+  });
+
+  it("tells about the beta and links the plans while billing is off", () => {
+    mockState = stateWith({ billingEnabled: false });
+
+    renderAccount();
+
+    expect(screen.getByRole("link", { name: /subscription.betaNoticeTitle/ })).toHaveAttribute("href", "/subscription");
+    expect(screen.queryByText("subscription.title")).not.toBeInTheDocument();
+  });
+
+  it("describes the invitation card with the beta wording while billing is off", () => {
+    mockState = stateWith({ billingEnabled: false });
+
+    renderAccount();
+
+    expect(screen.getByRole("link", { name: /referral.accountCardTitle/ })).toHaveAttribute("href", "/invite");
+    expect(screen.getByText("referral.betaAccountCardDesc")).toBeInTheDocument();
+    expect(screen.queryByText("referral.accountCardDesc")).not.toBeInTheDocument();
+  });
+
+  it("keeps the Premium upsell and the regular invitation text once billing is on", () => {
+    mockState = stateWith({ billingEnabled: true });
+
+    renderAccount();
+
+    expect(screen.queryByText("subscription.betaNoticeTitle")).not.toBeInTheDocument();
+    expect(screen.getByText("subscription.title")).toBeInTheDocument();
+    expect(screen.getByText("referral.accountCardDesc")).toBeInTheDocument();
+  });
+
+  // Regression: a failed answer counted as "billing off", so the page said "Free during the beta"
+  // and promised the invite months for a launch that may already have happened.
+  it("neither tells about the beta nor uses the beta wording when the billing setting could not be loaded", () => {
+    mockState = stateWith({ billingEnabled: false, failed: true });
+
+    renderAccount();
+
+    expect(screen.queryByText("subscription.betaNoticeTitle")).not.toBeInTheDocument();
+    expect(screen.getByText("referral.accountCardDesc")).toBeInTheDocument();
+  });
+
+  it("opens \"Help us improve\" from the list, so anyone can tell the team what fails or what they miss", () => {
+    mockState = stateWith({ billingEnabled: false });
+    renderAccount();
+
+    fireEvent.click(screen.getByRole("button", { name: "feedback.entry" }));
+
+    expect(screen.getByRole("heading", { name: "feedback.title" })).toBeInTheDocument();
+  });
+});

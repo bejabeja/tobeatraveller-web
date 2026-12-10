@@ -8,7 +8,7 @@ import * as SecureStore from 'expo-secure-store';
 import {
   store, setApiUrl, setTokenStorage, enableCookieSession, initAuthUser,
   selectIsAuthenticated, selectAuthUser, selectMe, ADMIN_ROLES,
-  setUserInfo, setUserInfoItineraries, refreshUnreadCount,
+  setUserInfo, setUserInfoItineraries, refreshUnreadCount, loadAppConfig, selectBillingConfirmedOff,
 } from '@tobeatraveller/shared';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,7 @@ import ErrorBoundary from './src/components/ErrorBoundary';
 import { OfflineBanner } from './src/components/OfflineBanner';
 import { API_URL } from './src/utils/config';
 import { usePushNotificationReceived, usePushTokenRegistration } from './src/hooks/usePushNotifications';
+import { useRetryAppConfig } from './src/hooks/useRetryAppConfig';
 import { useSyncUserLanguage } from './src/hooks/useSyncUserLanguage';
 import { useOutboxSync } from './src/offline/useOutbox';
 import { useNetworkStatus } from './src/hooks/useNetworkStatus';
@@ -59,14 +60,16 @@ function AppContent() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const authUser = useSelector(selectAuthUser);
   const me = useSelector(selectMe);
+  const billingConfirmedOff = useSelector(selectBillingConfirmedOff);
   const { i18n } = useTranslation();
 
+  useRetryAppConfig();
   usePushTokenRegistration(isAuthenticated, i18n.language);
   useSyncUserLanguage(isAuthenticated ? authUser?.id : null, i18n.resolvedLanguage);
   const sessionUser = me ?? authUser;
   useOutboxSync(
     isAuthenticated ? authUser?.id : null,
-    Boolean(sessionUser?.isPremium || ADMIN_ROLES.includes(sessionUser?.role))
+    Boolean(billingConfirmedOff || sessionUser?.isPremium || ADMIN_ROLES.includes(sessionUser?.role))
   );
   usePushNotificationReceived(() => {
     if (isAuthenticated) dispatch(refreshUnreadCount());
@@ -75,6 +78,7 @@ function AppContent() {
   // Bootstrap auth state on launch
   useEffect(() => {
     dispatch(initAuthUser());
+    dispatch(loadAppConfig());
   }, [dispatch]);
 
   // Only does something once the person agreed to analytics, so it runs

@@ -23,6 +23,8 @@ import { createOgRouter } from './src/routes/ogRouter.js';
 import { createRecapRouter } from './src/routes/recapRouter.js';
 import { createBadgesRouter } from './src/routes/badgesRouter.js';
 import { createSitemapRouter } from './src/routes/sitemapRouter.js';
+import { createAppConfigRouter } from './src/routes/appConfigRouter.js';
+import { createLimitPressureRouter } from './src/routes/limitPressureRouter.js';
 import { createVanLogsRouter } from './src/routes/vanLogsRouter.js';
 import { createSuppliesRouter } from './src/routes/suppliesRouter.js';
 import { createPackingChecklistRouter } from './src/routes/packingChecklistRouter.js';
@@ -33,6 +35,7 @@ import { createSubscriptionCronRouter } from './src/routes/subscriptionCronRoute
 import { createReferralRouter } from './src/routes/referralRouter.js';
 import { createPushTokensRouter } from './src/routes/pushTokensRouter.js';
 import { createContentReportsRouter } from './src/routes/contentReportsRouter.js';
+import { createFeedbackRouter } from './src/routes/feedbackRouter.js';
 import { createBlocksRouter } from './src/routes/blocksRouter.js';
 
 const app = express();
@@ -57,6 +60,7 @@ app.use('/favorites', authenticate, createFavoritesRouter());
 app.use('/likes', authenticate, createLikesRouter());
 app.use('/comments', createCommentsRouter());
 app.use('/reports', createContentReportsRouter());
+app.use('/feedback', createFeedbackRouter());
 app.use('/blocks', createBlocksRouter());
 app.use('/notifications', authenticate, createNotificationsRouter());
 // Not premium-gated at the mount point: Van Log, Life Diary, Supplies and
@@ -91,6 +95,8 @@ if (config.nodeEnv !== 'production') {
 }
 app.use('/og', createOgRouter());
 app.use('/', createSitemapRouter());
+app.use('/config', createAppConfigRouter());
+app.use('/limit-pressure', createLimitPressureRouter());
 app.use('/api', healthCheckRouter());
 
 Sentry.setupExpressErrorHandler(app);

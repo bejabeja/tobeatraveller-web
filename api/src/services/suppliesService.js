@@ -3,7 +3,8 @@ import { NotFoundError } from '../errors/NotFoundError.js';
 import { ForbiddenError } from '../errors/ForbiddenError.js';
 import { ValidationError } from '../errors/ValidationError.js';
 import { logger } from '../utils/logger.js';
-import { STAFF_ROLES } from '../utils/roles.js';
+import { hasFullAccess } from '../utils/entitlements.js';
+import { FREE_TIER_LIMITS } from '../utils/freeTierLimits.js';
 import { STOCK_TAKE_RESULT, SUPPLY_WHOLE_UNITS } from '../utils/supplyConstants.js';
 import { assertStillExists, findClientCreatedEntity, getOwnedEntity } from '../utils/ownedEntity.js';
 
@@ -25,7 +26,8 @@ const appendNotes = (existingNotes, incomingNotes) => {
 // list has its own independent cap (they're modeled as two separate stores);
 // merging an amount into an item the user already owns doesn't add a row, so
 // it never counts against the cap, only creating a net-new item does.
-const FREE_ITEM_LIMIT = 10;
+const FREE_SHOPPING_ITEM_LIMIT = FREE_TIER_LIMITS.shoppingListItems;
+const FREE_INVENTORY_ITEM_LIMIT = FREE_TIER_LIMITS.inventoryItems;
 
 const SHOPPING_ITEM_NOT_FOUND_MESSAGE = "Shopping list item not found";
 const INVENTORY_ITEM_NOT_FOUND_MESSAGE = "Inventory item not found";
@@ -250,35 +252,35 @@ export class SuppliesService {
 
     async getShoppingListFreeTierUsage(userId) {
         const user = await this.userRepository.getUserById(userId);
-        if (STAFF_ROLES.includes(user?.role) || user?.isPremium()) {
-            return { limited: false, used: null, limit: FREE_ITEM_LIMIT };
+        if (hasFullAccess(user)) {
+            return { limited: false, used: null, limit: FREE_SHOPPING_ITEM_LIMIT };
         }
 
         const used = await this.shoppingListRepository.countByUserId(userId);
-        return { limited: true, used, limit: FREE_ITEM_LIMIT };
+        return { limited: true, used, limit: FREE_SHOPPING_ITEM_LIMIT };
     }
 
     async getInventoryFreeTierUsage(userId) {
         const user = await this.userRepository.getUserById(userId);
-        if (STAFF_ROLES.includes(user?.role) || user?.isPremium()) {
-            return { limited: false, used: null, limit: FREE_ITEM_LIMIT };
+        if (hasFullAccess(user)) {
+            return { limited: false, used: null, limit: FREE_INVENTORY_ITEM_LIMIT };
         }
 
         const used = await this.inventoryRepository.countByUserId(userId);
-        return { limited: true, used, limit: FREE_ITEM_LIMIT };
+        return { limited: true, used, limit: FREE_INVENTORY_ITEM_LIMIT };
     }
 
     async _assertCanAddShoppingListItem(userId) {
         const usage = await this.getShoppingListFreeTierUsage(userId);
         if (usage.limited && usage.used >= usage.limit) {
-            throw new ForbiddenError(`Free plan limit of ${FREE_ITEM_LIMIT} shopping list items reached`, 'shoppingListCap');
+            throw new ForbiddenError(`Free plan limit of ${FREE_SHOPPING_ITEM_LIMIT} shopping list items reached`, 'shoppingListCap');
         }
     }
 
     async _assertCanAddInventoryItem(userId) {
         const usage = await this.getInventoryFreeTierUsage(userId);
         if (usage.limited && usage.used >= usage.limit) {
-            throw new ForbiddenError(`Free plan limit of ${FREE_ITEM_LIMIT} inventory items reached`, 'inventoryCap');
+            throw new ForbiddenError(`Free plan limit of ${FREE_INVENTORY_ITEM_LIMIT} inventory items reached`, 'inventoryCap');
         }
     }
 }

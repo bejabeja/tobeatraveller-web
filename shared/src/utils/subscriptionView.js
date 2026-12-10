@@ -14,6 +14,8 @@
 // user is Premium for another reason.
 const LIVE_SUBSCRIPTION_STATUSES = ['active', 'trialing', 'past_due'];
 
+export const isLiveSubscription = (subscription) => LIVE_SUBSCRIPTION_STATUSES.includes(subscription?.status);
+
 // A gift with no end date is stored a century out (see userService.js), so
 // anything this far away means "for as long as they are here".
 const INDEFINITE_AFTER_YEARS = 50;
@@ -28,7 +30,7 @@ export const getPremiumView = ({ isPremium, activating = false, activationStalle
     }
     if (subscriptionState === 'loading') return { kind: 'loading' };
 
-    if (subscription && LIVE_SUBSCRIPTION_STATUSES.includes(subscription.status)) {
+    if (isLiveSubscription(subscription)) {
         const date = subscription.currentPeriodEnd;
         if (subscription.status === 'past_due') return { kind: 'paymentFailed' };
         if (subscription.cancelAtPeriodEnd) return { kind: subscription.status === 'trialing' ? 'trialCanceled' : 'canceled', date };
