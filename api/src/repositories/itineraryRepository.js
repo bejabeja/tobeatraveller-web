@@ -12,6 +12,7 @@ const ORDER_BY_SORT_OPTION = {
   cheapest:  'ORDER BY budget ASC',
   recent:    DEFAULT_ORDER_BY,
   official:  "ORDER BY (users.role = 'official') DESC, created_at DESC",
+  featured:  "ORDER BY itineraries.by_van DESC, (users.role = 'official') DESC, likes_count DESC, created_at DESC",
 };
 
 export class ItineraryRepository {
@@ -203,13 +204,14 @@ export class ItineraryRepository {
     }));
   }
 
-  async findTopByLikes(limit = 3) {
+  // The app is for van life: a route by van comes before any trip with more likes.
+  async findFeatured(limit = 3) {
     const query = `
       SELECT itineraries.*
       FROM itineraries
       JOIN users ON itineraries.user_id = users.id
       WHERE users.role != 'test' AND itineraries.is_public = true
-      ORDER BY likes_count DESC
+      ORDER BY itineraries.by_van DESC, likes_count DESC
       LIMIT $1
     `;
     const result = await client.query(query, [limit]);
@@ -383,12 +385,14 @@ export class ItineraryRepository {
       ? ORDER_BY_SORT_OPTION[filters.sortBy]
       : DEFAULT_ORDER_BY;
 
+    // The id breaks ties (same date, no likes yet): Postgres returns tied rows in any order,
+    // and with OFFSET the next page could repeat or skip a trip.
     const query = `
             SELECT itineraries.*
             FROM itineraries
             JOIN users ON itineraries.user_id = users.id
             ${whereClause}
-            ${orderBy}
+            ${orderBy}, itineraries.id
             LIMIT $${nextIndex} OFFSET $${nextIndex + 1}
         `;
 

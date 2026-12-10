@@ -450,7 +450,7 @@ export const generateSmartItinerarySchema = z.object({
 const FILTER_TEXT_MAX_LENGTH = 200;
 const FILTER_SHORT_MAX_LENGTH = 50;
 const TRAVELERS_COUNT_FILTERS = ["solo", "couple", "group", "large"];
-const SORT_OPTIONS = ["liked", "commented", "cheapest", "recent", "official"];
+const SORT_OPTIONS = ["liked", "commented", "cheapest", "recent", "official", "featured"];
 
 // An empty box in the filter form arrives as "": it means "no filter", not zero or an invalid date.
 const optionalQueryValue = (schema) => z.preprocess((value) => (value === "" ? undefined : value), schema.optional());

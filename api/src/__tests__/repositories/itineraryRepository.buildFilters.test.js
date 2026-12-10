@@ -202,4 +202,28 @@ describe('ItineraryRepository.findByFilters() order', () => {
 
         expect(client.query.mock.calls[0][0]).toContain('ORDER BY created_at DESC');
     });
+
+    it('puts the routes by van first, then the official accounts, the most liked and the newest, in the featured order', async () => {
+        client.query.mockReset();
+        client.query.mockResolvedValue({ rows: [] });
+
+        await new ItineraryRepository().findByFilters({ category: 'all', sortBy: 'featured', page: 1, limit: 10 });
+
+        expect(client.query.mock.calls[0][0]).toMatch(
+            /ORDER BY itineraries\.by_van DESC, \(users\.role = 'official'\) DESC, likes_count DESC, created_at DESC/
+        );
+    });
+
+    // Trips that tie (same date, no likes yet) came back in any order, so a page could repeat or skip one.
+    it.each(['featured', 'recent', 'liked', 'commented', 'cheapest', 'official', undefined])(
+        'breaks ties by id in the %s order, so paging never repeats or skips a trip',
+        async (sortBy) => {
+            client.query.mockReset();
+            client.query.mockResolvedValue({ rows: [] });
+
+            await new ItineraryRepository().findByFilters({ category: 'all', sortBy, page: 2, limit: 10 });
+
+            expect(client.query.mock.calls[0][0]).toMatch(/ORDER BY [^\n]*, itineraries\.id\s+LIMIT/);
+        }
+    );
 });

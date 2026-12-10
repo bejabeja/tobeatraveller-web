@@ -4,7 +4,7 @@ import { PLAN_PRICE_PREVIEW, PLANS_LAUNCH_YEAR } from "@tobeatraveller/shared";
 import { useTranslation } from "react-i18next";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { preloadImg } from "../../utils/preloadImg";
-import { subscriptionHeroImage } from "../../utils/constants/constants";
+import { heroImage } from "../../utils/constants/constants";
 import PlanComparison from "./PlanComparison";
 import "./Subscription.scss";
 
@@ -14,7 +14,7 @@ const BetaPlans = () => {
   const [imageHeroLoaded, setImageHeroLoaded] = useState(false);
 
   useEffect(() => {
-    preloadImg(subscriptionHeroImage, () => setImageHeroLoaded(true));
+    preloadImg(heroImage, () => setImageHeroLoaded(true));
   }, []);
 
   return (

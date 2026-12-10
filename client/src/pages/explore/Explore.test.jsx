@@ -137,6 +137,14 @@ describe("Explore: filters and sort in the address", () => {
     });
   });
 
+  it("opens with the featured order, routes by van first, and keeps it out of the address", () => {
+    renderExplore();
+
+    expect(mockDispatch).toHaveBeenCalledWith({ type: "init-explore", params: expect.objectContaining({ sortBy: "featured" }) });
+    expect(screen.getByRole("button", { name: "explore.sortFeatured" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("address")).toHaveTextContent(/^\/explore$/);
+  });
+
   it("writes the sort to the address, so going back from a trip finds it", () => {
     renderExplore();
 

@@ -613,6 +613,10 @@ describe('itineraryFiltersQuerySchema', () => {
         expect(filters.sortBy).toBe('recent');
         expect(filters).not.toHaveProperty('viewerId');
     });
+
+    it('accepts the featured order, the one Explore opens with', () => {
+        expect(itineraryFiltersQuerySchema.parse({ sortBy: 'featured' }).sortBy).toBe('featured');
+    });
 });
 
 describe('signupSchema campaign', () => {

@@ -28,7 +28,7 @@ describe('ItinerariesService', () => {
       findPublicByUserId: vi.fn(),
       findByFilters: vi.fn(),
       countByFilters: vi.fn(),
-      findTopByLikes: vi.fn(),
+      findFeatured: vi.fn(),
     };
     userRepository = {
       getUsersByIds: vi.fn().mockResolvedValue([]),
@@ -127,17 +127,17 @@ describe('ItinerariesService', () => {
   });
 
   describe('getFeaturedItineraries()', () => {
-    it('returns top-liked itineraries enriched with user', async () => {
+    it('returns the featured itineraries enriched with user', async () => {
       const itin1 = makeItinerary('itin-1', 'user-1');
       const itin2 = makeItinerary('itin-2', 'user-1');
       const itin3 = makeItinerary('itin-3', 'user-1');
       const user = makeUser('user-1');
-      itinerariesRepository.findTopByLikes.mockResolvedValue([itin1, itin2, itin3]);
+      itinerariesRepository.findFeatured.mockResolvedValue([itin1, itin2, itin3]);
       userRepository.getUsersByIds.mockResolvedValue([user]);
 
       const result = await service.getFeaturedItineraries();
 
-      expect(itinerariesRepository.findTopByLikes).toHaveBeenCalledWith(3);
+      expect(itinerariesRepository.findFeatured).toHaveBeenCalledWith(3);
       expect(result).toHaveLength(3);
       expect(itin1.addUser).toHaveBeenCalled();
       expect(itin1.toSimpleDTO).toHaveBeenCalled();
@@ -145,7 +145,7 @@ describe('ItinerariesService', () => {
 
     it('returns fewer results when repo returns fewer than 3', async () => {
       const itin = makeItinerary('itin-1', 'user-1');
-      itinerariesRepository.findTopByLikes.mockResolvedValue([itin]);
+      itinerariesRepository.findFeatured.mockResolvedValue([itin]);
       userRepository.getUsersByIds.mockResolvedValue([makeUser()]);
 
       const result = await service.getFeaturedItineraries();
@@ -155,7 +155,7 @@ describe('ItinerariesService', () => {
 
     it('skips addUser when user is not found', async () => {
       const itin = makeItinerary('itin-1');
-      itinerariesRepository.findTopByLikes.mockResolvedValue([itin]);
+      itinerariesRepository.findFeatured.mockResolvedValue([itin]);
       userRepository.getUsersByIds.mockResolvedValue([]);
 
       await service.getFeaturedItineraries();

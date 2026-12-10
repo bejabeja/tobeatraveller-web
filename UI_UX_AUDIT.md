@@ -18,7 +18,7 @@ Solo recoge lo que queda por hacer; lo ya resuelto o verificado como correcto se
 
 ## Fricción en flujos ya construidos
 
-- **Landing**: el hero es una foto genérica (`/images/hero.jpg`), no se ve el producto. Las capturas de "Todo lo que encontrarás dentro" ya están en los cinco idiomas (`public/images/showcase/<idioma>/`).
+- **Landing**: el hero ya es la foto de la furgo (`/images/hero.jpg`, la misma que la página de planes), pero sigue sin verse el producto. Las capturas de "Todo lo que encontrarás dentro" ya están en los cinco idiomas (`public/images/showcase/<idioma>/`).
 - **Mapa de inicio**: los nombres de los países salen en inglés ("Iceland", "Norway") en todos los idiomas; vienen de las teselas del proveedor del mapa.
 - **Sesión perdida (arreglada la causa probable, falta confirmar)**: en un recorrido la sesión se cayó a mitad y cinco páginas llevaron a /login. Un fallo pasajero (API caída o despertando, sin conexión, renovación del token sin red) se tomaba como "sin sesión"; ahora solo un 401 real la cierra. Si vuelve a pasar, no era eso.
 - **Widget "gente para seguir"** desactivado a propósito por pocos usuarios, sin plan de contenido semilla.

@@ -1,6 +1,6 @@
 .subscription {
-  // Same full-viewport photo treatment as Home's guest hero (Hero.scss):
-  // real destination photo + dark gradient overlay + white text, instead of
+  // Same photo treatment as Home's guest hero (Hero.scss): the same van
+  // photo + dark gradient overlay + white text, instead of
   // a plain white band. Chosen deliberately over the shorter, no-scroll
   // hero this page had before, trading "price visible without scrolling"
   // for "looks like the rest of the app" per the user's call.
@@ -10,7 +10,7 @@
     // Short enough for the plans to peek in the first screen: people reach
     // this page to see the prices, the photo only sets the mood.
     height: 45vh;
-    background-image: url("/images/subscription-hero.jpg");
+    background-image: url("/images/hero.jpg");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

@@ -13,7 +13,7 @@ import { formatDate, getPremiumView, PREMIUM_WELCOME_FEATURES, SUBSCRIPTION_FAQ,
 import { createCheckoutSession, createPortalSession, getMySubscription, resumeSubscription } from "../../services/subscription";
 import { getCategoryIcon } from "../../assets/icons";
 import { preloadImg } from "../../utils/preloadImg";
-import { subscriptionHeroImage } from "../../utils/constants/constants";
+import { heroImage } from "../../utils/constants/constants";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
@@ -79,16 +79,11 @@ const Subscription = () => {
   const authUser = useSelector(selectAuthUser);
   const userMe = useSelector(selectMe);
   const isPremium = !!userMe?.isPremium;
-  // A different photo from Home's hero.jpg (van-life specific, not the
-  // general travel shot), so it can't share Home's imageHeroLoaded Redux
-  // flag: that flag is keyed to hero.jpg specifically, and reusing it here
-  // would either skip this image's own fade-in or wrongly mark hero.jpg as
-  // loaded. Local state instead.
   const [imageHeroLoaded, setImageHeroLoaded] = useState(false);
 
   useEffect(() => {
     if (imageHeroLoaded) return;
-    preloadImg(subscriptionHeroImage, () => setImageHeroLoaded(true));
+    preloadImg(heroImage, () => setImageHeroLoaded(true));
   }, [imageHeroLoaded]);
   const [loadingPlanId, setLoadingPlanId] = useState(null);
   const [loadingPortal, setLoadingPortal] = useState(false);

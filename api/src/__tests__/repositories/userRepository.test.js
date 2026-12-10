@@ -96,6 +96,17 @@ describe('UserRepository.findSuggested excludes already-followed users', () => {
         expect(query).toMatch(/follower_id = \$1 AND followed_id = users\.id/);
         expect(db.query.mock.calls[0][1]).toEqual(['current-user-id']);
     });
+
+    // Regression: someone with only private trips was suggested, with nothing to see on their profile.
+    it('only suggests people with a public trip, and ranks them by those trips', async () => {
+        db.query.mockResolvedValue({ rows: [] });
+
+        await repo.findSuggested('current-user-id');
+
+        const query = db.query.mock.calls[0][0];
+        expect(query).toMatch(/EXISTS \(SELECT 1 FROM itineraries WHERE user_id = users\.id AND is_public = true\)/);
+        expect(query).toMatch(/ORDER BY \(SELECT COUNT\(\*\) FROM itineraries WHERE user_id = users\.id AND is_public = true\) DESC/);
+    });
 });
 
 describe('UserRepository.findAllForSitemap()', () => {
@@ -343,6 +354,15 @@ describe('UserRepository.getFeaturedUsers()', () => {
         await repo.getFeaturedUsers();
 
         expect(db.query.mock.calls[0][1][0]).toBeNull();
+    });
+
+    // Regression: the home page featured someone whose only trips were private, like Community did before.
+    it('only features people with a public trip', async () => {
+        await repo.getFeaturedUsers();
+
+        expect(db.query.mock.calls[0][0]).toMatch(
+            /EXISTS \(\s*SELECT 1 FROM itineraries WHERE itineraries\.user_id = users\.id AND itineraries\.is_public = true\s*\)/,
+        );
     });
 });
 

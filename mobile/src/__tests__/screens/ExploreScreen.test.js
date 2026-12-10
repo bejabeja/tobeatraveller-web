@@ -102,6 +102,32 @@ describe('Explore: the map', () => {
   });
 });
 
+describe('Explore: order', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('opens with the featured order, routes by van first', async () => {
+    await renderExplore();
+
+    act(() => { jest.advanceTimersByTime(500); });
+
+    expect(mockDispatch.mock.calls.at(-1)[0].params.sortBy).toBe('featured');
+    expect(screen.getByText('explore.featured')).toBeTruthy();
+  });
+
+  // Regression: clearing went back to the most recent order, the default before the featured one.
+  it('goes back to the featured order when the filters are cleared', async () => {
+    await renderExplore();
+    fireEvent.press(screen.getByText('explore.liked'));
+    fireEvent.press(screen.getByText('tripByVan.label'));
+
+    fireEvent.press(screen.getByText('explore.clearFilters'));
+    act(() => { jest.advanceTimersByTime(500); });
+
+    expect(mockDispatch.mock.calls.at(-1)[0].params.sortBy).toBe('featured');
+  });
+});
+
 describe('Explore: trips by van', () => {
   const lastSearch = () => mockDispatch.mock.calls.at(-1)[0].params;
   // The search goes out on a timer, even without text.

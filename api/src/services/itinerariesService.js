@@ -33,7 +33,7 @@ export class ItinerariesService {
     }
 
     async getFeaturedItineraries() {
-        const itineraries = await this.itinerariesRepository.findTopByLikes(3);
+        const itineraries = await this.itinerariesRepository.findFeatured(3);
         await attachAuthors(this.userRepository, itineraries);
         return itineraries.map(it => it.toSimpleDTO());
     }

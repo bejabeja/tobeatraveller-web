@@ -15,8 +15,8 @@ const PARAM_BY_FILTER = {
 };
 const SORT_PARAM = "sort";
 
-export const DEFAULT_EXPLORE_SORT = "recent";
-export const EXPLORE_SORTS = ["recent", "liked", "commented", "cheapest"];
+export const DEFAULT_EXPLORE_SORT = "featured";
+export const EXPLORE_SORTS = ["featured", "recent", "liked", "commented", "cheapest"];
 
 // The filter is on or absent: a value that is anything else is not one.
 export const BY_VAN_ON = "true";

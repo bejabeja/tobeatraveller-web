@@ -239,7 +239,7 @@ export class UserRepository {
             FROM users
             WHERE users.role != 'test'
             AND EXISTS (
-                SELECT 1 FROM itineraries WHERE itineraries.user_id = users.id
+                SELECT 1 FROM itineraries WHERE itineraries.user_id = users.id AND itineraries.is_public = true
             )
             AND ($1::uuid IS NULL OR (
                 users.id != $1
@@ -261,12 +261,12 @@ export class UserRepository {
             FROM users
             WHERE users.id != $1
               AND users.role != 'test'
-              AND EXISTS (SELECT 1 FROM itineraries WHERE user_id = users.id)
+              AND EXISTS (SELECT 1 FROM itineraries WHERE user_id = users.id AND is_public = true)
               AND NOT EXISTS (
                   SELECT 1 FROM user_followers
                   WHERE follower_id = $1 AND followed_id = users.id
               )
-            ORDER BY (SELECT COUNT(*) FROM itineraries WHERE user_id = users.id) DESC
+            ORDER BY (SELECT COUNT(*) FROM itineraries WHERE user_id = users.id AND is_public = true) DESC
             LIMIT 8
         `, [currentUserId]);
         return result.rows.map(row => User.fromDb(row));

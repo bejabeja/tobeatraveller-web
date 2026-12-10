@@ -62,6 +62,7 @@ const Explore = () => {
   usePageMeta({ title: t("explore.title"), description: t("explore.subtitle") });
 
   const SORT_OPTIONS = [
+    { value: "featured",  label: t("explore.sortFeatured") },
     { value: "recent",    label: t("explore.sortRecent") },
     { value: "liked",     label: t("explore.sortLiked") },
     { value: "commented", label: t("explore.sortDiscussed") },

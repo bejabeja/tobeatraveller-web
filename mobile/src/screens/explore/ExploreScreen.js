@@ -24,6 +24,7 @@ const CATEGORY_EMOJI = {
   roadtrip:'🚗', family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
   gastronomic:'🍽', party:'🎉', sport:'⚽', other:'📍',
 };
+const DEFAULT_SORT = 'featured';
 
 const ExploreScreen = ({ navigation, route }) => {
   const { t } = useTranslation();
@@ -31,6 +32,7 @@ const ExploreScreen = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
 
   const SORT_OPTIONS = [
+    { value: 'featured',  label: t('explore.featured') },
     { value: 'recent',    label: t('explore.recent') },
     { value: 'liked',     label: t('explore.liked') },
     { value: 'commented', label: t('explore.discussed') },
@@ -54,7 +56,7 @@ const ExploreScreen = ({ navigation, route }) => {
   const [search, setSearch]           = useState(route?.params?.destination ?? '');
   const [category, setCategory]       = useState('');
   const [byVan, setByVan]               = useState(false);
-  const [sortBy, setSortBy]           = useState('recent');
+  const [sortBy, setSortBy]           = useState(DEFAULT_SORT);
   const [showFilters, setShowFilters] = useState(false);
   // Advanced filters
   const [budgetMin, setBudgetMin]         = useState('');
@@ -111,7 +113,7 @@ const ExploreScreen = ({ navigation, route }) => {
   };
 
   const clearFilters = () => {
-    setSearch(''); setCategory(''); setByVan(false); setSortBy('recent');
+    setSearch(''); setCategory(''); setByVan(false); setSortBy(DEFAULT_SORT);
     setBudgetMin(''); setBudgetMax('');
     setDurationMin(''); setDurationMax('');
     setTravelersCount('');
