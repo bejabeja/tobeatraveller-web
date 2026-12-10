@@ -46,3 +46,27 @@ describe('ReferralRepository.countRewardedInvitedInMonthOf', () => {
         expect(total).toBe(7);
     });
 });
+
+describe('ReferralRepository.getInvitesByReferrerId', () => {
+    const repo = new ReferralRepository();
+
+    beforeEach(() => db.query.mockReset());
+
+    it('tells for each invite its month and whether it already cleared the bar of the reward', async () => {
+        const inviteMonth = new Date('2026-08-01T00:00:00.000Z');
+        db.query.mockResolvedValueOnce({ rows: [{
+            id: 'referral-1', status: 'pending', created_at: new Date('2026-08-20T10:00:00.000Z'), rewarded_at: null,
+            invite_month: inviteMonth, meets_reward_bar: true,
+            referred_user_id: 'u2', username: 'bob', avatar_url: null,
+        }] });
+
+        const [invite] = await repo.getInvitesByReferrerId('referrer-1');
+
+        const [query, params] = db.query.mock.calls[0];
+        expect(query).toContain("date_trunc('month', r.created_at) AS invite_month");
+        expect(query).toContain('email_verified_at IS NOT NULL');
+        expect(query).toContain('i.is_public = true');
+        expect(params).toEqual(['referrer-1']);
+        expect(invite).toMatchObject({ id: 'referral-1', inviteMonth, meetsRewardBar: true, referredUser: { username: 'bob' } });
+    });
+});

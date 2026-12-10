@@ -21,6 +21,18 @@ describe("Filters", () => {
     expect(screen.getByRole("button", { name: /tripCategories.adventure/ })).toBeInTheDocument();
   });
 
+  // Regression: the panel handed back the values it opened with, so Explore searched twice on every visit.
+  it("does not report the values it opens with", () => {
+    jest.useFakeTimers();
+    const onChange = jest.fn();
+    render(<Filters onChange={onChange} defaultValues={{ category: "adventure" }} />);
+
+    act(() => { jest.advanceTimersByTime(400); });
+
+    expect(onChange).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
   describe("trips by van", () => {
     beforeEach(() => jest.useFakeTimers());
     afterEach(() => jest.useRealTimers());

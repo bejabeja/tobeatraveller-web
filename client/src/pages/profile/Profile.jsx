@@ -101,6 +101,7 @@ const Profile = ({ id: idFromName }) => {
 
   const clearTripFilters = () => {
     setVisibility('all');
+    setTripFilters({});
     setTripFiltersResetKey((key) => key + 1);
   };
 

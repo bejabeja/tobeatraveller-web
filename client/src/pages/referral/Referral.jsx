@@ -22,6 +22,7 @@ const INVITE_STATUS_LABEL_KEYS = {
   rewarded: "referral.inviteStatusRewarded",
   capped: "referral.inviteStatusCapped",
   pending: "referral.inviteStatusPending",
+  waiting: "referral.inviteStatusWaiting",
 };
 
 const Referral = () => {
@@ -174,9 +175,10 @@ const Referral = () => {
                 <strong>{info.invited}</strong>
                 <span>{t("referral.statsInvited")}</span>
               </div>
+              {/* During the beta nothing is paid yet: the months earned are the ones waiting for the launch. */}
               <div className="referral__stat">
-                <strong>{info.rewarded ?? 0}</strong>
-                <span>{t("referral.statsRewarded")}</span>
+                <strong>{(betaWording ? info.waiting : info.rewarded) ?? 0}</strong>
+                <span>{t(betaWording ? "referral.statsWaiting" : "referral.statsRewarded")}</span>
               </div>
             </div>
             {info.invites?.length > 0 && (

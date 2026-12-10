@@ -7,13 +7,12 @@ export class ReferralController {
 
     async getMyReferralInfo(req, res, next) {
         try {
-            const [referralCode, stats, invites] = await Promise.all([
+            const [referralCode, progress] = await Promise.all([
                 this.referralService.getOrCreateReferralCode(req.user.id),
-                this.referralService.getStats(req.user.id),
-                this.referralService.getInvites(req.user.id),
+                this.referralService.getProgress(req.user.id),
             ]);
             // The cap is told with the rewards: whoever shares the link should know it before counting on them.
-            res.status(200).json({ referralCode, ...stats, invites, monthlyRewardLimit: MONTHLY_REFERRAL_REWARD_LIMIT });
+            res.status(200).json({ referralCode, ...progress, monthlyRewardLimit: MONTHLY_REFERRAL_REWARD_LIMIT });
         } catch (error) {
             next(error);
         }

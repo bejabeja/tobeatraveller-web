@@ -1,7 +1,11 @@
 import { v4 as uuidv4 } from 'uuid';
 import db from '../db/clientPostgres.js';
+import { REFERRAL_STATUS } from '../utils/referralStatuses.js';
 
-const REFERRAL_STATUS = { PENDING: 'pending', REWARDED: 'rewarded', CAPPED: 'capped' };
+// The bar an invite has to clear to be paid, the same as the live reward: the invited person
+// (users u) confirmed their email and has a public trip.
+const MEETS_REWARD_BAR = `u.email_verified_at IS NOT NULL
+               AND EXISTS (SELECT 1 FROM itineraries i WHERE i.user_id = r.referred_user_id AND i.is_public = true)`;
 
 const mapRow = (row) => ({
     id: row.id,
@@ -32,15 +36,15 @@ export class ReferralRepository {
         return result.rows.length ? mapRow(result.rows[0]) : null;
     }
 
-    // Pending invites that only wait for the reward to exist: the invited person confirmed their
-    // email and has a public trip, the same bar as the live reward. The rest are paid by the event that completes them.
+    // Pending invites that only wait for the reward to exist: they already cleared the bar.
+    // The rest are paid by the event that completes them.
     async findReadyToRewardReferredUserIds(limit) {
         const result = await db.query(
             `SELECT r.referred_user_id
              FROM referrals r
-             JOIN users u ON u.id = r.referred_user_id AND u.email_verified_at IS NOT NULL
+             JOIN users u ON u.id = r.referred_user_id
              WHERE r.status = 'pending'
-               AND EXISTS (SELECT 1 FROM itineraries i WHERE i.user_id = r.referred_user_id AND i.is_public = true)
+               AND ${MEETS_REWARD_BAR}
              ORDER BY r.created_at
              LIMIT $1`,
             [limit]
@@ -80,6 +84,8 @@ export class ReferralRepository {
     async getInvitesByReferrerId(referrerId) {
         const result = await db.query(
             `SELECT r.id, r.status, r.created_at, r.rewarded_at,
+                    date_trunc('month', r.created_at) AS invite_month,
+                    (${MEETS_REWARD_BAR}) AS meets_reward_bar,
                     u.id AS referred_user_id, u.username, u.avatar_url
              FROM referrals r
              JOIN users u ON u.id = r.referred_user_id
@@ -92,6 +98,8 @@ export class ReferralRepository {
             status: row.status,
             createdAt: row.created_at,
             rewardedAt: row.rewarded_at,
+            inviteMonth: row.invite_month,
+            meetsRewardBar: row.meets_reward_bar,
             referredUser: { id: row.referred_user_id, username: row.username, avatarUrl: row.avatar_url },
         }));
     }

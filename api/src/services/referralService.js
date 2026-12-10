@@ -3,6 +3,7 @@ import { AUDIT_EVENTS } from '../utils/auditEvents.js';
 import { isBillingEnabled } from '../utils/entitlements.js';
 import { logger } from '../utils/logger.js';
 import { referralCodeFromUsername } from '../utils/referralCode.js';
+import { INVITE_WAITING_FOR_LAUNCH, REFERRAL_STATUS } from '../utils/referralStatuses.js';
 
 // Both sides win (Dropbox-style), rewarded only once the invitee shows real
 // engagement (their first itinerary) and has confirmed their email, not at
@@ -18,6 +19,35 @@ const REWARD_DURATION_MS = REFERRAL_REWARD_DAYS * 24 * 60 * 60 * 1000;
 // constraint), so this only bounds the payout, not genuine sharing.
 // Generous enough that no real power-user invite streak would hit it.
 export const MONTHLY_REFERRAL_REWARD_LIMIT = 10;
+
+// While billing is off nothing is paid, so an invite that already cleared the bar kept reading as
+// waiting for a first trip and the months earned showed 0. It reads as a month waiting for the launch
+// instead, or as capped past the monthly limit, in the order settlePendingRewards will pay them:
+// oldest first, each invite month with its own limit.
+const markRewardsWaitingForLaunch = (invites) => {
+    const paidByMonth = new Map();
+    const paidInMonthOf = (invite) => paidByMonth.get(invite.inviteMonth.getTime()) ?? 0;
+    const countPaid = (invite) => paidByMonth.set(invite.inviteMonth.getTime(), paidInMonthOf(invite) + 1);
+
+    invites.filter(({ status }) => status === REFERRAL_STATUS.REWARDED).forEach(countPaid);
+
+    const shownStatusById = new Map();
+    invites
+        .filter(({ status, meetsRewardBar }) => status === REFERRAL_STATUS.PENDING && meetsRewardBar)
+        .sort((first, second) => first.createdAt - second.createdAt)
+        .forEach((invite) => {
+            if (paidInMonthOf(invite) >= MONTHLY_REFERRAL_REWARD_LIMIT) {
+                shownStatusById.set(invite.id, REFERRAL_STATUS.CAPPED);
+                return;
+            }
+            shownStatusById.set(invite.id, INVITE_WAITING_FOR_LAUNCH);
+            countPaid(invite);
+        });
+
+    return invites.map((invite) => (
+        shownStatusById.has(invite.id) ? { ...invite, status: shownStatusById.get(invite.id) } : invite
+    ));
+};
 
 const SETTLE_BATCH_SIZE = 200;
 // Under the shortest time Vercel gives a function (10 s): an invite cut off between its claim and its
@@ -70,12 +100,18 @@ export class ReferralService {
         return refreshed.referralCode;
     }
 
-    async getStats(userId) {
-        return this.referralRepository.getStats(userId);
-    }
-
-    async getInvites(userId) {
-        return this.referralRepository.getInvitesByReferrerId(userId);
+    async getProgress(userId) {
+        const [{ invited, rewarded }, invites] = await Promise.all([
+            this.referralRepository.getStats(userId),
+            this.referralRepository.getInvitesByReferrerId(userId),
+        ]);
+        const shownInvites = isBillingEnabled() ? invites : markRewardsWaitingForLaunch(invites);
+        return {
+            invited,
+            rewarded,
+            waiting: shownInvites.filter(({ status }) => status === INVITE_WAITING_FOR_LAUNCH).length,
+            invites: shownInvites.map(({ inviteMonth, meetsRewardBar, ...invite }) => invite),
+        };
     }
 
     // Staff-only overview (see referralRouter.js): platform-wide totals plus

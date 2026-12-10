@@ -23,6 +23,9 @@ const Filters = ({ onChange, defaultValues = {} }) => {
   const { t } = useTranslation();
   const [filters, setFilters] = useState({ ...initialState, ...defaultValues });
   const [debounced, setDebounced] = useState(filters);
+  // The values it opens with are the parent's own: handing them back as a new object made
+  // Explore run the same search a second time on every visit.
+  const [openedWith] = useState(filters);
   const [showMore, setShowMore] = useState(false);
 
   useEffect(() => {
@@ -30,7 +33,9 @@ const Filters = ({ onChange, defaultValues = {} }) => {
     return () => clearTimeout(id);
   }, [filters]);
 
-  useEffect(() => { onChange(debounced); }, [debounced, onChange]);
+  useEffect(() => {
+    if (debounced !== openedWith) onChange(debounced);
+  }, [debounced, openedWith, onChange]);
 
   const setField = (key) => (v) => setFilters((p) => ({ ...p, [key]: v }));
   const setQuery = setField("query");

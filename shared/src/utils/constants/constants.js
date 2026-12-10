@@ -7,6 +7,7 @@ export const generateAvatar = (name = "User") =>
 
 export const heroImage = "/images/hero.jpg";
 export const authImage = "/images/auth.webp";
+export const subscriptionHeroImage = "/images/subscription-hero.jpg";
 
 // Named in the apps through placeCategories.* in the locales.
 export const placeCategories = [

@@ -124,6 +124,27 @@ describe("Referral page", () => {
     expect(screen.queryByText("referral.howItWorksStep3")).not.toBeInTheDocument();
   });
 
+  // Regression: during the beta nothing is paid, so the months earned always read 0, even with friends
+  // who had already confirmed their email and shared a trip.
+  it("counts the months waiting for the launch and marks whose month is earned while billing is off", async () => {
+    mockBillingEnabled = false;
+    getMyReferralInfo.mockResolvedValue({
+      referralCode: "tbat", invited: 2, rewarded: 0, waiting: 1,
+      invites: [
+        { id: "i4", status: "waiting", referredUser: { username: "mar", avatarUrl: null } },
+        { id: "i5", status: "pending", referredUser: { username: "teo", avatarUrl: null } },
+      ],
+    });
+
+    render(<Referral />);
+
+    expect(await screen.findByText("referral.statsWaiting")).toBeInTheDocument();
+    expect(screen.queryByText("referral.statsRewarded")).not.toBeInTheDocument();
+    expect(screen.getByText("referral.statsWaiting").previousSibling).toHaveTextContent("1");
+    expect(screen.getByText("referral.inviteStatusWaiting")).toBeInTheDocument();
+    expect(screen.getByText("referral.inviteStatusPending")).toBeInTheDocument();
+  });
+
   it("shares the beta text while billing is off", async () => {
     mockBillingEnabled = false;
     getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });

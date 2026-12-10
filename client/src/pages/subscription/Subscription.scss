@@ -143,13 +143,9 @@
     padding-bottom: 88px;
   }
 
-  &__beta-header {
-    padding-top: 56px;
-    text-align: center;
-  }
-
   &__beta-badge {
     display: inline-block;
+    margin-bottom: 16px;
     background: var(--primary-color);
     color: var(--white-color);
     font-size: 12px;
@@ -158,22 +154,6 @@
     letter-spacing: 0.04em;
     padding: 5px 14px;
     border-radius: 999px;
-  }
-
-  &__beta-title {
-    margin: 16px auto 10px;
-    font-size: 36px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    color: var(--text-color);
-  }
-
-  &__beta-subtitle {
-    max-width: 560px;
-    margin: 0 auto;
-    color: var(--text-secondary-color);
-    font-size: 16px;
-    line-height: 1.6;
   }
 
   &__beta-note {

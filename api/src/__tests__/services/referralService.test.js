@@ -82,26 +82,100 @@ describe('ReferralService', () => {
     });
   });
 
-  describe('getStats()', () => {
-    it('delegates to the repository', async () => {
-      referralRepository.getStats.mockResolvedValue({ invited: 3, rewarded: 1 });
+  describe('getProgress()', () => {
+    const AUGUST = new Date('2026-08-01T00:00:00.000Z');
+    const makeInvite = (id, { day = 1, ...overrides } = {}) => ({
+      id,
+      status: 'pending',
+      meetsRewardBar: false,
+      createdAt: new Date(Date.UTC(2026, 7, day, 10)),
+      inviteMonth: AUGUST,
+      rewardedAt: null,
+      referredUser: { id: `friend-${id}`, username: `friend${id}`, avatarUrl: null },
+      ...overrides,
+    });
+    const statusOf = (progress, id) => progress.invites.find((invite) => invite.id === id).status;
 
-      const stats = await service.getStats('user-1');
+    beforeEach(() => {
+      referralRepository.getStats.mockResolvedValue({ invited: 2, rewarded: 0 });
+    });
+
+    afterEach(() => {
+      config.billingEnabled = true;
+    });
+
+    // Regression: during the beta nothing is paid, so a friend who had confirmed their email and
+    // shared a trip still read as waiting for both, and the months earned stayed at 0.
+    it('counts as a month waiting for the launch the invite of a friend who already cleared the bar while billing is off', async () => {
+      config.billingEnabled = false;
+      referralRepository.getInvitesByReferrerId.mockResolvedValue([
+        makeInvite('ready', { meetsRewardBar: true }),
+        makeInvite('not-yet'),
+      ]);
+
+      const progress = await service.getProgress('user-1');
+
+      expect(progress.waiting).toBe(1);
+      expect(statusOf(progress, 'ready')).toBe('waiting');
+      expect(statusOf(progress, 'not-yet')).toBe('pending');
+    });
+
+    it('shows as capped the newest invites past the monthly limit, as the launch will pay them', async () => {
+      config.billingEnabled = false;
+      const ready = Array.from({ length: MONTHLY_REFERRAL_REWARD_LIMIT + 1 }, (_, index) =>
+        makeInvite(`ready-${index}`, { day: index + 1, meetsRewardBar: true }));
+      referralRepository.getInvitesByReferrerId.mockResolvedValue([...ready].reverse());
+
+      const progress = await service.getProgress('user-1');
+
+      expect(progress.waiting).toBe(MONTHLY_REFERRAL_REWARD_LIMIT);
+      expect(statusOf(progress, `ready-${MONTHLY_REFERRAL_REWARD_LIMIT}`)).toBe('capped');
+      expect(statusOf(progress, 'ready-0')).toBe('waiting');
+    });
+
+    it('leaves each month only the room its paid invites did not use', async () => {
+      config.billingEnabled = false;
+      const paid = Array.from({ length: MONTHLY_REFERRAL_REWARD_LIMIT - 1 }, (_, index) =>
+        makeInvite(`paid-${index}`, { day: index + 1, status: 'rewarded' }));
+      referralRepository.getInvitesByReferrerId.mockResolvedValue([
+        ...paid,
+        makeInvite('first', { day: 20, meetsRewardBar: true }),
+        makeInvite('second', { day: 21, meetsRewardBar: true }),
+        makeInvite('september', {
+          meetsRewardBar: true,
+          createdAt: new Date(Date.UTC(2026, 8, 2, 10)),
+          inviteMonth: new Date('2026-09-01T00:00:00.000Z'),
+        }),
+      ]);
+
+      const progress = await service.getProgress('user-1');
+
+      expect(statusOf(progress, 'first')).toBe('waiting');
+      expect(statusOf(progress, 'second')).toBe('capped');
+      expect(statusOf(progress, 'september')).toBe('waiting');
+      expect(progress.waiting).toBe(2);
+    });
+
+    it('keeps the stored statuses and counts no month waiting once billing is on', async () => {
+      referralRepository.getInvitesByReferrerId.mockResolvedValue([makeInvite('ready', { meetsRewardBar: true })]);
+
+      const progress = await service.getProgress('user-1');
+
+      expect(progress.waiting).toBe(0);
+      expect(statusOf(progress, 'ready')).toBe('pending');
+    });
+
+    it('returns the counts of that person and the invites without what it only uses to decide', async () => {
+      config.billingEnabled = false;
+      referralRepository.getInvitesByReferrerId.mockResolvedValue([makeInvite('ready', { meetsRewardBar: true })]);
+
+      const progress = await service.getProgress('user-1');
 
       expect(referralRepository.getStats).toHaveBeenCalledWith('user-1');
-      expect(stats).toEqual({ invited: 3, rewarded: 1 });
-    });
-  });
-
-  describe('getInvites()', () => {
-    it('delegates to the repository', async () => {
-      const invites = [{ id: 'referral-1', status: 'rewarded', referredUser: { id: 'user-2', username: 'bob' } }];
-      referralRepository.getInvitesByReferrerId.mockResolvedValue(invites);
-
-      const result = await service.getInvites('user-1');
-
       expect(referralRepository.getInvitesByReferrerId).toHaveBeenCalledWith('user-1');
-      expect(result).toBe(invites);
+      expect(progress).toMatchObject({ invited: 2, rewarded: 0 });
+      expect(progress.invites[0]).not.toHaveProperty('inviteMonth');
+      expect(progress.invites[0]).not.toHaveProperty('meetsRewardBar');
     });
   });
 

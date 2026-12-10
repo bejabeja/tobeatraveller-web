@@ -109,6 +109,26 @@ describe('while billing is off (public beta)', () => {
     expect(screen.queryByText('referral.howItWorksStep3')).toBeNull();
   });
 
+  // Regression: during the beta nothing is paid, so the months earned always read 0, even with friends
+  // who had already confirmed their email and shared a trip.
+  it('counts the months waiting for the launch and marks whose month is earned', async () => {
+    getMyReferralInfo.mockResolvedValue({
+      referralCode: 'tbat', invited: 2, rewarded: 0, waiting: 1,
+      invites: [
+        { id: 'i4', status: 'waiting', referredUser: { username: 'mar', avatarUrl: null } },
+        { id: 'i5', status: 'pending', referredUser: { username: 'teo', avatarUrl: null } },
+      ],
+    });
+
+    await renderScreen();
+
+    expect(screen.getByText('referral.statsWaiting')).toBeTruthy();
+    expect(screen.queryByText('referral.statsRewarded')).toBeNull();
+    expect(screen.getByText('1')).toBeTruthy();
+    expect(screen.getByText('referral.inviteStatusWaiting')).toBeTruthy();
+    expect(screen.getByText('referral.inviteStatusPending')).toBeTruthy();
+  });
+
   it('shares the beta message with the link', async () => {
     await renderScreen();
 

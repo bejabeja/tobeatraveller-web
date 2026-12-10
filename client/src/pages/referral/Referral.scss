@@ -323,7 +323,8 @@
     font-weight: 700;
     color: var(--text-secondary-color);
 
-    &--rewarded {
+    &--rewarded,
+    &--waiting {
       background: #dcfce7;
       color: #15803d;
     }
