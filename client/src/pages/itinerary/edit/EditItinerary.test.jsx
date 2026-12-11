@@ -25,7 +25,10 @@ jest.mock("../sectionsForm/BasicInfoForm", () => ({ __esModule: true, default: (
 jest.mock("../sectionsForm/BudgetForm", () => ({ __esModule: true, default: () => null }));
 jest.mock("../sectionsForm/DatesForm", () => ({ __esModule: true, default: () => null }));
 jest.mock("../sectionsForm/GalleryUpload", () => ({ __esModule: true, default: () => null }));
-jest.mock("../sectionsForm/ImageUpload", () => ({ __esModule: true, default: () => null }));
+jest.mock("../sectionsForm/ImageUpload", () => ({
+  __esModule: true,
+  default: ({ onUpload }) => require("react").createElement("button", { type: "button", onClick: () => onUpload(null) }, "itineraryForm.removePhoto"),
+}));
 jest.mock("../sectionsForm/PlacesForm", () => ({ __esModule: true, default: () => null }));
 jest.mock("../sectionsForm/TravellersForm", () => ({ __esModule: true, default: () => null }));
 
@@ -120,5 +123,29 @@ describe("EditItinerary: when saving fails", () => {
     const { error: failureMessage } = toast.promise.mock.calls[0][1];
     expect(failureMessage({ apiMessage: "validation.chooseCategory" })).toBe("validation.chooseCategory");
     expect(failureMessage(new Error("Internal Server Error"))).toBe("errors.somethingWrong");
+  });
+});
+
+describe("EditItinerary: the cover photo", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const WITH_PHOTO = { ...TRIP, photoUrl: "https://res.cloudinary.com/demo/cover.jpg", hasPhoto: true };
+
+  // Regression: "Remove" only cleared the form; saved, the trip kept its photo.
+  it("asks to remove the cover when the person removed it", async () => {
+    renderPage(WITH_PHOTO);
+
+    fireEvent.click(await screen.findByRole("button", { name: "itineraryForm.removePhoto" }));
+    await save();
+
+    expect(savedBody().removePhoto).toBe(true);
+  });
+
+  it("leaves the cover as it is when the person did not touch it", async () => {
+    renderPage(WITH_PHOTO);
+
+    await save();
+
+    expect(savedBody().removePhoto).toBeUndefined();
   });
 });

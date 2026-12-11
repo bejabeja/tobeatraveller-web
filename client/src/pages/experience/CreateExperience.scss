@@ -455,9 +455,9 @@
   font-family: inherit;
   transition: opacity 0.15s, transform 0.1s;
   margin-top: 0.25rem;
-
-  white-space: nowrap;
-  overflow: hidden;
+  // "Building your experience in <destination>…" does not fit on one line on a phone:
+  // kept on one line, it was cut.
+  text-align: center;
 
   &:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
   &:disabled { opacity: 0.45; cursor: default; transform: none; }

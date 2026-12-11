@@ -24,6 +24,10 @@ const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80
 </svg>`;
 const PLACEHOLDER_IMAGE = `data:image/svg+xml;base64,${Buffer.from(PLACEHOLDER_SVG).toString('base64')}`;
 
+// The placeholder is only shown, never stored: a trip saved back with it as its cover
+// looked like one with a photo of its own.
+export const storedPhotoUrl = (photoUrl) => (photoUrl === PLACEHOLDER_IMAGE ? '' : photoUrl);
+
 export class Itinerary {
     constructor({ id, userId, title, description, location, startDate, endDate, totalDays, createdAt, updatedAt, photoUrl, photoPublicId, budget, numberOfPeople, likesCount, commentsCount, category, currency, isPublic, byVan, source, clonedFromItineraryId, moderationHiddenAt }) {
         this.id = id;
@@ -109,6 +113,7 @@ export class Itinerary {
             places: this.places.map(place => place.toDTO()),
             tripTotalDays: this.totalDays,
             photoUrl: this.photoUrl,
+            hasPhoto: this.photoUrl !== PLACEHOLDER_IMAGE,
             photoPublicId: this.photoPublicId,
             images: this.images,
             budget: this.budget,

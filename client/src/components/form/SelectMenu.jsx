@@ -17,10 +17,14 @@ const TYPE_AHEAD_RESET_MS = 700;
 // labels start with ("⛽ Fuel"), and ignoring case and accents.
 const typeAheadText = (label) => normalizeSearchText(String(label).replace(/^[^\p{L}\p{N}]+/u, ""));
 
+const barHeight = (name) => parseFloat(getComputedStyle(document.body).getPropertyValue(name)) || 0;
+
+// The bars fixed to the top and bottom of a phone (index.scss) are not room for the menu:
+// counted as such, it opened downwards over the bottom nav instead of upwards.
 const computeMenuPosition = (button) => {
   const rect = button.getBoundingClientRect();
-  const roomBelow = window.innerHeight - rect.bottom - VIEWPORT_MARGIN;
-  const roomAbove = rect.top - VIEWPORT_MARGIN;
+  const roomBelow = window.innerHeight - barHeight("--app-bottom-bar-height") - rect.bottom - VIEWPORT_MARGIN;
+  const roomAbove = rect.top - barHeight("--app-bar-height") - VIEWPORT_MARGIN;
   const opensUpwards = roomBelow < MIN_ROOM_BELOW && roomAbove > roomBelow;
   const width = Math.max(rect.width, MENU_MIN_WIDTH);
   const left = Math.max(VIEWPORT_MARGIN, Math.min(rect.left, window.innerWidth - width - VIEWPORT_MARGIN));

@@ -47,7 +47,7 @@ import { selectMe } from "../../store/user/userInfoSelectors.js";
 import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl.js";
 import { getCurrencySymbol } from "../../utils/constants/currencies.js";
 import { buildItineraryJsonLd } from "../../utils/jsonLd.js";
-import { formatBudgetAmount, formatTripDates, placeDirectionsUrl, tripCategoryLabelKey } from "@tobeatraveller/shared";
+import { formatBudgetAmount, formatTripDates, ownCoverPhotoUrl, placeDirectionsUrl, tripCategoryLabelKey } from "@tobeatraveller/shared";
 import { returnToState } from "../../utils/returnTo";
 import { shareTrip } from "../../utils/shareTrip";
 import { trackEvent } from "../../utils/analytics";
@@ -132,7 +132,7 @@ const Itinerary = () => {
       destination: itinerary.location?.name || t("itinerary.metaDestinationFallback"),
     }));
 
-  const itineraryImage = optimizedCloudinaryUrl(itinerary?.photoUrl, { width: 1200 });
+  const itineraryImage = optimizedCloudinaryUrl(ownCoverPhotoUrl(itinerary), { width: 1200 });
 
   usePageMeta({
     title: itinerary?.title,
@@ -316,7 +316,7 @@ const Hero = ({
     <div className="itinerary__hero">
       <HeroCarousel
         images={[
-          optimizedCloudinaryUrl(itinerary?.photoUrl, { width: 1600 }) || "/images/hero.jpg",
+          optimizedCloudinaryUrl(ownCoverPhotoUrl(itinerary), { width: 1600 }) || "/images/hero.jpg",
           ...(itinerary?.images ?? []).map((image) => optimizedCloudinaryUrl(image.photoUrl, { width: 1600 })),
         ]}
       />

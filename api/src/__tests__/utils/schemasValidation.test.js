@@ -224,6 +224,36 @@ describe('updateItineraryDataSchema', () => {
         expect(result.success).toBe(true);
     });
 
+    // Regression: the API sends coordinates as Postgres returns them, as text, and a trip
+    // planned with AI was refused when saved back as it came ("validation.invalid", location).
+    it('accepts the coordinates as text, as the API itself sends them', () => {
+        const result = updateItineraryDataSchema.safeParse({
+            ...baseItinerary,
+            location: { name: 'Lagos', label: 'Lagos, Portugal', lat: '37.102796', lon: '-8.672869' },
+            places: [{ orderIndex: 0, infoPlace: { name: 'Praia da Rocha', lat: '37.124500', lon: '-8.539500' } }],
+        });
+
+        expect(result.success).toBe(true);
+        expect(result.data.location).toMatchObject({ lat: 37.102796, lon: -8.672869 });
+        expect(result.data.places[0].infoPlace).toMatchObject({ lat: 37.1245, lon: -8.5395 });
+    });
+
+    it('still refuses coordinates that are not a number or are out of range', () => {
+        const notANumber = updateItineraryDataSchema.safeParse({ ...baseItinerary, location: { ...baseItinerary.location, lat: 'north' } });
+        const outOfRange = updateItineraryDataSchema.safeParse({ ...baseItinerary, location: { ...baseItinerary.location, lat: '123' } });
+
+        expect(notANumber.success).toBe(false);
+        expect(outOfRange.success).toBe(false);
+    });
+
+    // Without it in the schema the request to remove the cover was dropped before reaching the service.
+    it('keeps the request to remove the cover photo', () => {
+        const result = updateItineraryDataSchema.safeParse({ ...baseItinerary, removePhoto: true });
+
+        expect(result.success).toBe(true);
+        expect(result.data.removePhoto).toBe(true);
+    });
+
     it('accepts keepImageIds for gallery diffing', () => {
         const result = updateItineraryDataSchema.safeParse({ ...baseItinerary, keepImageIds: ['abc', 'def'] });
 

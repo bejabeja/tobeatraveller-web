@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { keptExperienceDescription, splitStepNote, SUPPORTED_APP_LANGUAGES, userFacingError } from "@tobeatraveller/shared";
+import { keptExperienceDescription, ownCoverPhotoUrl, splitStepNote, SUPPORTED_APP_LANGUAGES, tripSaveError } from "@tobeatraveller/shared";
 import AiGenerationUpsell from "../../components/aiGenerationUpsell/AiGenerationUpsell";
 import { getItineraryById, updateItinerary } from "../../services/itinerary";
 import { setUserInfo, setUserInfoItineraries } from "../../store/user/userInfoActions";
@@ -60,7 +60,7 @@ const EditExperience = () => {
     // The automatic description may be in a language the web has not loaded: telling it apart needs them all.
     Promise.all([getItineraryById(id), i18n.loadLanguages(SUPPORTED_APP_LANGUAGES).catch(() => {})]).then(([data]) => {
       setOwnerId(data.userId ?? null);
-      setPhotoUrl(data.photoUrl ?? "");
+      setPhotoUrl(ownCoverPhotoUrl(data) ?? "");
       form.setTitle(data.title ?? "");
       form.setDays(data.tripTotalDays ?? DEFAULT_EXPERIENCE_DAYS);
       form.setStartDate(data.startDate ?? null);
@@ -90,13 +90,14 @@ const EditExperience = () => {
     if (!form.title.trim()) { toast.error(ce("addTitleError")); return; }
     setSaving(true);
     try {
-      await updateItinerary(id, form.toFormData(form.buildItineraryBody()));
+      const body = { ...form.buildItineraryBody(), ...(form.coverRemoved && photoUrl && { removePhoto: true }) };
+      await updateItinerary(id, form.toFormData(body));
       toast.success(ce("savedSuccess"));
       dispatch(setUserInfo(userMe.id));
       dispatch(setUserInfoItineraries());
       navigate(`/itinerary/${id}`);
     } catch (error) {
-      toast.error(userFacingError(t, error, ce("saveError")));
+      toast.error(tripSaveError(t, error, ce("saveError")));
     } finally {
       setSaving(false);
     }

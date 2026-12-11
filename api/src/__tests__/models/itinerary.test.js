@@ -63,6 +63,13 @@ describe('Itinerary model', () => {
       const itinerary = Itinerary.fromDb({ ...baseRow, photo_url: null });
       expect(itinerary.photoUrl).toMatch(/^data:image\/svg\+xml;base64,/);
     });
+
+    // Regression: told apart from a photo only by its URL, the placeholder showed its logo
+    // behind the trip's title and as a cover that could be changed or removed.
+    it('tells whether the trip has a cover photo of its own or the placeholder', () => {
+      expect(Itinerary.fromDb({ ...baseRow, photo_url: '' }).toDTO().hasPhoto).toBe(false);
+      expect(Itinerary.fromDb({ ...baseRow, photo_url: 'https://res.cloudinary.com/x/cover.jpg' }).toDTO().hasPhoto).toBe(true);
+    });
   });
 
   describe('addPlace()', () => {

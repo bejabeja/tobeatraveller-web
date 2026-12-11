@@ -54,3 +54,29 @@ export const userFacingError = (t, error, fallback) => {
     if (isNetworkError(error)) return t('errors.networkError');
     return translateApiError(t, error?.apiMessage, fallback);
 };
+
+// The part of a trip the API names (its field) by the label the trip's forms show it with.
+const TRIP_FIELD_LABEL_KEYS = {
+    title: 'itineraryForm.titleLabel',
+    description: 'itineraryForm.descriptionLabel',
+    location: 'itineraryForm.destinationLabel',
+    startDate: 'itineraryForm.startDate',
+    endDate: 'itineraryForm.endDate',
+    totalDays: 'itineraryForm.dates',
+    budget: 'itineraryForm.budget',
+    currency: 'itineraryForm.currency',
+    numberOfPeople: 'itineraryForm.travellers',
+    category: 'itineraryForm.tripCategory',
+    isPublic: 'itineraryForm.visibility',
+    places: 'itineraryForm.placesTitle',
+};
+
+// A trip that could not be saved: what the API said, after the part of the trip it is about,
+// so the person knows what to fix ("Destination: This value isn't valid").
+export const tripSaveError = (t, error, fallback) => {
+    const message = userFacingError(t, error, fallback);
+    const labelKey = typeof error?.apiMessage === 'string' && error.apiMessage.startsWith(VALIDATION_MESSAGE_PREFIX)
+        ? TRIP_FIELD_LABEL_KEYS[error.field]
+        : null;
+    return labelKey ? `${t(labelKey)}: ${message}` : message;
+};

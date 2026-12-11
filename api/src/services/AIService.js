@@ -78,6 +78,7 @@ ${languageInstruction}
 Generate exactly ${placeCount} places total: ${placesPerDayForPrompt} per day, days 1 to ${totalDays}.
 
 Plan it as a road trip by stages:
+- The travelers already travel in their own camper van or motorhome and arrive at the start of the route driving it. Never start the route at an airport, a train station, a ferry port or a van rental, unless the traveler asked for it. Day 1 starts at the first place worth visiting.
 - First draw the whole route as one line on the map, a loop or one way, then cut it into days in that order, so the route never zigzags or backtracks.
 - List the places in the order they are visited. Each day starts a short drive from the campsite where the day before ended, and the drive in a day, counted from that campsite, stays under about ${MAX_DRIVING_KM_PER_DAY} km.
 - The last place of every day is where to sleep: a real campsite or motorhome area near the day's last stop, with the category "camping".

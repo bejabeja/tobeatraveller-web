@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { MdClose, MdKeyboardArrowDown, MdKeyboardArrowRight, MdKeyboardArrowUp, MdOutlineExplore } from "react-icons/md";
-import { RiSparklingLine } from "react-icons/ri";
 import toast from "react-hot-toast";
 import { aiPaceOptions, dayPlacesPreview, daysToFold, DEFAULT_AI_PACE, isPremiumRequiredError, userFacingError } from "@tobeatraveller/shared";
 import { getCategoryIcon } from "../../../assets/icons";
@@ -189,7 +188,6 @@ const PlacesForm = ({
             disabled={isGenerating || !destination?.name}
             title={!destination?.name ? f("setDestinationFirst") : f("generateWithAIHint")}
           >
-            <RiSparklingLine />
             {isGenerating ? f("generating") : f("generateWithAI")}
           </button>
         </div>

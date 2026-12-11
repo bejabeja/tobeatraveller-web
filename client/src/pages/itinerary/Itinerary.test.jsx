@@ -18,13 +18,15 @@ jest.mock("../../utils/analytics", () => ({ trackEvent: jest.fn() }));
 jest.mock("../../utils/shareTrip", () => ({ shareTrip: jest.fn() }));
 jest.mock("../../components/itineraries/comments/Comments.jsx", () => () => null);
 jest.mock("../../components/itineraries/map/Map.jsx", () => () => null);
-jest.mock("../../components/itineraries/HeroCarousel.jsx", () => () => null);
+let mockHeroImages;
+jest.mock("../../components/itineraries/HeroCarousel.jsx", () => ({ images }) => { mockHeroImages = images; return null; });
 jest.mock("../../components/seo/JsonLd.jsx", () => () => null);
 
 import { getItineraryById } from "../../services/itinerary.js";
 import { getUserById } from "../../services/users.js";
 import { shareTrip } from "../../utils/shareTrip";
 import { trackEvent } from "../../utils/analytics";
+import { usePageMeta } from "../../hooks/usePageMeta.js";
 import Itinerary from "./Itinerary";
 
 const TRIP = {
@@ -86,6 +88,21 @@ it("shows the destination with its country when it has one", async () => {
   );
 
   expect(await screen.findByText("Porto, Portugal")).toBeInTheDocument();
+});
+
+// Regression: the placeholder's logo, made for the cards, showed behind the trip's title.
+it("shows a trip without a photo of its own with the van photo, not the placeholder's logo", async () => {
+  getItineraryById.mockResolvedValue({ ...TRIP, photoUrl: "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=", hasPhoto: false });
+
+  render(
+    <MemoryRouter initialEntries={["/itinerary/t1"]}>
+      <Routes><Route path="/itinerary/:id" element={<Itinerary />} /></Routes>
+    </MemoryRouter>
+  );
+
+  await screen.findByRole("heading", { name: "Algarve" });
+  expect(mockHeroImages[0]).toBe("/images/hero.jpg");
+  expect(usePageMeta).toHaveBeenLastCalledWith(expect.objectContaining({ image: null }));
 });
 
 it("says on the trip when it was made by van", async () => {

@@ -55,6 +55,15 @@ describe('AIService.generateTextPrompt', () => {
         expect(prompt).toContain('without its name');
     });
 
+    // Regression: a route for the Algarve started by flying into Faro and picking up a camper van,
+    // for people who already live in theirs.
+    it('takes the travelers to be on the road in their own van, not flying in to rent one', async () => {
+        const prompt = await capturePrompt({});
+
+        expect(prompt).toContain('already travel in their own camper van or motorhome');
+        expect(prompt).toMatch(/Never start the route at an airport[^.]*unless the traveler asked for it/);
+    });
+
     // Regression: with the rest of the route in Spanish, the distance still read "Day 2: about 80 km.".
     it('gives the day\'s distance in the language of the app', async () => {
         expect(await capturePrompt({ language: 'es' })).toContain('"Día 2: unos 80 km."');

@@ -236,7 +236,7 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, o
           </div>
 
           <div className="cexp__card">
-            <ImageUpload onUpload={form.setImageFile} imageUrl={imageUrl} />
+            <ImageUpload onUpload={form.chooseCoverPhoto} imageUrl={imageUrl} />
           </div>
 
           <div className="cexp__card">

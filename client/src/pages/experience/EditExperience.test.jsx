@@ -20,10 +20,12 @@ jest.mock("../../utils/analytics", () => ({ trackEvent: jest.fn() }));
 jest.mock("../../components/aiGenerationUpsell/AiGenerationUpsell", () => () => null);
 jest.mock("../../components/modal/Modal", () => () => null);
 jest.mock("../../components/form/UseCurrentLocationButton", () => () => null);
-jest.mock("../itinerary/sectionsForm/ImageUpload", () => () => null);
+jest.mock("../itinerary/sectionsForm/ImageUpload", () => ({ onUpload }) =>
+  require("react").createElement("button", { type: "button", onClick: () => onUpload(null) }, "itineraryForm.removePhoto"));
 jest.mock("./ExperienceStartDate", () => () => null);
 
 import { getItineraryById, updateItinerary } from "../../services/itinerary";
+import toast from "react-hot-toast";
 import EditExperience from "./EditExperience";
 
 const TRIP = {
@@ -192,5 +194,43 @@ describe("EditExperience: the moments of the plan", () => {
 
     await screen.findByText("createExperience.heroReview");
     expect(screen.queryByRole("button", { name: "createExperience.saveExperience" })).not.toBeInTheDocument();
+  });
+});
+
+describe("EditExperience: a trip that cannot be saved", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  // Regression: the person read only "This value isn't valid", not which part of the trip to fix.
+  it("says which part of the trip the API refused", async () => {
+    await renderPage(TRIP);
+    updateItinerary.mockRejectedValue(Object.assign(new Error("validation.invalid"), { status: 400, apiMessage: "validation.invalid", field: "location" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "createExperience.saveExperience" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("itineraryForm.destinationLabel: validation.invalid"));
+  });
+});
+
+describe("EditExperience: the cover photo", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const WITH_PHOTO = { ...TRIP, photoUrl: "https://res.cloudinary.com/demo/cover.jpg", hasPhoto: true };
+
+  // Regression: "Remove" only cleared the form; saved, the trip kept its photo.
+  it("asks to remove the cover when the person removed it", async () => {
+    await renderPage(WITH_PHOTO);
+
+    fireEvent.click(screen.getByRole("button", { name: "itineraryForm.removePhoto" }));
+    await save();
+
+    expect(savedBody().removePhoto).toBe(true);
+  });
+
+  it("leaves the cover as it is when the person did not touch it", async () => {
+    await renderPage(WITH_PHOTO);
+
+    await save();
+
+    expect(savedBody().removePhoto).toBeUndefined();
   });
 });

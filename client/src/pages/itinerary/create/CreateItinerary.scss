@@ -360,10 +360,14 @@
   gap: 0.4rem;
 }
 
+// The pace menu and the AI button do not fit side by side on a phone: the
+// button went past the card's edge and was cut.
 .form__ai-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  max-width: 100%;
 }
 
 .form__ai-pace-select.select-menu__button {

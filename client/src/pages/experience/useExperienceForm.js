@@ -56,6 +56,7 @@ export const useExperienceForm = ({
   const [editingKey, setEditingKey]     = useState(null);
   const [editDraft, setEditDraft]       = useState(null);
   const [imageFile, setImageFile]       = useState(null);
+  const [coverRemoved, setCoverRemoved] = useState(false);
   const [showRegenConfirm, setShowRegenConfirm] = useState(false);
   const [locQuery, setLocQuery]         = useState("");
   const [locResults, setLocResults]     = useState([]);
@@ -218,6 +219,11 @@ export const useExperienceForm = ({
     })),
   });
 
+  const chooseCoverPhoto = (file) => {
+    setImageFile(file);
+    setCoverRemoved(!file);
+  };
+
   const toFormData = (body) => {
     const formData = new FormData();
     if (imageFile) formData.append("file", imageFile);
@@ -231,7 +237,7 @@ export const useExperienceForm = ({
     handleDestInput, selectDest, fillDestFromCurrentLocation, locating,
     days, setDays, startDate, setStartDate, category, setCategory, travelers, setTravelers, budget, setBudget, setKeptDescription,
     pace, setPace, intention, setIntention, isPublic, setIsPublic, byVan, setByVan,
-    title, setTitle, steps, setSteps, setImageFile,
+    title, setTitle, steps, setSteps, chooseCoverPhoto, coverRemoved,
     generating, handleGenerate, runGenerate, showRegenConfirm, setShowRegenConfirm,
     editingKey, editDraft, setEditDraft, openEdit, closeEdit, saveEdit, removeStep, addStep,
     locQuery, locResults, locSearching, handleLocInput, selectLoc, fillStepFromCurrentLocation,

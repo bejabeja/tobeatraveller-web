@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { translateApiError, userFacingError } from '../../utils/apiErrorMessages.js';
+import { translateApiError, tripSaveError, userFacingError } from '../../utils/apiErrorMessages.js';
 import { parseError } from '../../utils/parseError.js';
 
 const t = vi.fn((key) => `translated:${key}`);
@@ -65,5 +65,27 @@ describe('userFacingError', () => {
         const error = Object.assign(new TypeError('Failed to fetch'), { isNetworkError: true });
 
         expect(userFacingError(t, error, 'screen message')).toBe('translated:errors.networkError');
+    });
+});
+
+describe('tripSaveError', () => {
+    // Regression: a trip planned with AI could not be saved and the person only read
+    // "This value isn't valid", with nothing to say which part of the trip to fix.
+    it('names the part of the trip the API refused', async () => {
+        const error = await failedRequest({ error: 'validation.invalid', field: 'location' });
+
+        expect(tripSaveError(t, error, 'screen message')).toBe('translated:itineraryForm.destinationLabel: translated:validation.invalid');
+    });
+
+    it('says only what the API said when it names no part of the trip', async () => {
+        const error = await failedRequest({ error: 'validation.imageTooLarge' });
+
+        expect(tripSaveError(t, error, 'screen message')).toBe('translated:validation.imageTooLarge');
+    });
+
+    it('does not name a part of the trip in front of a failure that is not about it', async () => {
+        const error = await failedRequest(null);
+
+        expect(tripSaveError(t, error, 'screen message')).toBe('screen message');
     });
 });

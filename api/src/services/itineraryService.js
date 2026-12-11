@@ -1,5 +1,6 @@
 import { ConflictError } from "../errors/ConflictError.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
+import { storedPhotoUrl } from "../models/itinerary.js";
 import { TooManyRequestsError } from "../errors/TooManyRequestsError.js";
 import { ValidationError } from "../errors/ValidationError.js";
 import { assertNotBlockedWith } from "../utils/blockAccess.js";
@@ -185,7 +186,7 @@ export class ItineraryService {
     // disappear the day the original's owner deleted their trip. If the copy fails the clone
     // still works, with the original's URL.
     async _copyCover(source) {
-        if (!source.photoPublicId) return { photoUrl: source.photoUrl, photoPublicId: null };
+        if (!source.photoPublicId) return { photoUrl: storedPhotoUrl(source.photoUrl), photoPublicId: null };
         try {
             const copy = await this.cloudinaryService.copyImage(source.photoUrl);
             return { photoUrl: copy.secure_url, photoPublicId: copy.public_id };
@@ -303,8 +304,11 @@ export class ItineraryService {
             const result = await this.cloudinaryService.uploadImageFromBuffer(file.buffer);
             itineraryData.photoUrl = result.secure_url;
             itineraryData.photoPublicId = result.public_id;
+        } else if (itineraryData.removePhoto) {
+            itineraryData.photoUrl = '';
+            itineraryData.photoPublicId = null;
         } else {
-            itineraryData.photoUrl = itinerary.photoUrl;
+            itineraryData.photoUrl = storedPhotoUrl(itinerary.photoUrl);
             itineraryData.photoPublicId = itinerary.photoPublicId;
         }
 
@@ -361,6 +365,10 @@ export class ItineraryService {
         await this._addGalleryImages(itinerary, images ?? [], nextOrderIndex);
 
         await this.itinerariesRepository.update(id, itineraryData);
+        // Only once the trip no longer points at it: a save that failed keeps its photo.
+        if (!file && itineraryData.removePhoto && itinerary.photoPublicId) {
+            await this._deleteStoredImage(itinerary.photoPublicId);
+        }
         // A translation of what the owner has just changed would show the old text; the rest stays.
         await this._forgetStaleTranslations(itinerary, itineraryData, changedTextPlaceIds);
         // Making a trip public, or moving it to another country, can earn a badge.

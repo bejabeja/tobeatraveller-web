@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
-import { userFacingError } from "@tobeatraveller/shared";
+import { ownCoverPhotoUrl, tripSaveError } from "@tobeatraveller/shared";
 import FormSkeleton from "../../../components/pageSkeleton/FormSkeleton";
 import "../create/CreateItinerary.scss";
 import Modal from "../../../components/modal/Modal";
@@ -40,6 +40,7 @@ const EditItinerary = () => {
   const [itineraryData, setItineraryData] = useState(null);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [imageFile, setImageFile] = useState(null);
+  const [coverRemoved, setCoverRemoved] = useState(false);
   const [galleryImages, setGalleryImages] = useState([]);
   const [initialGalleryImageIds, setInitialGalleryImageIds] = useState([]);
   const [days, setDays] = useState([1]);
@@ -106,7 +107,7 @@ const EditItinerary = () => {
         return;
       }
       const resetValues = {
-        imageUrl: response.photoUrl,
+        imageUrl: ownCoverPhotoUrl(response) ?? "",
         title: response.title,
         destination: {
           name: response.location.name,
@@ -197,6 +198,7 @@ const EditItinerary = () => {
       isPublic: data.isPublic,
       byVan: data.byVan,
       keepImageIds: galleryImages.filter((image) => !(image instanceof File)).map((image) => image.id),
+      ...(coverRemoved && !imageFile && watch("imageUrl") && { removePhoto: true }),
     };
 
     const formData = new FormData();
@@ -207,7 +209,7 @@ const EditItinerary = () => {
     await toast.promise(updateItinerary(id, formData), {
       loading: t("itinerary.updateItineraryBtn") + "...",
       success: t("itinerary.updatedSuccess"),
-      error: (error) => userFacingError(t, error, t("errors.somethingWrong")),
+      error: (error) => tripSaveError(t, error, t("errors.somethingWrong")),
     });
     dispatch(setUserInfo(userMe.id));
     dispatch(loadMyUserInfo(userMe.id));
@@ -221,7 +223,7 @@ const EditItinerary = () => {
   };
 
   const handleCancel = () => {
-    if (isDirty || imageFile || galleryChanged()) setShowExitConfirm(true);
+    if (isDirty || imageFile || coverRemoved || galleryChanged()) setShowExitConfirm(true);
     else navigate(myTripsPath);
   };
 
@@ -247,7 +249,7 @@ const EditItinerary = () => {
           setValue={setValue}
         />
         <ImageUpload
-          onUpload={(file) => setImageFile(file)}
+          onUpload={(file) => { setImageFile(file); setCoverRemoved(!file); }}
           imageUrl={watch("imageUrl")}
         />
         <GalleryUpload images={galleryImages} onChange={setGalleryImages} />

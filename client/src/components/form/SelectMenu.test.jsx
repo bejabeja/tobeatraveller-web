@@ -99,6 +99,35 @@ describe("SelectMenu", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  describe("near the bottom of a phone", () => {
+    const VIEWPORT_HEIGHT = 812;
+    const BOTTOM_NAV_HEIGHT = "60px";
+    const originalInnerHeight = window.innerHeight;
+
+    beforeEach(() => {
+      window.innerHeight = VIEWPORT_HEIGHT;
+      document.body.style.setProperty("--app-bottom-bar-height", BOTTOM_NAV_HEIGHT);
+      jest.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+        top: 572, bottom: 620, left: 37, right: 338, width: 301, height: 48,
+      });
+    });
+    afterEach(() => {
+      jest.restoreAllMocks();
+      window.innerHeight = originalInnerHeight;
+      document.body.style.removeProperty("--app-bottom-bar-height");
+    });
+
+    // Regression: with 184px below the field the menu opened downwards, over the bottom nav.
+    it("opens upwards when the room below is taken by the bottom nav", () => {
+      render(<Harness />);
+
+      fireEvent.click(field());
+
+      expect(screen.getByRole("listbox").style.bottom).not.toBe("");
+      expect(screen.getByRole("listbox").style.top).toBe("");
+    });
+  });
+
   it("closes when the user clicks somewhere else", () => {
     render(<Harness />);
 

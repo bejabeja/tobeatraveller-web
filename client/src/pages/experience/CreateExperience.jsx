@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { ITINERARY_DRAFT_KINDS, loadAppConfig, selectAppConfigFailed, selectAppConfigLoaded, selectBillingEnabled, userFacingError } from "@tobeatraveller/shared";
+import { ITINERARY_DRAFT_KINDS, loadAppConfig, selectAppConfigFailed, selectAppConfigLoaded, selectBillingEnabled, tripSaveError } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import ItineraryDraftPrompt from "../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../hooks/useItineraryDraft";
@@ -102,7 +102,7 @@ const CreateExperience = () => {
       // To the trip itself, with the way to share it at hand; the profile if the answer has no id.
       navigate(created?.id ? `/itinerary/${created.id}` : `/profile/${authUser?.id}`, { state: { justPublished: true } });
     } catch (error) {
-      toast.error(userFacingError(t, error, ce("saveError")));
+      toast.error(tripSaveError(t, error, ce("saveError")));
     } finally {
       setSaving(false);
     }

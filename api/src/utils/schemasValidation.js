@@ -167,8 +167,11 @@ const requiredDateSchema = z.string().min(1, "validation.dateRequired").refine(i
 
 const MAX_LATITUDE = 90;
 const MAX_LONGITUDE = 180;
-const latitudeSchema = z.number().min(-MAX_LATITUDE).max(MAX_LATITUDE);
-const longitudeSchema = z.number().min(-MAX_LONGITUDE).max(MAX_LONGITUDE);
+// Postgres returns DECIMAL coordinates as text, and so does this API: a trip sent back as it
+// came carries them that way. Only text that is a number becomes one; "north" is still refused.
+const numberFromText = (value) => (typeof value === "string" && value.trim() !== "" ? Number(value) : value);
+const latitudeSchema = z.preprocess(numberFromText, z.number().min(-MAX_LATITUDE).max(MAX_LATITUDE));
+const longitudeSchema = z.preprocess(numberFromText, z.number().min(-MAX_LONGITUDE).max(MAX_LONGITUDE));
 
 // Fits the DECIMAL(10,2) columns that hold money and quantities.
 const MAX_MONEY_AMOUNT = 99999999;
@@ -252,6 +255,7 @@ export const createItineraryDataSchema = z.object({
 export const updateItineraryDataSchema = z.object({
     ...itineraryDataFields,
     keepImageIds: z.array(z.string()).optional(),
+    removePhoto: z.boolean().optional(),
 }).superRefine(validateItineraryDates);
 
 // Keep in sync with shared/src/utils/schemasValidation.js's contactSchema and

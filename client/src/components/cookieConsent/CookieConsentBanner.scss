@@ -2,9 +2,11 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
-  // Above .bottom-nav (z-index 1500) so its Accept/Decline buttons stay
-  // clickable on mobile instead of sitting under the bottom nav bar.
+  // On top of the mobile bottom nav, not over it: covering it left a visitor
+  // unable to move around the site until they answered.
+  bottom: var(--app-bottom-bar-height);
+  // Above .bottom-nav (z-index 1500), so a tall banner on a short screen still
+  // shows its Accept/Decline buttons.
   z-index: 1600;
   background-color: #0f172a;
   color: #94a3b8;

@@ -3,6 +3,7 @@ import { ConflictError } from '../../errors/ConflictError.js';
 import { NotFoundError } from '../../errors/NotFoundError.js';
 import { ValidationError } from '../../errors/ValidationError.js';
 import { ItineraryService } from '../../services/itineraryService.js';
+import { Itinerary } from '../../models/itinerary.js';
 
 const makePlace = (id, orderIndex = 0) => ({
   id,
@@ -153,6 +154,17 @@ describe('ItineraryService', () => {
         expect.objectContaining({ userId: 'cloner-1', isPublic: false, photoPublicId: null, photoUrl: source.photoUrl })
       );
       expect(result).toEqual({ id: 'itin-1', title: 'My trip', places: [] });
+    });
+
+    it('does not give a clone of a trip without a photo the logo as its cover', async () => {
+      const { photoUrl } = new Itinerary({ photoUrl: '' });
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ id: 'itin-1', userId: 'owner-1', isPublic: true, photoUrl, photoPublicId: null }));
+      placesRepository.getPlacesByItineraryId.mockResolvedValue([]);
+      itinerariesRepository.create.mockResolvedValue(makeItinerary({ id: 'itin-2', userId: 'cloner-1' }));
+
+      await service.cloneItinerary('itin-1', 'cloner-1');
+
+      expect(itinerariesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ photoUrl: '' }));
     });
 
     // Regression-in-waiting: the cover was copied before the clone was saved, so a clone that
@@ -756,6 +768,41 @@ describe('ItineraryService', () => {
       );
     });
 
+    // Regression: "Remove" on the cover only cleared the form; saved, the trip kept its photo.
+    it('removes the cover when asked to, and deletes its file only once the trip is saved', async () => {
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ photoPublicId: 'old-public-id' }));
+      placesRepository.getPlacesByItineraryId.mockResolvedValue([]);
+      const order = [];
+      itinerariesRepository.update.mockImplementation(async () => { order.push('saved'); });
+      cloudinaryService.deleteImage.mockImplementation(async () => { order.push('file deleted'); });
+
+      await service.updateItinerary('itin-1', { ...baseUpdateData, removePhoto: true }, null, [], 'user-1');
+
+      expect(itinerariesRepository.update).toHaveBeenCalledWith('itin-1', expect.objectContaining({ photoUrl: '', photoPublicId: null }));
+      expect(cloudinaryService.deleteImage).toHaveBeenCalledWith('old-public-id');
+      expect(order).toEqual(['saved', 'file deleted']);
+    });
+
+    it('keeps the cover file when the trip could not be saved', async () => {
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ photoPublicId: 'old-public-id' }));
+      placesRepository.getPlacesByItineraryId.mockResolvedValue([]);
+      itinerariesRepository.update.mockRejectedValue(new Error('db down'));
+
+      await expect(service.updateItinerary('itin-1', { ...baseUpdateData, removePhoto: true }, null, [], 'user-1')).rejects.toThrow('db down');
+
+      expect(cloudinaryService.deleteImage).not.toHaveBeenCalled();
+    });
+
+    it('puts in a new cover photo instead of removing it when one comes with the trip', async () => {
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ photoPublicId: 'old-public-id' }));
+      placesRepository.getPlacesByItineraryId.mockResolvedValue([]);
+      cloudinaryService.uploadImageFromBuffer.mockResolvedValue({ secure_url: 'https://cloudinary.com/new.jpg', public_id: 'new-public-id' });
+
+      await service.updateItinerary('itin-1', { ...baseUpdateData, removePhoto: true }, { buffer: Buffer.from('img') }, [], 'user-1');
+
+      expect(itinerariesRepository.update).toHaveBeenCalledWith('itin-1', expect.objectContaining({ photoUrl: 'https://cloudinary.com/new.jpg', photoPublicId: 'new-public-id' }));
+    });
+
     it('deletes old image and uploads new one when file is provided', async () => {
       const itinerary = makeItinerary({ photoPublicId: 'old-public-id' });
       itinerariesRepository.findById.mockResolvedValue(itinerary);
@@ -777,6 +824,18 @@ describe('ItineraryService', () => {
           photoPublicId: 'new-public-id',
         })
       );
+    });
+
+    // Regression: the repository's model shows the logo for a trip without a photo, and
+    // saving it back stored the logo as the trip's own cover.
+    it('keeps a trip without a photo without one when it is saved without a new photo', async () => {
+      const { photoUrl } = new Itinerary({ photoUrl: '' });
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ photoUrl, photoPublicId: null }));
+      placesRepository.getPlacesByItineraryId.mockResolvedValue([]);
+
+      await service.updateItinerary('itin-1', { ...baseUpdateData }, null, [], 'user-1');
+
+      expect(itinerariesRepository.update).toHaveBeenCalledWith('itin-1', expect.objectContaining({ photoUrl: '' }));
     });
 
     it('uploads new image without deleting when itinerary has no previous image', async () => {

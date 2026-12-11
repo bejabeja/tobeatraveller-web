@@ -60,13 +60,14 @@ export {
     isShoppingListCapReachedError, isInventoryCapReachedError, isPackingListCapReachedError, isNetworkError, isTimeoutError,
 } from './utils/parseError.js';
 export { normalizeSearchText } from './utils/normalizeSearchText.js';
+export { ownCoverPhotoUrl } from './utils/coverPhoto.js';
 export { getPremiumView, isIndefinitePremium, isLiveSubscription } from './utils/subscriptionView.js';
 export { findSupplyByName, groupSuppliesByCategory, resolveQuickAddSupply, suggestSupplies } from './utils/supplies.js';
 export { initialVanLogTripId, vanLogEntryToFormValues, vanLogFormValuesToPayload } from './utils/vanLogEntryForm.js';
 export { groupVanLogEntriesByMonth, groupVanLogEntriesByTrip, getVanLogFuelPriceTrend, getTripBudgetProgress, getVanLogDateRangePresets, getVanLogSpendingByCurrency, getVanLogBreakdownByCurrency } from './utils/vanLogStats.js';
 export * from './utils/formatLocale.js';
 export { formatTimeAgo, timeAgo } from './utils/timeAgo.js';
-export { translateApiError, userFacingError } from './utils/apiErrorMessages.js';
+export { translateApiError, tripSaveError, userFacingError } from './utils/apiErrorMessages.js';
 export * from './utils/schemasValidation.js';
 export * from './utils/lifeDiaryPage.js';
 export * from './utils/itineraryDraft.js';
