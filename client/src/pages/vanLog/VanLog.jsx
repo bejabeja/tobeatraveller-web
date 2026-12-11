@@ -137,7 +137,7 @@ const VanLog = () => {
     loadEntries(requestId);
   };
 
-  useEffect(() => { refresh(); }, [filters]);
+  useEffect(() => { refresh(); }, [filters]); // eslint-disable-line react-hooks/exhaustive-deps -- asked again only when the filters change
 
   const toggleExpanded = (entryId) => setExpandedEntryId((prev) => (prev === entryId ? null : entryId));
   // The row itself toggles too, but not when the press was on the menu, the

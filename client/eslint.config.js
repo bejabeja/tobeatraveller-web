@@ -23,11 +23,21 @@ export default [
     rules: {
       ...js.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // Capitalised names are components used only in JSX, which this rule does not see,
+      // also when they come destructured as an argument ({ Icon }).
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^[A-Z_]' }],
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },
       ],
     },
+  },
+  {
+    files: ['**/*.test.{js,jsx}', '**/__tests__/**/*.{js,jsx}', '**/__mocks__/**/*.{js,jsx}', 'jest.setup.js'],
+    languageOptions: { globals: { ...globals.browser, ...globals.jest, ...globals.node } },
+  },
+  {
+    files: ['middleware.js', '*.config.js'],
+    languageOptions: { globals: globals.node },
   },
 ]

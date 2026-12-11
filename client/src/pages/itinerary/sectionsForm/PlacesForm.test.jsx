@@ -30,10 +30,10 @@ const TripForm = ({ places, days, errors = {} }) => {
   const [tripDays, setTripDays] = useState([1]);
   useEffect(() => {
     reset({ places });
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- the trip arrives once, like on the edit page
   useEffect(() => {
     if (fields.length > 0) setTripDays(days);
-  }, [fields.length > 0]);
+  }, [fields.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps -- its days a render after its places, like on the edit page
   return (
     <PlacesForm
       control={control} errors={errors} fields={fields}

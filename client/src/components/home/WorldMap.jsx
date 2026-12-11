@@ -108,8 +108,7 @@ const EnglishBasemap = () => {
 const PIN_OVERLAP_PX = 40;
 const PIN_SPREAD_PX = 22;
 
-const spreadOverlappingDestinations = (map, destinations) => {
-  const zoom = map.getZoom();
+const spreadOverlappingDestinations = (map, destinations, zoom) => {
   const points = destinations.map((dest) => {
     const latlng = L.latLng(parseFloat(dest.lat), parseFloat(dest.lon));
     return { ...dest, latlng, px: map.project(latlng, zoom) };
@@ -157,7 +156,7 @@ const DestinationPins = ({ destinations }) => {
   });
 
   const spreadDestinations = useMemo(
-    () => spreadOverlappingDestinations(map, destinations),
+    () => spreadOverlappingDestinations(map, destinations, zoom),
     [map, destinations, zoom]
   );
 

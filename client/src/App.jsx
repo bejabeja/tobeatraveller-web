@@ -114,7 +114,7 @@ const App = () => {
     dispatch(initAuthUser());
     dispatch(initFilters());
     dispatch(loadAppConfig());
-  }, []);
+  }, [dispatch]);
 
   useEffect(() => {
     if (isAuthenticated && userAuthenticated?.id) {

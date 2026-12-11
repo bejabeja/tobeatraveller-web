@@ -24,7 +24,7 @@ const AchievementCelebration = ({ celebration, userId, position, total, onDismis
   useEffect(() => {
     continueRef.current?.focus();
     trackEvent(ANALYTICS_EVENTS.ACHIEVEMENT_CELEBRATED, { moment: moment.kind });
-  }, [notificationId]);
+  }, [notificationId, moment.kind]);
 
   const share = () => {
     onShare();

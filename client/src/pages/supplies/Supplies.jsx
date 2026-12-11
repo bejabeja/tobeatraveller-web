@@ -86,7 +86,7 @@ const Supplies = () => {
       markShoppingListItemPurchased(item.id).catch(() => toast.error(s("saveError")));
     });
     toast.dismiss(PURCHASE_UNDO_TOAST_ID);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- only on leaving the page, not when the language changes
 
   const openAddItem = () => setFormTarget({ mode: tab === "shopping" ? "add-shopping" : "add-inventory" });
 

@@ -6,7 +6,7 @@ import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState
 import Modal from "../../components/modal/Modal";
 import { getItinerariesByUserId } from "../../services/itineraries";
 import { getRecentAuditLog } from "../../services/auditLog";
-import { describeEntry } from "./InternalAuditLog";
+import { describeEntry } from "./auditEntryDescriptions";
 import "./UserDetailModal.scss";
 
 const HISTORY_LIMIT = 20;

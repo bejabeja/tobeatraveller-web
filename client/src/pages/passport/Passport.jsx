@@ -7,12 +7,12 @@ import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-r
 import {
   BADGE_EMOJI, BADGE_FAMILY_ORDER, MOMENT_KINDS, findPassportMoment, PASSPORT_MOMENT_BADGE_PARAM, PASSPORT_MOMENT_COUNTRY_PARAM, PASSPORT_SHARE_MOMENT,
   PASSPORT_SHARE_ON_PHONE, PASSPORT_SHARE_PARAM, PASSPORT_SHARE_WITH_ACHIEVEMENTS,
-  countryFlag, countryName, isPassportUnstarted, passportStampStyle, signupUrlFromPassport,
+  countryFlag, countryName, isPassportUnstarted, passportStampStyle, RECAP_SOURCES, signupUrlFromPassport,
 } from "@tobeatraveller/shared";
 import CountryPickerDialog from "../../components/passport/CountryPickerDialog";
 import MomentShareDialog from "../../components/passport/MomentShareDialog";
 import PassportMap from "../../components/passport/PassportMap";
-import RecapBanner, { RECAP_SOURCES } from "../../components/recap/RecapBanner";
+import RecapBanner from "../../components/recap/RecapBanner";
 import PassportShareDialog from "../../components/passport/PassportShareDialog";
 import { updateMyDeclaredCountries } from "../../services/passport";
 import { getPendingDeclaredCountries, setPendingDeclaredCountries } from "../../utils/pendingDeclaredCountries";

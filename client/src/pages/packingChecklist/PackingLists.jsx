@@ -69,7 +69,7 @@ const PackingLists = () => {
   // straight away, and the trips, so the form starts out for that trip.
   useEffect(() => {
     if (forTripId && !loading && tripsLoaded) openForm();
-  }, [forTripId, loading, tripsLoaded]);
+  }, [forTripId, loading, tripsLoaded]); // eslint-disable-line react-hooks/exhaustive-deps -- opened once, when what it needs is in
 
   const closeForm = () => {
     setFormOpen(false);

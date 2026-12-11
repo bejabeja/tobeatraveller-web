@@ -1,10 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { RECAP_SOURCES, recapYear } from "@tobeatraveller/shared";
+import { recapYear } from "@tobeatraveller/shared";
+import { recapPath } from "./recapPath";
 import "./RecapBanner.scss";
-
-export { RECAP_SOURCES };
-export const recapPath = (source) => `/recap?from=${source}`;
 
 // The way into the yearly recap, only while it's in season (December and
 // January). `source` says where it was opened from, for analytics.

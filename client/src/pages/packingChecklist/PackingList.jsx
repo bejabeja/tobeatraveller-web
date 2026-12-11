@@ -90,7 +90,7 @@ const PackingList = () => {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { loadList(); }, [listId]);
+  useEffect(() => { loadList(); }, [listId]); // eslint-disable-line react-hooks/exhaustive-deps -- loaded once per list
 
   // Only to show what's already on it; the list works just the same without.
   // Asked again on coming back to the tab, since it may have changed on the
@@ -112,7 +112,7 @@ const PackingList = () => {
       clearTimeout(timeoutId);
       deletePackingChecklistItem(itemId).catch(() => toast.error(p("deleteError")));
     });
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- only on leaving the page, not when the language changes
 
   const categoryLabel = (value) => {
     const fallback = packingCategories.find(c => c.value === value)?.label ?? value;

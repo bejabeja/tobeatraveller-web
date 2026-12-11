@@ -82,7 +82,7 @@ export const useProfileData = (profileId, { withFollows = false } = {}) => {
 
         fetchData();
         return () => { cancelled = true; };
-    }, [profileId, isMyProfile, userMe, userMeLoading, withFollows]);
+    }, [profileId, isMyProfile, isAuthenticated, userMe, userMeLoading, withFollows]);
 
 
     return {

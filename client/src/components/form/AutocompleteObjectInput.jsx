@@ -72,7 +72,7 @@ const AutocompleteObjectInput = ({
     debouncedSearch.cancel();
     onChange(place);
     setSuggestions([]);
-  }, []);
+  }, [debouncedSearch]);
 
   const handleUseCurrentLocation = useCallback(async (onChange) => {
     let coords;

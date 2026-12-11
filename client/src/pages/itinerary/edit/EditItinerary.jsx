@@ -151,7 +151,7 @@ const EditItinerary = () => {
       setDays(existingDays);
     };
     fetchItineraryData();
-  }, [id]);
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps -- loaded once per trip; reloading would undo the person's edits
 
   const editItinerary = async (data) => {
     if (data.isPublic) {

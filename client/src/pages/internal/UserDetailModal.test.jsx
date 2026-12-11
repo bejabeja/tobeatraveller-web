@@ -5,7 +5,7 @@ jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }),
 }));
 jest.mock("@tobeatraveller/shared", () => ({ formatDate: () => "" }));
-jest.mock("./InternalAuditLog", () => ({ describeEntry: (entry) => entry.action }));
+jest.mock("./auditEntryDescriptions", () => ({ describeEntry: (entry) => entry.action }));
 jest.mock("../../services/itineraries", () => ({ getItinerariesByUserId: jest.fn() }));
 jest.mock("../../services/auditLog", () => ({ getRecentAuditLog: jest.fn() }));
 

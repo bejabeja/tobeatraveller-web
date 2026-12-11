@@ -32,7 +32,7 @@ jest.mock("../../components/itineraries/ItinerariesSection", () => ({
     <div>{itineraries.map(itinerary => <p key={itinerary.id}>trip:{itinerary.title}</p>)}</div>
   ),
 }));
-jest.mock("../../components/recap/RecapBanner", () => ({ __esModule: true, default: () => null, RECAP_SOURCES: {} }));
+jest.mock("../../components/recap/RecapBanner", () => ({ __esModule: true, default: () => null }));
 jest.mock("../../components/passport/PassportShareDialog", () => ({ __esModule: true, default: () => null }));
 jest.mock("../../components/follows/FollowsModal", () => ({ __esModule: true, default: () => null }));
 jest.mock("../../store/user/userInfoActions", () => ({ setUserInfoItineraries: () => "load-my-trips" }));

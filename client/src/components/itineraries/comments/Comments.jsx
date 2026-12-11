@@ -101,7 +101,7 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
     setLoadingMore(false);
     handledCommentHashRef.current = null;
     if (itineraryId) fetchComments();
-  }, [itineraryId]);
+  }, [itineraryId]); // eslint-disable-line react-hooks/exhaustive-deps -- a fresh start for each trip
 
   useEffect(() => {
     const match = location.hash.match(/^#comment-(.+)$/);

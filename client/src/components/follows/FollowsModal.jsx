@@ -36,7 +36,7 @@ const FollowsModal = ({ userId, initialTab, followersCount, followingCount, onCl
   useEffect(() => {
     if (tab === "followers") fetchFollowers();
     else fetchFollowing();
-  }, [tab]);
+  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps -- each tab's list is asked for when it is opened
 
   const users = tab === "followers" ? followers : following;
   const loading = tab === "followers" ? loadingFollowers : loadingFollowing;

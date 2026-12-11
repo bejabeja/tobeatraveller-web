@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BADGE_EMOJI, countryFlag, countryName, formatTimeAgo, passportSharePath } from "@tobeatraveller/shared";
-import { recapPath, RECAP_SOURCES } from "../recap/RecapBanner";
+import { BADGE_EMOJI, countryFlag, countryName, formatTimeAgo, passportSharePath, RECAP_SOURCES } from "@tobeatraveller/shared";
+import { recapPath } from "../recap/recapPath";
 import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl";
 import "./NotificationItem.scss";
 
