@@ -13,6 +13,7 @@ const TravellersForm = ({ control }) => {
       <Controller
         name="numberOfTravellers"
         control={control}
+        // Kept as text, as the form holds it everywhere else: a number failed the form's check on saving.
         render={({ field }) => {
           const value = parseInt(field.value) || 1;
           return (
@@ -21,7 +22,7 @@ const TravellersForm = ({ control }) => {
                 <button
                   type="button"
                   className="form__stepper-btn"
-                  onClick={() => field.onChange(Math.max(1, value - 1))}
+                  onClick={() => field.onChange(String(Math.max(1, value - 1)))}
                   disabled={value <= 1}
                   aria-label={f("travellers") + " −"}
                 >
@@ -31,7 +32,7 @@ const TravellersForm = ({ control }) => {
                 <button
                   type="button"
                   className="form__stepper-btn"
-                  onClick={() => field.onChange(Math.min(MAX_TRAVELLERS, value + 1))}
+                  onClick={() => field.onChange(String(Math.min(MAX_TRAVELLERS, value + 1)))}
                   disabled={value >= MAX_TRAVELLERS}
                   aria-label={f("travellers") + " +"}
                 >
