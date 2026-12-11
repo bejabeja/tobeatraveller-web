@@ -6,7 +6,8 @@ const mockDispatch = jest.fn(() => Promise.resolve());
 
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('react-redux', () => ({ useDispatch: () => mockDispatch, useSelector: (selector) => selector() }));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
+let mockFeaturedLanguage = 'en';
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'en' } }) }));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: ({ children }) => children }));
 jest.mock('../../components/EmailVerificationBanner', () => ({ EmailVerificationBanner: () => null }));
@@ -50,6 +51,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   initFeed: () => 'init-feed',
   refreshUnreadCount: () => 'refresh-unread',
   selectFeaturedItineraries: () => [{ id: 'f1', title: 'Destacado' }],
+  selectFeaturedItinerariesLanguage: () => mockFeaturedLanguage,
   selectFeaturedItinerariesLoading: () => false,
   selectFeaturedUsers: () => [],
   selectFeaturedUsersLoading: () => false,
@@ -79,6 +81,7 @@ beforeEach(() => {
   mockMe = { id: 'u1', followingListIds: [] };
   mockFeed = [];
   mockMeError = null;
+  mockFeaturedLanguage = 'en';
 });
 
 describe('Home for someone signed in', () => {
@@ -186,5 +189,22 @@ describe('Home for a visitor', () => {
 
     expect(navigation.navigate).toHaveBeenCalledWith('Login');
     expect(navigation.navigate).toHaveBeenCalledWith('Register');
+  });
+});
+
+describe('Home featured routes', () => {
+  // Regression: after switching language the home screen kept the official routes in the old one.
+  it('asks again for the featured routes it has in another language', async () => {
+    mockFeaturedLanguage = 'es';
+
+    await renderHome();
+
+    expect(mockDispatch).toHaveBeenCalledWith('init-featured');
+  });
+
+  it('does not ask again for the featured routes it already has in this language', async () => {
+    await renderHome();
+
+    expect(mockDispatch).not.toHaveBeenCalledWith('init-featured');
   });
 });

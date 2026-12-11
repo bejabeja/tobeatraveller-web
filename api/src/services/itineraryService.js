@@ -39,11 +39,48 @@ const withKnownPlaceCategories = (itinerary) => {
     };
 };
 
+// The owner edits the original text: a translation only goes stale where that text changed.
+const tripTextChanged = (itinerary, itineraryData) =>
+    itineraryData.title !== itinerary.title
+    || (itineraryData.description || null) !== (itinerary.description || null)
+    || (itineraryData.location?.label || null) !== (itinerary.location?.label || null);
+
+// A place can be stopped at twice (two nights at one campsite): its stops are compared all together,
+// or one night's text would be taken for a change to the other's.
+const stopTextsByPlace = (stops, nameOf) => {
+    const textsByPlace = new Map();
+    for (const stop of stops) {
+        const texts = textsByPlace.get(stop.id) ?? [];
+        texts.push(`${nameOf(stop) ?? ''}\u0000${stop.description ?? ''}`);
+        textsByPlace.set(stop.id, texts);
+    }
+    for (const texts of textsByPlace.values()) texts.sort();
+    return textsByPlace;
+};
+
+const placeIdsWithChangedText = (currentPlaces, incomingPlaces) => {
+    const current = stopTextsByPlace(currentPlaces, (place) => place.name);
+    const incoming = stopTextsByPlace(incomingPlaces, (placeData) => placeData.infoPlace?.name);
+    return [...incoming.keys()].filter((placeId) =>
+        current.has(placeId) && current.get(placeId).join('\u0001') !== incoming.get(placeId).join('\u0001'));
+};
+
+// Fits the DECIMAL(10,2) budget column.
+const MAX_BUDGET_AMOUNT = 99999999;
+
+// The model's guess at what the trip costs is only kept when it is a real amount the column can hold.
+const withEstimatedBudget = (itinerary) => {
+    if (itinerary?.estimatedBudget === undefined) return itinerary;
+    const amount = Number(itinerary.estimatedBudget);
+    const isUsable = Number.isFinite(amount) && amount > 0 && amount <= MAX_BUDGET_AMOUNT;
+    return { ...itinerary, estimatedBudget: isUsable ? Math.round(amount) : null };
+};
+
 export class ItineraryService {
     constructor(
         itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
         auditLogService = null, referralService = null, badgeService = null, blocksRepository = null,
-        geoapifyService = null
+        geoapifyService = null, itineraryTranslationService = null
     ) {
         this.itinerariesRepository = itinerariesRepository;
         this.placesRepository = placesRepository;
@@ -55,6 +92,7 @@ export class ItineraryService {
         this.badgeService = badgeService;
         this.blocksRepository = blocksRepository;
         this.geoapifyService = geoapifyService;
+        this.itineraryTranslationService = itineraryTranslationService;
     }
 
     // Fire-and-forget, same pattern as CommentsService -> NotificationsService:
@@ -70,7 +108,7 @@ export class ItineraryService {
             this.referralService.rewardFirstItinerary(userId, itineraryId).catch(() => {});
         }
     }
-    async getItineraryById(id, requestingUserId) {
+    async getItineraryById(id, requestingUserId, language = null) {
         const itinerary = await this.itinerariesRepository.findById(id);
         assertItineraryVisible(itinerary, requestingUserId);
         await assertNotBlockedWith(this.blocksRepository, requestingUserId, itinerary.userId, "Itinerary not found");
@@ -82,6 +120,7 @@ export class ItineraryService {
         for (const image of images) {
             itinerary.addImage(image);
         }
+        await this.itineraryTranslationService?.translateItinerary(itinerary, language, requestingUserId);
 
         return itinerary.toDTO();
     }
@@ -274,6 +313,7 @@ export class ItineraryService {
 
         const incomingPlaces = itineraryData.places || [];
         const incomingPlaceIds = new Set(incomingPlaces.map(p => p.id));
+        const changedTextPlaceIds = placeIdsWithChangedText(currentPlaces, incomingPlaces);
 
         await Promise.all(currentPlaces
             .filter(place => !incomingPlaceIds.has(place.id))
@@ -321,6 +361,8 @@ export class ItineraryService {
         await this._addGalleryImages(itinerary, images ?? [], nextOrderIndex);
 
         await this.itinerariesRepository.update(id, itineraryData);
+        // A translation of what the owner has just changed would show the old text; the rest stays.
+        await this._forgetStaleTranslations(itinerary, itineraryData, changedTextPlaceIds);
         // Making a trip public, or moving it to another country, can earn a badge.
         this.badgeService?.evaluateUserInBackground(userId);
     }
@@ -360,7 +402,20 @@ export class ItineraryService {
             });
         }
 
-        return this._withRealPlacesToSleep(withKnownPlaceCategories(itinerary));
+        return this._withRealPlacesToSleep(withEstimatedBudget(withKnownPlaceCategories(itinerary)));
+    }
+
+    // The trip is already saved: a translation that could not be forgotten is logged, not answered as a failed save.
+    async _forgetStaleTranslations(itinerary, itineraryData, changedTextPlaceIds) {
+        if (!this.itineraryTranslationService) return;
+        try {
+            if (tripTextChanged(itinerary, itineraryData)) {
+                await this.itineraryTranslationService.forgetTripTranslation(itinerary.id);
+            }
+            await this.itineraryTranslationService.forgetStopTranslations(itinerary.id, changedTextPlaceIds);
+        } catch (error) {
+            logger.warn(`Could not forget the translations of trip ${itinerary.id}: ${error.message}`);
+        }
     }
 
     // The model names campsites that do not exist ("Camping Gijón"): each day's last stop, where

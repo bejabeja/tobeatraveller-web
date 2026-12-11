@@ -15,6 +15,13 @@ const ORDER_BY_SORT_OPTION = {
   featured:  "ORDER BY itineraries.by_van DESC, (users.role = 'official') DESC, likes_count DESC, created_at DESC",
 };
 
+// An official route shown in Spanish is found by the Spanish title the visitor read.
+const translatedTitleMatches = (paramIndex) => `EXISTS (
+  SELECT 1 FROM itinerary_translations
+  WHERE itinerary_translations.itinerary_id = itineraries.id
+    AND LOWER(itinerary_translations.title) LIKE LOWER($${paramIndex})
+)`;
+
 export class ItineraryRepository {
   async findByUserId(userId) {
     const result = await client.query(
@@ -211,7 +218,7 @@ export class ItineraryRepository {
       FROM itineraries
       JOIN users ON itineraries.user_id = users.id
       WHERE users.role != 'test' AND itineraries.is_public = true
-      ORDER BY itineraries.by_van DESC, likes_count DESC
+      ${ORDER_BY_SORT_OPTION.featured}, itineraries.id
       LIMIT $1
     `;
     const result = await client.query(query, [limit]);
@@ -294,7 +301,7 @@ export class ItineraryRepository {
     }
 
     if (filters.search) {
-      conditions.push(`(LOWER(title) LIKE LOWER($${i}) OR LOWER(description) LIKE LOWER($${i}))`);
+      conditions.push(`(LOWER(title) LIKE LOWER($${i}) OR LOWER(description) LIKE LOWER($${i}) OR ${translatedTitleMatches(i)})`);
       values.push(`%${filters.search}%`);
       i++;
     }
@@ -305,7 +312,7 @@ export class ItineraryRepository {
     // a title/description match at once instead of either one.
     if (filters.query) {
       conditions.push(
-        `(LOWER(location_name) LIKE LOWER($${i}) OR LOWER(title) LIKE LOWER($${i}) OR LOWER(description) LIKE LOWER($${i}))`
+        `(LOWER(location_name) LIKE LOWER($${i}) OR LOWER(title) LIKE LOWER($${i}) OR LOWER(description) LIKE LOWER($${i}) OR ${translatedTitleMatches(i)})`
       );
       values.push(`%${filters.query}%`);
       i++;

@@ -7,7 +7,10 @@ jest.mock("react-redux", () => ({
   useSelector: (selector) => selector(mockState),
 }));
 jest.mock("./Subscription", () => ({ __esModule: true, default: () => <div>subscription page</div> }));
-jest.mock("./BetaPlans", () => ({ __esModule: true, default: () => <div>beta plans page</div> }));
+jest.mock("./BetaPlans", () => ({
+  __esModule: true,
+  default: ({ canManageSubscription }) => <div>{canManageSubscription ? "beta plans page with a way to manage" : "beta plans page"}</div>,
+}));
 jest.mock("../../store/auth/authSelectors", () => ({ selectIsAuthenticated: (state) => state.isAuthenticated }));
 jest.mock("../../hooks/useHasLiveSubscription", () => ({
   useHasLiveSubscription: jest.fn((shouldCheck) => (shouldCheck ? mockHasLiveSubscription : false)),
@@ -50,16 +53,24 @@ describe("SubscriptionRoute", () => {
     expect(screen.queryByText("beta plans page")).not.toBeInTheDocument();
   });
 
-  // Regression: with billing off everyone got the beta page, which has no way to manage or cancel
-  // a subscription someone is still paying for.
-  it("shows the subscription page, with its way to manage it, to someone still paying while billing is off", () => {
+  // Regression: with billing off, a signed-in person got the page with prices, whose "Subscribe"
+  // could only fail; whoever still pays keeps the way to manage or cancel it, on the beta page.
+  it("shows the beta plans, with the way to manage it, to someone still paying while billing is off", () => {
     mockState = stateWith({ loaded: true, billingEnabled: false });
     mockHasLiveSubscription = true;
 
     render(<SubscriptionRoute />);
 
-    expect(screen.getByText("subscription page")).toBeInTheDocument();
-    expect(screen.queryByText("beta plans page")).not.toBeInTheDocument();
+    expect(screen.getByText("beta plans page with a way to manage")).toBeInTheDocument();
+    expect(screen.queryByText("subscription page")).not.toBeInTheDocument();
+  });
+
+  it("shows the beta plans, with nothing to manage, to someone signed in who does not pay", () => {
+    mockState = stateWith({ loaded: true, billingEnabled: false });
+
+    render(<SubscriptionRoute />);
+
+    expect(screen.getByText("beta plans page")).toBeInTheDocument();
   });
 
   it("shows nothing while it checks whether a signed-in person still pays", () => {

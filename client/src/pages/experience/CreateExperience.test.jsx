@@ -44,6 +44,7 @@ jest.mock("../../components/form/UseCurrentLocationButton", () => () => null);
 jest.mock("../itinerary/sectionsForm/ImageUpload", () => () => null);
 jest.mock("./ExperienceStartDate", () => () => null);
 
+import toast from "react-hot-toast";
 import { createItinerary } from "../../services/itinerary";
 import CreateExperience from "./CreateExperience";
 
@@ -54,10 +55,10 @@ const FORM = ITINERARY_DRAFT_KINDS.FORM;
 
 const STEP = { _key: "s1", name: "Praia da Bordeira", description: "Una playa", category: "beach", dayNumber: 1, lat: 1, lon: 2, mood: null, personalNote: "" };
 
-const storeDraft = (userId, kind, { step = 1, title = "Ruta por Portugal", places = [STEP] } = {}) => localStorage.setItem(
+const storeDraft = (userId, kind, { step = 1, title = "Ruta por Portugal", places = [STEP], budget } = {}) => localStorage.setItem(
   itineraryDraftKey(userId, kind),
   serializeItineraryDraft({
-    values: { title, destination: { name: "Lisboa", label: "Lisboa, Portugal", coordinates: { lat: 38, lon: -9 } }, destQuery: "Lisboa", days: 3, startDate: null, category: "relax", travelers: 2, intention: "Surf", isPublic: false, places },
+    values: { title, destination: { name: "Lisboa", label: "Lisboa, Portugal", coordinates: { lat: 38, lon: -9 } }, destQuery: "Lisboa", days: 3, startDate: null, category: "relax", travelers: 2, budget, intention: "Surf", isPublic: false, places },
     step,
     pace: "relaxed",
   }, SAVED_AT),
@@ -291,6 +292,46 @@ describe("CreateExperience: saving", () => {
       dayNumber: 1,
       infoPlace: { name: "Praia da Bordeira", label: "Praia da Bordeira", lat: 1, lon: 2 },
     })]);
+  });
+
+  // Regression: a trip planned with AI was always saved with a budget of 0.
+  it("saves the budget the AI estimated, as the person leaves it", async () => {
+    storeDraft("user-1", AI_PLAN, { budget: 846 });
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+    expect(screen.getByLabelText("createExperience.estimatedBudget")).toHaveValue(846);
+
+    fireEvent.change(screen.getByLabelText("createExperience.estimatedBudget"), { target: { value: "900" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "createExperience.saveExperience" }));
+    });
+
+    expect(JSON.parse(createItinerary.mock.calls[0][0].get("itinerary")).budget).toBe(900);
+  });
+
+  // Regression: a budget past what the column holds made the save fail.
+  it("does not let the budget go past what can be saved", () => {
+    storeDraft("user-1", AI_PLAN, { budget: 846 });
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+
+    fireEvent.change(screen.getByLabelText("createExperience.estimatedBudget"), { target: { value: "1000000000" } });
+
+    expect(screen.getByLabelText("createExperience.estimatedBudget")).toHaveValue(99999999);
+  });
+
+  // Regression: saving failed with "Something went wrong" and never said why.
+  it("says why the trip could not be saved", async () => {
+    createItinerary.mockRejectedValue(Object.assign(new Error("Bad request"), { apiMessage: "validation.tooLong" }));
+    storeDraft("user-1", AI_PLAN);
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "createExperience.saveExperience" }));
+    });
+
+    expect(toast.error).toHaveBeenCalledWith("validation.tooLong");
   });
 });
 

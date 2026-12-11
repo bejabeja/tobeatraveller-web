@@ -5,7 +5,7 @@ import es from '../../shared/src/locales/es.json';
 import fr from '../../shared/src/locales/fr.json';
 import it from '../../shared/src/locales/it.json';
 import de from '../../shared/src/locales/de.json';
-import { DEFAULT_APP_LANGUAGE, SUPPORTED_APP_LANGUAGES, setApiErrorTranslator } from '@tobeatraveller/shared';
+import { DEFAULT_APP_LANGUAGE, SUPPORTED_APP_LANGUAGES, setApiErrorTranslator, setContentLanguage } from '@tobeatraveller/shared';
 import { readLanguagePreference, saveLanguagePreference } from './utils/languagePreference';
 
 // expo-localization is native-only; fall back to navigator.language on web
@@ -19,6 +19,9 @@ try {
     deviceLang = navigator.language?.split('-')[0] ?? 'en';
   }
 }
+
+// Before init, so the first language counts too: the API answers with the official routes in it.
+i18n.on('languageChanged', setContentLanguage);
 
 i18n
   .use(initReactI18next)

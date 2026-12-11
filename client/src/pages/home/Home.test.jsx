@@ -7,7 +7,8 @@ let mockFeed = [];
 const mockDispatch = jest.fn(() => Promise.resolve());
 
 jest.mock("react-redux", () => ({ useDispatch: () => mockDispatch, useSelector: (selector) => selector() }));
-jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
+let mockFeaturedLanguage = "en";
+jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "en" } }) }));
 jest.mock("../../store/auth/authSelectors.js", () => ({ selectIsAuthenticated: () => mockAuthenticated }));
 let mockMeError = null;
 let mockVanTrips = [];
@@ -31,6 +32,7 @@ jest.mock("@tobeatraveller/shared", () => ({
   initFeed: () => "init-feed",
   initStats: () => "init-stats",
   selectFeaturedItineraries: () => [{ id: "f1", title: "Destacado" }],
+  selectFeaturedItinerariesLanguage: () => mockFeaturedLanguage,
   selectFeaturedItinerariesLoading: () => false,
   selectFeaturedUsers: () => [],
   selectFeaturedUsersLoading: () => false,
@@ -53,6 +55,7 @@ beforeEach(() => {
   mockFeed = [];
   mockMeError = null;
   mockVanTrips = [];
+  mockFeaturedLanguage = "en";
 });
 
 describe("Home for someone signed in", () => {
@@ -167,5 +170,22 @@ describe("Home for a visitor", () => {
 
     expect(await screen.findByTestId("world-map")).toBeInTheDocument();
     expect(screen.queryByText("home.vanTrips")).not.toBeInTheDocument();
+  });
+});
+
+describe("Home featured routes", () => {
+  // Regression: after switching language the home page kept the official routes in the old one.
+  it("asks again for the featured routes it has in another language", () => {
+    mockFeaturedLanguage = "es";
+
+    renderHome();
+
+    expect(mockDispatch).toHaveBeenCalledWith("init-featured");
+  });
+
+  it("does not ask again for the featured routes it already has in this language", () => {
+    renderHome();
+
+    expect(mockDispatch).not.toHaveBeenCalledWith("init-featured");
   });
 });

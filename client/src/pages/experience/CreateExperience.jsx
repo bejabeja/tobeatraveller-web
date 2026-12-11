@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { ITINERARY_DRAFT_KINDS, loadAppConfig, selectAppConfigFailed, selectAppConfigLoaded, selectBillingEnabled } from "@tobeatraveller/shared";
+import { ITINERARY_DRAFT_KINDS, loadAppConfig, selectAppConfigFailed, selectAppConfigLoaded, selectBillingEnabled, userFacingError } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import ItineraryDraftPrompt from "../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../hooks/useItineraryDraft";
@@ -42,7 +42,7 @@ const CreateExperience = () => {
     renameOnGenerate: true,
     onPremiumRequired: () => toast.error(`${t("premium.requiredTitle")}: ${t("subscription.featureAiItinerariesDesc")}`),
   });
-  const { title, destination, destQuery, days, startDate, category, travelers, intention, isPublic, byVan, steps, phase, pace } = form;
+  const { title, destination, destQuery, days, startDate, category, travelers, budget, intention, isPublic, byVan, steps, phase, pace } = form;
 
   const { pendingDraft, resolvePending, save: saveDraft, clear: clearDraft, finish: finishDraft } = useItineraryDraft(authUser?.id, ITINERARY_DRAFT_KINDS.AI_PLAN);
   // The plan the AI wrote is what is worth keeping: it cost a generation to get.
@@ -54,13 +54,13 @@ const CreateExperience = () => {
       clearDraft();
       return undefined;
     }
-    const values = { title, destination, destQuery, days, startDate, category, travelers, intention, isPublic, byVan, places: steps };
+    const values = { title, destination, destQuery, days, startDate, category, travelers, budget, intention, isPublic, byVan, places: steps };
     const timer = setTimeout(
       () => saveDraft({ values, step: phase === "review" ? REVIEW_STEP : 0, pace }),
       DRAFT_SAVE_DELAY_MS,
     );
     return () => clearTimeout(timer);
-  }, [pendingDraft, hasProgress, title, destination, destQuery, days, startDate, category, travelers, intention, isPublic, byVan, steps, phase, pace, saveDraft, clearDraft]);
+  }, [pendingDraft, hasProgress, title, destination, destQuery, days, startDate, category, travelers, budget, intention, isPublic, byVan, steps, phase, pace, saveDraft, clearDraft]);
 
   const restoreDraft = () => {
     const saved = pendingDraft.values;
@@ -71,6 +71,7 @@ const CreateExperience = () => {
     form.setStartDate(saved.startDate ?? null);
     form.setCategory(saved.category ?? DEFAULT_EXPERIENCE_CATEGORY);
     form.setTravelers(saved.travelers ?? MIN_TRAVELERS);
+    form.setBudget(saved.budget ?? null);
     form.setIntention(saved.intention ?? "");
     form.setIsPublic(saved.isPublic ?? NEW_ITINERARY_DEFAULT_VISIBILITY);
     form.setByVan(saved.byVan ?? true);
@@ -100,8 +101,8 @@ const CreateExperience = () => {
       dispatch(setUserInfoItineraries());
       // To the trip itself, with the way to share it at hand; the profile if the answer has no id.
       navigate(created?.id ? `/itinerary/${created.id}` : `/profile/${authUser?.id}`, { state: { justPublished: true } });
-    } catch {
-      toast.error(ce("saveError"));
+    } catch (error) {
+      toast.error(userFacingError(t, error, ce("saveError")));
     } finally {
       setSaving(false);
     }

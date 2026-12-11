@@ -57,6 +57,8 @@ jest.mock("../sectionsForm/VisibilityForm", () => {
   };
 });
 
+import toast from "react-hot-toast";
+import { createItinerary } from "../../../services/itinerary";
 import CreateItinerary from "./CreateItinerary";
 
 const SAVED_AT = new Date("2026-09-20T10:00:00Z");
@@ -228,5 +230,31 @@ describe("CreateItinerary: trips by van", () => {
     openLastStep({ byVan: false });
 
     expect(screen.getByRole("checkbox", { name: "by van" })).not.toBeChecked();
+  });
+});
+
+// Regression: on a phone, "save" on the last step did nothing when a field of an earlier step was
+// wrong: it tried to focus a field that was not on screen and said nothing.
+describe("CreateItinerary: saving with a field to fix on an earlier step", () => {
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
+    localStorage.clear();
+    jest.clearAllMocks();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it("goes back to that step and says what to fix, instead of saving", async () => {
+    // The draft's destination was typed, not chosen from the list.
+    storeDraft("user-1", { step: 4 });
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "itinerary.createItineraryBtn" }));
+    });
+
+    expect(screen.getByRole("heading", { name: "itinerary.step0Title" })).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledWith(expect.any(String));
+    expect(createItinerary).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setApiUrl } from '../../utils/apiConfig.js';
+import { setApiUrl, setContentLanguage } from '../../utils/apiConfig.js';
 import { setTokenStorage } from '../../utils/tokenStorage.js';
 import { authFetch } from '../../utils/authFetch.js';
 import { isNetworkError, isTimeoutError } from '../../utils/parseError.js';
@@ -28,6 +28,17 @@ describe('authFetch', () => {
         expect(response.status).toBe(200);
         expect(global.fetch).toHaveBeenCalledTimes(1);
         expect(global.fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer old-access-token');
+    });
+
+    // Regression: the official routes showed in English on the Spanish site, the API never knew the app's language.
+    it('tells the API the language the app is shown in', async () => {
+        global.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+        setContentLanguage('es');
+
+        await authFetch('http://api.test/itineraries/1');
+
+        expect(global.fetch.mock.calls[0][1].headers['Accept-Language']).toBe('es');
+        setContentLanguage('');
     });
 
     it('does not attempt a refresh when there is no stored token (anonymous request)', async () => {

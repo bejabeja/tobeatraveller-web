@@ -1,5 +1,6 @@
 import { createItineraryDataSchema, generateSmartItinerarySchema, updateItineraryDataSchema } from "../utils/schemasValidation.js";
 import { ValidationError } from "../errors/ValidationError.js";
+import { contentLanguageOf } from "../utils/contentLanguage.js";
 
 const parseItineraryBody = (rawBody) => {
     try {
@@ -16,7 +17,7 @@ export class ItineraryController {
     async getItineraryById(req, res, next) {
         try {
             const { id } = req.params;
-            const itinerary = await this.itineraryService.getItineraryById(id, req.user?.id);
+            const itinerary = await this.itineraryService.getItineraryById(id, req.user?.id, contentLanguageOf(req));
             res.status(200).json(itinerary);
         } catch (error) {
             next(error);

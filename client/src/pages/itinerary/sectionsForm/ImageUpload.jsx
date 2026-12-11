@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MdOutlineCameraAlt } from "react-icons/md";
+import { shrinkImage } from "../../../utils/shrinkImage";
 import "./ImageUpload.scss";
 
 const ImageUpload = ({ onUpload, imageUrl: initialImageUrl, isComplete }) => {
@@ -11,16 +12,22 @@ const ImageUpload = ({ onUpload, imageUrl: initialImageUrl, isComplete }) => {
   const [fileName, setFileName]     = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef(null);
+  const latestFile = useRef(null);
 
   useEffect(() => {
     setPreviewUrl(initialImageUrl || "");
   }, [initialImageUrl]);
 
-  const handleFile = (file) => {
+  const handleFile = async (file) => {
     if (!file || !file.type.startsWith("image/")) return;
     setPreviewUrl(URL.createObjectURL(file));
     setFileName(file.name);
+    // Handed over at once, so a save in the meantime keeps the photo; its lighter copy follows,
+    // unless another photo was chosen or it was removed meanwhile.
+    latestFile.current = file;
     onUpload(file);
+    const shrunk = await shrinkImage(file);
+    if (latestFile.current === file && shrunk !== file) onUpload(shrunk);
   };
 
   const handleSelectFile = (e) => handleFile(e.target.files[0]);
@@ -34,6 +41,7 @@ const ImageUpload = ({ onUpload, imageUrl: initialImageUrl, isComplete }) => {
 
   const handleClear = () => {
     setPreviewUrl("");
+    latestFile.current = null;
     setFileName("");
     onUpload(null);
     if (inputRef.current) inputRef.current.value = "";

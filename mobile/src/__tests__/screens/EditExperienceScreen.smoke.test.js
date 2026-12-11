@@ -20,6 +20,7 @@ jest.mock('../../screens/itinerary/ItineraryFormShared', () => ({
 jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/experienceDates.js'),
   ...jest.requireActual('../../../../shared/src/utils/experienceStepNote.js'),
+  ...jest.requireActual('../../../../shared/src/utils/experienceDescription.js'),
   ...jest.requireActual('../../../../shared/src/utils/constants/constants.js'),
   ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   EXISTING_ITINERARY_VISIBILITY_FALLBACK: true,
@@ -94,5 +95,35 @@ describe('editing an AI trip: by van', () => {
     await save();
 
     expect(savedBody().byVan).toBe(false);
+  });
+});
+
+describe('editing an AI trip: its budget', () => {
+  // Regression: a trip planned on the web with an estimated budget lost it on its first save from the app.
+  it('keeps the budget and currency it was saved with', async () => {
+    await renderScreen({ ...TRIP, budget: '850.00', currency: 'EUR' });
+
+    await save();
+
+    expect(savedBody()).toMatchObject({ budget: 850, currency: 'EUR' });
+  });
+});
+
+describe('editing an AI trip: its description', () => {
+  // Regression: saving an official route from the app replaced its description with "3-day trip to Lisboa".
+  it('keeps a description someone wrote', async () => {
+    await renderScreen({ ...TRIP, description: 'La costa vicentina en furgo, de playa en playa.' });
+
+    await save();
+
+    expect(savedBody().description).toBe('La costa vicentina en furgo, de playa en playa.');
+  });
+
+  it('writes the automatic one again, so it follows the days and the destination', async () => {
+    await renderScreen({ ...TRIP, description: 'createExperience.autoDescription:{"count":3,"destination":"Lisboa","lng":"en"}' });
+
+    await save();
+
+    expect(savedBody().description).toBe('createExperience.autoDescription:{"count":3,"destination":"Lisboa"}');
   });
 });

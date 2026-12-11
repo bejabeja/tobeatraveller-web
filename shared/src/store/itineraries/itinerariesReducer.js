@@ -49,6 +49,7 @@ export const itinerariesReducer = (state = initialState, action) => {
                 ...state,
                 featuredItineraries: {
                     data: action.payload,
+                    language: action.language,
                     loading: false,
                     error: null,
                 }

@@ -1,5 +1,7 @@
 export const selectStats = (state) => state.itineraries.stats;
 export const selectFeaturedItineraries = (state) => state.itineraries.featuredItineraries.data;
+// The official routes come in the language the list was asked in.
+export const selectFeaturedItinerariesLanguage = (state) => state.itineraries.featuredItineraries.language;
 export const selectFeaturedItinerariesLoading = (state) => state.itineraries.featuredItineraries.loading;
 export const selectFeaturedItinerariesError = (state) => state.itineraries.featuredItineraries.error;
 

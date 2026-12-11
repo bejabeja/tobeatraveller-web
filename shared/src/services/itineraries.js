@@ -1,4 +1,4 @@
-import { getApiUrl } from "../utils/apiConfig";
+import { contentLanguageHeaders, getApiUrl } from "../utils/apiConfig";
 import { authFetch } from "../utils/authFetch";
 import { parseError } from "../utils/parseError";
 
@@ -44,6 +44,7 @@ export const getFeaturedItineraries = async () => {
     const response = await fetch(`${baseUrl()}/featured`, {
         method: 'GET',
         headers: {
+            ...contentLanguageHeaders(),
             'Content-Type': 'application/json'
         }
     });

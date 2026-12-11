@@ -560,6 +560,87 @@ describe('ItineraryService', () => {
       expect(badgeService.evaluateUserInBackground).toHaveBeenCalledWith('user-1');
     });
 
+    describe('the translations of an official route', () => {
+      const withTranslations = () => {
+        const itineraryTranslationService = { forgetTripTranslation: vi.fn(), forgetStopTranslations: vi.fn() };
+        service = new ItineraryService(
+          itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
+          null, null, null, null, null, itineraryTranslationService,
+        );
+        return itineraryTranslationService;
+      };
+      const route = { title: 'Asturias by van', description: 'Green Spain.', location: { label: 'Asturias, Spain' } };
+      const campsite = { id: 'place-1', name: 'Campsite near Cudillero', description: 'Day 1: about 60 km.', orderIndex: 0 };
+      const keptStop = { id: 'place-1', orderIndex: 0, description: 'Day 1: about 60 km.', infoPlace: { name: 'Campsite near Cudillero' } };
+
+      beforeEach(() => {
+        itinerariesRepository.findById.mockResolvedValue(makeItinerary(route));
+        placesRepository.getPlacesByItineraryId.mockResolvedValue([campsite]);
+        placesRepository.updatePlace.mockImplementation(async (placeData) => ({ id: placeData.id }));
+      });
+
+      // Regression: making an official route private deleted its Spanish version.
+      it('keeps them when only the visibility changes', async () => {
+        const translations = withTranslations();
+
+        await service.updateItinerary('itin-1', { ...baseUpdateData, ...route, isPublic: false, places: [keptStop] }, null, [], 'user-1');
+
+        expect(translations.forgetTripTranslation).not.toHaveBeenCalled();
+        expect(translations.forgetStopTranslations).toHaveBeenCalledWith('itin-1', []);
+      });
+
+      // Regression: a trip with no description sent back as "" by the form lost its translation.
+      it('keeps the trip\'s when an empty description comes back as an empty text', async () => {
+        const translations = withTranslations();
+        itinerariesRepository.findById.mockResolvedValue(makeItinerary({ ...route, description: null }));
+
+        await service.updateItinerary('itin-1', { ...baseUpdateData, ...route, description: '', places: [keptStop] }, null, [], 'user-1');
+
+        expect(translations.forgetTripTranslation).not.toHaveBeenCalled();
+      });
+
+      it('forgets the trip\'s when its title changes', async () => {
+        const translations = withTranslations();
+
+        await service.updateItinerary('itin-1', { ...baseUpdateData, ...route, title: 'Asturias in winter', places: [keptStop] }, null, [], 'user-1');
+
+        expect(translations.forgetTripTranslation).toHaveBeenCalledWith('itin-1');
+      });
+
+      // Regression: with two nights at one campsite, one night's text was taken for a change to the other's.
+      it('keeps those of a campsite stopped at twice when neither night changed', async () => {
+        const translations = withTranslations();
+        const secondNight = { ...campsite, description: 'Day 2: a rest day.', orderIndex: 1 };
+        placesRepository.getPlacesByItineraryId.mockResolvedValue([campsite, secondNight]);
+
+        await service.updateItinerary('itin-1', {
+          ...baseUpdateData, ...route,
+          places: [keptStop, { ...keptStop, orderIndex: 1, description: 'Day 2: a rest day.' }],
+        }, null, [], 'user-1');
+
+        expect(translations.forgetStopTranslations).toHaveBeenCalledWith('itin-1', []);
+      });
+
+      it('saves the trip even when its translations cannot be forgotten', async () => {
+        const translations = withTranslations();
+        translations.forgetTripTranslation.mockRejectedValue(new Error('database busy'));
+
+        await expect(service.updateItinerary('itin-1', { ...baseUpdateData, ...route, title: 'Asturias in winter', places: [keptStop] }, null, [], 'user-1'))
+          .resolves.not.toThrow();
+        expect(itinerariesRepository.update).toHaveBeenCalled();
+      });
+
+      it('forgets a stop\'s when what is written on it changes', async () => {
+        const translations = withTranslations();
+
+        await service.updateItinerary('itin-1', {
+          ...baseUpdateData, ...route, places: [{ ...keptStop, description: 'Day 1: about 70 km.' }],
+        }, null, [], 'user-1');
+
+        expect(translations.forgetStopTranslations).toHaveBeenCalledWith('itin-1', ['place-1']);
+      });
+    });
+
     // Regression guard: a trip the team hid after a report must not be published again by its owner.
     it('does not let the owner publish again a trip the team hid', async () => {
       itinerariesRepository.findById.mockResolvedValue(makeItinerary({ moderationHiddenAt: new Date('2026-10-01') }));
@@ -878,6 +959,40 @@ describe('ItineraryService', () => {
       const result = await service.generateSmartItinerary('Asturias', 1);
 
       expect(result.places.map((place) => place.category)).toEqual(['other', 'city']);
+    });
+
+    // Regression: a trip planned with AI was saved without a budget.
+    describe('the estimated budget of the trip', () => {
+      const answering = (estimatedBudget) => aiService.generateTextPrompt.mockResolvedValue(
+        JSON.stringify({ places: [], estimatedBudget }),
+      );
+
+      it('comes back rounded to whole euros when the model gives an amount', async () => {
+        answering(845.6);
+
+        const result = await service.generateSmartItinerary('Asturias', 7);
+
+        expect(result.estimatedBudget).toBe(846);
+      });
+
+      it('comes back as a number when the model writes the amount as text', async () => {
+        answering('1200');
+
+        const result = await service.generateSmartItinerary('Asturias', 7);
+
+        expect(result.estimatedBudget).toBe(1200);
+      });
+
+      it.each([['missing', null], ['not a number', 'about a thousand'], ['zero', 0], ['negative', -50], ['too large for the column', 1e9]])(
+        'comes back empty when the amount is %s',
+        async (_case, estimatedBudget) => {
+          answering(estimatedBudget);
+
+          const result = await service.generateSmartItinerary('Asturias', 7);
+
+          expect(result.estimatedBudget).toBeNull();
+        },
+      );
     });
 
     // Regression: the model named campsites that do not exist ("Camping Gijón", "Camping Avilés").

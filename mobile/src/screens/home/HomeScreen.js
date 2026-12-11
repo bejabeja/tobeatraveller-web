@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import {
   getDestinations,
   initFeaturedItineraries, initFeaturedUsers, initFeed,
-  selectFeaturedItineraries, selectFeaturedItinerariesLoading,
+  selectFeaturedItineraries, selectFeaturedItinerariesLanguage, selectFeaturedItinerariesLoading,
   selectFeaturedUsers, selectFeaturedUsersLoading,
   selectFeed, selectFeedLoading,
   chooseHomeTab, greetingName, HOME_TAB_PATIENCE_MS, HOME_TABS, initNotifications, refreshUnreadCount, selectAuthUser, selectMeError, selectIsAuthenticated, selectMe, selectUnreadCount,
@@ -27,7 +27,7 @@ import { ItineraryCardSkeleton, UserAvatarSkeleton } from '../../components/Skel
 import { COLORS, shadow } from '../../utils/styles';
 
 const HomeScreen = ({ navigation }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
   const [destinations, setDestinations] = useState([]);
@@ -37,6 +37,7 @@ const HomeScreen = ({ navigation }) => {
   const [refreshing, setRefreshing] = useState(false);
   const itineraries = useSelector(selectFeaturedItineraries);
   const itinerariesLoading = useSelector(selectFeaturedItinerariesLoading);
+  const itinerariesLanguage = useSelector(selectFeaturedItinerariesLanguage);
   const users = useSelector(selectFeaturedUsers);
   const usersLoading = useSelector(selectFeaturedUsersLoading);
   const feed = useSelector(selectFeed);
@@ -47,9 +48,12 @@ const HomeScreen = ({ navigation }) => {
   const meError = useSelector(selectMeError);
   const authUser = useSelector(selectAuthUser);
 
+  // Asked again in a new language: the official routes come translated.
   useEffect(() => {
-    if (!itineraries?.length) dispatch(initFeaturedItineraries());
-  }, [dispatch]);
+    if (!itineraries?.length || itinerariesLanguage !== i18n.language) dispatch(initFeaturedItineraries());
+    // Only on arriving and on a new language: the list itself changing must not ask for it again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, i18n.language]);
 
   // The map is for whoever has not signed in; the others have it in Explore.
   useEffect(() => {

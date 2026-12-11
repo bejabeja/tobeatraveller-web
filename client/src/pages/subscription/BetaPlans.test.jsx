@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({
@@ -7,10 +7,13 @@ jest.mock("react-i18next", () => ({
   }),
 }));
 jest.mock("../../hooks/usePageMeta", () => ({ usePageMeta: jest.fn() }));
+jest.mock("../../services/subscription", () => ({ createPortalSession: jest.fn() }));
+jest.mock("react-hot-toast", () => ({ __esModule: true, default: { error: jest.fn() } }));
 
+import { createPortalSession } from "../../services/subscription";
 import BetaPlans from "./BetaPlans";
 
-const renderPage = () => render(<MemoryRouter><BetaPlans /></MemoryRouter>);
+const renderPage = (props = {}) => render(<MemoryRouter><BetaPlans {...props} /></MemoryRouter>);
 
 describe("BetaPlans", () => {
   it("says every Premium feature is free during the beta", () => {
@@ -45,5 +48,15 @@ describe("BetaPlans", () => {
     renderPage();
 
     expect(screen.getByRole("link", { name: "subscription.helpLink" })).toHaveAttribute("href", "/contact");
+  });
+
+  it("lets someone who still pays open the page to manage or cancel the subscription", async () => {
+    createPortalSession.mockReturnValue(new Promise(() => {}));
+    renderPage({ canManageSubscription: true });
+
+    fireEvent.click(screen.getByRole("button", { name: "subscription.manageLink" }));
+
+    expect(createPortalSession).toHaveBeenCalled();
+    expect(await screen.findByRole("button", { name: "subscription.ctaLoading" })).toBeDisabled();
   });
 });

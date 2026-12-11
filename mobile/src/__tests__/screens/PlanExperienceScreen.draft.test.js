@@ -38,7 +38,7 @@ jest.mock('@tobeatraveller/shared', () => ({
 }));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ITINERARY_DRAFT_KINDS, itineraryDraftKey, selectAuthUser, selectMe, serializeItineraryDraft } from '@tobeatraveller/shared';
+import { createItinerary, ITINERARY_DRAFT_KINDS, itineraryDraftKey, selectAuthUser, selectMe, serializeItineraryDraft } from '@tobeatraveller/shared';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import PlanExperienceScreen from '../../screens/itinerary/PlanExperienceScreen';
@@ -50,12 +50,12 @@ const AI_PLAN = ITINERARY_DRAFT_KINDS.AI_PLAN;
 const FORM = ITINERARY_DRAFT_KINDS.FORM;
 const STEP = { _key: 's1', name: 'Praia da Bordeira', description: 'Una playa', category: 'beach', dayNumber: 1, lat: 1, lon: 2, mood: null, personalNote: '' };
 
-const storeDraft = (userId, kind, { step = 1, title = 'Ruta por Portugal', places = [STEP] } = {}) => AsyncStorage.setItem(
+const storeDraft = (userId, kind, { step = 1, title = 'Ruta por Portugal', places = [STEP], estimatedBudget } = {}) => AsyncStorage.setItem(
   itineraryDraftKey(userId, kind),
   serializeItineraryDraft({
     values: {
       title, destination: { name: 'Lisboa', label: 'Lisboa, Portugal', coordinates: { lat: 38, lon: -9 } }, destQuery: 'Lisboa',
-      days: 3, startDateText: '', category: 'relax', travelers: 2, intention: 'Surf', isPublic: false, places,
+      days: 3, startDateText: '', category: 'relax', travelers: 2, intention: 'Surf', isPublic: false, places, estimatedBudget,
     },
     step,
     pace: 'relaxed',
@@ -216,4 +216,16 @@ describe('trips by van', () => {
 
     expect(byVanSwitch().props.value).toBe(true);
   });
+});
+
+// Regression: the budget the AI estimated was dropped and every trip planned in the app was saved with 0.
+it('saves the budget the AI estimated, also after coming back to an unfinished plan', async () => {
+  createItinerary.mockResolvedValue({ id: 'new-trip' });
+  await storeDraft('user-1', AI_PLAN, { estimatedBudget: 620 });
+  await renderScreen();
+  fireEvent.press(screen.getByText('createItinerary.draftContinue'));
+
+  await act(async () => { fireEvent.press(screen.getByText('createExperience.saveExperience')); });
+
+  expect(JSON.parse(createItinerary.mock.calls[0][0].get('itinerary')).budget).toBe(620);
 });

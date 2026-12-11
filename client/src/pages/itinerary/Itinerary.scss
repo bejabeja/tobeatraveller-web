@@ -221,6 +221,12 @@
       margin-bottom: 0.15rem;
     }
 
+    &-label,
+    &-value {
+      overflow-wrap: break-word;
+      hyphens: manual;
+    }
+
     &-label {
       font-size: 0.75rem;
       color: var(--text-secondary-color);
@@ -489,8 +495,10 @@
       top: calc(var(--app-bar-height) + 1.5rem);
     }
 
+    // Beside the sidebar, four fixed columns left each card so narrow that words were split
+    // ("Presu-puest-o"): as many as fit whole, the rest on the next row.
     &__stats {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
     }
   }
 }

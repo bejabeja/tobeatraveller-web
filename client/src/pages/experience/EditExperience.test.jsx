@@ -1,9 +1,10 @@
+const mockLoadLanguages = jest.fn(() => Promise.resolve());
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 jest.mock("react-redux", () => ({ useSelector: (selector) => selector(), useDispatch: () => jest.fn() }));
 jest.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key, vars) => (vars ? `${key}:${JSON.stringify(vars)}` : key), i18n: { resolvedLanguage: "en", language: "en" } }),
+  useTranslation: () => ({ t: (key, vars) => (vars ? `${key}:${JSON.stringify(vars)}` : key), i18n: { resolvedLanguage: "en", language: "en", loadLanguages: mockLoadLanguages } }),
 }));
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: Object.assign(jest.fn(), { error: jest.fn(), success: jest.fn() }) }));
 jest.mock("../../store/auth/authSelectors", () => ({ selectAuthUser: () => ({ id: "user-1" }) }));
@@ -81,6 +82,58 @@ describe("EditExperience: trips by van", () => {
     await save();
 
     expect(savedBody().byVan).toBe(false);
+  });
+});
+
+// Regression: every save of an experience set its budget back to 0.
+describe("EditExperience: the budget", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it("keeps the budget the trip was saved with", async () => {
+    await renderPage({ ...TRIP, budget: "846.00" });
+
+    await save();
+
+    expect(savedBody().budget).toBe(846);
+  });
+});
+
+// The fake t writes the key and its values, so the automatic text is that, in Spanish here.
+const AUTOMATIC_IN_SPANISH = 'createExperience.autoDescription:{"count":3,"destination":"Lisboa","lng":"es"}';
+
+describe("EditExperience: the description", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  // Regression: saving an official route here replaced its description with "3-day trip to Lisboa".
+  it("keeps a description someone wrote", async () => {
+    await renderPage({ ...TRIP, description: "La costa vicentina en furgo, de playa en playa." });
+
+    await save();
+
+    expect(savedBody().description).toBe("La costa vicentina en furgo, de playa en playa.");
+  });
+
+  // Regression: a trip made in French had its automatic text kept, as the web had not loaded French.
+  it("loads every language before telling an automatic description from a written one", async () => {
+    await renderPage({ ...TRIP, description: AUTOMATIC_IN_SPANISH });
+
+    expect(mockLoadLanguages).toHaveBeenCalledWith(["es", "en", "fr", "it", "de"]);
+  });
+
+  it("still opens the trip when a language cannot be loaded", async () => {
+    mockLoadLanguages.mockRejectedValueOnce(new Error("offline"));
+
+    await renderPage({ ...TRIP, description: "La costa vicentina en furgo." });
+
+    expect(screen.getByRole("button", { name: "createExperience.saveExperience" })).toBeInTheDocument();
+  });
+
+  it("writes the automatic one again, so it follows the days and the destination", async () => {
+    await renderPage({ ...TRIP, description: AUTOMATIC_IN_SPANISH });
+
+    await save();
+
+    expect(savedBody().description).toBe('createExperience.autoDescription:{"count":3,"destination":"Lisboa"}');
   });
 });
 

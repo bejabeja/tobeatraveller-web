@@ -61,6 +61,15 @@ describe('AIService.generateTextPrompt', () => {
         expect(await capturePrompt({})).toContain('"Day 2: about 80 km."');
     });
 
+    // Regression: a trip planned with AI was saved without a budget.
+    it('asks for the total cost of the trip for every traveler, in the trip\'s currency or in euros', async () => {
+        const prompt = await capturePrompt({ numberOfTravellers: 2, currency: 'GBP' });
+
+        expect(prompt).toContain('"estimatedBudget"');
+        expect(prompt).toContain('a realistic total in GBP for all 2 traveler(s) and all 3 days');
+        expect(await capturePrompt({})).toContain('a realistic total in EUR for all 1 traveler(s)');
+    });
+
     it('offers exactly the place categories the app can save', async () => {
         const prompt = await capturePrompt({});
         const [, categories] = prompt.match(/category: exactly one of \[([^\]]+)\]/);

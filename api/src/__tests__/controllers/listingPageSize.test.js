@@ -15,7 +15,7 @@ const listings = [
         name: 'trips',
         call: async (query) => {
             const service = { getFilteredItineraries: vi.fn(async () => ({ itineraries: [], totalPages: 0, currentPage: 1, totalCount: 0 })) };
-            await new ItinerariesController(service).filterItinerariesBy({ query }, respond(), vi.fn());
+            await new ItinerariesController(service).filterItinerariesBy({ query, acceptsLanguages: () => 'en' }, respond(), vi.fn());
             return service.getFilteredItineraries.mock.calls[0][0];
         },
         defaultLimit: 10,

@@ -1,5 +1,6 @@
 import { getItinerariesByFilters, getFeaturedItineraries, getStats, getFeedItineraries } from "../../services/itineraries.js";
 import { createLatestRequestTracker } from "../../utils/latestRequest.js";
+import { getContentLanguage } from "../../utils/apiConfig.js";
 
 const exploreRequests = createLatestRequestTracker();
 
@@ -23,6 +24,7 @@ export const updateCommentsCount = (id, count) => ({
 export const initFeaturedItineraries = () => {
     return async (dispatch) => {
         dispatch({ type: START_LOADING_FEATURED_ITINERARIES });
+        const language = getContentLanguage();
 
         try {
             const featuredItineraries = await getFeaturedItineraries();
@@ -30,6 +32,7 @@ export const initFeaturedItineraries = () => {
             dispatch({
                 type: SET_FEATURED_ITINERARIES,
                 payload: featuredItineraries,
+                language,
             });
         } catch (error) {
             dispatch({ type: SET_FEATURED_ITINERARIES_ERROR });

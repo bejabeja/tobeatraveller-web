@@ -136,6 +136,15 @@
     padding-bottom: 24px;
   }
 
+  &__beta-manage {
+    padding-top: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+
   &__beta-prices {
     padding-top: 56px;
 

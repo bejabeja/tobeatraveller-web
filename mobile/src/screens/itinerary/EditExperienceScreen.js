@@ -15,7 +15,7 @@ import {
   itineraryCategories, placeCategories,
   reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries,
-  stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, experienceDates, isCalendarDay, joinStepNote, splitStepNote, userFacingError,
+  stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, experienceDates, isCalendarDay, joinStepNote, keptExperienceDescription, splitStepNote, userFacingError,
 } from '@tobeatraveller/shared';
 import { ByVanSection } from './ItineraryFormShared';
 import { trackEvent } from '../../utils/analytics';
@@ -68,6 +68,8 @@ const EditExperienceScreen = ({ navigation, route }) => {
   const [generating, setGenerating]     = useState(false);
   const [isPublic, setIsPublic]         = useState(EXISTING_ITINERARY_VISIBILITY_FALLBACK);
   const [byVan, setByVan]               = useState(false);
+  const [budget, setBudget]             = useState({ amount: 0, currency: 'EUR' });
+  const [keptDescription, setKeptDescription] = useState(null);
   const [title, setTitle]               = useState('');
   const [photoUri, setPhotoUri]         = useState(null);
   const [steps, setSteps]               = useState([]);
@@ -90,6 +92,9 @@ const EditExperienceScreen = ({ navigation, route }) => {
         setTravelers(data.numberOfPeople ?? 1);
         setIsPublic(data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK);
         setByVan(data.byVan ?? false);
+        // Not edited on this screen, but written back on save: kept as it was.
+        setBudget({ amount: Number(data.budget) || 0, currency: data.currency || 'EUR' });
+        setKeptDescription(keptExperienceDescription(data.description, { days: data.tripTotalDays, destination: data.location?.name }, t));
 
         const dest = {
           name: data.location?.name ?? '',
@@ -229,10 +234,10 @@ const EditExperienceScreen = ({ navigation, route }) => {
     try {
       const body = {
         title: title.trim(),
-        description: ce('autoDescription', { count: days, destination: destination.name }),
+        description: keptDescription ?? ce('autoDescription', { count: days, destination: destination.name }),
         location: { name: destination.name, label: destination.label ?? destination.name, lat: destination.coordinates?.lat ?? 0, lon: destination.coordinates?.lon ?? 0 },
         ...experienceDates(startDateText || null, days),
-        budget: 0, currency: 'EUR', numberOfPeople: travelers, category, isPublic, byVan,
+        budget: budget.amount, currency: budget.currency, numberOfPeople: travelers, category, isPublic, byVan,
         places: steps.filter(s => s.name.trim()).map((s, i) => ({
           id: s._id,
           description: joinStepNote(s.description, s.personalNote),

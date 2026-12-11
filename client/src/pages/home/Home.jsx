@@ -13,7 +13,7 @@ import UsersSection from "../../components/users/UsersSection.jsx";
 import {
   chooseHomeTab, HOME_TAB_PATIENCE_MS, HOME_TABS,
   initFeaturedItineraries, initFeed, initStats,
-  selectFeaturedItineraries, selectFeaturedItinerariesLoading,
+  selectFeaturedItineraries, selectFeaturedItinerariesLanguage, selectFeaturedItinerariesLoading,
   selectFeed, selectFeedLoading, selectFeedPage, selectFeedTotalPages,
   selectStats,
   initFeaturedUsers,
@@ -32,7 +32,7 @@ import { FEATURES } from "../../utils/constants/constants.js";
 import "./Home.scss";
 
 const Home = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const userMe = useSelector(selectMe);
@@ -43,6 +43,7 @@ const Home = () => {
 
   const featuredItineraries = useSelector(selectFeaturedItineraries);
   const featuredItinerariesLoading = useSelector(selectFeaturedItinerariesLoading);
+  const featuredItinerariesLanguage = useSelector(selectFeaturedItinerariesLanguage);
   const featuredUsers = useSelector(selectFeaturedUsers);
   const featuredUsersLoading = useSelector(selectFeaturedUsersLoading);
   const stats = useSelector(selectStats);
@@ -54,9 +55,12 @@ const Home = () => {
   const feedTotalPages = useSelector(selectFeedTotalPages);
 
   useEffect(() => { dispatch(initStats()); }, [dispatch]);
+  // Asked again in a new language: the official routes come translated.
   useEffect(() => {
-    if (!featuredItineraries?.length) dispatch(initFeaturedItineraries());
-  }, [dispatch]);
+    if (!featuredItineraries?.length || featuredItinerariesLanguage !== i18n.language) dispatch(initFeaturedItineraries());
+    // Only on arriving and on a new language: the list itself changing must not ask for it again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, i18n.language]);
   // Asked again on signing in or out: signed in, it leaves out who they follow.
   useEffect(() => {
     dispatch(initFeaturedUsers());

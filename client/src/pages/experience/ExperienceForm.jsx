@@ -8,6 +8,7 @@ import {
   IoLocationOutline,
   IoRefreshOutline,
 } from "react-icons/io5";
+import { PiVan } from "react-icons/pi";
 import { aiPaceOptions } from "@tobeatraveller/shared";
 import ByVanToggle from "../../components/form/ByVanToggle";
 import UseCurrentLocationButton from "../../components/form/UseCurrentLocationButton";
@@ -21,6 +22,9 @@ import VisibilityPicker from "./VisibilityPicker";
 import { CATEGORY_EMOJI } from "./experienceSteps";
 import { MAX_DAYS, MAX_TRAVELERS, MIN_DAYS, MIN_TRAVELERS } from "./useExperienceForm";
 import "./CreateExperience.scss";
+
+// The most the budget column (DECIMAL(10,2)) holds; past it the trip could not be saved.
+const MAX_BUDGET_AMOUNT = 99999999;
 
 const TITLE_MAX_LENGTH = 50;
 const INTENTION_MAX_LENGTH = 400;
@@ -190,7 +194,7 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, o
             type="button"
           >
             {form.generating ? (
-              <><span className="cexp__plane">✈</span>{ce("building", { destination: destination?.name })}</>
+              <><span className="cexp__van" aria-hidden="true"><PiVan /></span>{ce("building", { destination: destination?.name })}</>
             ) : (
               <><IoFlashOutline />{ce("buildExperience")}</>
             )}
@@ -214,6 +218,21 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, o
               placeholder={ce("namePlaceholder")}
               maxLength={TITLE_MAX_LENGTH}
             />
+          </div>
+
+          <div className="cexp__card">
+            <label className="cexp__card-label" htmlFor="cexp-budget">{ce("estimatedBudget")}</label>
+            <input
+              id="cexp-budget"
+              className="cexp__budget-input"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              max={MAX_BUDGET_AMOUNT}
+              value={form.budget ?? ""}
+              onChange={e => form.setBudget(e.target.value === "" ? null : Math.min(MAX_BUDGET_AMOUNT, Math.max(0, Number(e.target.value))))}
+            />
+            <p className="cexp__budget-hint">{ce("estimatedBudgetHint")}</p>
           </div>
 
           <div className="cexp__card">

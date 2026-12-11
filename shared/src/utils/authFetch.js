@@ -1,5 +1,5 @@
 import { tokenStorage } from './tokenStorage';
-import { getApiUrl } from './apiConfig';
+import { contentLanguageHeaders, getApiUrl } from './apiConfig';
 
 // Deduplicates concurrent refreshes: if several requests 401 around the same
 // moment (access token just expired), only one refresh call goes out and the
@@ -60,6 +60,7 @@ const withAuthHeader = (options, token) => ({
   ...options,
   credentials: cookieSession ? 'include' : 'omit',
   headers: {
+    ...contentLanguageHeaders(),
     ...options.headers,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   },

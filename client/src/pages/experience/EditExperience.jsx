@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { splitStepNote } from "@tobeatraveller/shared";
+import { keptExperienceDescription, splitStepNote, SUPPORTED_APP_LANGUAGES, userFacingError } from "@tobeatraveller/shared";
 import AiGenerationUpsell from "../../components/aiGenerationUpsell/AiGenerationUpsell";
 import { getItineraryById, updateItinerary } from "../../services/itinerary";
 import { setUserInfo, setUserInfoItineraries } from "../../store/user/userInfoActions";
@@ -33,7 +33,7 @@ const toStep = (place) => {
 };
 
 const EditExperience = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id }     = useParams();
   const dispatch   = useDispatch();
   const navigate   = useNavigate();
@@ -57,7 +57,8 @@ const EditExperience = () => {
   const isMyItinerary = !!userMe && !!ownerId && userMe.id === ownerId;
 
   useEffect(() => {
-    getItineraryById(id).then((data) => {
+    // The automatic description may be in a language the web has not loaded: telling it apart needs them all.
+    Promise.all([getItineraryById(id), i18n.loadLanguages(SUPPORTED_APP_LANGUAGES).catch(() => {})]).then(([data]) => {
       setOwnerId(data.userId ?? null);
       setPhotoUrl(data.photoUrl ?? "");
       form.setTitle(data.title ?? "");
@@ -65,6 +66,8 @@ const EditExperience = () => {
       form.setStartDate(data.startDate ?? null);
       form.setCategory((data.category || DEFAULT_EXPERIENCE_CATEGORY).split(",")[0]);
       form.setTravelers(data.numberOfPeople ?? MIN_TRAVELERS);
+      form.setBudget(Number(data.budget) > 0 ? Number(data.budget) : null);
+      form.setKeptDescription(keptExperienceDescription(data.description, { days: data.tripTotalDays, destination: data.location?.name }, t));
       form.setIsPublic(data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK);
       form.setByVan(data.byVan ?? false);
 
@@ -92,8 +95,8 @@ const EditExperience = () => {
       dispatch(setUserInfo(userMe.id));
       dispatch(setUserInfoItineraries());
       navigate(`/itinerary/${id}`);
-    } catch {
-      toast.error(ce("saveError"));
+    } catch (error) {
+      toast.error(userFacingError(t, error, ce("saveError")));
     } finally {
       setSaving(false);
     }

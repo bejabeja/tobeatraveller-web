@@ -7,7 +7,8 @@ jest.mock('../../offline/changeExecutors', () => ({ executeChange: jest.fn() }))
 
 jest.mock('@tobeatraveller/shared', () => {
   const { isNetworkError, isTimeoutError, setApiErrorTranslator } = jest.requireActual('../../../../shared/src/utils/parseError.js');
-  return { isNetworkError, isTimeoutError, setApiErrorTranslator };
+  const { setContentLanguage } = jest.requireActual('../../../../shared/src/utils/apiConfig.js');
+  return { isNetworkError, isTimeoutError, setApiErrorTranslator, setContentLanguage };
 });
 
 import AsyncStorage from '@react-native-async-storage/async-storage';

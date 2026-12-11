@@ -1,4 +1,5 @@
 import { ValidationError } from '../errors/ValidationError.js';
+import { contentLanguageOf } from '../utils/contentLanguage.js';
 import { pageNumberFrom, pageSizeFrom } from '../utils/pagination.js';
 import { itineraryFiltersQuerySchema } from '../utils/schemasValidation.js';
 
@@ -27,7 +28,7 @@ export class ItinerariesController {
                 itineraries,
                 totalPages,
                 totalItems
-            } = await this.itinerariesService.getFilteredItineraries(filters);
+            } = await this.itinerariesService.getFilteredItineraries(filters, contentLanguageOf(req));
             res.status(200).json({
                 itineraries,
                 totalPages,
@@ -50,7 +51,7 @@ export class ItinerariesController {
 
     async featuredItineraries(req, res, next) {
         try {
-            const itineraries = await this.itinerariesService.getFeaturedItineraries();
+            const itineraries = await this.itinerariesService.getFeaturedItineraries(contentLanguageOf(req));
             res.status(200).json(itineraries)
         } catch (error) {
             next(error)
@@ -90,7 +91,7 @@ export class ItinerariesController {
     async getFeed(req, res, next) {
         try {
             const userId = req.user.id;
-            const result = await this.itinerariesService.getFeed(userId, pageNumberFrom(req.query.page));
+            const result = await this.itinerariesService.getFeed(userId, pageNumberFrom(req.query.page), contentLanguageOf(req));
             res.status(200).json(result);
         } catch (error) {
             next(error);
@@ -100,7 +101,7 @@ export class ItinerariesController {
     async getItinerariesByUserId(req, res, next) {
         try {
             const { id } = req.params;
-            const itineraries = await this.itinerariesService.getItinerariesByUserId(id, req.user?.id);
+            const itineraries = await this.itinerariesService.getItinerariesByUserId(id, req.user?.id, contentLanguageOf(req));
             res.status(200).json(itineraries)
         } catch (error) {
             next(error)

@@ -53,7 +53,7 @@ export { filterItineraries } from './utils/filterItineraries.js';
 export { parseRichText } from './utils/parseRichText.js';
 export { authFetch, enableCookieSession, isCookieSession } from './utils/authFetch.js';
 export { getDestinations } from './services/itineraries.js';
-export { getApiUrl, setApiUrl } from './utils/apiConfig.js';
+export { getApiUrl, setApiUrl, setContentLanguage, getContentLanguage } from './utils/apiConfig.js';
 export { setTokenStorage } from './utils/tokenStorage.js';
 export {
     parseError, setApiErrorTranslator, isPremiumRequiredError, isVanLogCapReachedError, isLifeDiaryCapReachedError,
@@ -94,6 +94,7 @@ export * from './utils/constants/packingTemplates.js';
 export * from './utils/packingLists.js';
 export * from './utils/experienceDates.js';
 export * from './utils/experienceStepNote.js';
+export * from './utils/experienceDescription.js';
 export * from './utils/celebrations.js';
 export * from './utils/analyticsEvents.js';
 export * from './utils/passportMap.js';

@@ -162,6 +162,14 @@ describe('createItineraryDataSchema', () => {
         expect(result.data.budget).toBe(500);
     });
 
+    // Regression: a budget past the DECIMAL(10,2) column failed the save with a 500.
+    it('refuses a budget too large for the column, saying it is too long', () => {
+        const result = createItineraryDataSchema.safeParse({ ...baseItinerary, budget: 1e9 });
+
+        expect(result.success).toBe(false);
+        expect(result.error.errors[0].message).toBe('validation.tooLong');
+    });
+
     it('keeps an explicit zero budget instead of treating it as blank', () => {
         const result = createItineraryDataSchema.safeParse({ ...baseItinerary, budget: 0 });
 

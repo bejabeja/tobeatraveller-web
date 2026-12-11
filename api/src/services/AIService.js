@@ -12,6 +12,7 @@ const GENERATED_LANGUAGES = {
 };
 const ENGLISH_DAY_DISTANCE_EXAMPLE = 'Day 2: about 80 km.';
 const MAX_DRIVING_KM_PER_DAY = 200;
+const DEFAULT_BUDGET_CURRENCY = 'EUR';
 
 // Budget max_tokens to the actual number of places requested instead of a flat cap:
 // a long trip on an intense pace can ask for well over what a fixed 4000-token budget
@@ -62,6 +63,8 @@ You MUST:
       ? `\nGenerate ALL text fields (title, description, label) in ${generatedLanguage.name}.`
       : '';
     const dayDistanceExample = generatedLanguage?.dayDistanceExample ?? ENGLISH_DAY_DISTANCE_EXAMPLE;
+    const budgetCurrency = currency || DEFAULT_BUDGET_CURRENCY;
+    const travelersForBudget = numberOfTravellers || 1;
 
     const systemPrompt = `You are an expert planner of road trips by camper van and motorhome, creating highly personalized routes.
 Your most important job is to read the traveler's specific wishes and satisfy them directly.
@@ -90,10 +93,13 @@ Each place must be a JSON object with:
 - category: exactly one of [${PLACE_CATEGORIES.join(', ')}]
 - dayNumber: which day, 1 to ${totalDays} (number)
 
+Also estimate what the whole trip costs: a realistic total in ${budgetCurrency} for all ${travelersForBudget} traveler(s) and all ${totalDays} days, adding up the fuel for the km driven, the campsites or motorhome areas, food, tolls and the paid activities you included.
+
 Output ONLY this JSON structure:
 {
   "destination": "${destination}",
   "totalDays": ${totalDays},
+  "estimatedBudget": <that total, a plain number without currency>,
   "places": [ ... ]
 }`;
 

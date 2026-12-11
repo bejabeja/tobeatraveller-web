@@ -8,6 +8,7 @@ import { requirePremium } from "../middlewares/requirePremium.js";
 import { BlocksRepository } from "../repositories/blocksRepository.js";
 import { PlacesRepository } from "../repositories/placesRepository.js";
 import { ItineraryRepository } from "../repositories/itineraryRepository.js";
+import { ItineraryTranslationRepository } from "../repositories/itineraryTranslationRepository.js";
 import { BadgeRepository } from "../repositories/badgeRepository.js";
 import { NotificationsRepository } from "../repositories/notificationsRepository.js";
 import { ReferralRepository } from "../repositories/referralRepository.js";
@@ -20,6 +21,7 @@ import { EmailService } from "../services/emailService.js";
 import { GeoapifyService } from "../services/geoapifyService.js";
 import { ItineraryService } from "../services/itineraryService.js";
 import { ItinerariesService } from "../services/itinerariesService.js";
+import { ItineraryTranslationService } from "../services/itineraryTranslationService.js";
 import { NotificationsService } from "../services/notificationsService.js";
 import { PushTokensRepository } from "../repositories/pushTokensRepository.js";
 import { PushNotificationsService } from "../services/pushNotificationsService.js";
@@ -46,8 +48,9 @@ export const createItinerariesRouter = () => {
 
     const badgeService = new BadgeService(new BadgeRepository(), notificationsService);
     const blocksRepository = new BlocksRepository();
-    const itineraryService = new ItineraryService(itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService, auditLogService, referralService, badgeService, blocksRepository, new GeoapifyService());
-    const itinerariesService = new ItinerariesService(itinerariesRepository, userRepository, placesRepository, blocksRepository);
+    const itineraryTranslationService = new ItineraryTranslationService(new ItineraryTranslationRepository());
+    const itineraryService = new ItineraryService(itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService, auditLogService, referralService, badgeService, blocksRepository, new GeoapifyService(), itineraryTranslationService);
+    const itinerariesService = new ItinerariesService(itinerariesRepository, userRepository, placesRepository, blocksRepository, itineraryTranslationService);
 
     const itineraryController = new ItineraryController(itineraryService);
     const itinerariesController = new ItinerariesController(itinerariesService);
@@ -57,7 +60,7 @@ export const createItinerariesRouter = () => {
     router.get("/stats",        publicCache(SLOW_CHANGING_CACHE_SECONDS), itinerariesController.getStats.bind(itinerariesController));
     router.get("/destinations", publicCache(SLOW_CHANGING_CACHE_SECONDS), itinerariesController.getDestinations.bind(itinerariesController));
     router.get("/places-in-bounds", publicCache(FAST_CHANGING_CACHE_SECONDS), itinerariesController.getPlacesInBounds.bind(itinerariesController));
-    router.get("/featured",     publicCache(FAST_CHANGING_CACHE_SECONDS), itinerariesController.featuredItineraries.bind(itinerariesController));
+    router.get("/featured",     publicCache(FAST_CHANGING_CACHE_SECONDS, { variesByLanguage: true }), itinerariesController.featuredItineraries.bind(itinerariesController));
     router.get("/feed",         authenticate, itinerariesController.getFeed.bind(itinerariesController));
     router.get("/mine",         authenticate, itinerariesController.getMyItineraries.bind(itinerariesController));
     router.get("/user/:id",     optionalAuthenticate, itinerariesController.getItinerariesByUserId.bind(itinerariesController));

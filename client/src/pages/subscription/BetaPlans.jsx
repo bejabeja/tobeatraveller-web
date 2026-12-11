@@ -1,21 +1,35 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
-import { PLAN_PRICE_PREVIEW, PLANS_LAUNCH_YEAR } from "@tobeatraveller/shared";
+import { PLAN_PRICE_PREVIEW, PLANS_LAUNCH_YEAR, userFacingError } from "@tobeatraveller/shared";
 import { useTranslation } from "react-i18next";
 import { usePageMeta } from "../../hooks/usePageMeta";
+import { createPortalSession } from "../../services/subscription";
 import { preloadImg } from "../../utils/preloadImg";
 import { heroImage } from "../../utils/constants/constants";
 import PlanComparison from "./PlanComparison";
 import "./Subscription.scss";
 
-const BetaPlans = () => {
+const BetaPlans = ({ canManageSubscription = false }) => {
   const { t } = useTranslation();
+  const [loadingPortal, setLoadingPortal] = useState(false);
   usePageMeta({ title: t("subscription.metaTitle"), description: t("subscription.metaDescription") });
   const [imageHeroLoaded, setImageHeroLoaded] = useState(false);
 
   useEffect(() => {
     preloadImg(heroImage, () => setImageHeroLoaded(true));
   }, []);
+
+  const openSubscriptionPortal = async () => {
+    setLoadingPortal(true);
+    try {
+      const { url } = await createPortalSession();
+      window.location.href = url;
+    } catch (error) {
+      toast.error(userFacingError(t, error, t("subscription.portalErrorToast")));
+      setLoadingPortal(false);
+    }
+  };
 
   return (
     <div className="subscription">
@@ -28,6 +42,15 @@ const BetaPlans = () => {
           <p className="subscription__subtitle">{t("subscription.betaSubtitle")}</p>
         </div>
       </header>
+
+      {canManageSubscription && (
+        <section className="subscription__beta-manage section__container">
+          <button type="button" className="btn btn--secondary" disabled={loadingPortal} onClick={openSubscriptionPortal}>
+            {loadingPortal ? t("subscription.ctaLoading") : t("subscription.manageLink")}
+          </button>
+          <p className="subscription__manage-hint">{t("subscription.manageHint")}</p>
+        </section>
+      )}
 
       <section className="subscription__beta-prices section__container">
         <h2 className="subscription__features-title">{t("subscription.betaPricesTitle")}</h2>

@@ -3,7 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import es from '../../shared/src/locales/es.json';
 import en from '../../shared/src/locales/en.json';
-import { DEFAULT_APP_LANGUAGE, SUPPORTED_APP_LANGUAGES, setApiErrorTranslator } from '@tobeatraveller/shared';
+import { DEFAULT_APP_LANGUAGE, SUPPORTED_APP_LANGUAGES, setApiErrorTranslator, setContentLanguage } from '@tobeatraveller/shared';
 
 // Spanish and English (the most used, and the fallback) come with the app;
 // the others are fetched only when someone uses them, so no visitor
@@ -24,9 +24,11 @@ const lazyLocaleBackend = {
 };
 
 // The page says which language it is in: screen readers read it with the
-// right voice, and browsers don't offer to translate it from English.
+// right voice, and browsers don't offer to translate it from English. The API
+// is told too, to answer with the official routes in that language.
 i18n.on('languageChanged', (language) => {
   document.documentElement.lang = language;
+  setContentLanguage(language);
 });
 
 // Resolves once the chosen language is loaded (or failed to load, showing

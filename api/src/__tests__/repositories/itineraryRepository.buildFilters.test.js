@@ -92,6 +92,15 @@ describe('ItineraryRepository.buildFilters()', () => {
         expect(values).toContain('%volcano%');
     });
 
+    // Regression: "Lagos de Covadonga" found nothing, though the Spanish site showed that route.
+    it('also finds an official route by the title of its translation', () => {
+        const fromQuery = repo.buildFilters({ query: 'covadonga' }).conditions.join(' ');
+        const fromSearch = repo.buildFilters({ search: 'covadonga' }).conditions.join(' ');
+
+        expect(fromQuery).toMatch(/EXISTS \(\s*SELECT 1 FROM itinerary_translations[\s\S]*itinerary_translations\.title\) LIKE LOWER\(\$1\)/);
+        expect(fromSearch).toMatch(/itinerary_translations\.title\) LIKE LOWER\(\$1\)/);
+    });
+
     it('does NOT add a query condition when query is absent or empty', () => {
         expect(repo.buildFilters({}).conditions.some(c => c.includes('location_name'))).toBe(false);
         expect(repo.buildFilters({ query: '' }).conditions.some(c => c.includes('location_name'))).toBe(false);

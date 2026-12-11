@@ -44,6 +44,8 @@ export const useExperienceForm = ({
   const [startDate, setStartDate]       = useState(null);
   const [category, setCategory]         = useState(DEFAULT_EXPERIENCE_CATEGORY);
   const [travelers, setTravelers]       = useState(MIN_TRAVELERS);
+  const [budget, setBudget]             = useState(null);
+  const [keptDescription, setKeptDescription] = useState(null);
   const [pace, setPace]                 = useState(DEFAULT_AI_PACE);
   const [intention, setIntention]       = useState("");
   const [generating, setGenerating]     = useState(false);
@@ -126,6 +128,7 @@ export const useExperienceForm = ({
       }));
       trackEvent(ANALYTICS_EVENTS.AI_ITINERARY_GENERATED, { kind: TRIP_KINDS.EXPERIENCE, pace, days });
       setSteps(generated);
+      setBudget(data.estimatedBudget ?? null);
       if (renameOnGenerate) setTitle(ce("defaultTitle", { destination: destination.name }));
       setPhase("review");
     } catch (error) {
@@ -197,7 +200,7 @@ export const useExperienceForm = ({
   // A step loaded from a saved trip keeps its id, so the API updates it instead of making a new one.
   const buildItineraryBody = () => ({
     title: title.trim(),
-    description: ce("autoDescription", { count: days, destination: destination.name }),
+    description: keptDescription ?? ce("autoDescription", { count: days, destination: destination.name }),
     location: {
       name: destination.name,
       label: destination.label ?? destination.name,
@@ -205,7 +208,7 @@ export const useExperienceForm = ({
       lon: destination.coordinates?.lon ?? 0,
     },
     ...experienceDates(startDate, days),
-    budget: 0, currency: "EUR", numberOfPeople: travelers, category, isPublic, byVan,
+    budget: budget ?? 0, currency: "EUR", numberOfPeople: travelers, category, isPublic, byVan,
     places: steps.filter(s => s.name.trim()).map((s, i) => ({
       id: s._id,
       description: joinStepNote(s.description, s.personalNote),
@@ -226,7 +229,7 @@ export const useExperienceForm = ({
     phase, setPhase,
     destQuery, setDestQuery, destination, setDestination, destResults, destSearching,
     handleDestInput, selectDest, fillDestFromCurrentLocation, locating,
-    days, setDays, startDate, setStartDate, category, setCategory, travelers, setTravelers,
+    days, setDays, startDate, setStartDate, category, setCategory, travelers, setTravelers, budget, setBudget, setKeptDescription,
     pace, setPace, intention, setIntention, isPublic, setIsPublic, byVan, setByVan,
     title, setTitle, steps, setSteps, setImageFile,
     generating, handleGenerate, runGenerate, showRegenConfirm, setShowRegenConfirm,

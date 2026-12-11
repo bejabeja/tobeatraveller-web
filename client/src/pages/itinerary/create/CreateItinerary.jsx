@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { DEFAULT_AI_PACE, localCalendarDay, userFacingError } from "@tobeatraveller/shared";
+import { DEFAULT_AI_PACE, localCalendarDay, translateApiError, userFacingError } from "@tobeatraveller/shared";
 import Modal from "../../../components/modal/Modal";
 import ItineraryDraftPrompt from "../../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../../hooks/useItineraryDraft";
@@ -39,6 +39,25 @@ const STEP_META = [
   { emoji: "🗺️", titleKey: "step3Title", hintKey: "step3Hint" },
   { emoji: "✨", titleKey: "step4Title", hintKey: "step4Hint" },
 ];
+
+const STEP_OF_FIELD = {
+  title: 0, destination: 0, description: 0, category: 0,
+  startDate: 1, endDate: 1,
+  numberOfTravellers: 2, budget: 2, currency: 2,
+  places: 3,
+};
+
+// A field error can sit deep inside the places; its ref is a DOM node, not part of the error.
+const firstErrorMessage = (error) => {
+  if (!error || typeof error !== "object") return undefined;
+  if (typeof error.message === "string") return error.message;
+  for (const [key, value] of Object.entries(error)) {
+    if (key === "ref") continue;
+    const message = firstErrorMessage(value);
+    if (message) return message;
+  }
+  return undefined;
+};
 
 const CreateItinerary = () => {
   const { t } = useTranslation();
@@ -111,10 +130,16 @@ const CreateItinerary = () => {
     true,
   ][step];
 
+  // Saving is pressed on the last step, where the field that failed is not on screen: without
+  // going back to its step and saying what is wrong, the button seemed to do nothing.
   const onError = (errs) => {
     const firstKey = Object.keys(errs)[0];
-    try { setFocus(firstKey); }
-    catch { document.querySelector(`[name="${firstKey}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    setStep(STEP_OF_FIELD[firstKey] ?? step);
+    toast.error(translateApiError(t, firstErrorMessage(errs[firstKey]), t("itinerary.fixStepBeforeSaving")));
+    setTimeout(() => {
+      try { setFocus(firstKey); }
+      catch { document.querySelector(`[name="${firstKey}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    });
   };
 
   const hasProgress = !!(titleVal || destVal?.name || fields.length > 0);

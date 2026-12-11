@@ -2,14 +2,15 @@ import { assertNotBlockedWith } from '../utils/blockAccess.js';
 import { attachAuthors } from '../utils/itineraryAuthors.js';
 
 export class ItinerariesService {
-    constructor(itinerariesRepository, userRepository, placesRepository, blocksRepository = null) {
+    constructor(itinerariesRepository, userRepository, placesRepository, blocksRepository = null, itineraryTranslationService = null) {
         this.blocksRepository = blocksRepository;
+        this.itineraryTranslationService = itineraryTranslationService;
         this.itinerariesRepository = itinerariesRepository;
         this.userRepository = userRepository;
         this.placesRepository = placesRepository;
     }
 
-    async getFilteredItineraries(filters) {
+    async getFilteredItineraries(filters, language = null) {
         const [totalItems, itineraries] = await Promise.all([
             this.itinerariesRepository.countByFilters(filters),
             this.itinerariesRepository.findByFilters(filters)
@@ -23,6 +24,7 @@ export class ItinerariesService {
         }
 
         await attachAuthors(this.userRepository, itineraries);
+        await this.itineraryTranslationService?.translateItineraries(itineraries, language, filters.viewerId);
 
         return {
             itineraries: itineraries.map(it => it.toSimpleDTO()),
@@ -32,9 +34,10 @@ export class ItinerariesService {
         };
     }
 
-    async getFeaturedItineraries() {
+    async getFeaturedItineraries(language = null) {
         const itineraries = await this.itinerariesRepository.findFeatured(3);
         await attachAuthors(this.userRepository, itineraries);
+        await this.itineraryTranslationService?.translateItineraries(itineraries, language);
         return itineraries.map(it => it.toSimpleDTO());
     }
 
@@ -50,12 +53,13 @@ export class ItinerariesService {
         return this.placesRepository.getPlacesInBounds(bounds);
     }
 
-    async getFeed(userId, page = 1, limit = 20) {
+    async getFeed(userId, page = 1, language = null, limit = 20) {
         const offset = (page - 1) * limit;
         const [totalItems, itineraries] = await Promise.all([
             this.itinerariesRepository.getFeedCountByUserId(userId),
             this.itinerariesRepository.getFeedByUserId(userId, limit, offset),
         ]);
+        await this.itineraryTranslationService?.translateItineraries(itineraries, language, userId);
 
         return {
             itineraries: itineraries.map(it => it.toSimpleDTO()),
@@ -65,9 +69,10 @@ export class ItinerariesService {
         };
     }
 
-    async getItinerariesByUserId(userId, viewerId = null) {
+    async getItinerariesByUserId(userId, viewerId = null, language = null) {
         await assertNotBlockedWith(this.blocksRepository, viewerId, userId, "User not found");
         const itineraries = await this.itinerariesRepository.findPublicByUserId(userId);
+        await this.itineraryTranslationService?.translateItineraries(itineraries, language, viewerId);
         return this._enrichItineraries(itineraries);
     }
 
