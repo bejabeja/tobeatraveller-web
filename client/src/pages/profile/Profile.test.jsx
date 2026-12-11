@@ -77,6 +77,19 @@ describe("Profile trips", () => {
     fireEvent.click(screen.getByRole("tab", { name: /profile.savedTrips/ }));
 
     expect(screen.getByText("profile.noSavedTrips")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "nav.explore" })).toHaveAttribute("href", "/explore");
+  });
+
+  // Regression: when they could not be loaded it only said so, with no way to ask again.
+  it("asks again for the saved trips when they could not be loaded", () => {
+    const retry = jest.fn();
+    useSavedTrips.mockReturnValue({ trips: [], loading: false, error: true, retry });
+    renderProfile();
+    fireEvent.click(screen.getByRole("tab", { name: /profile.savedTrips/ }));
+
+    fireEvent.click(screen.getByRole("button", { name: "common.retry" }));
+
+    expect(retry).toHaveBeenCalledTimes(1);
   });
 
   it("opens the search and filters of the owner's trips from a button", () => {

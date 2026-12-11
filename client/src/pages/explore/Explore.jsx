@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
+import { Link, useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
@@ -250,6 +250,15 @@ const Explore = () => {
             <p className="explore__no-results-sub">
               {hasActiveFilters ? t("explore.noResultsSub") : t("explore.noItinerariesYetSub")}
             </p>
+            {hasActiveFilters ? (
+              <button type="button" className="btn btn--secondary" onClick={clearAllFilters}>
+                {t("explore.clearFiltersLink")}
+              </button>
+            ) : isAuthenticated ? (
+              <Link to="/create-itinerary" className="btn btn--primary">{t("itinerariesSection.createTrip")}</Link>
+            ) : (
+              <Link to="/register" state={returnToState(location)} className="btn btn--primary">{t("nav.createAccountBtn")}</Link>
+            )}
           </div>
         ) : (
           <>

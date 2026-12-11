@@ -154,7 +154,9 @@
     "people": "Persone",
     "featuredTrips": "Viaggi in evidenza",
     "suggestedPeople": "Persone da seguire",
-    "noResults": "Nessun risultato per \"{{query}}\""
+    "noResults": "Nessun risultato per \"{{query}}\"",
+    "searchFailed": "Non è stato possibile completare la ricerca. Controlla la connessione.",
+    "suggestionsFailed": "Non è stato possibile caricare i suggerimenti."
   },
   "home": {
     "heroTitle": "L'app per la vita in van. Ogni euro, ogni km, ogni tappa.",
@@ -1232,8 +1234,7 @@
     "notFollowingAnyone": "Non segue ancora nessuno.",
     "trips_one": "{{count}} viaggio",
     "trips_other": "{{count}} viaggi",
-    "trips_many": "{{count}} viaggi",
-    "noFollowings": "Non siamo riusciti a caricare i seguiti. Riprova più tardi."
+    "trips_many": "{{count}} viaggi"
   },
   "contact": {
     "title": "Aiuto e contatto",
@@ -1280,7 +1281,7 @@
     "errorTitle": "Questo link non funziona",
     "errorDesc": "Potrebbe essere scaduto o già usato.",
     "resend": "Inviami un nuovo link",
-    "errorSignedOut": "Accedi e richiedine uno nuovo dall'avviso in alto.",
+    "errorSignedOut": "Accedi per richiedere un nuovo link.",
     "alreadyConfirmed": "La tua email è già confermata.",
     "changeLink": "Email sbagliata? Cambiala",
     "changeTitle": "Correggi la tua email",
@@ -1289,7 +1290,8 @@
     "passwordLabel": "La tua password",
     "save": "Cambia e invia il link",
     "saving": "Invio…",
-    "changed": "Fatto. Abbiamo inviato un link a {{email}}."
+    "changed": "Fatto. Abbiamo inviato un link a {{email}}.",
+    "requestDesc": "Ti invieremo un nuovo link per confermare il tuo indirizzo."
   },
   "itinerariesSection": {
     "noTripsYet": "Ancora nessun viaggio",
@@ -1598,7 +1600,8 @@
     "changePasswordFailed": "Impossibile aggiornare la password. Riprova.",
     "updateProfileFailed": "Impossibile aggiornare il profilo",
     "profileUpdated": "Profilo aggiornato!",
-    "couldNotSend": "Impossibile inviare il messaggio. Riprova."
+    "couldNotSend": "Impossibile inviare il messaggio. Riprova.",
+    "followingLoad": "Non siamo riusciti a caricare i seguiti. Riprova più tardi."
   },
   "onboarding": {
     "welcomeTitle": "Fai parte della community!",

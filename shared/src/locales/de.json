@@ -154,7 +154,9 @@
     "people": "Leute",
     "featuredTrips": "Empfohlene Reisen",
     "suggestedPeople": "Leute zum Folgen",
-    "noResults": "Keine Ergebnisse für „{{query}}“"
+    "noResults": "Keine Ergebnisse für „{{query}}“",
+    "searchFailed": "Die Suche konnte nicht abgeschlossen werden. Prüfe deine Verbindung.",
+    "suggestionsFailed": "Die Vorschläge konnten nicht geladen werden."
   },
   "home": {
     "heroTitle": "Die App fürs Vanlife. Jeder Euro, jeder Kilometer, jeder Stopp.",
@@ -1212,8 +1214,7 @@
     "noFollowers": "Noch keine Follower.",
     "notFollowingAnyone": "Folgt noch niemandem.",
     "trips_one": "{{count}} Reise",
-    "trips_other": "{{count}} Reisen",
-    "noFollowings": "Die gefolgten Konten konnten nicht geladen werden. Bitte versuche es später erneut."
+    "trips_other": "{{count}} Reisen"
   },
   "contact": {
     "title": "Hilfe und Kontakt",
@@ -1260,7 +1261,7 @@
     "errorTitle": "Dieser Link funktioniert nicht",
     "errorDesc": "Er ist möglicherweise abgelaufen oder wurde schon verwendet.",
     "resend": "Neuen Link senden",
-    "errorSignedOut": "Melde dich an und fordere über den Hinweis oben einen neuen an.",
+    "errorSignedOut": "Melde dich an, um einen neuen Link anzufordern.",
     "alreadyConfirmed": "Deine E-Mail ist bereits bestätigt.",
     "changeLink": "Falsche E-Mail? Ändern",
     "changeTitle": "E-Mail-Adresse korrigieren",
@@ -1269,7 +1270,8 @@
     "passwordLabel": "Dein Passwort",
     "save": "Ändern und Link senden",
     "saving": "Wird gesendet…",
-    "changed": "Erledigt. Wir haben einen Link an {{email}} gesendet."
+    "changed": "Erledigt. Wir haben einen Link an {{email}} gesendet.",
+    "requestDesc": "Wir schicken dir einen neuen Link, um deine Adresse zu bestätigen."
   },
   "itinerariesSection": {
     "noTripsYet": "Noch keine Reisen",
@@ -1575,7 +1577,8 @@
     "changePasswordFailed": "Dein Passwort konnte nicht aktualisiert werden. Bitte versuche es erneut.",
     "updateProfileFailed": "Profil konnte nicht aktualisiert werden",
     "profileUpdated": "Profil aktualisiert!",
-    "couldNotSend": "Deine Nachricht konnte nicht gesendet werden. Bitte versuche es erneut."
+    "couldNotSend": "Deine Nachricht konnte nicht gesendet werden. Bitte versuche es erneut.",
+    "followingLoad": "Die gefolgten Konten konnten nicht geladen werden. Bitte versuche es später erneut."
   },
   "onboarding": {
     "welcomeTitle": "Du bist jetzt Teil der Community!",

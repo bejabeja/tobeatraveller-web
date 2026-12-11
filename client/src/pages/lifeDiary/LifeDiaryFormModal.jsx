@@ -7,7 +7,8 @@ import { IoLockClosedOutline } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import { hasSomethingOnThePage, isLifeDiaryCapReachedError, localCalendarDay, userFacingError } from "@tobeatraveller/shared";
 import { InputForm, TextAreaForm } from "../../components/form/InputForm";
-import Modal from "../../components/modal/Modal";
+import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
+import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
 import AutocompleteObjectInput from "../../components/form/AutocompleteObjectInput";
 import SubmitButton from "../../components/form/SubmitButton";
 import GalleryUpload from "../itinerary/sectionsForm/GalleryUpload";
@@ -63,17 +64,12 @@ const LifeDiaryFormModal = ({ entry, onClose, onSaved, initialCapReached = false
   // Only meaningful for a new entry: editing an existing one must never be
   // blocked by the cap, since it doesn't add a net-new entry.
   const [capReached, setCapReached] = useState(!isEditing && initialCapReached);
-  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
   const initialPhotoIds = (entry?.images ?? []).map((photo) => photo.id).join();
   const photosChanged = photos.map((photo) => (photo instanceof File ? "new" : photo.id)).join() !== initialPhotoIds;
   const hasUnsavedChanges = (isDirty || photosChanged) && !capReached;
 
-  // A long entry is not worth losing to a stray click outside or the Escape key.
-  const requestClose = () => {
-    if (hasUnsavedChanges) setConfirmingDiscard(true);
-    else onClose();
-  };
+  const { requestClose, confirmingDiscard, keepEditing } = useDiscardConfirmation(hasUnsavedChanges, onClose);
 
   const onSubmit = async (data) => {
     if (!isEditing && !hasSomethingOnThePage(data, photos.length)) {
@@ -221,15 +217,7 @@ const LifeDiaryFormModal = ({ entry, onClose, onSaved, initialCapReached = false
       )}
     </Dialog>
 
-      <Modal
-        isOpen={confirmingDiscard}
-        onClose={() => setConfirmingDiscard(false)}
-        onConfirm={onClose}
-        title={t("editProfile.discardChanges")}
-        description={t("editProfile.discardChangesDesc")}
-        confirmText={t("common.discard")}
-        type="danger"
-      />
+      <DiscardChangesModal isOpen={confirmingDiscard} onKeepEditing={keepEditing} onDiscard={onClose} />
     </>
   );
 };

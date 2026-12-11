@@ -99,7 +99,10 @@ const Community = () => {
 
   if (error) {
     return (
-      <Error message={t("community.errorMsg")} />
+      <Error
+        message={t("community.errorMsg")}
+        onRetry={() => dispatch(initAllUsers({ searchName, sortBy: SORT_BY, page: 1 }))}
+      />
     );
   }
 

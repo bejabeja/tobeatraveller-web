@@ -12,6 +12,8 @@ jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i1
 jest.mock("../../store/auth/authSelectors.js", () => ({ selectIsAuthenticated: () => mockAuthenticated }));
 let mockMeError = null;
 let mockVanTrips = [];
+let mockFeatured = [{ id: "f1", title: "Destacado" }];
+let mockFeaturedError = null;
 jest.mock("../../hooks/useVanTrips.js", () => ({ useVanTrips: () => mockVanTrips }));
 jest.mock("../../store/user/userInfoSelectors.js", () => ({ selectMe: () => mockMe, selectMeError: () => mockMeError }));
 jest.mock("../../components/featureShowcase/FeatureShowcase.jsx", () => () => null);
@@ -31,7 +33,8 @@ jest.mock("@tobeatraveller/shared", () => ({
   initFeaturedUsers: () => "init-users",
   initFeed: () => "init-feed",
   initStats: () => "init-stats",
-  selectFeaturedItineraries: () => [{ id: "f1", title: "Destacado" }],
+  selectFeaturedItineraries: () => mockFeatured,
+  selectFeaturedItinerariesError: () => mockFeaturedError,
   selectFeaturedItinerariesLanguage: () => mockFeaturedLanguage,
   selectFeaturedItinerariesLoading: () => false,
   selectFeaturedUsers: () => [],
@@ -56,6 +59,25 @@ beforeEach(() => {
   mockMeError = null;
   mockVanTrips = [];
   mockFeaturedLanguage = "en";
+  mockFeatured = [{ id: "f1", title: "Destacado" }];
+  mockFeaturedError = null;
+});
+
+describe("featured trips that could not be loaded", () => {
+  // Regression: a failed request looked like a site with no trips at all, and could not be asked again.
+  it("says they could not be loaded and asks again, instead of showing no trips", () => {
+    mockAuthenticated = false;
+    mockFeatured = [];
+    mockFeaturedError = "Error fetching featured itineraries";
+    renderHome();
+    mockDispatch.mockClear();
+
+    fireEvent.click(screen.getByRole("button", { name: "explore.tryAgain" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("explore.errorMsg");
+    expect(screen.queryByText("trips:")).not.toBeInTheDocument();
+    expect(mockDispatch).toHaveBeenCalledWith("init-featured");
+  });
 });
 
 describe("Home for someone signed in", () => {

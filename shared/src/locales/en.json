@@ -154,7 +154,9 @@
     "people": "People",
     "featuredTrips": "Featured trips",
     "suggestedPeople": "People to follow",
-    "noResults": "No results for \"{{query}}\""
+    "noResults": "No results for \"{{query}}\"",
+    "searchFailed": "The search could not be completed. Check your connection.",
+    "suggestionsFailed": "The suggestions could not be loaded."
   },
   "home": {
     "heroTitle": "The app for van life. Every euro, every km, every stop.",
@@ -1212,8 +1214,7 @@
     "noFollowers": "No followers yet.",
     "notFollowingAnyone": "Not following anyone yet.",
     "trips_one": "{{count}} trip",
-    "trips_other": "{{count}} trips",
-    "noFollowings": "We couldn't load followings. Please try again later."
+    "trips_other": "{{count}} trips"
   },
   "contact": {
     "title": "Help and contact",
@@ -1260,7 +1261,7 @@
     "errorTitle": "This link doesn't work",
     "errorDesc": "It may have expired or already been used.",
     "resend": "Send me a new link",
-    "errorSignedOut": "Sign in and ask for a new link from the notice at the top.",
+    "errorSignedOut": "Sign in to ask for a new link.",
     "alreadyConfirmed": "Your email is already confirmed.",
     "changeLink": "Wrong email? Change it",
     "changeTitle": "Correct your email",
@@ -1269,7 +1270,8 @@
     "passwordLabel": "Your password",
     "save": "Change and send link",
     "saving": "Sending…",
-    "changed": "Done. We sent a link to {{email}}."
+    "changed": "Done. We sent a link to {{email}}.",
+    "requestDesc": "We'll send you a new link to confirm your address."
   },
   "itinerariesSection": {
     "noTripsYet": "No trips yet",
@@ -1575,7 +1577,8 @@
     "changePasswordFailed": "Could not update your password. Please try again.",
     "updateProfileFailed": "Failed to update profile",
     "profileUpdated": "Profile updated!",
-    "couldNotSend": "Could not send your message. Please try again."
+    "couldNotSend": "Could not send your message. Please try again.",
+    "followingLoad": "We couldn't load followings. Please try again later."
   },
   "onboarding": {
     "welcomeTitle": "You're part of the community!",

@@ -6,6 +6,8 @@ import { FREE_PLAN_LIMITS, PACKING_LIST_NAME_MAX_LENGTH, PACKING_TEMPLATES, pack
 import SelectMenu from "../../components/form/SelectMenu";
 import SubmitButton from "../../components/form/SubmitButton";
 import Dialog from "../../components/dialog/Dialog";
+import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
+import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
 import "../../components/form/InputForm.scss";
 import "./PackingListFormModal.scss";
 
@@ -25,6 +27,9 @@ const PackingListFormModal = ({
   const [nameTouched, setNameTouched] = useState(Boolean(initialName));
   const [nameMissing, setNameMissing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const hasUnsavedChanges = !capReached
+    && ((nameTouched && name !== initialName) || template !== initialTemplate || tripId !== initialTripId);
+  const { requestClose, confirmingDiscard, keepEditing } = useDiscardConfirmation(hasUnsavedChanges, onClose);
 
   const templateName = (id) => p(`templates.${id}.name`);
   // Named after its trip, or else after its template, until they type a name.
@@ -54,10 +59,11 @@ const PackingListFormModal = ({
   };
 
   return (
-    <Dialog onClose={onClose} labelledBy="packing-list-form-title" backdropClassName="packing-list-form__backdrop" className="packing-list-form__panel">
+    <>
+    <Dialog onClose={requestClose} labelledBy="packing-list-form-title" backdropClassName="packing-list-form__backdrop" className="packing-list-form__panel">
       <div className="packing-list-form__header">
         <h2 id="packing-list-form-title">{title}</h2>
-        <button type="button" className="packing-list-form__close" onClick={onClose} aria-label={t("common.close")}>✕</button>
+        <button type="button" className="packing-list-form__close" onClick={requestClose} aria-label={t("common.close")}>✕</button>
       </div>
 
       {capReached ? (
@@ -120,6 +126,8 @@ const PackingListFormModal = ({
         </form>
       )}
     </Dialog>
+      <DiscardChangesModal isOpen={confirmingDiscard} onKeepEditing={keepEditing} onDiscard={onClose} />
+    </>
   );
 };
 

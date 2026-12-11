@@ -55,7 +55,7 @@ const Profile = ({ id: idFromName }) => {
   const id = idFromName ?? params.id;
   const authUser = useSelector(selectAuthUser);
   const {
-    user, itineraries, loadingUser, error,
+    user, itineraries, loadingUser, error, retry,
     isMyProfile, loadingItineraries, itinerariesLoaded, itinerariesError, isAuthenticated,
   } = useProfileData(id);
   const dispatch = useDispatch();
@@ -126,7 +126,7 @@ const Profile = ({ id: idFromName }) => {
     url: user && profileShareUrl(window.location.origin, user.username),
   });
 
-  if (error) return <Error message={t("errors.profileLoad")} />;
+  if (error) return <Error message={t("errors.profileLoad")} onRetry={retry} />;
 
   // Blocking asks first: it ends any follow and hides their comments. Unblocking does not.
   const handleBlockClick = () => {
@@ -227,9 +227,17 @@ const Profile = ({ id: idFromName }) => {
                 <div className="profile__saved">
                   <p className="profile__saved-hint">{t("profile.savedOnlyYou")}</p>
                   {savedTrips.error ? (
-                    <p className="error-message">{t("favorites.errorMsg")}</p>
+                    <div className="profile__saved-empty">
+                      <p className="error-message">{t("favorites.errorMsg")}</p>
+                      <button type="button" className="btn btn--secondary" onClick={savedTrips.retry}>
+                        {t("common.retry")}
+                      </button>
+                    </div>
                   ) : !savedTrips.loading && savedTrips.trips.length === 0 ? (
-                    <p className="profile__saved-empty">{t("profile.noSavedTrips")}</p>
+                    <div className="profile__saved-empty">
+                      <p>{t("profile.noSavedTrips")}</p>
+                      <Link to="/explore" className="btn btn--primary">{t("nav.explore")}</Link>
+                    </div>
                   ) : (
                     <ItinerariesSection itineraries={savedTrips.trips} isLoading={savedTrips.loading} />
                   )}
@@ -499,7 +507,7 @@ const HeaderSection = ({
       <div className="profile__info">
         {user?.activeTrip && (
           <Link to={`/itinerary/${user.activeTrip.id}`} className="profile__traveling-badge">
-            ✈️ {t("profile.travelingNow", { destination: user.activeTrip.location?.name })}
+            🚐 {t("profile.travelingNow", { destination: user.activeTrip.location?.name })}
           </Link>
         )}
 

@@ -267,7 +267,8 @@
   &:hover:not(&--active) { color: var(--text-color); }
 }
 
-.home__feed-empty {
+.home__feed-empty,
+.home__featured-error {
   display: flex;
   flex-direction: column;
   align-items: center;

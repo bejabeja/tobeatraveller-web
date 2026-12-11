@@ -2,10 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 let mockState;
+const mockDispatch = jest.fn();
 
 jest.mock("react-redux", () => ({
   useSelector: (selector) => selector(mockState),
-  useDispatch: () => jest.fn(),
+  useDispatch: () => mockDispatch,
 }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
 jest.mock("../../hooks/usePageMeta.js", () => ({ usePageMeta: jest.fn() }));
@@ -26,6 +27,20 @@ const renderCommunity = () => render(<MemoryRouter><Community /></MemoryRouter>)
 describe("Community", () => {
   beforeEach(() => {
     mockState = buildState();
+    mockDispatch.mockClear();
+  });
+
+  // Regression: when the people could not be loaded it only offered to go home.
+  it("asks for the people again when they could not be loaded", () => {
+    mockState = buildState();
+    mockState.users.all.error = "offline";
+    renderCommunity();
+    mockDispatch.mockClear();
+
+    fireEvent.click(screen.getByRole("button", { name: "common.retry" }));
+
+    expect(mockDispatch).toHaveBeenCalledTimes(1);
+    expect(mockDispatch).toHaveBeenCalledWith(expect.any(Function));
   });
 
   // With few people on the platform the list ends quickly: it ends on a way

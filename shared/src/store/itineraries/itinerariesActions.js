@@ -34,8 +34,8 @@ export const initFeaturedItineraries = () => {
                 payload: featuredItineraries,
                 language,
             });
-        } catch (error) {
-            dispatch({ type: SET_FEATURED_ITINERARIES_ERROR });
+        } catch {
+            dispatch({ type: SET_FEATURED_ITINERARIES_ERROR, payload: 'Error fetching featured itineraries' });
         }
     };
 };

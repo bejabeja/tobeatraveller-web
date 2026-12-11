@@ -91,6 +91,17 @@
     font-size: 0.9rem;
   }
 
+  &__failed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 1rem;
+
+    .global-search__hint {
+      padding-bottom: 0.5rem;
+    }
+  }
+
   &__section {
     margin-bottom: 0.5rem;
 

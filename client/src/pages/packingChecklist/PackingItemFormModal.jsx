@@ -4,6 +4,8 @@ import { packingCategories } from "@tobeatraveller/shared";
 import SelectMenu from "../../components/form/SelectMenu";
 import SubmitButton from "../../components/form/SubmitButton";
 import Dialog from "../../components/dialog/Dialog";
+import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
+import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
 import "../../components/form/InputForm.scss";
 import "./PackingListFormModal.scss";
 
@@ -20,6 +22,8 @@ const PackingItemFormModal = ({ item, categoryLabel, onClose, onSubmit }) => {
   const [quantity, setQuantity] = useState(String(item.quantity ?? 1));
   const [nameMissing, setNameMissing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const hasUnsavedChanges = name !== item.name || category !== item.category || quantity !== String(item.quantity ?? 1);
+  const { requestClose, confirmingDiscard, keepEditing } = useDiscardConfirmation(hasUnsavedChanges, onClose);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -37,10 +41,11 @@ const PackingItemFormModal = ({ item, categoryLabel, onClose, onSubmit }) => {
   };
 
   return (
-    <Dialog onClose={onClose} labelledBy="packing-item-form-title" backdropClassName="packing-list-form__backdrop" className="packing-list-form__panel">
+    <>
+    <Dialog onClose={requestClose} labelledBy="packing-item-form-title" backdropClassName="packing-list-form__backdrop" className="packing-list-form__panel">
       <div className="packing-list-form__header">
         <h2 id="packing-item-form-title">{p("editItem")}</h2>
-        <button type="button" className="packing-list-form__close" onClick={onClose} aria-label={t("common.close")}>✕</button>
+        <button type="button" className="packing-list-form__close" onClick={requestClose} aria-label={t("common.close")}>✕</button>
       </div>
 
       <form className="packing-list-form__body" onSubmit={submit} noValidate>
@@ -92,6 +97,8 @@ const PackingItemFormModal = ({ item, categoryLabel, onClose, onSubmit }) => {
         <SubmitButton label={t("common.save")} loading={saving} />
       </form>
     </Dialog>
+      <DiscardChangesModal isOpen={confirmingDiscard} onKeepEditing={keepEditing} onDiscard={onClose} />
+    </>
   );
 };
 

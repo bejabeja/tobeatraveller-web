@@ -194,7 +194,7 @@ const UserCard = ({ user, index, isFollowing, onToggle, t }) => {
       </div>
       <div className="onboarding__card-body">
         <p className="onboarding__username">@{user.username}</p>
-        {destination && <p className="onboarding__destination">✈️ {destination}</p>}
+        {destination && <p className="onboarding__destination">🚐 {destination}</p>}
         <p className="onboarding__trips">{t("community.trips", { count: user.totalItineraries ?? 0 })}</p>
         <button
           className={`onboarding__follow-btn${isFollowing ? " onboarding__follow-btn--active" : ""}`}

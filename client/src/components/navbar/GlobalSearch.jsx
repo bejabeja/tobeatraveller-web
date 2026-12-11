@@ -21,6 +21,9 @@ const GlobalSearch = ({ isOpen, onClose }) => {
   const [people, setPeople] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  // A request that failed is not an empty answer: it says so instead of "no results".
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const isDefaultView = query.trim().length < MIN_QUERY_LENGTH;
   // Guards against a slower, earlier request's response overwriting a newer one's
   // (e.g. typing "par" then quickly "paris") by only applying a response if no
@@ -33,11 +36,13 @@ const GlobalSearch = ({ isOpen, onClose }) => {
     setItineraries([]);
     setPeople([]);
     setSearched(false);
+    setFailed(false);
   };
 
   const loadFeatured = () => {
     const requestId = ++requestIdRef.current;
     setSearched(false);
+    setFailed(false);
     setLoading(true);
     Promise.all([getFeaturedItineraries(), getFeaturedUsers()])
       .then(([featuredItineraries, featuredUsers]) => {
@@ -49,6 +54,7 @@ const GlobalSearch = ({ isOpen, onClose }) => {
         if (requestId !== requestIdRef.current) return;
         setItineraries([]);
         setPeople([]);
+        setFailed(true);
       })
       .finally(() => {
         if (requestId === requestIdRef.current) setLoading(false);
@@ -67,6 +73,7 @@ const GlobalSearch = ({ isOpen, onClose }) => {
     }
     const requestId = ++requestIdRef.current;
     setSearched(false);
+    setFailed(false);
     setLoading(true);
     Promise.all([
       getItinerariesByFilters({ search: query, limit: RESULTS_LIMIT, sortBy: "official" }),
@@ -81,13 +88,14 @@ const GlobalSearch = ({ isOpen, onClose }) => {
         if (requestId !== requestIdRef.current) return;
         setItineraries([]);
         setPeople([]);
+        setFailed(true);
       })
       .finally(() => {
         if (requestId !== requestIdRef.current) return;
         setLoading(false);
         setSearched(true);
       });
-  }, [query], 400);
+  }, [query, attempt], 400);
 
   const goTo = (path) => {
     close();
@@ -118,7 +126,16 @@ const GlobalSearch = ({ isOpen, onClose }) => {
       <div className="global-search__results">
         {loading && <p className="global-search__hint">{t("common.loading")}</p>}
 
-        {!loading && searched && !hasResults && (
+        {!loading && failed && (
+          <div className="global-search__failed" role="alert">
+            <p className="global-search__hint">{t(isDefaultView ? "globalSearch.suggestionsFailed" : "globalSearch.searchFailed")}</p>
+            <button type="button" className="btn btn--ghost" onClick={() => setAttempt((count) => count + 1)}>
+              {t("common.retry")}
+            </button>
+          </div>
+        )}
+
+        {!loading && searched && !failed && !hasResults && (
           <p className="global-search__hint">{t("globalSearch.noResults", { query })}</p>
         )}
 

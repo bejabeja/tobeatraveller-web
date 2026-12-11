@@ -58,6 +58,7 @@ import Error from "../error/Error.jsx";
 // "Other" says nothing about the trip, so it gets no badge.
 const OTHER_CATEGORY_KEY = "tripCategories.other";
 const EXPLORE_PATH = "/explore";
+const ITINERARY_NOT_FOUND_ERROR = "Itinerary not found";
 
 const Itinerary = () => {
   const { t } = useTranslation();
@@ -71,6 +72,7 @@ const Itinerary = () => {
   const [itinerary, setItinerary] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [userItinerary, setUserItinerary] = useState(null);
   const [isFavorite, setIsFavorite] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -109,7 +111,7 @@ const Itinerary = () => {
     };
     fetchData();
     return () => { cancelled = true; };
-  }, [id]);
+  }, [id, loadAttempt]);
 
   useEffect(() => {
     if (!isAuthenticated || !itinerary?.id) return;
@@ -151,10 +153,9 @@ const Itinerary = () => {
 
   if (loading) return <ItinerarySkeleton />;
   if (error) {
-    const message = error === "Itinerary not found"
-      ? t("errors.itineraryNotFoundOrPrivate")
-      : t("errors.itineraryLoad");
-    return <Error message={message} />;
+    // Asking again cannot bring back a trip that does not exist or is private.
+    if (error === ITINERARY_NOT_FOUND_ERROR) return <Error message={t("errors.itineraryNotFoundOrPrivate")} />;
+    return <Error message={t("errors.itineraryLoad")} onRetry={() => setLoadAttempt((count) => count + 1)} />;
   }
 
   const isMyItinerary = userMe?.id === itinerary?.userId;

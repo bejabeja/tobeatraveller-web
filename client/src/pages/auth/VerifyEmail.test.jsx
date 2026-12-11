@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 let mockAuthUser = null;
 const mockDispatch = jest.fn();
@@ -62,10 +62,14 @@ describe("VerifyEmail", () => {
   });
 
   // Regression-in-waiting: an opened link with nothing after it must not look like a failed try.
-  it("says the link does not work, without calling the server, when there is no token", () => {
+  // Back from signing in there is no link: they came to ask for one, not to be told a link failed.
+  it("offers a new link, without saying a link failed or calling the server, when there is no token", () => {
+    mockAuthUser = { id: "u1" };
     renderAt("/verify-email");
 
-    expect(screen.getByText("emailVerification.errorTitle")).toBeInTheDocument();
+    expect(screen.getByText("emailVerification.requestDesc")).toBeInTheDocument();
+    expect(screen.queryByText("emailVerification.errorTitle")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "emailVerification.resend" })).toBeInTheDocument();
     expect(verifyEmail).not.toHaveBeenCalled();
   });
 
@@ -94,6 +98,24 @@ describe("VerifyEmail", () => {
 
     expect(await screen.findByText("emailVerification.errorSignedOut")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "emailVerification.resend" })).not.toBeInTheDocument();
+  });
+
+  // Regression: after signing in they landed on the home page, away from where a new link is asked for.
+  it("brings them back here once signed in, without the spent link", async () => {
+    verifyEmail.mockRejectedValue(new Error("expired"));
+    const LoginProbe = () => <span>back to {useLocation().state?.redirectTo}</span>;
+    render(
+      <MemoryRouter initialEntries={[`/verify-email?token=${TOKEN}`]}>
+        <Routes>
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/login" element={<LoginProbe />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await userEvent.click(await screen.findByRole("link", { name: "auth.signIn" }));
+
+    expect(screen.getByText("back to /verify-email")).toBeInTheDocument();
   });
 
   it("tells them to wait when they asked for too many links", async () => {

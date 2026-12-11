@@ -11,6 +11,8 @@ import { InputForm, TextAreaForm } from "../../components/form/InputForm";
 import SubmitButton from "../../components/form/SubmitButton";
 import { supplyItemSchema } from "../../utils/schemasValidation";
 import Dialog from "../../components/dialog/Dialog";
+import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
+import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
 import "./SupplyFormModal.scss";
 
 const buildDefaultValues = (item) => ({
@@ -40,10 +42,11 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
   // must never be blocked by the cap, since it doesn't add a net-new item.
   const [capReached, setCapReached] = useState(!isEditing && initialCapReached);
 
-  const { control, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm({
+  const { control, handleSubmit, watch, setValue, formState: { errors, isSubmitting, isDirty } } = useForm({
     resolver: zodResolver(supplyItemSchema),
     defaultValues: buildDefaultValues(item),
   });
+  const { requestClose, confirmingDiscard, keepEditing } = useDiscardConfirmation(isDirty && !capReached, onClose);
 
   const categoryOptions = supplyCategories.map(({ value, label }) => ({
     value, label: s(`category.${value}`, label),
@@ -68,9 +71,9 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
   };
 
   const selectSuggestion = (suggestion) => {
-    setValue("name", suggestion.name);
-    setValue("unit", suggestion.unit);
-    setValue("category", suggestion.category);
+    setValue("name", suggestion.name, { shouldDirty: true });
+    setValue("unit", suggestion.unit, { shouldDirty: true });
+    setValue("category", suggestion.category, { shouldDirty: true });
     setSuggestions([]);
   };
 
@@ -94,10 +97,11 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
   };
 
   return (
-    <Dialog onClose={onClose} labelledBy={titleId} backdropClassName="supply-form__backdrop" className="supply-form__panel">
+    <>
+    <Dialog onClose={requestClose} labelledBy={titleId} backdropClassName="supply-form__backdrop" className="supply-form__panel">
       <div className="supply-form__header">
         <h2 id={titleId}>{title}</h2>
-        <button type="button" className="supply-form__close" onClick={onClose} aria-label={t("common.close")}>✕</button>
+        <button type="button" className="supply-form__close" onClick={requestClose} aria-label={t("common.close")}>✕</button>
       </div>
 
       {capReached ? (
@@ -167,7 +171,7 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
                 type="button"
                 className={`supply-form__chip${selectedUnit === value ? " supply-form__chip--active" : ""}`}
                 aria-pressed={selectedUnit === value}
-                onClick={() => setValue("unit", value, { shouldValidate: true })}
+                onClick={() => setValue("unit", value, { shouldValidate: true, shouldDirty: true })}
               >
                 {label}
               </button>
@@ -185,7 +189,7 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
                 type="button"
                 className={`supply-form__chip${selectedCategory === value ? " supply-form__chip--active" : ""}`}
                 aria-pressed={selectedCategory === value}
-                onClick={() => setValue("category", value, { shouldValidate: true })}
+                onClick={() => setValue("category", value, { shouldValidate: true, shouldDirty: true })}
               >
                 {categoryOptions.find((option) => option.value === value)?.label}
               </button>
@@ -209,7 +213,7 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
         )}
 
         <div className="supply-form__actions">
-          <button type="button" className="btn btn--ghost" onClick={onClose}>
+          <button type="button" className="btn btn--ghost" onClick={requestClose}>
             {t("common.cancel")}
           </button>
           <SubmitButton loading={isSubmitting} label={saveLabel} />
@@ -217,6 +221,8 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
       </form>
       )}
     </Dialog>
+      <DiscardChangesModal isOpen={confirmingDiscard} onKeepEditing={keepEditing} onDiscard={onClose} />
+    </>
   );
 };
 

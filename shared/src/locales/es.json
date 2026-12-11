@@ -154,7 +154,9 @@
     "people": "Personas",
     "featuredTrips": "Viajes destacados",
     "suggestedPeople": "Personas para seguir",
-    "noResults": "Sin resultados para \"{{query}}\""
+    "noResults": "Sin resultados para \"{{query}}\"",
+    "searchFailed": "No se pudo completar la búsqueda. Revisa tu conexión.",
+    "suggestionsFailed": "No se pudieron cargar las sugerencias."
   },
   "home": {
     "heroTitle": "La app para la vida en furgo. Cada euro, cada km, cada parada.",
@@ -1216,8 +1218,7 @@
     "notFollowingAnyone": "Todavía no sigue a nadie.",
     "trips_one": "{{count}} viaje",
     "trips_other": "{{count}} viajes",
-    "trips_many": "{{count}} viajes",
-    "noFollowings": "No se pudieron cargar los usuarios que sigue. Por favor, inténtalo más tarde."
+    "trips_many": "{{count}} viajes"
   },
   "contact": {
     "title": "Ayuda y contacto",
@@ -1264,7 +1265,7 @@
     "errorTitle": "Este enlace no funciona",
     "errorDesc": "Puede que haya caducado o que ya se haya usado.",
     "resend": "Enviarme un enlace nuevo",
-    "errorSignedOut": "Inicia sesión y pide uno nuevo desde el aviso de la parte superior.",
+    "errorSignedOut": "Inicia sesión para pedir un enlace nuevo.",
     "alreadyConfirmed": "Tu correo ya está confirmado.",
     "changeLink": "¿Correo equivocado? Cámbialo",
     "changeTitle": "Corregir tu correo",
@@ -1273,7 +1274,8 @@
     "passwordLabel": "Tu contraseña",
     "save": "Cambiar y enviar enlace",
     "saving": "Enviando…",
-    "changed": "Listo. Te hemos enviado un enlace a {{email}}."
+    "changed": "Listo. Te hemos enviado un enlace a {{email}}.",
+    "requestDesc": "Te enviaremos un enlace nuevo para confirmar tu dirección."
   },
   "itinerariesSection": {
     "noTripsYet": "Todavía no hay viajes",
@@ -1598,7 +1600,8 @@
     "changePasswordFailed": "No se pudo actualizar tu contraseña. Por favor, inténtalo más tarde.",
     "updateProfileFailed": "No se pudo actualizar el perfil",
     "profileUpdated": "¡Perfil actualizado!",
-    "couldNotSend": "No se pudo enviar tu mensaje. Por favor, inténtalo más tarde."
+    "couldNotSend": "No se pudo enviar tu mensaje. Por favor, inténtalo más tarde.",
+    "followingLoad": "No se pudieron cargar los usuarios que sigue. Por favor, inténtalo más tarde."
   },
   "onboarding": {
     "welcomeTitle": "¡Ya eres parte de la comunidad!",

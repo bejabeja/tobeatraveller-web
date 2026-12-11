@@ -154,7 +154,9 @@
     "people": "Personnes",
     "featuredTrips": "Voyages à la une",
     "suggestedPeople": "Personnes à suivre",
-    "noResults": "Aucun résultat pour « {{query}} »"
+    "noResults": "Aucun résultat pour « {{query}} »",
+    "searchFailed": "La recherche n'a pas pu aboutir. Vérifie ta connexion.",
+    "suggestionsFailed": "Impossible de charger les suggestions."
   },
   "home": {
     "heroTitle": "L'appli de la vie en van. Chaque euro, chaque km, chaque étape.",
@@ -1232,8 +1234,7 @@
     "notFollowingAnyone": "Tu ne suis personne pour l'instant.",
     "trips_one": "{{count}} voyage",
     "trips_other": "{{count}} voyages",
-    "trips_many": "{{count}} voyages",
-    "noFollowings": "Impossible de charger les abonnements. Réessaie plus tard."
+    "trips_many": "{{count}} voyages"
   },
   "contact": {
     "title": "Aide et contact",
@@ -1280,7 +1281,7 @@
     "errorTitle": "Ce lien ne fonctionne pas",
     "errorDesc": "Il a peut-être expiré ou déjà été utilisé.",
     "resend": "Envoie-moi un nouveau lien",
-    "errorSignedOut": "Connecte-toi et demande-en un nouveau depuis le bandeau en haut de la page.",
+    "errorSignedOut": "Connecte-toi pour demander un nouveau lien.",
     "alreadyConfirmed": "Ton e-mail est déjà confirmé.",
     "changeLink": "Mauvaise adresse ? Modifie-la",
     "changeTitle": "Corriger ton e-mail",
@@ -1289,7 +1290,8 @@
     "passwordLabel": "Ton mot de passe",
     "save": "Modifier et envoyer le lien",
     "saving": "Envoi…",
-    "changed": "C'est fait. Nous avons envoyé un lien à {{email}}."
+    "changed": "C'est fait. Nous avons envoyé un lien à {{email}}.",
+    "requestDesc": "Nous t'enverrons un nouveau lien pour confirmer ton adresse."
   },
   "itinerariesSection": {
     "noTripsYet": "Aucun voyage pour l'instant",
@@ -1598,7 +1600,8 @@
     "changePasswordFailed": "Impossible de mettre à jour ton mot de passe. Réessaie.",
     "updateProfileFailed": "Impossible de mettre à jour le profil",
     "profileUpdated": "Profil mis à jour !",
-    "couldNotSend": "Impossible d'envoyer ton message. Réessaie."
+    "couldNotSend": "Impossible d'envoyer ton message. Réessaie.",
+    "followingLoad": "Impossible de charger les abonnements. Réessaie plus tard."
   },
   "onboarding": {
     "welcomeTitle": "Tu fais partie de la communauté !",

@@ -179,3 +179,21 @@ describe("Explore: filters and sort in the address", () => {
     expect(mockDispatch).not.toHaveBeenCalledWith({ type: "init-explore", params: expect.objectContaining({ query: "Faro" }) });
   });
 });
+
+describe("Explore: nothing found", () => {
+  // Regression: it said to change the filters but gave no way to do it there.
+  it("clears the filters from where it says nothing was found", () => {
+    renderExplore("/explore?location=Lisboa");
+
+    fireEvent.click(screen.getByRole("button", { name: "explore.clearFiltersLink" }));
+
+    expect(screen.getByTestId("address")).toHaveTextContent(/^\/explore$/);
+    expect(screen.getByTestId("world-map")).toBeInTheDocument();
+  });
+
+  it("offers to create a trip when there are none yet", () => {
+    renderExplore();
+
+    expect(screen.getByRole("link", { name: "itinerariesSection.createTrip" })).toHaveAttribute("href", "/create-itinerary");
+  });
+});

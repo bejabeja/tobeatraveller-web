@@ -13,7 +13,7 @@ import UsersSection from "../../components/users/UsersSection.jsx";
 import {
   chooseHomeTab, HOME_TAB_PATIENCE_MS, HOME_TABS,
   initFeaturedItineraries, initFeed, initStats,
-  selectFeaturedItineraries, selectFeaturedItinerariesLanguage, selectFeaturedItinerariesLoading,
+  selectFeaturedItineraries, selectFeaturedItinerariesError, selectFeaturedItinerariesLanguage, selectFeaturedItinerariesLoading,
   selectFeed, selectFeedLoading, selectFeedPage, selectFeedTotalPages,
   selectStats,
   initFeaturedUsers,
@@ -43,6 +43,7 @@ const Home = () => {
 
   const featuredItineraries = useSelector(selectFeaturedItineraries);
   const featuredItinerariesLoading = useSelector(selectFeaturedItinerariesLoading);
+  const featuredItinerariesError = useSelector(selectFeaturedItinerariesError);
   const featuredItinerariesLanguage = useSelector(selectFeaturedItinerariesLanguage);
   const featuredUsers = useSelector(selectFeaturedUsers);
   const featuredUsersLoading = useSelector(selectFeaturedUsersLoading);
@@ -198,10 +199,20 @@ const Home = () => {
                 <Link to="/explore" className="home__see-all">{t("common.seeAll")}</Link>
                 {!isAuthenticated && <p>{t("home.featuredSubtitle")}</p>}
               </div>
-              <ItinerariesSection
-                itineraries={featuredItineraries}
-                isLoading={featuredItinerariesLoading}
-              />
+              {/* Failing to load is not the same as having no trips to show: it says so and asks again. */}
+              {featuredItinerariesError && !featuredItinerariesLoading && !featuredItineraries?.length ? (
+                <div className="home__featured-error" role="alert">
+                  <p>{t("explore.errorMsg")}</p>
+                  <button type="button" className="btn btn--ghost" onClick={() => dispatch(initFeaturedItineraries())}>
+                    {t("explore.tryAgain")}
+                  </button>
+                </div>
+              ) : (
+                <ItinerariesSection
+                  itineraries={featuredItineraries}
+                  isLoading={featuredItinerariesLoading}
+                />
+              )}
             </div>
             {(featuredUsersLoading || featuredUsers?.length > 0) && (
             <div className="home__users">

@@ -22,6 +22,8 @@ import { vanLogEntrySchema } from "../../utils/schemasValidation";
 import CurrencyField from "./CurrencyField";
 import ReceiptPhotoInput from "./ReceiptPhotoInput";
 import Dialog from "../../components/dialog/Dialog";
+import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
+import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
 import "./VanLogEntryModal.scss";
 
 // One modal for creating and editing an expense, so both look and behave the
@@ -36,19 +38,23 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
   const initialReceiptPhotoUrl = entry?.receiptPhotoUrl ?? null;
   const [receiptPhoto, setReceiptPhoto] = useState(initialReceiptPhotoUrl);
   const trips = tripsToLinkTo(useSelector(selectMyItineraries), localCalendarDay());
-  const [itineraryId, setItineraryId] = useState(
+  const [initialItineraryId] = useState(
     () => initialVanLogTripId({ entry, requestedTripId: defaultItineraryId, trips })
   );
+  const [itineraryId, setItineraryId] = useState(initialItineraryId);
   // Starting already at the cap (parent already knows from the stats it just
   // loaded) skips straight to the upsell instead of only discovering it after
   // the user fills out the form and submits. Editing never creates an entry,
   // so it is never blocked by it.
   const [capReached, setCapReached] = useState(!isEditing && initialCapReached);
-  const { control, register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm({
+  const { control, register, handleSubmit, setValue, formState: { errors, isSubmitting, isDirty } } = useForm({
     resolver: zodResolver(vanLogEntrySchema),
     defaultValues: vanLogEntryToFormValues(entry),
   });
   const category = useWatch({ control, name: "category" });
+  const hasUnsavedChanges = !capReached
+    && (isDirty || receiptPhoto !== initialReceiptPhotoUrl || itineraryId !== initialItineraryId);
+  const { requestClose, confirmingDiscard, keepEditing } = useDiscardConfirmation(hasUnsavedChanges, onClose);
 
   const categoryLabel = (value) => {
     const fallback = vanLogCategories.find(c => c.value === value)?.label ?? value;
@@ -84,10 +90,11 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
   };
 
   return (
-    <Dialog onClose={onClose} labelledBy={titleId} backdropClassName="van-log-form__backdrop" className="van-log-form__panel">
+    <>
+    <Dialog onClose={requestClose} labelledBy={titleId} backdropClassName="van-log-form__backdrop" className="van-log-form__panel">
       <div className="van-log-form__header">
         <h2 id={titleId}>{t(isEditing ? "vanLog.editEntry" : "vanLog.quickAdd")}</h2>
-        <button type="button" className="van-log-form__close" onClick={onClose} aria-label={t("common.close")}>✕</button>
+        <button type="button" className="van-log-form__close" onClick={requestClose} aria-label={t("common.close")}>✕</button>
       </div>
 
       {capReached ? (
@@ -131,7 +138,7 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
               type="button"
               className={`van-log-entry-modal__category${category === value ? " van-log-entry-modal__category--active" : ""}`}
               aria-pressed={category === value}
-              onClick={() => setValue("category", value, { shouldValidate: true })}
+              onClick={() => setValue("category", value, { shouldValidate: true, shouldDirty: true })}
             >
               <span className="van-log-entry-modal__category-emoji">{vanLogCategoryEmoji[value] ?? "📍"}</span>
               <span className="van-log-entry-modal__category-label">{categoryLabel(value)}</span>
@@ -212,7 +219,7 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
         )}
 
         <div className="van-log-form__actions">
-          <button type="button" className="btn btn--ghost" onClick={onClose}>
+          <button type="button" className="btn btn--ghost" onClick={requestClose}>
             {t("common.cancel")}
           </button>
           <SubmitButton loading={isSubmitting} disabled={!category} label={t(isEditing ? "common.save" : "vanLog.quickAdd")} />
@@ -220,6 +227,8 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
       </form>
       )}
     </Dialog>
+      <DiscardChangesModal isOpen={confirmingDiscard} onKeepEditing={keepEditing} onDiscard={onClose} />
+    </>
   );
 };
 

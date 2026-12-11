@@ -1,4 +1,4 @@
-import { IoAirplaneOutline } from "react-icons/io5";
+import { PiVan } from "react-icons/pi";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import "./ItinerariesSection.scss";
@@ -61,7 +61,7 @@ const ItinerariesSection = ({
 const EmptyState = ({ isOwner, username, t }) => (
   <div className="itineraries-section__empty">
     <div className="itineraries-section__empty-icon" aria-hidden="true">
-      <IoAirplaneOutline />
+      <PiVan />
     </div>
     {isOwner ? (
       <>

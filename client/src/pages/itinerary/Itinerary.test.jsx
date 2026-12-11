@@ -50,6 +50,32 @@ it("shows the trip with its dates in the app language", async () => {
   expect(screen.getByText(/2.4 oct 2026/)).toBeInTheDocument();
 });
 
+const renderTrip = () => render(
+  <MemoryRouter initialEntries={["/itinerary/t1"]}>
+    <Routes><Route path="/itinerary/:id" element={<Itinerary />} /></Routes>
+  </MemoryRouter>
+);
+
+describe("when the trip cannot be loaded", () => {
+  // Regression: a dropped connection left only "back home", with no way to ask for the trip again.
+  it("offers to try again, and shows the trip once it loads", async () => {
+    getItineraryById.mockRejectedValueOnce(new Error("Failed to fetch")).mockResolvedValueOnce(TRIP);
+    renderTrip();
+
+    fireEvent.click(await screen.findByRole("button", { name: "common.retry" }));
+
+    expect(await screen.findByRole("heading", { name: "Algarve" })).toBeInTheDocument();
+  });
+
+  it("does not offer to try again for a trip that does not exist or is private", async () => {
+    getItineraryById.mockRejectedValueOnce(new Error("Itinerary not found"));
+    renderTrip();
+
+    expect(await screen.findByText("errors.itineraryNotFoundOrPrivate")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "common.retry" })).not.toBeInTheDocument();
+  });
+});
+
 // Regression-in-waiting: if the author could not be loaded the whole trip was replaced by an error.
 it("still shows the trip, without an author, when the author cannot be loaded", async () => {
   getItineraryById.mockResolvedValue(TRIP);

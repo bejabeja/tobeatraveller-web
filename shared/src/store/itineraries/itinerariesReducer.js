@@ -42,7 +42,7 @@ const initialState = {
 export const itinerariesReducer = (state = initialState, action) => {
     switch (action.type) {
         case START_LOADING_FEATURED_ITINERARIES:
-            return { ...state, featuredItineraries: { ...state.featuredItineraries, loading: true } };
+            return { ...state, featuredItineraries: { ...state.featuredItineraries, loading: true, error: null } };
 
         case SET_FEATURED_ITINERARIES:
             return {

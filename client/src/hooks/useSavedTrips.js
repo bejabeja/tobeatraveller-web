@@ -5,6 +5,7 @@ import { getUserFavorites } from "../services/favorites";
 // fetched while `enabled` is false (someone else's profile).
 export const useSavedTrips = (enabled) => {
   const [state, setState] = useState({ trips: [], loading: false, error: false });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -14,7 +15,7 @@ export const useSavedTrips = (enabled) => {
       .then((trips) => { if (!cancelled) setState({ trips: Array.isArray(trips) ? trips : [], loading: false, error: false }); })
       .catch(() => { if (!cancelled) setState({ trips: [], loading: false, error: true }); });
     return () => { cancelled = true; };
-  }, [enabled]);
+  }, [enabled, attempt]);
 
-  return state;
+  return { ...state, retry: () => setAttempt((count) => count + 1) };
 };

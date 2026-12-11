@@ -10,12 +10,12 @@ import "./Follows.scss";
 const FollowingList = () => {
   const { t } = useTranslation();
   const { id } = useParams();
-  const { following, loadingFollowing, error } = useProfileData(id, { withFollows: true });
+  const { following, loadingFollowing, error, retry } = useProfileData(id, { withFollows: true });
 
   if (loadingFollowing) return <FollowListSkeleton title={t("profile.following")} />;
   if (error) {
     return (
-      <Error message={t("followers.noFollowings")} />
+      <Error message={t("errors.followingLoad")} onRetry={retry} />
     );
   }
 

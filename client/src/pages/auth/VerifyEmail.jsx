@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { IoCheckmarkCircleOutline, IoCloseCircleOutline, IoMailOutline } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { resendVerificationEmail, selectAuthUser, setUserInfo, verifyEmail } from "@tobeatraveller/shared";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import "./VerifyEmail.scss";
@@ -13,9 +13,11 @@ const VerifyEmail = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
   const token = searchParams.get("token");
   const authUser = useSelector(selectAuthUser);
-  const [status, setStatus] = useState(token ? "verifying" : "invalid");
+  // Without a link, they came to ask for one (back from signing in): not told that a link failed.
+  const [status, setStatus] = useState(token ? "verifying" : "request");
   const [resendStatus, setResendStatus] = useState("idle");
   // The link is spent by the first try: in development React runs effects twice.
   const triedToken = useRef(null);
@@ -68,11 +70,21 @@ const VerifyEmail = () => {
         </>
       )}
 
-      {status === "invalid" && (
+      {(status === "invalid" || status === "request") && (
         <>
-          <IoCloseCircleOutline className="verify-email__icon verify-email__icon--error" size={48} aria-hidden="true" />
-          <h1>{t("emailVerification.errorTitle")}</h1>
-          <p>{t("emailVerification.errorDesc")}</p>
+          {status === "invalid" ? (
+            <>
+              <IoCloseCircleOutline className="verify-email__icon verify-email__icon--error" size={48} aria-hidden="true" />
+              <h1>{t("emailVerification.errorTitle")}</h1>
+              <p>{t("emailVerification.errorDesc")}</p>
+            </>
+          ) : (
+            <>
+              <IoMailOutline className="verify-email__icon" size={48} aria-hidden="true" />
+              <h1>{t("emailVerification.pageTitle")}</h1>
+              <p>{t("emailVerification.requestDesc")}</p>
+            </>
+          )}
           <div className="verify-email__actions">
             {authUser ? (
               <button
@@ -86,7 +98,8 @@ const VerifyEmail = () => {
             ) : (
               <>
                 <p>{t("emailVerification.errorSignedOut")}</p>
-                <Link to="/login" className="btn btn--primary">{t("auth.signIn")}</Link>
+                {/* Back here once signed in, without the spent link, where a new one can be asked for. */}
+                <Link to="/login" state={{ redirectTo: pathname }} className="btn btn--primary">{t("auth.signIn")}</Link>
               </>
             )}
           </div>

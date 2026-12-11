@@ -28,6 +28,7 @@ export const useProfileData = (profileId, { withFollows = false } = {}) => {
     const [loadingFollowing, setLoadingFollowing] = useState(withFollows);
     const [loadingItineraries, setLoadingItineraries] = useState(true);
     const [error, setError] = useState(null);
+    const [attempt, setAttempt] = useState(0);
 
     const isMyProfile = String(authUser?.id) === String(profileId);
 
@@ -82,7 +83,7 @@ export const useProfileData = (profileId, { withFollows = false } = {}) => {
 
         fetchData();
         return () => { cancelled = true; };
-    }, [profileId, isMyProfile, isAuthenticated, userMe, userMeLoading, withFollows]);
+    }, [profileId, isMyProfile, isAuthenticated, userMe, userMeLoading, withFollows, attempt]);
 
 
     return {
@@ -98,6 +99,7 @@ export const useProfileData = (profileId, { withFollows = false } = {}) => {
         itinerariesLoaded: isMyProfile ? myItinerariesLoaded : !loadingItineraries,
         itinerariesError: isMyProfile ? myItinerariesError : null,
         error,
+        retry: () => setAttempt((count) => count + 1),
         isAuthenticated
     };
 };

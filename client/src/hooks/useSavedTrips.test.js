@@ -13,7 +13,7 @@ describe("useSavedTrips", () => {
 
     const { result } = renderHook(() => useSavedTrips(true));
 
-    await waitFor(() => expect(result.current).toEqual({ trips: [{ id: "trip-1" }], loading: false, error: false }));
+    await waitFor(() => expect(result.current).toEqual(expect.objectContaining({ trips: [{ id: "trip-1" }], loading: false, error: false })));
   });
 
   // Saved trips are private: never asked for on someone else's profile.
@@ -29,6 +29,6 @@ describe("useSavedTrips", () => {
 
     const { result } = renderHook(() => useSavedTrips(true));
 
-    await waitFor(() => expect(result.current).toEqual({ trips: [], loading: false, error: true }));
+    await waitFor(() => expect(result.current).toEqual(expect.objectContaining({ trips: [], loading: false, error: true })));
   });
 });
