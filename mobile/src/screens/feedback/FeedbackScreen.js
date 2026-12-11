@@ -9,6 +9,7 @@ import {
   FEEDBACK_KINDS, FEEDBACK_MESSAGE_MAX_LENGTH, feedbackMessageError, sendFeedback, userFacingError,
 } from '@tobeatraveller/shared';
 import { COLORS, shadow } from '../../utils/styles';
+import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 
 // The screen a stack route shows, down through the navigators nested in it (the tabs).
 const focusedScreenName = (route) => {
@@ -25,6 +26,7 @@ const FeedbackScreen = ({ navigation }) => {
   const [kind, setKind] = useState('');
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
+  const leaveWithoutAsking = useDiscardGuard(navigation, Boolean(message.trim()));
 
   const messageError = feedbackMessageError(message);
   const canSend = Boolean(kind) && !messageError && !sending;
@@ -35,6 +37,7 @@ const FeedbackScreen = ({ navigation }) => {
     try {
       await sendFeedback({ kind, message, page: focusedScreenName(routes[index - 1]) });
       Alert.alert(t('feedback.title'), t('feedback.sent'));
+      leaveWithoutAsking();
       navigation.goBack();
     } catch (error) {
       Alert.alert(t('errors.somethingWrong'), userFacingError(t, error, t('feedback.sendError')));

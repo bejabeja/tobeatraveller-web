@@ -39,7 +39,7 @@ it('shows what they have not seen, with the way to all of it', () => {
 
   expect(screen.getByText('row a')).toBeTruthy();
   expect(screen.queryByText('row b')).toBeNull();
-  fireEvent.press(screen.getByText('common.seeAll'));
+  fireEvent.press(screen.getByText('home.seeAllNews'));
   expect(navigation.navigate).toHaveBeenCalledWith('Notifications');
 });
 

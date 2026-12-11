@@ -38,6 +38,7 @@ import {
 } from "../../store/user/userInfoActions.js";
 
 import toast from "react-hot-toast";
+import { DELETION_TOAST_OPTIONS } from "../../utils/toastOptions";
 import Comments from "../../components/itineraries/comments/Comments.jsx";
 import HeroCarousel from "../../components/itineraries/HeroCarousel.jsx";
 import Map from "../../components/itineraries/map/Map.jsx";
@@ -47,18 +48,18 @@ import { selectMe } from "../../store/user/userInfoSelectors.js";
 import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl.js";
 import { getCurrencySymbol } from "../../utils/constants/currencies.js";
 import { buildItineraryJsonLd } from "../../utils/jsonLd.js";
-import { formatBudgetAmount, formatTripDates, ownCoverPhotoUrl, placeDirectionsUrl, tripCategoryLabelKey } from "@tobeatraveller/shared";
+import { formatBudgetAmount, formatTripDates, isNotFoundError, ownCoverPhotoUrl, placeDirectionsUrl, tripCategoryLabelKey } from "@tobeatraveller/shared";
 import { returnToState } from "../../utils/returnTo";
 import { shareTrip } from "../../utils/shareTrip";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES } from "../../utils/analyticsEvents";
-import "./Itinerary.scss";
+import NotFound from "../error/NotFound.jsx";
 import Error from "../error/Error.jsx";
+import "./Itinerary.scss";
 
 // "Other" says nothing about the trip, so it gets no badge.
 const OTHER_CATEGORY_KEY = "tripCategories.other";
 const EXPLORE_PATH = "/explore";
-const ITINERARY_NOT_FOUND_ERROR = "Itinerary not found";
 
 const Itinerary = () => {
   const { t } = useTranslation();
@@ -104,7 +105,7 @@ const Itinerary = () => {
         setItinerary(itineraryData);
         setUserItinerary(userData);
       } catch (err) {
-        if (!cancelled) setError(err.message || "An error occurred");
+        if (!cancelled) setError(isNotFoundError(err) ? "notFound" : "loadFailed");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -154,7 +155,7 @@ const Itinerary = () => {
   if (loading) return <ItinerarySkeleton />;
   if (error) {
     // Asking again cannot bring back a trip that does not exist or is private.
-    if (error === ITINERARY_NOT_FOUND_ERROR) return <Error message={t("errors.itineraryNotFoundOrPrivate")} />;
+    if (error === "notFound") return <NotFound message={t("errors.itineraryNotFoundOrPrivate")} />;
     return <Error message={t("errors.itineraryLoad")} onRetry={() => setLoadAttempt((count) => count + 1)} />;
   }
 
@@ -245,7 +246,7 @@ const Itinerary = () => {
     setIsDeleting(true);
     try {
       await deleteItinerary(itinerary.id);
-      toast.success(t("itinerary.deletedSuccess"));
+      toast.success(t("itinerary.deletedSuccess"), DELETION_TOAST_OPTIONS);
       navigate(`/profile/${userMe?.id}`);
       dispatch(setUserInfo(itinerary?.userId));
       dispatch(setUserInfoItineraries());
@@ -371,6 +372,12 @@ const Hero = ({
             </span>
           )}
         </div>
+        {!isMyItinerary && (
+          <button type="button" className="itinerary__clone-btn" onClick={requestClone}>
+            <FaClone aria-hidden="true" />
+            {t("itinerary.cloneToMyTrips")}
+          </button>
+        )}
       </div>
 
       <div className="itinerary__hero-actions">
@@ -403,9 +410,6 @@ const Hero = ({
           />
         ) : (
           <>
-            <button type="button" className="action-icon-btn" onClick={requestClone} title={t("itinerary.cloneToMyTrips")} aria-label={t("itinerary.cloneToMyTrips")}>
-              <FaClone />
-            </button>
             <button
               type="button"
               className={`action-icon-btn ${isFavorite ? "saved" : ""}`}

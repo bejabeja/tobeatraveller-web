@@ -9,7 +9,7 @@ import { AUDIT_EVENTS } from "../utils/auditEvents.js";
 import { logger } from "../utils/logger.js";
 import { toCalendarDay, tripLengthInDays } from "../utils/date.js";
 import { ITINERARY_SOURCES } from "../utils/itinerarySources.js";
-import { PLACE_CATEGORIES } from "../utils/schemasValidation.js";
+import { PLACE_CATEGORIES, RETIRED_PLACE_CATEGORIES } from "../utils/schemasValidation.js";
 
 // Each generation call costs real money (Groq). Not a real bill risk at
 // current usage (well under a cent each), but with no other cap on this
@@ -26,16 +26,21 @@ const withTripLength = (data) => (data.startDate
 
 const FALLBACK_PLACE_CATEGORY = "other";
 const PLACE_TO_SLEEP_CATEGORY = "camping";
+// A few at a time: one after another a week's route waited seconds more, all at once Geoapify can refuse them.
+const PLACES_CHECKED_AT_ONCE = 4;
 
 // The model sometimes answers with a category the app does not have (a "museum"), and the
 // generated trip then failed to save on it.
+// The AI is not offered the retired ones; one it still gives is taken as any other unknown.
+const isCategoryForGeneratedPlace = (category) => PLACE_CATEGORIES.includes(category) && !RETIRED_PLACE_CATEGORIES.includes(category);
+
 const withKnownPlaceCategories = (itinerary) => {
     if (!Array.isArray(itinerary?.places)) return itinerary;
     return {
         ...itinerary,
         places: itinerary.places.map((place) => ({
             ...place,
-            category: PLACE_CATEGORIES.includes(place.category) ? place.category : FALLBACK_PLACE_CATEGORY,
+            category: isCategoryForGeneratedPlace(place.category) ? place.category : FALLBACK_PLACE_CATEGORY,
         })),
     };
 };
@@ -410,7 +415,8 @@ export class ItineraryService {
             });
         }
 
-        return this._withRealPlacesToSleep(withEstimatedBudget(withKnownPlaceCategories(itinerary)));
+        const withPlacesWhereTheyAre = await this._withPlacesWhereTheyAre(withEstimatedBudget(withKnownPlaceCategories(itinerary)));
+        return this._withRealPlacesToSleep(withPlacesWhereTheyAre);
     }
 
     // The trip is already saved: a translation that could not be forgotten is logged, not answered as a failed save.
@@ -424,6 +430,32 @@ export class ItineraryService {
         } catch (error) {
             logger.warn(`Could not forget the translations of trip ${itinerary.id}: ${error.message}`);
         }
+    }
+
+    // The model puts real places a few km from where they are: each one is looked for on the map
+    // by its name, near where the model put it, and moved there when the map is sure. Campsites
+    // are left to _withRealPlacesToSleep. If the map cannot be asked, the places stay as they came.
+    async _withPlacesWhereTheyAre(itinerary) {
+        if (!this.geoapifyService || !Array.isArray(itinerary?.places)) return itinerary;
+
+        const places = [...itinerary.places];
+        const toCheck = places.map((place, index) => ({ place, index })).filter(({ place }) => place.category !== PLACE_TO_SLEEP_CATEGORY);
+        for (let start = 0; start < toCheck.length; start += PLACES_CHECKED_AT_ONCE) {
+            const batch = toCheck.slice(start, start + PLACES_CHECKED_AT_ONCE);
+            let found;
+            try {
+                found = await Promise.all(batch.map(({ place }) => (
+                    this.geoapifyService.findPlaceNear({ name: place.title, lat: place.latitude, lon: place.longitude })
+                )));
+            } catch (error) {
+                logger.warn(`Could not check where the AI places are, keeping its coordinates: ${error.message}`);
+                break;
+            }
+            batch.forEach(({ place, index }, position) => {
+                if (found[position]) places[index] = { ...place, latitude: found[position].lat, longitude: found[position].lon };
+            });
+        }
+        return { ...itinerary, places };
     }
 
     // The model names campsites that do not exist ("Camping Gijón"): each day's last stop, where

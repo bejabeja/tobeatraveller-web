@@ -2,8 +2,9 @@ jest.mock('react-redux', () => ({
   useSelector: (selector) => selector(),
 }));
 
+// One message comes back written, to see that the form shows the text and not its key.
 jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key) => key }),
+  useTranslation: () => ({ t: (key) => (key === 'validation.amountNotNegative' ? 'La cantidad no puede ser negativa' : key), i18n: { language: 'es' } }),
 }));
 
 jest.mock('expo-image-picker', () => ({
@@ -30,7 +31,10 @@ jest.mock('@tobeatraveller/shared', () => {
   const schemas = jest.requireActual('../../../../shared/src/utils/schemasValidation.js');
   const packingLists = jest.requireActual('../../../../shared/src/utils/packingLists.js');
   const nextTrip = jest.requireActual('../../../../shared/src/utils/nextTrip.js');
+  const validationMessages = jest.requireActual('../../../../shared/src/utils/validationMessages.js');
   return {
+    translateValidationMessage: validationMessages.translateValidationMessage,
+    decimalPlaceholder: jest.requireActual('../../../../shared/src/utils/decimalInput.js').decimalPlaceholder,
     vanLogCategories: constants.vanLogCategories,
     vanLogCategoryEmoji: constants.vanLogCategoryEmoji,
     vanLogCommonCurrencies: constants.vanLogCommonCurrencies,
@@ -159,5 +163,30 @@ describe('VanLogEntryFormScreen trip', () => {
     expect(runOrQueue).toHaveBeenCalledWith(expect.objectContaining({
       payload: expect.objectContaining({ itineraryId: null }),
     }));
+  });
+});
+
+describe('VanLogEntryFormScreen odometer and errors', () => {
+  it('sends the odometer of a fill-up with the expense', async () => {
+    const navigation = renderForm({ ...existingEntry, receiptPhotoUrl: null });
+
+    fireEvent.changeText(screen.getByLabelText('vanLog.odometerLabel'), '182450');
+    fireEvent.press(screen.getByText('common.save'));
+
+    await waitFor(() => expect(navigation.goBack).toHaveBeenCalled());
+    expect(runOrQueue).toHaveBeenCalledWith(expect.objectContaining({
+      payload: expect.objectContaining({ odometerKm: 182450 }),
+    }));
+  });
+
+  // Regression: the form showed the key of the message ("validation.amountNotNegative") instead of its text.
+  it('says in words why an amount cannot be saved', async () => {
+    renderForm({ ...existingEntry, receiptPhotoUrl: null });
+
+    fireEvent.changeText(screen.getByDisplayValue('40'), '-5');
+    fireEvent.press(screen.getByText('common.save'));
+
+    expect(await screen.findByText('La cantidad no puede ser negativa')).toBeTruthy();
+    expect(screen.queryByText('validation.amountNotNegative')).toBeNull();
   });
 });

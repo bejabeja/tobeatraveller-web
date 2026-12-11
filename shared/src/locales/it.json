@@ -147,7 +147,8 @@
     "createSheetExperienceDesc": "Di' all'IA dove vai e lei crea il viaggio per te.",
     "createSheetCancel": "Annulla",
     "settings": "Impostazioni",
-    "menu": "Menu"
+    "menu": "Menu",
+    "subscriptionBeta": "Beta gratuita"
   },
   "globalSearch": {
     "trigger": "Cerca",
@@ -212,7 +213,10 @@
     "destinationsCount_other": "{{count}} destinazioni",
     "destinationsCount_many": "{{count}} destinazioni",
     "vanTrips": "Itinerari in van",
-    "vanTripsSubtitle": "Percorsi della community, fatti in van."
+    "vanTripsSubtitle": "Percorsi della community, fatti in van.",
+    "seeAllRoutes": "Vedi tutto →",
+    "seeAllPeople": "Vedi tutto",
+    "seeAllNews": "Vedi tutto"
   },
   "vanToday": {
     "title": "Il tuo van oggi",
@@ -362,7 +366,7 @@
     "featureLifeDiaryTitle": "Diario di vita",
     "featureLifeDiaryDesc": "Conserva ricordi, foto e momenti speciali di ogni tappa.",
     "featureOfflineEditingTitle": "Salva anche offline",
-    "featureOfflineEditingDesc": "Nell'app mobile puoi aggiungere e modificare spese, scorte e il tuo diario anche senza campo. Si sincronizza da solo appena torni online.",
+    "featureOfflineEditingDesc": "Presto nell'app mobile: aggiungi e modifica spese, scorte e il tuo diario senza copertura. Si sincronizza da solo quando torna il segnale.",
     "featureAiItineraries": "Itinerari generati dall'IA",
     "featureAiItinerariesDesc": "Genera in pochi secondi un piano completo giorno per giorno per la tua destinazione.",
     "featureNoAdsTitle": "Niente pubblicità",
@@ -857,7 +861,8 @@
     "planTripBtn": "Pianifica un viaggio",
     "all": "Tutti",
     "public": "Pubblici",
-    "private": "Privati"
+    "private": "Privati",
+    "privateBadge": "Privato"
   },
   "favorites": {
     "title": "Viaggi salvati",
@@ -919,7 +924,7 @@
     "notesShowMore": "Mostra di più",
     "notesShowLess": "Mostra meno",
     "statsPeriodAll": "Tutto",
-    "statsAveragePerDay": "Media al giorno",
+    "statsAveragePerDay": "Al giorno con spese",
     "statsExpenseCount": "Spese",
     "statsOverTime": "Spese nel tempo",
     "fuelPriceAverage": "Media",
@@ -976,7 +981,15 @@
       "transport": "Trasporti",
       "activities": "Attività",
       "shopping": "Acquisti"
-    }
+    },
+    "odometerLabel": "Contachilometri (km)",
+    "odometerHint": "Facoltativo. Con due rifornimenti con i km ti diciamo il consumo e il costo per km.",
+    "fuelEconomyTitle": "Consumo",
+    "fuelEconomyKm": "Km percorsi",
+    "fuelEconomyConsumption": "L/100 km",
+    "fuelEconomyCostPerKm": "Carburante per km",
+    "combinedTotal": "Tutto insieme in {{currency}}",
+    "combinedTotalNote": "Approssimativo, al cambio del {{date}} (Banca centrale europea)."
   },
   "supplies": {
     "purpose": "La lista della spesa è ciò che devi ancora comprare e la dispensa è ciò che hai già. Segna un articolo come comprato e passa alla dispensa.",
@@ -1576,7 +1589,11 @@
     "ageRequired": "Devi confermare di avere almeno 16 anni",
     "reportNotRemoved": "Si può ripristinare solo una rimozione, e una sola volta",
     "feedbackKind": "Scegli di cosa si tratta",
-    "feedbackTooShort": "Scrivi qualche parola perché possiamo capirlo"
+    "feedbackTooShort": "Scrivi qualche parola perché possiamo capirlo",
+    "odometerWholeKm": "Scrivi i chilometri senza decimali",
+    "odometerNotNegative": "I chilometri non possono essere negativi",
+    "odometerFuelOnly": "Il contachilometri si annota solo su un rifornimento",
+    "numberInvalid": "Scrivi solo un numero, per esempio 12,50"
   },
   "errors": {
     "title": "Qualcosa è andato storto",
@@ -1584,6 +1601,7 @@
     "pageNotFound": "Questa pagina non esiste.",
     "pageNotFoundTitle": "Pagina non trovata",
     "profileNotFound": "Questo profilo non esiste o ha cambiato nome.",
+    "profileUnavailable": "Questo profilo non esiste o non è più disponibile.",
     "profileLoad": "Non siamo riusciti a caricare le informazioni del profilo. Riprova più tardi.",
     "itineraryLoad": "Non siamo riusciti a caricare la pagina dell'itinerario. Riprova più tardi.",
     "itineraryNotFoundOrPrivate": "Questo itinerario non esiste o non hai accesso.",
@@ -1953,7 +1971,7 @@
     "rewardForFriend": "per il tuo amico",
     "shareWhatsApp": "WhatsApp",
     "shareEmail": "Email",
-    "appCodeHint": "Si iscrive dall'app? Può inserire il tuo codice:",
+    "appCodeHint": "Si registra senza il link? Basta inserire il tuo codice:",
     "firstInviteHint": "Il tuo primo mese di Premium è a un link di distanza.",
     "progressTitle": "I tuoi progressi",
     "howItWorksTitle": "Come funziona",
@@ -1987,7 +2005,9 @@
     "betaShareText": "Uso ToBeATraveller per pianificare e condividere viaggi on the road. Unisciti con il mio link e avremo entrambi un mese di Premium gratis al lancio dei piani!",
     "betaAccountCardDesc": "Ottieni un mese di Premium gratis per ogni amico che si iscrive, pronto al lancio dei piani",
     "betaNote": "Premium è gratis per tutti durante la beta, quindi i tuoi mesi ti aspettano e iniziano al lancio dei piani.",
-    "signupCodeToggle": "Hai un codice invito?"
+    "signupCodeToggle": "Hai un codice invito?",
+    "ownRewardIncluded": "Include il tuo mese per esserti iscritto con un invito.",
+    "ownRewardPending": "Il tuo mese per esserti iscritto con un invito arriva quando confermi la tua email e condividi il tuo primo viaggio."
   },
   "offline": {
     "pendingSync": "In attesa di sincronizzazione",

@@ -113,4 +113,13 @@
     color: var(--text-secondary-color, #666);
     margin-bottom: 1.5rem;
   }
+
+  // The gallery brings the trip form's section title, styled only on the trip pages: here it was
+  // a bare h2, bigger than the modal's own title. As the other fields' labels instead.
+  .gallery-upload .form__subtitle {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+  }
 }

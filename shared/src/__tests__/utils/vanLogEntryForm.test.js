@@ -10,13 +10,13 @@ describe('vanLogEntryToFormValues', () => {
 
     it('fills the form with what the expense already has', () => {
         const values = vanLogEntryToFormValues({
-            category: 'fuel', title: 'Diesel', amount: 45.5, currency: 'CHF', pricePerLiter: 1.789,
+            category: 'fuel', title: 'Diesel', amount: 45.5, currency: 'CHF', pricePerLiter: 1.789, odometerKm: 182450,
             entryDate: '2026-09-01T00:00:00.000Z', notes: 'Full tank',
             location: { name: 'Zurich', country: 'Switzerland', label: 'Zurich, CH', lat: '47.37', lon: 8.54 },
         });
 
         expect(values).toEqual({
-            category: 'fuel', title: 'Diesel', amount: '45.5', currency: 'CHF', pricePerLiter: '1.789',
+            category: 'fuel', title: 'Diesel', amount: '45.5', currency: 'CHF', pricePerLiter: '1.789', odometerKm: '182450',
             entryDate: '2026-09-01', notes: 'Full tank',
             location: { name: 'Zurich', country: 'Switzerland', label: 'Zurich, CH', coordinates: { lat: 47.37, lon: 8.54 } },
         });
@@ -50,6 +50,8 @@ describe('vanLogFormValuesToPayload', () => {
     it('keeps the price per liter only for fuel', () => {
         expect(vanLogFormValuesToPayload({ ...base, category: 'fuel', pricePerLiter: 1.7 }, '').pricePerLiter).toBe(1.7);
         expect(vanLogFormValuesToPayload({ ...base, category: 'toll', pricePerLiter: 1.7 }, '').pricePerLiter).toBeNull();
+        expect(vanLogFormValuesToPayload({ ...base, category: 'fuel', odometerKm: 182450 }, '').odometerKm).toBe(182450);
+        expect(vanLogFormValuesToPayload({ ...base, category: 'toll', odometerKm: 182450 }, '').odometerKm).toBeNull();
     });
 
     it('drops the default currency of a new expense when there is no amount', () => {

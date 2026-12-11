@@ -13,6 +13,7 @@ export const vanLogEntryToFormValues = (entry, today = localCalendarDay()) => {
             amount: '',
             currency: DEFAULT_CURRENCY,
             pricePerLiter: '',
+            odometerKm: '',
             location: EMPTY_LOCATION,
             notes: '',
             entryDate: today,
@@ -24,6 +25,7 @@ export const vanLogEntryToFormValues = (entry, today = localCalendarDay()) => {
         amount: entry.amount != null ? String(entry.amount) : '',
         currency: entry.currency || '',
         pricePerLiter: entry.pricePerLiter != null ? String(entry.pricePerLiter) : '',
+        odometerKm: entry.odometerKm != null ? String(entry.odometerKm) : '',
         location: entry.location
             ? {
                 name: entry.location.name || '',
@@ -51,6 +53,7 @@ export const vanLogFormValuesToPayload = (data, itineraryId, { isEditing = false
         // even if they clear the amount.
         currency: (isEditing || data.amount != null) ? (data.currency || null) : null,
         pricePerLiter: data.category === 'fuel' ? data.pricePerLiter : null,
+        odometerKm: data.category === 'fuel' ? (data.odometerKm ?? null) : null,
         location: hasLocation
             ? {
                 name: data.location.name,

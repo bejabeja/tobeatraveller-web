@@ -104,6 +104,55 @@ export const getVanLogFuelPriceTrend = (entries) => {
     };
 };
 
+// From the odometer of the fill-ups: the km between the lowest and the highest reading, and
+// what went into the tank at every fill-up after the first, which is what those km used (a
+// full tank each time). Only the fill-ups with a reading count, so one without it is missed.
+export const getVanLogFuelEconomy = (entries) => {
+    const readings = entries
+        .filter((e) => e.category === 'fuel' && e.odometerKm != null && e.amount != null)
+        .slice()
+        .sort((a, b) => a.odometerKm - b.odometerKm);
+    if (readings.length < 2) return null;
+
+    const km = readings.at(-1).odometerKm - readings[0].odometerKm;
+    if (km <= 0) return null;
+
+    // A fill-up with no reading between the first and the last one also filled the tank: left
+    // out, its litres would make the consumption look lower than it is.
+    const firstDay = readings[0].entryDate;
+    const lastDay = readings.at(-1).entryDate;
+    const unreadFillUpBetween = entries.some((e) => e.category === 'fuel' && e.odometerKm == null
+        && e.entryDate > firstDay && e.entryDate < lastDay);
+    if (unreadFillUpBetween) return null;
+
+    const refills = readings.slice(1);
+    const currency = refills[0].currency || '';
+    const oneCurrency = refills.every((refill) => (refill.currency || '') === currency);
+    const allPriced = refills.every((refill) => refill.pricePerLiter > 0);
+    const liters = allPriced ? refills.reduce((sum, refill) => sum + refill.amount / refill.pricePerLiter, 0) : null;
+    return {
+        km,
+        liters,
+        litersPer100Km: liters != null ? (liters / km) * 100 : null,
+        costPerKm: oneCurrency ? refills.reduce((sum, refill) => sum + refill.amount, 0) / km : null,
+        currency: oneCurrency ? currency : null,
+    };
+};
+
+// Every currency's total in the one the rates are for (getExchangeRates), only when there is
+// more than one and all of them can be converted: an estimate at today's rate, not what was paid.
+export const getVanLogCombinedTotal = (summaries, exchangeRates) => {
+    if (summaries.length < 2 || !exchangeRates?.rates) return null;
+    const { base, date, rates } = exchangeRates;
+    let total = 0;
+    for (const summary of summaries) {
+        const rate = rates[summary.currency];
+        if (!rate) return null;
+        total += summary.total / rate;
+    }
+    return { currency: base, total, date };
+};
+
 const MILLISECONDS_PER_DAY = 86400000;
 const DAILY_BUCKETS_MAX_DAYS = 31;
 const MONTHLY_BUCKETS_MAX = 12;
@@ -148,9 +197,10 @@ const buildBuckets = (entries, firstDay, lastDay, days) => {
     return { granularity: 'month', buckets: buckets.slice(-MONTHLY_BUCKETS_MAX) };
 };
 
-// Spending per currency, never added across them (converting isn't done
-// anywhere in the app). The span for the daily average runs from the first to
-// the last expense, or the chosen date range, so days without expenses count.
+// Spending per currency, never added across them here (getVanLogCombinedTotal
+// converts them). The chart spans from the first to the last expense, or the
+// chosen date range; the daily average is over the days with some expense, so
+// the weeks at home between two trips do not thin it out.
 export const getVanLogSpendingByCurrency = (entries, { dateFrom, dateTo } = {}) => {
     const byCurrency = new Map();
     for (const entry of entries) {
@@ -167,13 +217,15 @@ export const getVanLogSpendingByCurrency = (entries, { dateFrom, dateTo } = {}) 
             const lastDay = dateTo || days.at(-1);
             const spanDays = Math.max(1, toDayNumber(lastDay) - toDayNumber(firstDay) + 1);
             const total = currencyEntries.reduce((sum, entry) => sum + entry.amount, 0);
+            const spendingDays = new Set(days).size;
             const { granularity, buckets } = buildBuckets(currencyEntries, firstDay, lastDay, spanDays);
             return {
                 currency,
                 total,
                 count: currencyEntries.length,
                 days: spanDays,
-                averagePerDay: total / spanDays,
+                spendingDays,
+                averagePerDay: total / spendingDays,
                 granularity,
                 buckets,
                 maxBucketTotal: Math.max(...buckets.map((bucket) => bucket.total)),

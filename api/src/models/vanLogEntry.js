@@ -11,7 +11,7 @@ export const VAN_LOG_CATEGORIES = [
 export const toDateOnlyString = (date) => toCalendarDay(date);
 
 export class VanLogEntry {
-    constructor({ id, userId, category, title, amount, currency, pricePerLiter, location, notes, entryDate, receiptPhotoUrl, receiptPhotoPublicId, itineraryId, itineraryTitle, createdAt, updatedAt }) {
+    constructor({ id, userId, category, title, amount, currency, pricePerLiter, odometerKm, location, notes, entryDate, receiptPhotoUrl, receiptPhotoPublicId, itineraryId, itineraryTitle, createdAt, updatedAt }) {
         this.id = id;
         this.userId = userId;
         this.category = category;
@@ -19,6 +19,7 @@ export class VanLogEntry {
         this.amount = amount;
         this.currency = currency;
         this.pricePerLiter = pricePerLiter;
+        this.odometerKm = odometerKm ?? null;
         this.location = location || null;
         this.notes = notes;
         this.entryDate = entryDate;
@@ -40,6 +41,7 @@ export class VanLogEntry {
             amount: row.amount !== null ? Number(row.amount) : null,
             currency: row.currency,
             pricePerLiter: row.price_per_liter !== null ? Number(row.price_per_liter) : null,
+            odometerKm: row.odometer_km ?? null,
             location: hasLocation ? {
                 name: row.location_name,
                 country: row.location_country,
@@ -67,6 +69,7 @@ export class VanLogEntry {
             amount: this.amount,
             currency: this.currency,
             pricePerLiter: this.pricePerLiter,
+            odometerKm: this.odometerKm,
             location: this.location,
             notes: this.notes,
             entryDate: this.entryDate,

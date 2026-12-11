@@ -7,7 +7,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { getMyReferralInfo, selectAppConfigLoaded, selectBillingConfirmedOff } from '@tobeatraveller/shared';
+import { getMyReferralInfo, getReferralBalance, selectAppConfigLoaded, selectBillingConfirmedOff } from '@tobeatraveller/shared';
 import { WEB_URL } from '../../utils/config';
 import { COLORS, shadow } from '../../utils/styles';
 
@@ -36,6 +36,7 @@ const ReferralScreen = ({ navigation }) => {
   const betaWording = useSelector(selectBillingConfirmedOff);
   const appConfigLoaded = useSelector(selectAppConfigLoaded);
   const [info, setInfo] = useState(null);
+  const balance = getReferralBalance(info, { betaWording });
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -176,7 +177,7 @@ const ReferralScreen = ({ navigation }) => {
         </View>
 
         {!loading && info && (
-          info.invited > 0 ? (
+          balance.visible ? (
             <View style={styles.card}>
               <Text style={styles.sectionTitle}>{t('referral.progressTitle')}</Text>
               <View style={styles.stats}>
@@ -184,12 +185,12 @@ const ReferralScreen = ({ navigation }) => {
                   <Text style={styles.statNumber}>{info.invited}</Text>
                   <Text style={styles.statLabel}>{t('referral.statsInvited')}</Text>
                 </View>
-                {/* During the beta nothing is paid yet: the months earned are the ones waiting for the launch. */}
                 <View style={styles.stat}>
-                  <Text style={styles.statNumber}>{(betaWording ? info.waiting : info.rewarded) ?? 0}</Text>
-                  <Text style={styles.statLabel}>{t(betaWording ? 'referral.statsWaiting' : 'referral.statsRewarded')}</Text>
+                  <Text style={styles.statNumber}>{balance.months}</Text>
+                  <Text style={styles.statLabel}>{t(balance.labelKey)}</Text>
                 </View>
               </View>
+              {balance.noteKey && <Text style={styles.limitNote}>{t(balance.noteKey)}</Text>}
               {info.invites?.map((invite) => {
                 const monthEarned = MONTH_EARNED_STATUSES.includes(invite.status);
                 return (

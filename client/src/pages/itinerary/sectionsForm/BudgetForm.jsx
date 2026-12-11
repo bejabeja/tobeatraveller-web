@@ -1,6 +1,6 @@
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { formatBudgetAmount } from "@tobeatraveller/shared";
+import { formatBudgetAmount, parseDecimalInput } from "@tobeatraveller/shared";
 import { DropdownForm, InputForm } from "../../../components/form/InputForm";
 import { currencyOptions, getCurrencySymbol } from "../../../utils/constants/currencies";
 
@@ -20,7 +20,7 @@ const BudgetForm = ({ control, errors, isComplete, tripDays, setValue }) => {
   const symbol           = getCurrencySymbol(currency);
 
   const perPerson = (() => {
-    const b = parseFloat(budget);
+    const b = parseDecimalInput(budget);
     const n = parseInt(numberOfTravellers);
     if (!b || !n || n <= 1) return null;
     return formatBudgetAmount(b / n, currency, i18n.language);

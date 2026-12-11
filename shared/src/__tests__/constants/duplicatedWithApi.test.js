@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { CONTACT_REASONS, PASSWORD_MIN_LENGTH } from '../../utils/schemasValidation.js';
+import { RETIRED_PLACE_CATEGORIES } from '../../utils/constants/constants.js';
 import {
     REPORT_DECISIONS, REPORT_DETAILS_MAX_LENGTH, REPORT_ILLEGAL_DETAILS_MIN_LENGTH, REPORT_REASONS, REPORT_STATUSES, REPORT_TARGET_TYPES,
 } from '../../utils/contentReports.js';
@@ -25,6 +26,10 @@ const valuesInObject = (source, name) => {
 };
 
 describe('what the API and the shared code both define', () => {
+    it('the place types no longer offered', () => {
+        expect(listIn(apiSource('schemasValidation.js'), 'RETIRED_PLACE_CATEGORIES')).toEqual(RETIRED_PLACE_CATEGORIES);
+    });
+
     it('the reasons to write to us', () => {
         expect(listIn(apiSource('schemasValidation.js'), 'CONTACT_REASONS')).toEqual(CONTACT_REASONS);
     });

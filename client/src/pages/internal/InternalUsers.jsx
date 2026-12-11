@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { DELETION_TOAST_OPTIONS } from "../../utils/toastOptions";
 import { useTranslation } from "react-i18next";
 import { ADMIN_NOTICE_MAX_LENGTH, ADMIN_ROLES, adminNoticeSchema, formatDate, isIndefinitePremium, SUPERADMIN_ROLE, userFacingError } from "@tobeatraveller/shared";
 import { IoEyeOutline, IoMailOutline, IoTrashOutline } from "react-icons/io5";
@@ -139,7 +140,7 @@ const InternalUsers = () => {
     try {
       if (pendingAction.kind === "delete") {
         await deleteUserById(pendingAction.user.id);
-        toast.success(t("admin.userDeleted"));
+        toast.success(t("admin.userDeleted"), DELETION_TOAST_OPTIONS);
         loadUsers(page);
       } else {
         await applyRoleChange(pendingAction.user, pendingAction.newRole);

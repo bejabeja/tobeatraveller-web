@@ -23,7 +23,7 @@ const BetaPlans = ({ navigation }) => {
         >
           <Text style={styles.headerBackText}>←</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('nav.subscription')}</Text>
+        <Text style={styles.headerTitle}>{t('nav.subscriptionBeta')}</Text>
         <View style={styles.headerSpacer} />
       </View>
 

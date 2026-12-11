@@ -2,7 +2,7 @@ jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/dayPlaces.js'),
   aiPaceOptions: [],
-  placeCategories: [],
+  placeCategoriesToPick: () => [],
   DEFAULT_AI_PACE: 'balanced',
   stepNameHintKey: () => null,
   COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,

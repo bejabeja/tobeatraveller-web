@@ -9,6 +9,7 @@ jest.mock('expo-linear-gradient', () => ({ LinearGradient: ({ children }) => chi
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
 jest.mock('@tobeatraveller/shared', () => ({
   getMyReferralInfo: jest.fn(),
+  ...jest.requireActual('../../../../shared/src/utils/referralBalance.js'),
   ...jest.requireActual('../../../../shared/src/store/appConfig/appConfigSelectors.js'),
   COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
 }));
@@ -113,7 +114,7 @@ describe('while billing is off (public beta)', () => {
   // who had already confirmed their email and shared a trip.
   it('counts the months waiting for the launch and marks whose month is earned', async () => {
     getMyReferralInfo.mockResolvedValue({
-      referralCode: 'tbat', invited: 2, rewarded: 0, waiting: 1,
+      referralCode: 'tbat', invited: 2, rewarded: 0, waiting: 1, monthsEarned: 0, monthsWaiting: 1, ownReward: null,
       invites: [
         { id: 'i4', status: 'waiting', referredUser: { username: 'mar', avatarUrl: null } },
         { id: 'i5', status: 'pending', referredUser: { username: 'teo', avatarUrl: null } },
@@ -172,4 +173,17 @@ it('does not share until the billing setting is known', async () => {
   await renderScreen();
 
   expect(screen.getByRole('button', { name: /referral.shareButton/ })).toBeDisabled();
+});
+
+// Regression: the month for joining with an invite was counted nowhere, and whoever had not
+// invited anyone yet saw no balance at all.
+it('says the month for joining comes with the first trip, before inviting anyone', async () => {
+  getMyReferralInfo.mockResolvedValue({
+    referralCode: 'tbat', invited: 0, rewarded: 0, waiting: 0, monthsEarned: 0, monthsWaiting: 0, ownReward: 'pending', invites: [],
+  });
+
+  await renderScreen();
+
+  expect(screen.getByText('referral.progressTitle')).toBeTruthy();
+  expect(screen.getByText('referral.ownRewardPending')).toBeTruthy();
 });

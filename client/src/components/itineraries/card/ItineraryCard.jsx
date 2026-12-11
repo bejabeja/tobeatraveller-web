@@ -36,7 +36,7 @@ const ItineraryCard = ({ itinerary, user: userProp }) => {
       <Link to={`/itinerary/${id}`} className="itinerary-card__link">
         <div className="itinerary-card__image-wrapper">
           {isPublic === false && (
-            <span className="itinerary-card__visibility">🔒 {t("myItineraries.private")}</span>
+            <span className="itinerary-card__visibility">🔒 {t("myItineraries.privateBadge")}</span>
           )}
           {(categoryKey || byVan) && (
             <span className="itinerary-card__category">

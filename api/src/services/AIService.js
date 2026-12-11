@@ -1,7 +1,7 @@
 import Groq from 'groq-sdk';
 import { DEFAULT_PACE, PLACES_PER_DAY_BY_PACE } from '../utils/aiGenerationPaces.js';
 import { extractJsonObject } from '../utils/extractJson.js';
-import { PLACE_CATEGORIES } from '../utils/schemasValidation.js';
+import { PLACE_CATEGORIES, RETIRED_PLACE_CATEGORIES } from '../utils/schemasValidation.js';
 
 // The model writes in English unless told otherwise.
 const GENERATED_LANGUAGES = {
@@ -13,6 +13,7 @@ const GENERATED_LANGUAGES = {
 const ENGLISH_DAY_DISTANCE_EXAMPLE = 'Day 2: about 80 km.';
 const MAX_DRIVING_KM_PER_DAY = 200;
 const DEFAULT_BUDGET_CURRENCY = 'EUR';
+const PLACE_CATEGORIES_FOR_AI = PLACE_CATEGORIES.filter((category) => !RETIRED_PLACE_CATEGORIES.includes(category));
 
 // Budget max_tokens to the actual number of places requested instead of a flat cap:
 // a long trip on an intense pace can ask for well over what a fixed 4000-token budget
@@ -52,7 +53,7 @@ TRAVELER'S SPECIFIC WISHES: THIS IS YOUR PRIMARY DIRECTIVE:
 "${intention.trim()}"
 
 You MUST:
-1. If the traveler mentioned specific places, landmarks, or activities, include them EXACTLY (e.g. "Santa Claus Village" → include it; "snowmobile" → include a snowmobile activity; "fly to Helsinki" → include a flight/airport step).
+1. If the traveler mentioned specific places, landmarks, or activities, include them EXACTLY (e.g. "Santa Claus Village" → include it; "snowmobile" → include a snowmobile activity; "ferry to Mallorca" → include the ferry as a transport step).
 2. Build the remaining places around those specific requests.
 3. Never substitute or ignore what the traveler explicitly asked for.
 ` : '';
@@ -91,7 +92,7 @@ Each place must be a JSON object with:
 - label: very short label, max 3 words (string)
 - latitude: real decimal coordinate (number)
 - longitude: real decimal coordinate (number)
-- category: exactly one of [${PLACE_CATEGORIES.join(', ')}]
+- category: exactly one of [${PLACE_CATEGORIES_FOR_AI.join(', ')}]
 - dayNumber: which day, 1 to ${totalDays} (number)
 
 Also estimate what the whole trip costs: a realistic total in ${budgetCurrency} for all ${travelersForBudget} traveler(s) and all ${totalDays} days, adding up the fuel for the km driven, the campsites or motorhome areas, food, tolls and the paid activities you included.

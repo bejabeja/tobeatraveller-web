@@ -10,7 +10,7 @@ import AutocompletePlaceInput from "../../../components/form/AutocompletePlaceIn
 import SelectMenu from "../../../components/form/SelectMenu";
 import Modal from "../../../components/modal/Modal";
 import { TextAreaForm } from "../../../components/form/InputForm";
-import { placeCategories } from "../../../utils/constants/constants";
+import { placeCategoriesToPick } from "../../../utils/constants/constants";
 import { GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary } from "../../../services/itineraries";
 import { trackEvent } from "../../../utils/analytics";
 import { ANALYTICS_EVENTS, TRIP_KINDS } from "../../../utils/analyticsEvents";
@@ -441,23 +441,21 @@ const PlaceCategoryForm = ({ control, index }) => {
         control={control}
         render={({ field }) => (
           <>
-            {placeCategories.map((type) => {
+            {placeCategoriesToPick(field.value).map((type) => {
               const Icon = getCategoryIcon(type.value);
               return (
                 <button
                   type="button"
                   key={type.value}
-                  title={t(`placeCategories.${type.value}`)}
-                  aria-label={t(`placeCategories.${type.value}`)}
                   aria-pressed={field.value === type.value}
-                  className={`form__icon-group-button only-icon ${field.value === type.value ? "selected" : ""}`}
+                  className={`form__icon-group-button only-icon form__icon-group-button--labelled ${field.value === type.value ? "selected" : ""}`}
                   onClick={() => field.onChange(type.value)}
                 >
-                  <Icon />
+                  <Icon aria-hidden="true" />
+                  <span>{t(`placeCategories.${type.value}`)}</span>
                 </button>
               );
             })}
-            <span className="form__icon-group-caption">{t(`placeCategories.${field.value}`)}</span>
           </>
         )}
       />

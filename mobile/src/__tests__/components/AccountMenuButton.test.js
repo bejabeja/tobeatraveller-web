@@ -12,7 +12,12 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-jest.mock('@tobeatraveller/shared', () => jest.requireActual('../../../../shared/src/utils/constants/languages.js'));
+let mockBillingOff = false;
+jest.mock('react-redux', () => ({ useSelector: (selector) => selector() }));
+jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/languages.js'),
+  selectBillingConfirmedOff: () => mockBillingOff,
+}));
 
 jest.mock('../../utils/styles', () => ({ shadow: () => ({}) }));
 
@@ -98,4 +103,17 @@ describe('without a session', () => {
 
     expect(changeLanguage).toHaveBeenCalledWith('fr');
   });
+});
+
+// Regression: "Subscription" put people off while the beta is free for everyone.
+it('says it is a free beta while nothing is charged, and still goes to the plans', () => {
+  mockBillingOff = true;
+  const navigation = renderButton();
+  fireEvent.press(screen.getByLabelText('nav.menu'));
+
+  fireEvent.press(screen.getByText('nav.subscriptionBeta'));
+
+  expect(navigation.navigate).toHaveBeenCalledWith('Subscription');
+  expect(screen.queryByText('nav.subscription')).toBeNull();
+  mockBillingOff = false;
 });

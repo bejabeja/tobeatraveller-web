@@ -49,6 +49,12 @@ const markRewardsWaitingForLaunch = (invites) => {
     ));
 };
 
+const ownRewardOf = (ownInvite) => {
+    if (!ownInvite) return null;
+    if (ownInvite.status !== REFERRAL_STATUS.PENDING) return REFERRAL_STATUS.REWARDED;
+    return !isBillingEnabled() && ownInvite.meetsRewardBar ? INVITE_WAITING_FOR_LAUNCH : REFERRAL_STATUS.PENDING;
+};
+
 const SETTLE_BATCH_SIZE = 200;
 // Under the shortest time Vercel gives a function (10 s): an invite cut off between its claim and its
 // payment would stay marked as paid without being paid. What is left waits for the next run.
@@ -100,16 +106,25 @@ export class ReferralService {
         return refreshed.referralCode;
     }
 
+    // `rewarded` and `waiting` count only the invites this person sent, as older apps read them.
+    // The months earned add the one paid to them for joining with an invite: a capped invite
+    // pays the invited side all the same.
     async getProgress(userId) {
-        const [{ invited, rewarded }, invites] = await Promise.all([
+        const [{ invited, rewarded }, invites, ownInvite] = await Promise.all([
             this.referralRepository.getStats(userId),
             this.referralRepository.getInvitesByReferrerId(userId),
+            this.referralRepository.findInviteOfReferredUser(userId),
         ]);
         const shownInvites = isBillingEnabled() ? invites : markRewardsWaitingForLaunch(invites);
+        const waiting = shownInvites.filter(({ status }) => status === INVITE_WAITING_FOR_LAUNCH).length;
+        const ownReward = ownRewardOf(ownInvite);
         return {
             invited,
             rewarded,
-            waiting: shownInvites.filter(({ status }) => status === INVITE_WAITING_FOR_LAUNCH).length,
+            waiting,
+            ownReward,
+            monthsEarned: rewarded + (ownReward === REFERRAL_STATUS.REWARDED ? 1 : 0),
+            monthsWaiting: waiting + (ownReward === INVITE_WAITING_FOR_LAUNCH ? 1 : 0),
             invites: shownInvites.map(({ inviteMonth, meetsRewardBar, ...invite }) => invite),
         };
     }

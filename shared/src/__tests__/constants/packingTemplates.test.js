@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { packingCategories } from '../../utils/constants/constants.js';
 import {
-    PACKING_TEMPLATES, packingTemplateItems, packingTemplateOptions, suggestedTemplateForTrip,
+    isVehicleCheck, PACKING_TEMPLATES, packingTemplateItems, packingTemplateOptions, suggestedTemplateForTrip,
 } from '../../utils/constants/packingTemplates.js';
 
 const LANGUAGES = ['en', 'es', 'fr', 'it', 'de'];
@@ -83,3 +83,22 @@ describe('suggestedTemplateForTrip', () => {
     });
 });
 
+
+// Regression: "Gas off" or "Awning in" offered to go on the shopping list, like something to buy.
+describe('isVehicleCheck', () => {
+    it('tells a check on the van from something to buy, in every language', () => {
+        expect(isVehicleCheck('Gas cerrado')).toBe(true);
+        expect(isVehicleCheck('Gas off')).toBe(true);
+        expect(isVehicleCheck('Calefacción revisada')).toBe(true);
+        expect(isVehicleCheck('Cadenas para la nieve')).toBe(false);
+        expect(isVehicleCheck('Antifreeze')).toBe(false);
+    });
+
+    it('still knows a check that was typed with other capitals or spaces', () => {
+        expect(isVehicleCheck('  gas CERRADO ')).toBe(true);
+    });
+
+    it('treats an item without a name as something to buy', () => {
+        expect(isVehicleCheck(undefined)).toBe(false);
+    });
+});

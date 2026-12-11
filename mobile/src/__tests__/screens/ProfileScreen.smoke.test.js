@@ -83,7 +83,7 @@ jest.mock('@tobeatraveller/shared', () => {
 });
 
 import {
-  blockUser, checkIsLiked, getBlockStatus, getMyReferralInfo, getUserById, getUserPassport, unblockUser, selectAuthUser, selectAppConfigLoaded, selectBillingConfirmedOff, selectIsAuthenticated, selectMe, selectMyItineraries, selectMyItinerariesLoaded,
+  blockUser, checkIsLiked, followUser, getBlockStatus, getMyReferralInfo, getUserById, getUserPassport, unblockUser, selectAuthUser, selectAppConfigLoaded, selectBillingConfirmedOff, selectIsAuthenticated, selectMe, selectMyItineraries, selectMyItinerariesLoaded,
 } from '@tobeatraveller/shared';
 import { Alert, Share } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -277,8 +277,7 @@ it("shows another person's profile to a signed-out visitor, without the actions 
 
   expect(screen.getByText('Ana')).toBeTruthy();
   expect(navigation.replace).not.toHaveBeenCalled();
-  expect(screen.queryByLabelText('block.button')).toBeNull();
-  expect(screen.queryByLabelText('report.button')).toBeNull();
+  expect(screen.queryByLabelText('common.moreOptions')).toBeNull();
 });
 
 it('asks a signed-out visitor to sign in before showing who follows a person', async () => {
@@ -300,6 +299,8 @@ it('asks a signed-out visitor to sign in before showing who follows a person', a
 });
 
 describe('blocking someone from their profile', () => {
+  beforeEach(() => { getBlockStatus.mockResolvedValue({ blocked: false }); });
+
   const ANA = { id: 'user-2', username: 'ana', name: 'Ana', followers: 0, following: 0, totalItineraries: 0, createdAt: '2026-05-01T00:00:00Z' };
 
   const renderOtherProfile = async () => {
@@ -313,16 +314,39 @@ describe('blocking someone from their profile', () => {
     await act(async () => {});
   };
 
-  it('asks before blocking, and blocks only when it is confirmed', async () => {
+  const menuButtons = (alertSpy) => alertSpy.mock.calls.find(([title]) => title === '@ana')[2];
+
+  // Regression: a flag and a "no" sign next to "Follow", with no name on screen.
+  it('keeps report and block in the more options menu, each with its name', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await renderOtherProfile();
 
-    await act(async () => { fireEvent.press(screen.getByLabelText('block.button')); });
+    fireEvent.press(screen.getByLabelText('common.moreOptions'));
+
+    expect(menuButtons(alertSpy).map((button) => button.text)).toEqual(['report.button', 'block.button', 'common.cancel']);
+  });
+
+  it('offers only to report someone already blocked, as unblocking sits in place of follow', async () => {
+    getBlockStatus.mockResolvedValue({ blocked: true });
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderOtherProfile();
+
+    fireEvent.press(screen.getByLabelText('common.moreOptions'));
+
+    expect(menuButtons(alertSpy).map((button) => button.text)).toEqual(['report.button', 'common.cancel']);
+  });
+
+  it('asks before blocking, and blocks only when it is confirmed', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderOtherProfile();
+    fireEvent.press(screen.getByLabelText('common.moreOptions'));
+
+    await act(async () => { menuButtons(alertSpy).find((button) => button.text === 'block.button').onPress(); });
 
     expect(alertSpy).toHaveBeenCalledWith('block.confirmTitle:ana', 'block.confirmDesc', expect.any(Array));
     expect(blockUser).not.toHaveBeenCalled();
 
-    const [, , buttons] = alertSpy.mock.calls[0];
+    const [, , buttons] = alertSpy.mock.calls.find(([title]) => title === 'block.confirmTitle:ana');
     await act(async () => { await buttons.find((button) => button.style === 'destructive').onPress(); });
 
     expect(blockUser).toHaveBeenCalledWith('user-2');
@@ -348,9 +372,61 @@ describe('blocking someone from their profile', () => {
     expect(screen.getByText('block.unblockButton')).toBeTruthy();
   });
 
-  it('offers no block button on your own profile', async () => {
+  it('offers no report or block on your own profile', async () => {
     await renderOwnProfile();
 
-    expect(screen.queryByLabelText('block.button')).toBeNull();
+    expect(screen.queryByLabelText('common.moreOptions')).toBeNull();
   });
+});
+
+describe("someone else's profile that cannot be loaded", () => {
+  const renderMissingProfile = async (error) => {
+    getUserById.mockRejectedValueOnce(error);
+    getUserPassport.mockResolvedValue({ owner: { id: 'user-2', username: 'ana' }, achievements: [], countries: [] });
+    render(
+      <SafeAreaProvider initialMetrics={INITIAL_METRICS}>
+        <ProfileScreen route={{ name: 'UserProfile', params: { id: 'user-2' } }} navigation={{ navigate: jest.fn(), canGoBack: () => true, goBack: jest.fn() }} />
+      </SafeAreaProvider>
+    );
+    await act(async () => {});
+  };
+
+  // Regression: the error was dropped and an empty card showed "@undefined" and a live "Follow".
+  it('says a profile that does not exist is not available, without offering to try again', async () => {
+    await renderMissingProfile(Object.assign(new Error('User not found'), { status: 404 }));
+
+    expect(screen.getByText('errors.profileUnavailable')).toBeTruthy();
+    expect(screen.queryByText('common.retry')).toBeNull();
+    expect(screen.queryByText('profile.follow')).toBeNull();
+  });
+
+  it('offers to try again when the profile could not be loaded, and shows it once it loads', async () => {
+    await renderMissingProfile(Object.assign(new Error('offline'), { status: 503 }));
+    expect(screen.getByText('errors.profileLoad')).toBeTruthy();
+    getUserById.mockResolvedValueOnce({ id: 'user-2', username: 'ana', name: 'Ana', followers: 0, following: 0, totalItineraries: 0 });
+
+    await act(async () => { fireEvent.press(screen.getByText('common.retry')); });
+
+    expect(screen.getByText('Ana')).toBeTruthy();
+    expect(screen.queryByText('errors.profileLoad')).toBeNull();
+  });
+});
+
+// Regression: a follow that failed went back to "Follow" without saying why.
+it("says so when following someone fails, and shows them as not followed", async () => {
+  const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  followUser.mockRejectedValueOnce(new Error('offline'));
+  getUserById.mockResolvedValue({ id: 'user-2', username: 'ana', name: 'Ana', followers: 0, following: 0, totalItineraries: 0 });
+  getUserPassport.mockResolvedValue({ owner: { id: 'user-2', username: 'ana' }, achievements: [], countries: [] });
+  render(
+    <SafeAreaProvider initialMetrics={INITIAL_METRICS}>
+      <ProfileScreen route={{ name: 'UserProfile', params: { id: 'user-2' } }} navigation={{ navigate: jest.fn(), canGoBack: () => true, goBack: jest.fn() }} />
+    </SafeAreaProvider>
+  );
+  await act(async () => {});
+
+  await act(async () => { fireEvent.press(screen.getByText('profile.follow')); });
+
+  expect(alertSpy).toHaveBeenCalledWith('errors.somethingWrong', 'followers.couldNotUpdate', undefined);
+  expect(screen.getByText('profile.follow')).toBeTruthy();
 });

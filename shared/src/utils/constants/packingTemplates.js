@@ -45,6 +45,16 @@ const WINTER_VAN = {
     de: ["Schneeketten", "Frostschutzmittel", "Heizung geprüft", "Schneeschaufel"],
 };
 
+// "Heating checked", among the things winter adds to buy, is a check too.
+const HEATING_CHECK_POSITION = 2;
+const VEHICLE_CHECKS = new Set([
+    ...Object.values(DEPARTURE_CHECKS).flat(),
+    ...Object.values(WINTER_VAN).map(names => names[HEATING_CHECK_POSITION]),
+].map(name => name.toLocaleLowerCase()));
+
+// Something to check on the van rather than to buy, such as "Gas off": it has no place on the shopping list.
+export const isVehicleCheck = (name) => VEHICLE_CHECKS.has(name?.trim().toLocaleLowerCase());
+
 // Positions in the full list (defaultPackingItems), which lines up across
 // languages: the basics for a couple of days, and what winter keeps of it.
 const WEEKEND_PICKS = {

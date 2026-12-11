@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { DELETION_TOAST_OPTIONS } from "../../utils/toastOptions";
 import {
   IoArrowBackOutline, IoChevronForward, IoCloudDownloadOutline, IoDocumentTextOutline, IoMailOutline,
   IoNotificationsOutline, IoPersonOutline, IoSparklesOutline, IoWarningOutline,
@@ -207,7 +208,7 @@ const Settings = () => {
     try {
       await deleteMyAccount(deletePassword);
       dispatch(logoutUser());
-      toast.success(t("editProfile.accountDeleted"));
+      toast.success(t("editProfile.accountDeleted"), DELETION_TOAST_OPTIONS);
       navigate("/");
     } catch (error) {
       setDeleteError(userFacingError(t, error, t("errors.deleteAccountFailed")));

@@ -147,7 +147,8 @@
     "createSheetExperienceDesc": "Dis à l'IA où tu vas et elle construit le voyage pour toi.",
     "createSheetCancel": "Annuler",
     "settings": "Paramètres",
-    "menu": "Menu"
+    "menu": "Menu",
+    "subscriptionBeta": "Bêta gratuite"
   },
   "globalSearch": {
     "trigger": "Rechercher",
@@ -212,7 +213,10 @@
     "destinationsCount_other": "{{count}} destinations",
     "destinationsCount_many": "{{count}} destinations",
     "vanTrips": "Itinéraires en van",
-    "vanTripsSubtitle": "Des itinéraires de la communauté, parcourus en van."
+    "vanTripsSubtitle": "Des itinéraires de la communauté, parcourus en van.",
+    "seeAllRoutes": "Tout voir →",
+    "seeAllPeople": "Tout voir",
+    "seeAllNews": "Tout voir"
   },
   "vanToday": {
     "title": "Ton van aujourd'hui",
@@ -362,7 +366,7 @@
     "featureLifeDiaryTitle": "Journal de vie",
     "featureLifeDiaryDesc": "Garde tes souvenirs, photos et meilleurs moments de chaque étape.",
     "featureOfflineEditingTitle": "Enregistre hors ligne",
-    "featureOfflineEditingDesc": "Dans l'appli mobile, ajoute et modifie tes dépenses, tes provisions et ton journal sans réseau. Tout se synchronise tout seul dès que tu es de retour en ligne.",
+    "featureOfflineEditingDesc": "Bientôt dans l'appli mobile : ajoute et modifie tes dépenses, tes provisions et ton journal sans réseau. Tout se synchronise tout seul au retour du signal.",
     "featureAiItineraries": "Itinéraires générés par l'IA",
     "featureAiItinerariesDesc": "Génère en quelques secondes un plan complet jour par jour pour ta destination.",
     "featureNoAdsTitle": "Sans pub",
@@ -857,7 +861,8 @@
     "planTripBtn": "Planifier un voyage",
     "all": "Tous",
     "public": "Publics",
-    "private": "Privés"
+    "private": "Privés",
+    "privateBadge": "Privé"
   },
   "favorites": {
     "title": "Voyages enregistrés",
@@ -919,7 +924,7 @@
     "notesShowMore": "Voir plus",
     "notesShowLess": "Voir moins",
     "statsPeriodAll": "Tout",
-    "statsAveragePerDay": "Par jour",
+    "statsAveragePerDay": "Par jour avec dépenses",
     "statsExpenseCount": "Dépenses",
     "statsOverTime": "Dépenses dans le temps",
     "fuelPriceAverage": "Moyenne",
@@ -976,7 +981,15 @@
       "transport": "Transports",
       "activities": "Activités",
       "shopping": "Achats"
-    }
+    },
+    "odometerLabel": "Compteur (km)",
+    "odometerHint": "Facultatif. Avec deux pleins avec les km, on te donne la consommation et le coût par km.",
+    "fuelEconomyTitle": "Consommation",
+    "fuelEconomyKm": "Km parcourus",
+    "fuelEconomyConsumption": "L/100 km",
+    "fuelEconomyCostPerKm": "Carburant par km",
+    "combinedTotal": "Tout ensemble en {{currency}}",
+    "combinedTotalNote": "Approximatif, au taux du {{date}} (Banque centrale européenne)."
   },
   "supplies": {
     "purpose": "La liste de courses, c'est ce qu'il te reste à acheter, et l'inventaire, ce que tu as déjà. Marque un article comme acheté et il passe dans l'inventaire.",
@@ -1576,7 +1589,11 @@
     "ageRequired": "Tu dois confirmer avoir au moins 16 ans",
     "reportNotRemoved": "Seul un retrait peut être rétabli, et une seule fois",
     "feedbackKind": "Choisis de quoi il s'agit",
-    "feedbackTooShort": "Écris quelques mots pour que nous puissions comprendre"
+    "feedbackTooShort": "Écris quelques mots pour que nous puissions comprendre",
+    "odometerWholeKm": "Écris les kilomètres sans décimales",
+    "odometerNotNegative": "Les kilomètres ne peuvent pas être négatifs",
+    "odometerFuelOnly": "Le compteur ne se note que sur un plein",
+    "numberInvalid": "Écris seulement un nombre, par exemple 12,50"
   },
   "errors": {
     "title": "Un problème est survenu",
@@ -1584,6 +1601,7 @@
     "pageNotFound": "Cette page n'existe pas.",
     "pageNotFoundTitle": "Page introuvable",
     "profileNotFound": "Ce profil n'existe pas ou a changé de nom.",
+    "profileUnavailable": "Ce profil n'existe pas ou n'est plus disponible.",
     "profileLoad": "Impossible de charger les infos du profil. Réessaie plus tard.",
     "itineraryLoad": "Impossible de charger la page de l'itinéraire. Réessaie plus tard.",
     "itineraryNotFoundOrPrivate": "Cet itinéraire n'existe pas ou tu n'y as pas accès.",
@@ -1953,7 +1971,7 @@
     "rewardForFriend": "pour ton ami",
     "shareWhatsApp": "WhatsApp",
     "shareEmail": "E-mail",
-    "appCodeHint": "Il s'inscrit depuis l'appli ? Il peut saisir ton code :",
+    "appCodeHint": "Inscription sans le lien ? Il suffit de saisir ton code :",
     "firstInviteHint": "Ton premier mois de Premium n'est qu'à un lien.",
     "progressTitle": "Ta progression",
     "howItWorksTitle": "Comment ça marche",
@@ -1987,7 +2005,9 @@
     "betaShareText": "J'utilise ToBeATraveller pour planifier et partager des road trips. Rejoins-moi avec mon lien et nous aurons tous les deux un mois de Premium offert au lancement des plans !",
     "betaAccountCardDesc": "Gagne un mois de Premium offert pour chaque ami qui rejoint, prêt pour le lancement des plans",
     "betaNote": "Premium est gratuit pour tous pendant la bêta : tes mois t'attendent et commencent au lancement des plans.",
-    "signupCodeToggle": "Tu as un code d'invitation ?"
+    "signupCodeToggle": "Tu as un code d'invitation ?",
+    "ownRewardIncluded": "Inclut ton mois pour t'être inscrit avec une invitation.",
+    "ownRewardPending": "Ton mois pour t'être inscrit avec une invitation arrive dès que tu confirmes ton e-mail et partages ton premier voyage."
   },
   "offline": {
     "pendingSync": "En attente de synchronisation",

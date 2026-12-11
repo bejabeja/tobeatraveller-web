@@ -23,7 +23,6 @@ import {
 import VanToday from "../../components/home/VanToday.jsx";
 import HomeNews from "../../components/home/HomeNews.jsx";
 import { lazyWithReload } from "../../utils/lazyWithReload";
-import { BY_VAN_ON } from "../../utils/exploreUrlState.js";
 import { useVanTrips } from "../../hooks/useVanTrips.js";
 // The map library is the heaviest thing in the app, and only a visitor who is not signed in sees this map.
 const WorldMap = lazyWithReload(() => import("../../components/home/WorldMap.jsx"));
@@ -187,7 +186,7 @@ const Home = () => {
               <div className="home__users">
                 <div className="home__section-header">
                   <h2>{t("home.vanTrips")}</h2>
-                  <Link to={`/explore?van=${BY_VAN_ON}`} className="home__see-all">{t("common.seeAll")}</Link>
+                  <Link to="/explore" className="home__see-all">{t("home.seeAllRoutes")}</Link>
                   {!isAuthenticated && <p>{t("home.vanTripsSubtitle")}</p>}
                 </div>
                 <ItinerariesSection itineraries={vanTrips} isLoading={false} />
@@ -218,7 +217,7 @@ const Home = () => {
             <div className="home__users">
               <div className="home__section-header">
                 <h2>{t("home.peopleYouMayLike")}</h2>
-                <Link to="/community" className="home__see-all">{t("common.seeAll")}</Link>
+                <Link to="/community" className="home__see-all">{t("home.seeAllPeople")}</Link>
                 {!isAuthenticated && <p>{t("home.peopleSubtitle")}</p>}
               </div>
               <UsersSection users={featuredUsers} isLoading={featuredUsersLoading} />

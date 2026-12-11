@@ -6,10 +6,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
-import { supplyCategories, supplyItemSchema, supplyUnits, translateValidationMessage } from '@tobeatraveller/shared';
+import { decimalPlaceholder, supplyCategories, supplyItemSchema, supplyUnits, translateValidationMessage } from '@tobeatraveller/shared';
 import { newEntityId, runOrQueue } from '../../offline/outbox';
 import { CHANGE_KINDS, COLLECTIONS } from '../../offline/pendingChanges';
 import { shadow } from '../../utils/styles';
+
+const AMOUNT_DECIMALS = 2;
 
 const CATEGORY_EMOJI = {
   food: '🍎', hygiene: '🧴', health: '💊', cleaning: '🧽', home: '🏠', vehicle: '🚗', leisure: '⛺', other: '📦',
@@ -17,7 +19,7 @@ const CATEGORY_EMOJI = {
 const MAX_SUGGESTIONS = 5;
 
 const SupplyFormScreen = ({ navigation, route }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const s = (key, vars) => t(`supplies.${key}`, vars);
   const insets = useSafeAreaInsets();
   const { listType, item = null, existingItems = [] } = route.params ?? {};
@@ -158,7 +160,7 @@ const SupplyFormScreen = ({ navigation, route }) => {
                   style={styles.input}
                   value={amount}
                   onChangeText={v => { setAmount(v); setErrors(e => ({ ...e, amount: null })); setIsDirty(true); }}
-                  placeholder={allowsDecimals ? '0.00' : '0'}
+                  placeholder={allowsDecimals ? decimalPlaceholder(i18n.language, AMOUNT_DECIMALS) : '0'}
                   placeholderTextColor="#6b7280"
                   keyboardType={allowsDecimals ? 'decimal-pad' : 'number-pad'}
                 />

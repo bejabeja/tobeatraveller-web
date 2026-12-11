@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Modal,
@@ -12,7 +12,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   aiPaceOptions, DEFAULT_AI_PACE, EXISTING_ITINERARY_VISIBILITY_FALLBACK,
   GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary, getItineraryById, isPremiumRequiredError, updateItinerary,
-  itineraryCategories, placeCategories,
+  itineraryCategories, placeCategoriesToPick,
   reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries,
   stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, experienceDates, isCalendarDay, joinStepNote, keptExperienceDescription, splitStepNote, userFacingError,
@@ -27,6 +27,7 @@ import { PhotoPickerCard } from '../../components/PhotoPickerCard';
 import { useCurrentLocation } from '../../hooks/useCurrentLocation';
 import { UseCurrentLocationButton } from '../../components/UseCurrentLocationButton';
 import { FormSkeleton } from '../../components/Skeleton';
+import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 
 const CATEGORY_EMOJI = {
   adventure:'🧗', relax:'🧘', culture:'🏛', romantic:'💕',
@@ -76,6 +77,13 @@ const EditExperienceScreen = ({ navigation, route }) => {
   const [editingKey, setEditingKey]     = useState(null);
   const [editDraft, setEditDraft]       = useState(null);
   const [saving, setSaving]             = useState(false);
+  // What gets saved, as one string to compare with what was loaded: edited (or generated again) means different.
+  const [loadedSnapshot, setLoadedSnapshot] = useState(null);
+  const currentSnapshot = useMemo(
+    () => JSON.stringify({ title, photoUri, days, startDateText, category, travelers, isPublic, byVan, destination, steps }),
+    [title, photoUri, days, startDateText, category, travelers, isPublic, byVan, destination, steps],
+  );
+  const leaveWithoutAsking = useDiscardGuard(navigation, loadedSnapshot !== null && currentSnapshot !== loadedSnapshot);
 
   const destTimer = useRef(null);
   const { getCurrentLocation, getLocationIfPermitted, loading: locating } = useCurrentLocation();
@@ -122,6 +130,12 @@ const EditExperienceScreen = ({ navigation, route }) => {
             };
           });
         setSteps(loadedSteps);
+        setLoadedSnapshot(JSON.stringify({
+          title: data.title ?? '', photoUri: data.photoUrl || null, days: data.tripTotalDays ?? 7,
+          startDateText: data.startDate ?? '', category: (data.category || 'adventure').split(',')[0],
+          travelers: data.numberOfPeople ?? 1, isPublic: data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK,
+          byVan: data.byVan ?? false, destination: dest, steps: loadedSteps,
+        }));
         setLoading(false);
       })
       .catch(() => {
@@ -254,6 +268,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
       formData.append('itinerary', JSON.stringify(body));
       await updateItinerary(id, formData);
       if (me?.id) { dispatch(setUserInfo(me.id)); dispatch(setUserInfoItineraries()); }
+      leaveWithoutAsking();
       navigation.navigate('Itinerary', { id });
     } catch (err) {
       Alert.alert(t('errors.somethingWrong'), err?.message || ce('saveError'));
@@ -502,7 +517,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
 
             <Text style={ls.modalSectionLabel}>{ce('typeLabel')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={ls.editTypeRow}>
-              {placeCategories.map(cat => {
+              {placeCategoriesToPick(editDraft?.category).map(cat => {
                 const cfg = getStepConfig(cat.value);
                 const on = editDraft?.category === cat.value;
                 return (

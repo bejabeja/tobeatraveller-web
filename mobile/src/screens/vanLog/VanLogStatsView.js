@@ -2,8 +2,10 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
   formatAmount, formatBudgetAmount, formatCalendarDay, formatNumber, getTripBudgetProgress, getVanLogBreakdownByCurrency,
-  getVanLogFuelPriceTrend, getVanLogSpendingByCurrency, vanLogCategoryEmoji as CATEGORY_EMOJI,
+  getVanLogCombinedTotal, getVanLogFuelEconomy, getVanLogFuelPriceTrend, getVanLogSpendingByCurrency,
+  vanLogCategoryEmoji as CATEGORY_EMOJI,
 } from '@tobeatraveller/shared';
+import { useExchangeRates } from '../../hooks/useExchangeRates';
 
 const SHORT_DAY = { month: 'short', day: 'numeric' };
 const DAY_NUMBER = { day: 'numeric' };
@@ -101,9 +103,38 @@ const Block = ({ title, children }) => (
   </View>
 );
 
+const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+const WHOLE_KM = { maximumFractionDigits: 0 };
+
+const FuelEconomy = ({ economy, language, t }) => (
+  <View style={styles.block}>
+    <Text style={styles.blockTitle}>{t('vanLog.fuelEconomyTitle')}</Text>
+    <View style={styles.kpis}>
+      <View style={styles.kpi}>
+        <Text style={styles.kpiLabel}>{t('vanLog.fuelEconomyKm')}</Text>
+        <Text style={styles.kpiValue}>{formatNumber(economy.km, language, WHOLE_KM)}</Text>
+      </View>
+      {economy.litersPer100Km != null ? (
+        <View style={styles.kpi}>
+          <Text style={styles.kpiLabel}>{t('vanLog.fuelEconomyConsumption')}</Text>
+          <Text style={styles.kpiValue}>{formatNumber(economy.litersPer100Km, language, ONE_DECIMAL)}</Text>
+        </View>
+      ) : null}
+      {economy.costPerKm != null ? (
+        <View style={styles.kpi}>
+          <Text style={styles.kpiLabel}>{t('vanLog.fuelEconomyCostPerKm')}</Text>
+          <Text style={styles.kpiValue}>{formatAmount(economy.costPerKm, economy.currency, language, THREE_DECIMALS)}</Text>
+        </View>
+      ) : null}
+    </View>
+  </View>
+);
+
 const VanLogStatsView = ({ entries, stats, filters, myItineraries, language, categoryLabel }) => {
   const { t } = useTranslation();
   const summaries = getVanLogSpendingByCurrency(entries, { dateFrom: filters.dateFrom, dateTo: filters.dateTo });
+  // The currency most expenses are in; only asked for when there is another to convert.
+  const exchangeRates = useExchangeRates(summaries.length > 1 ? summaries[0].currency : null);
   if (!stats || summaries.length === 0) {
     return <View style={styles.empty}><Text style={styles.emptyText}>{t('vanLog.noStatsYet')}</Text></View>;
   }
@@ -119,9 +150,22 @@ const VanLogStatsView = ({ entries, stats, filters, myItineraries, language, cat
   const tripGroups = getVanLogBreakdownByCurrency(tripRows);
   const rowsOf = (groups, currency) => groups.find((group) => group.currency === currency)?.rows ?? [];
   const fuelTrend = getVanLogFuelPriceTrend(entries);
+  const fuelEconomy = getVanLogFuelEconomy(entries);
+  const combinedTotal = getVanLogCombinedTotal(summaries, exchangeRates);
 
   return (
     <View style={styles.container}>
+      {combinedTotal ? (
+        <View style={styles.block}>
+          <View style={[styles.kpi, styles.kpiWide]}>
+            <Text style={styles.kpiLabel}>{t('vanLog.combinedTotal', { currency: combinedTotal.currency })}</Text>
+            <Text style={styles.kpiValue}>≈ {formatAmount(combinedTotal.total, combinedTotal.currency, language)}</Text>
+          </View>
+          <Text style={styles.fuelSummary}>
+            {t('vanLog.combinedTotalNote', { date: formatCalendarDay(combinedTotal.date, language, SHORT_DAY) })}
+          </Text>
+        </View>
+      ) : null}
       {summaries.map((summary) => {
         const { currency } = summary;
         const categories = rowsOf(categoryGroups, currency);
@@ -207,6 +251,7 @@ const VanLogStatsView = ({ entries, stats, filters, myItineraries, language, cat
         );
       })}
 
+      {fuelEconomy ? <FuelEconomy economy={fuelEconomy} language={language} t={t} /> : null}
       {fuelTrend ? <FuelTrend fuelTrend={fuelTrend} language={language} t={t} /> : null}
     </View>
   );

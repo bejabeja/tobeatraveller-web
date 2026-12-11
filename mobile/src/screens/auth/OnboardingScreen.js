@@ -4,6 +4,7 @@ import {
   ActivityIndicator, Image, ImageBackground,
   ScrollView, StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native';
+import { showAlert } from '../../utils/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { followUser, getSuggestedUsers, selectAuthUser, setUserInfo, unfollowUser, ANALYTICS_EVENTS } from '@tobeatraveller/shared';
@@ -79,6 +80,7 @@ const OnboardingScreen = ({ navigation }) => {
         isFollowing ? next.add(userId) : next.delete(userId);
         return next;
       });
+      showAlert(t('errors.somethingWrong'), t('followers.couldNotUpdate'));
     }
   };
 

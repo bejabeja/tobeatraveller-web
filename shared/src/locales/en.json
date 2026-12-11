@@ -147,7 +147,8 @@
     "createSheetExperienceDesc": "Tell AI where you're going and it builds the trip for you.",
     "createSheetCancel": "Cancel",
     "settings": "Settings",
-    "menu": "Menu"
+    "menu": "Menu",
+    "subscriptionBeta": "Free beta"
   },
   "globalSearch": {
     "trigger": "Search",
@@ -208,7 +209,10 @@
     "destinationsCount_one": "{{count}} destination",
     "destinationsCount_other": "{{count}} destinations",
     "vanTrips": "Trips by van",
-    "vanTripsSubtitle": "Routes from the community, made in a van."
+    "vanTripsSubtitle": "Routes from the community, made in a van.",
+    "seeAllRoutes": "See all →",
+    "seeAllPeople": "See all",
+    "seeAllNews": "See all"
   },
   "vanToday": {
     "title": "Your van today",
@@ -356,7 +360,7 @@
     "featureLifeDiaryTitle": "Life diary",
     "featureLifeDiaryDesc": "Save memories, photos, and highlights from every stop.",
     "featureOfflineEditingTitle": "Save while offline",
-    "featureOfflineEditingDesc": "In the mobile app, add and edit expenses, supplies and your diary with no signal. It syncs on its own once you're back online.",
+    "featureOfflineEditingDesc": "Coming soon to the mobile app: add and edit expenses, supplies and your diary with no signal. It syncs on its own once you're back online.",
     "featureAiItineraries": "AI-generated itineraries",
     "featureAiItinerariesDesc": "Generate a full day-by-day plan for your destination in seconds.",
     "featureNoAdsTitle": "No ads",
@@ -844,7 +848,8 @@
     "planTripBtn": "Plan a trip",
     "all": "All",
     "public": "Public",
-    "private": "Private"
+    "private": "Private",
+    "privateBadge": "Private"
   },
   "favorites": {
     "title": "Saved trips",
@@ -906,7 +911,7 @@
     "notesShowMore": "Show more",
     "notesShowLess": "Show less",
     "statsPeriodAll": "All time",
-    "statsAveragePerDay": "Per day",
+    "statsAveragePerDay": "Per day with expenses",
     "statsExpenseCount": "Expenses",
     "statsOverTime": "Spending over time",
     "fuelPriceAverage": "Average",
@@ -962,7 +967,15 @@
       "transport": "Transport",
       "activities": "Activities",
       "shopping": "Shopping"
-    }
+    },
+    "odometerLabel": "Odometer (km)",
+    "odometerHint": "Optional. With two fill-ups with the km we tell you the consumption and the cost per km.",
+    "fuelEconomyTitle": "Consumption",
+    "fuelEconomyKm": "Km driven",
+    "fuelEconomyConsumption": "L/100 km",
+    "fuelEconomyCostPerKm": "Fuel per km",
+    "combinedTotal": "All together in {{currency}}",
+    "combinedTotalNote": "Approximate, at the rate of {{date}} (European Central Bank)."
   },
   "supplies": {
     "purpose": "The shopping list is what you still have to buy and the inventory is what you already have. Mark an item as bought and it moves to the inventory.",
@@ -1553,7 +1566,11 @@
     "ageRequired": "You must confirm you are at least 16 years old",
     "reportNotRemoved": "Only a removal can be reinstated, and only once",
     "feedbackKind": "Choose what it is about",
-    "feedbackTooShort": "Write a few words so we can understand it"
+    "feedbackTooShort": "Write a few words so we can understand it",
+    "odometerWholeKm": "Write the km without decimals",
+    "odometerNotNegative": "The km cannot be negative",
+    "odometerFuelOnly": "The odometer only goes on a fill-up",
+    "numberInvalid": "Type a number only, for example 12.50"
   },
   "errors": {
     "title": "Something went wrong",
@@ -1561,6 +1578,7 @@
     "pageNotFound": "This page doesn't exist.",
     "pageNotFoundTitle": "Page not found",
     "profileNotFound": "This profile doesn't exist or has changed its name.",
+    "profileUnavailable": "This profile does not exist or is no longer available.",
     "profileLoad": "We couldn't load the profile info. Please try again later.",
     "itineraryLoad": "We couldn't load the itinerary page. Please try again later.",
     "itineraryNotFoundOrPrivate": "This itinerary doesn't exist or you don't have access to it.",
@@ -1929,7 +1947,7 @@
     "rewardForFriend": "for your friend",
     "shareWhatsApp": "WhatsApp",
     "shareEmail": "Email",
-    "appCodeHint": "Signing up from the app? They can type your code:",
+    "appCodeHint": "Signing up without the link? They can type your code:",
     "firstInviteHint": "Your first month of Premium is one link away.",
     "progressTitle": "Your progress",
     "howItWorksTitle": "How it works",
@@ -1963,7 +1981,9 @@
     "betaShareText": "I'm using ToBeATraveller to plan and share road trips. Join with my link and we both get a free month of Premium when the plans launch!",
     "betaAccountCardDesc": "Earn a free month of Premium for every friend who joins, ready for when the plans launch",
     "betaNote": "Premium is free for everyone during the beta, so your months wait for you and start when the plans launch.",
-    "signupCodeToggle": "Have an invite code?"
+    "signupCodeToggle": "Have an invite code?",
+    "ownRewardIncluded": "Includes your month for joining with an invite.",
+    "ownRewardPending": "Your month for joining with an invite comes once you confirm your email and share your first trip."
   },
   "offline": {
     "pendingSync": "Waiting to sync",

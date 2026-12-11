@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createItinerarySchema, updateUserSchema, vanLogEntrySchema } from '../../utils/schemasValidation.js';
+import { createItinerarySchema, supplyItemSchema, updateUserSchema, vanLogEntrySchema } from '../../utils/schemasValidation.js';
 
 // Regression coverage for the "can't save profile without a location" bug: the
 // signup flow never asks for a location, but this schema required at least 2
@@ -74,5 +74,57 @@ describe('vanLogEntrySchema pricePerLiter', () => {
 
         expect(result.success).toBe(true);
         expect(result.data.pricePerLiter).toBeNull();
+    });
+});
+
+// Regression: a negative amount passed the form and was only stopped by the browser or the API.
+describe('vanLogEntrySchema amount', () => {
+    const baseEntry = { title: '', category: 'parking', currency: 'EUR', entryDate: '2026-08-27' };
+
+    it('rejects a negative amount, saying it cannot be negative', () => {
+        const result = vanLogEntrySchema.safeParse({ ...baseEntry, amount: '-5' });
+
+        expect(result.success).toBe(false);
+        expect(result.error.errors[0].message).toBe('validation.amountNotNegative');
+    });
+
+    it('accepts zero and a positive amount', () => {
+        expect(vanLogEntrySchema.safeParse({ ...baseEntry, amount: '0' }).success).toBe(true);
+        expect(vanLogEntrySchema.safeParse({ ...baseEntry, amount: '12.5' }).data.amount).toBe(12.5);
+    });
+
+    it('still accepts an entry without an amount', () => {
+        expect(vanLogEntrySchema.safeParse({ ...baseEntry, amount: '' }).success).toBe(true);
+    });
+});
+
+// Regression: a phone keyboard in Spanish types "12,50", which read as no number at all, and the
+// expense was saved with no amount without a word.
+describe('amounts typed with a decimal comma', () => {
+    const baseEntry = { title: '', category: 'fuel', currency: 'EUR', entryDate: '2026-08-27' };
+
+    it('reads the amount and the price per litre of an expense written with a comma', () => {
+        const result = vanLogEntrySchema.safeParse({ ...baseEntry, amount: '12,50', pricePerLiter: '1,659' });
+
+        expect(result.data).toMatchObject({ amount: 12.5, pricePerLiter: 1.659 });
+    });
+
+    it('turns down an amount that is not a number instead of saving the expense without one', () => {
+        const result = vanLogEntrySchema.safeParse({ ...baseEntry, amount: '12€' });
+
+        expect(result.success).toBe(false);
+        expect(result.error.errors[0].message).toBe('validation.numberInvalid');
+    });
+
+    it('still says a negative amount written with a comma cannot be negative', () => {
+        const result = vanLogEntrySchema.safeParse({ ...baseEntry, amount: '-1,5' });
+
+        expect(result.error.errors[0].message).toBe('validation.amountNotNegative');
+    });
+
+    it('reads a supply amount written with a comma', () => {
+        const result = supplyItemSchema.safeParse({ name: 'Arroz', category: 'food', amount: '1,5', unit: 'kg' });
+
+        expect(result.data.amount).toBe(1.5);
     });
 });

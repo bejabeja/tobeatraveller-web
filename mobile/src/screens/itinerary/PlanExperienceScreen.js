@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   aiPaceOptions, createItinerary, DEFAULT_AI_PACE, DEFAULT_TRIP_CATEGORY, GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary,
-  isPremiumRequiredError, ITINERARY_DRAFT_KINDS, itineraryCategories, NEW_ITINERARY_DEFAULT_VISIBILITY, placeCategories,
+  isPremiumRequiredError, ITINERARY_DRAFT_KINDS, itineraryCategories, NEW_ITINERARY_DEFAULT_VISIBILITY, placeCategoriesToPick,
   reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries,
   stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, experienceDates, isCalendarDay, joinStepNote, tripCreatedProperties, userFacingError,
@@ -697,7 +697,7 @@ const PlanExperienceScreen = ({ navigation }) => {
             {/* Step type */}
             <Text style={ls.modalSectionLabel}>{ce('typeLabel')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={ls.editTypeRow}>
-              {placeCategories.map(cat => {
+              {placeCategoriesToPick(editDraft?.category).map(cat => {
                 const cfg = getStepConfig(cat.value);
                 const on = editDraft?.category === cat.value;
                 return (

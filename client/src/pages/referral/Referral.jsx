@@ -6,7 +6,7 @@ import {
   IoMapOutline, IoPersonAddOutline, IoShareSocialOutline,
 } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
-import { selectAppConfigLoaded, selectBillingConfirmedOff } from "@tobeatraveller/shared";
+import { getReferralBalance, selectAppConfigLoaded, selectBillingConfirmedOff } from "@tobeatraveller/shared";
 import { getMyReferralInfo } from "../../services/referral";
 import { generateAvatar } from "../../utils/constants/constants";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
@@ -36,6 +36,7 @@ const Referral = () => {
   const shareTextKey = betaWording ? "referral.betaShareText" : "referral.shareText";
   const steps = betaWording ? STEPS.map((step) => (step.key === "howItWorksStep3" ? { ...step, key: "betaHowItWorksStep3" } : step)) : STEPS;
   const [info, setInfo] = useState(null);
+  const balance = getReferralBalance(info, { betaWording });
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -137,7 +138,7 @@ const Referral = () => {
               <IoCopyOutline aria-hidden="true" /> {t("referral.copyButton")}
             </button>
           </div>
-          {/* Signing up in the app there's no link to follow: the code is typed in. */}
+          {/* Whoever signs up without following the link, in the app or by typing the address, types the code in. */}
           {info?.referralCode && (
             <p className="referral__code-hint">
               {t("referral.appCodeHint")} <strong>{info.referralCode}</strong>
@@ -167,7 +168,7 @@ const Referral = () => {
       </section>
 
       {!loading && info && (
-        info.invited > 0 ? (
+        balance.visible ? (
           <section className="referral__card referral__progress" aria-labelledby="referral-progress">
             <h2 id="referral-progress" className="referral__section-title">{t("referral.progressTitle")}</h2>
             <div className="referral__stats">
@@ -175,12 +176,12 @@ const Referral = () => {
                 <strong>{info.invited}</strong>
                 <span>{t("referral.statsInvited")}</span>
               </div>
-              {/* During the beta nothing is paid yet: the months earned are the ones waiting for the launch. */}
               <div className="referral__stat">
-                <strong>{(betaWording ? info.waiting : info.rewarded) ?? 0}</strong>
-                <span>{t(betaWording ? "referral.statsWaiting" : "referral.statsRewarded")}</span>
+                <strong>{balance.months}</strong>
+                <span>{t(balance.labelKey)}</span>
               </div>
             </div>
+            {balance.noteKey && <p className="referral__limit-note">{t(balance.noteKey)}</p>}
             {info.invites?.length > 0 && (
               <ul className="referral__invites" aria-label={t("referral.invitesTitle")}>
                 {info.invites.map((invite) => (

@@ -32,7 +32,7 @@ it('says it did not work when following someone from the list fails', async () =
 
   await act(async () => { fireEvent.press(await screen.findByText('followers.follow')); });
 
-  expect(alertSpy).toHaveBeenCalledWith('errors.somethingWrong');
+  expect(alertSpy).toHaveBeenCalledWith('errors.somethingWrong', 'followers.couldNotUpdate', undefined);
 });
 
 // Regression: a list that failed to load showed "nobody follows you", which was not true.

@@ -36,7 +36,7 @@ describe("HomeNews", () => {
 
     expect(screen.getByText("row a")).toBeInTheDocument();
     expect(screen.queryByText("row b")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "common.seeAll" })).toHaveAttribute("href", "/notifications");
+    expect(screen.getByRole("link", { name: "home.seeAllNews" })).toHaveAttribute("href", "/notifications");
   });
 
   it("shows no more than three, so it stays a glance", () => {

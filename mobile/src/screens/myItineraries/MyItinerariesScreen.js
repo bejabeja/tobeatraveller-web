@@ -4,11 +4,11 @@ import {
   TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
   filterItineraries, itineraryCategories,
-  selectMe, selectMyItineraries, selectMyItinerariesLoading,
+  selectMe, selectMyItineraries, selectMyItinerariesError, selectMyItinerariesLoading, setUserInfoItineraries,
 } from '@tobeatraveller/shared';
 import ItineraryCard from '../../components/ItineraryCard';
 import { ItineraryCardSkeleton } from '../../components/Skeleton';
@@ -27,6 +27,8 @@ const MyItinerariesScreen = ({ navigation }) => {
   const me = useSelector(selectMe);
   const itineraries = useSelector(selectMyItineraries);
   const loading = useSelector(selectMyItinerariesLoading);
+  const loadError = useSelector(selectMyItinerariesError);
+  const dispatch = useDispatch();
 
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
@@ -153,7 +155,15 @@ const MyItinerariesScreen = ({ navigation }) => {
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          !loading ? (
+          // Without it trips that could not be loaded read as "no trips yet", with an offer to plan the first.
+          !loading && loadError ? (
+            <View style={styles.empty}>
+              <Text style={styles.emptySubtitle}>{t('profile.tripsLoadError')}</Text>
+              <TouchableOpacity style={styles.emptyBtn} onPress={() => dispatch(setUserInfoItineraries())} accessibilityRole="button">
+                <Text style={styles.emptyBtnText}>{t('common.retry')}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : !loading ? (
             <View style={styles.empty}>
               {hasFilters ? (
                 <>

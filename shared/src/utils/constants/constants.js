@@ -29,6 +29,15 @@ export const placeCategories = [
   { value: "other" },
 ];
 
+// Not offered any more for a route in a van; still shown, and kept, on the places that have them.
+export const RETIRED_PLACE_CATEGORIES = ["flight", "vineyard"];
+
+// What a place's type can be chosen from: a retired one only where the place already has it,
+// so editing it does not change its type behind the person's back.
+export const placeCategoriesToPick = (currentCategory) => placeCategories.filter(({ value }) => (
+  !RETIRED_PLACE_CATEGORIES.includes(value) || value === currentCategory
+));
+
 // Named in the apps through tripCategories.* in the locales.
 // A new trip starts as a road trip: the app is for van life.
 export const DEFAULT_TRIP_CATEGORY = "roadtrip";

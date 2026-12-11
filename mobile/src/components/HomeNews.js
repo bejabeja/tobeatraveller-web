@@ -32,7 +32,7 @@ const HomeNews = ({ navigation }) => {
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">{t('home.newsTitle')}</Text>
         <TouchableOpacity onPress={() => navigation.navigate('Notifications')} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Text style={styles.seeAll}>{t('common.seeAll')}</Text>
+          <Text style={styles.seeAll}>{t('home.seeAllNews')}</Text>
         </TouchableOpacity>
       </View>
       {news.slice(0, MAX_NEWS).map((notification) => (

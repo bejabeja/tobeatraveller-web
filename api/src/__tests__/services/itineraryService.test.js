@@ -1020,6 +1020,17 @@ describe('ItineraryService', () => {
       expect(result.places.map((place) => place.category)).toEqual(['other', 'city']);
     });
 
+    it('turns a flight or a vineyard the AI still gives into "other", as they are not offered for a route in a van', async () => {
+      aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+        { title: 'Aeropuerto de Asturias', category: 'flight', dayNumber: 1 },
+        { title: 'Bodega Monasterio de Corias', category: 'vineyard', dayNumber: 1 },
+      ] }));
+
+      const result = await service.generateSmartItinerary('Asturias', 1);
+
+      expect(result.places.map((place) => place.category)).toEqual(['other', 'other']);
+    });
+
     // Regression: a trip planned with AI was saved without a budget.
     describe('the estimated budget of the trip', () => {
       const answering = (estimatedBudget) => aiService.generateTextPrompt.mockResolvedValue(
@@ -1064,7 +1075,7 @@ describe('ItineraryService', () => {
       ] });
       const withCampsites = (findCampsiteNear) => new ItineraryService(
         itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
-        null, null, null, null, { findCampsiteNear },
+        null, null, null, null, { findCampsiteNear, findPlaceNear: vi.fn().mockResolvedValue(null) },
       );
 
       it('is swapped for the nearest real campsite to that day\'s last stop, keeping what was written about the day', async () => {
@@ -1092,6 +1103,48 @@ describe('ItineraryService', () => {
 
         expect(result.places.map((place) => place.title)).toEqual(['Gijón', 'Camping Gijón', 'Ribadesella', 'Camping Ribadesella']);
         expect(findCampsiteNear).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('where each place is', () => {
+      const route = () => JSON.stringify({ places: [
+        { title: 'Cangas de Onís', category: 'city', dayNumber: 1, latitude: 43.35, longitude: -5.13 },
+        { title: 'Lagos de Covadonga', category: 'nature', dayNumber: 1, latitude: 43.13, longitude: -4.99 },
+        { title: 'Camping Covadonga', category: 'camping', dayNumber: 1, latitude: 43.3, longitude: -5.05 },
+      ] });
+      const withMap = (findPlaceNear) => new ItineraryService(
+        itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
+        null, null, null, null, { findPlaceNear, findCampsiteNear: vi.fn().mockResolvedValue(null) },
+      );
+
+      // Regression: the AI put the Lagos de Covadonga about 15 km south of where they are.
+      it('moves a place to where the map finds it by its name, keeping the rest of what the AI wrote', async () => {
+        aiService.generateTextPrompt.mockResolvedValue(route());
+        const findPlaceNear = vi.fn(async ({ name }) => (name === 'Lagos de Covadonga' ? { lat: 43.27, lon: -4.986 } : null));
+
+        const result = await withMap(findPlaceNear).generateSmartItinerary('Asturias', 1);
+
+        expect(findPlaceNear).toHaveBeenCalledWith({ name: 'Lagos de Covadonga', lat: 43.13, lon: -4.99 });
+        expect(result.places[1]).toMatchObject({ title: 'Lagos de Covadonga', latitude: 43.27, longitude: -4.986 });
+        expect(result.places[0]).toMatchObject({ latitude: 43.35, longitude: -5.13 });
+      });
+
+      it('leaves the places to sleep to the campsite search', async () => {
+        aiService.generateTextPrompt.mockResolvedValue(route());
+        const findPlaceNear = vi.fn().mockResolvedValue(null);
+
+        await withMap(findPlaceNear).generateSmartItinerary('Asturias', 1);
+
+        expect(findPlaceNear.mock.calls.map(([query]) => query.name)).toEqual(['Cangas de Onís', 'Lagos de Covadonga']);
+      });
+
+      it('keeps the coordinates the AI gave when the map cannot be asked, and the route still comes back', async () => {
+        aiService.generateTextPrompt.mockResolvedValue(route());
+        const findPlaceNear = vi.fn().mockRejectedValue(new Error('Geoapify answered 429'));
+
+        const result = await withMap(findPlaceNear).generateSmartItinerary('Asturias', 1);
+
+        expect(result.places.map((place) => place.latitude)).toEqual([43.35, 43.13, 43.3]);
       });
     });
 

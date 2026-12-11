@@ -28,6 +28,7 @@ describe('ReferralService', () => {
       countRewardedInvitedInMonthOf: vi.fn().mockResolvedValue(0),
       getStats: vi.fn(),
       getInvitesByReferrerId: vi.fn(),
+      findInviteOfReferredUser: vi.fn(),
       getPlatformStats: vi.fn(),
       getTopReferrers: vi.fn(),
     };
@@ -98,6 +99,54 @@ describe('ReferralService', () => {
 
     beforeEach(() => {
       referralRepository.getStats.mockResolvedValue({ invited: 2, rewarded: 0 });
+      referralRepository.getInvitesByReferrerId.mockResolvedValue([]);
+      referralRepository.findInviteOfReferredUser.mockResolvedValue(null);
+    });
+
+    // Regression: the month someone earns for joining with an invite was counted nowhere, so
+    // their months earned left it out.
+    it('adds to the months earned the one paid for joining with an invite', async () => {
+      referralRepository.getStats.mockResolvedValue({ invited: 3, rewarded: 2 });
+      referralRepository.findInviteOfReferredUser.mockResolvedValue({ status: 'rewarded', meetsRewardBar: true });
+
+      const progress = await service.getProgress('user-1');
+
+      expect(progress).toMatchObject({ rewarded: 2, monthsEarned: 3, monthsWaiting: 0, ownReward: 'rewarded' });
+    });
+
+    it('counts as earned the month for joining even when the inviter had reached the limit', async () => {
+      referralRepository.findInviteOfReferredUser.mockResolvedValue({ status: 'capped', meetsRewardBar: true });
+
+      const progress = await service.getProgress('user-1');
+
+      expect(progress.monthsEarned).toBe(1);
+      expect(progress.ownReward).toBe('rewarded');
+    });
+
+    it('counts the month for joining as waiting for the launch while billing is off', async () => {
+      config.billingEnabled = false;
+      referralRepository.getInvitesByReferrerId.mockResolvedValue([makeInvite('ready', { meetsRewardBar: true })]);
+      referralRepository.findInviteOfReferredUser.mockResolvedValue({ status: 'pending', meetsRewardBar: true });
+
+      const progress = await service.getProgress('user-1');
+
+      expect(progress).toMatchObject({ waiting: 1, monthsWaiting: 2, monthsEarned: 0, ownReward: 'waiting' });
+    });
+
+    it('leaves out the month for joining until the person clears the bar', async () => {
+      config.billingEnabled = false;
+      referralRepository.findInviteOfReferredUser.mockResolvedValue({ status: 'pending', meetsRewardBar: false });
+
+      const progress = await service.getProgress('user-1');
+
+      expect(progress).toMatchObject({ monthsWaiting: 0, monthsEarned: 0, ownReward: 'pending' });
+    });
+
+    it('has no month for joining for someone who signed up without an invite', async () => {
+      const progress = await service.getProgress('user-1');
+
+      expect(progress.ownReward).toBeNull();
+      expect(progress.monthsEarned).toBe(0);
     });
 
     afterEach(() => {

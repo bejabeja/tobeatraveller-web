@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { DELETION_TOAST_OPTIONS } from "../../utils/toastOptions";
 import { useTranslation } from "react-i18next";
 import {
   IoAddOutline, IoArrowBack, IoCartOutline, IoCheckmarkCircle, IoChevronDown, IoChevronUp, IoCloseOutline, IoCopyOutline,
@@ -9,7 +10,7 @@ import {
 import { useSelector } from "react-redux";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
-  copyListName, isOnShoppingList, isPackingListCapReachedError, localCalendarDay, MOVE_DOWN, MOVE_UP, moveWithinCategory, normalizeSearchText,
+  copyListName, isOnShoppingList, isPackingListCapReachedError, isVehicleCheck, localCalendarDay, MOVE_DOWN, MOVE_UP, moveWithinCategory, normalizeSearchText,
   packingCategories, tripsToLinkTo, userFacingError,
 } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
@@ -153,7 +154,7 @@ const PackingList = () => {
     setDeleting(true);
     try {
       await deletePackingList(listId);
-      toast.success(p("listDeleted"));
+      toast.success(p("listDeleted"), DELETION_TOAST_OPTIONS);
       navigate(LISTS_PATH);
     } catch (err) {
       toast.error(userFacingError(t, err, p("deleteError")));
@@ -432,7 +433,7 @@ const PackingList = () => {
                         </div>
                       ) : (
                         <div className="packing-checklist__item-actions">
-                          {!item.checked && (onShoppingList ? (
+                          {!item.checked && !isVehicleCheck(item.name) && (onShoppingList ? (
                             <span className="packing-checklist__item-on-list" role="img" aria-label={p("onShoppingList")} title={p("onShoppingList")}>
                               <IoCheckmarkCircle aria-hidden="true" />
                             </span>

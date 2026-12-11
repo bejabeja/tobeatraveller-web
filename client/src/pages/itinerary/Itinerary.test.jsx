@@ -23,7 +23,8 @@ let mockHeroImages;
 jest.mock("../../components/itineraries/HeroCarousel.jsx", () => ({ images }) => { mockHeroImages = images; return null; });
 jest.mock("../../components/seo/JsonLd.jsx", () => () => null);
 
-import { cloneItinerary, getItineraryById } from "../../services/itinerary.js";
+import { cloneItinerary, deleteItinerary, getItineraryById } from "../../services/itinerary.js";
+import toast from "react-hot-toast";
 import { getUserById } from "../../services/users.js";
 import { shareTrip } from "../../utils/shareTrip";
 import { trackEvent } from "../../utils/analytics";
@@ -57,6 +58,8 @@ const renderTrip = () => render(
   </MemoryRouter>
 );
 
+const notFoundError = (message) => Object.assign(new Error(message), { status: 404 });
+
 describe("when the trip cannot be loaded", () => {
   // Regression: a dropped connection left only "back home", with no way to ask for the trip again.
   it("offers to try again, and shows the trip once it loads", async () => {
@@ -69,11 +72,30 @@ describe("when the trip cannot be loaded", () => {
   });
 
   it("does not offer to try again for a trip that does not exist or is private", async () => {
-    getItineraryById.mockRejectedValueOnce(new Error("Itinerary not found"));
+    getItineraryById.mockRejectedValueOnce(notFoundError("Itinerary not found"));
     renderTrip();
 
     expect(await screen.findByText("errors.itineraryNotFoundOrPrivate")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "common.retry" })).not.toBeInTheDocument();
+  });
+
+  // Regression: it was told by the English message, so the same answer translated got a generic red box.
+  it("tells a missing trip by its status, whatever the language of the message", async () => {
+    getItineraryById.mockRejectedValueOnce(notFoundError("Viaje no encontrado"));
+    renderTrip();
+
+    expect(await screen.findByText("errors.itineraryNotFoundOrPrivate")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "common.retry" })).not.toBeInTheDocument();
+  });
+
+  // Regression: a broken link to a trip read "something went wrong", as if the app had failed.
+  it("says a trip that does not exist was not found, and offers Explore", async () => {
+    getItineraryById.mockRejectedValueOnce(notFoundError("Itinerary not found"));
+    renderTrip();
+
+    expect(await screen.findByRole("heading", { name: "errors.pageNotFoundTitle" })).toBeInTheDocument();
+    expect(screen.queryByText("errors.title")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "nav.explore" })).toHaveAttribute("href", "/explore");
   });
 });
 
@@ -144,7 +166,8 @@ it("says on the trip when it was made by van", async () => {
   expect(await screen.findByText(/tripByVan.label/)).toBeInTheDocument();
 });
 
-it("says what cloning does for someone else's trip, not just 'clone'", async () => {
+// Regression: an icon with its name only in a tooltip, which a phone never shows.
+it("shows the name of copying someone else's trip, not only an icon", async () => {
   getItineraryById.mockResolvedValue(TRIP);
 
   render(
@@ -153,7 +176,7 @@ it("says what cloning does for someone else's trip, not just 'clone'", async () 
     </MemoryRouter>
   );
 
-  expect(await screen.findByRole("button", { name: "itinerary.cloneToMyTrips" })).toBeInTheDocument();
+  expect(await screen.findByRole("button", { name: "itinerary.cloneToMyTrips" })).toHaveTextContent("itinerary.cloneToMyTrips");
 });
 
 describe("right after publishing a trip", () => {
@@ -279,4 +302,25 @@ describe("copying someone else's trip", () => {
 
     await waitFor(() => expect(cloneItinerary).toHaveBeenCalledWith("t1"));
   });
+});
+
+// Regression: deleting a trip was announced with the same rocket as a celebration.
+it("announces a deleted trip without the success icon", async () => {
+  mockAuthenticated = true;
+  mockMe = { id: "u2" };
+  getItineraryById.mockResolvedValue(TRIP);
+  deleteItinerary.mockResolvedValue({});
+  render(
+    <MemoryRouter initialEntries={["/itinerary/t1"]}>
+      <Routes><Route path="/itinerary/:id" element={<Itinerary />} /></Routes>
+    </MemoryRouter>
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "common.moreOptions" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "common.delete" }));
+
+  fireEvent.click(document.querySelector(".modal__btn-confirm"));
+
+  await waitFor(() => expect(toast.success).toHaveBeenCalledWith("itinerary.deletedSuccess", { icon: null }));
+  mockAuthenticated = false;
+  mockMe = null;
 });

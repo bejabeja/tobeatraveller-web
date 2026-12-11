@@ -16,12 +16,18 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ContactScreen from '../../screens/contact/ContactScreen';
 
+let beforeRemoveListener;
+const mockAddListener = jest.fn((event, listener) => {
+  if (event === 'beforeRemove') beforeRemoveListener = listener;
+  return () => {};
+});
+
 const INITIAL_METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 
 const renderScreen = async () => {
   render(
     <SafeAreaProvider initialMetrics={INITIAL_METRICS}>
-      <ContactScreen navigation={{ goBack: jest.fn() }} />
+      <ContactScreen navigation={{ goBack: jest.fn(), dispatch: jest.fn(), addListener: mockAddListener }} />
     </SafeAreaProvider>
   );
   await act(async () => {});
@@ -49,7 +55,7 @@ beforeEach(() => {
 it("shows what's wrong in the app's language, and sends nothing", async () => {
   render(
     <SafeAreaProvider initialMetrics={INITIAL_METRICS}>
-      <ContactScreen navigation={{ goBack: jest.fn() }} />
+      <ContactScreen navigation={{ goBack: jest.fn(), dispatch: jest.fn(), addListener: mockAddListener }} />
     </SafeAreaProvider>
   );
   await act(async () => {});
@@ -144,4 +150,21 @@ it('says the send failed, and keeps the form, on any other error', async () => {
 
   expect(Alert.alert.mock.calls[0][1]).toBe('translated:errors.couldNotSend');
   expect(screen.getByDisplayValue('Cobro doble')).toBeTruthy();
+});
+
+// Regression: a message being written was lost without asking when leaving the screen.
+it('asks before throwing away a message being written', async () => {
+  const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  render(
+    <SafeAreaProvider initialMetrics={INITIAL_METRICS}>
+      <ContactScreen navigation={{ goBack: jest.fn(), dispatch: jest.fn(), addListener: mockAddListener }} />
+    </SafeAreaProvider>
+  );
+  fireEvent.changeText(screen.getByPlaceholderText('translated:contact.messagePlaceholder'), 'Me cobraron dos veces');
+  const event = { preventDefault: jest.fn(), data: { action: { type: 'GO_BACK' } } };
+
+  beforeRemoveListener(event);
+
+  expect(event.preventDefault).toHaveBeenCalled();
+  expect(alertSpy).toHaveBeenCalledWith('translated:editProfile.discardChanges', 'translated:editProfile.discardChangesDesc', expect.any(Array));
 });

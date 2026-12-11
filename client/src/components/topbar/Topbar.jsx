@@ -13,7 +13,7 @@ import {
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { selectUnreadCount } from "@tobeatraveller/shared";
+import { selectBillingConfirmedOff, selectUnreadCount } from "@tobeatraveller/shared";
 import { selectMe, selectMeLoading } from "../../store/user/userInfoSelectors.js";
 import { generateAvatar } from "../../utils/constants/constants";
 import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl.js";
@@ -39,6 +39,8 @@ const Topbar = ({ onOpenSearch }) => {
   const userMe = useSelector(selectMe);
   const userMeLoading = useSelector(selectMeLoading);
   const unreadCount = useSelector(selectUnreadCount);
+  // "Subscription" put people off in a beta that is free for everyone.
+  const subscriptionLabel = useSelector(selectBillingConfirmedOff) ? "nav.subscriptionBeta" : "nav.subscription";
 
   useEffect(() => {
     const closeOnOutsideClick = (event) => {
@@ -113,7 +115,7 @@ const Topbar = ({ onOpenSearch }) => {
             <div className="topbar__menu-divider" />
             <Link to="/subscription" className="topbar__menu-item" onClick={() => setMenuOpen(false)}>
               <IoCardOutline className="topbar__menu-icon" />
-              <span>{t("nav.subscription")}</span>
+              <span>{t(subscriptionLabel)}</span>
             </Link>
             <Link to="/invite" className="topbar__menu-item" onClick={() => setMenuOpen(false)}>
               <IoGiftOutline className="topbar__menu-icon" />

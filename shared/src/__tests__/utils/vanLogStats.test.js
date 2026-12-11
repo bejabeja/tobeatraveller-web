@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     getTripBudgetProgress, getVanLogBreakdownByCurrency, getVanLogDateRangePresets, getVanLogFuelPriceTrend,
-    getVanLogSpendingByCurrency, groupVanLogEntriesByMonth, groupVanLogEntriesByTrip,
+    getVanLogCombinedTotal, getVanLogFuelEconomy, getVanLogSpendingByCurrency, groupVanLogEntriesByMonth, groupVanLogEntriesByTrip,
 } from '../../utils/vanLogStats.js';
 
 describe('groupVanLogEntriesByMonth', () => {
@@ -225,21 +225,24 @@ describe('getVanLogSpendingByCurrency', () => {
         expect(summaries.map(({ currency, total }) => [currency, total])).toEqual([['EUR', 30], ['MAD', 100]]);
     });
 
-    it('averages per calendar day across the span from the first to the last expense, days without expenses included', () => {
-        const [eur] = getVanLogSpendingByCurrency([entry('2026-03-01', 30), entry('2026-03-10', 30)]);
+    // Regression: the average counted every day from the first expense to the last, the months
+    // at home between two trips included, and came out far below what a day on the road costs.
+    it('averages over the days with some expense, not the days at home in between', () => {
+        const [eur] = getVanLogSpendingByCurrency([entry('2026-03-01', 30), entry('2026-03-01', 10), entry('2026-06-10', 20)]);
 
-        expect(eur.days).toBe(10);
-        expect(eur.averagePerDay).toBe(6);
+        expect(eur.days).toBe(102);
+        expect(eur.spendingDays).toBe(2);
+        expect(eur.averagePerDay).toBe(30);
     });
 
-    it('uses the chosen date range as the span when there is one', () => {
+    it('keeps the chosen date range for the chart, and the average still over the days with expenses', () => {
         const [eur] = getVanLogSpendingByCurrency(
             [entry('2026-03-05', 30)],
             { dateFrom: '2026-03-01', dateTo: '2026-03-30' }
         );
 
         expect(eur.days).toBe(30);
-        expect(eur.averagePerDay).toBe(1);
+        expect(eur.averagePerDay).toBe(30);
     });
 
     it('counts a single day as one day', () => {
@@ -338,5 +341,64 @@ describe('getVanLogFuelPriceTrend bars', () => {
 
         expect(trend.averagePrice).toBeCloseTo(1.6, 5);
         expect(trend.latestPrice).toBe(1.7);
+    });
+});
+
+describe('getVanLogFuelEconomy', () => {
+    // Regression: the litres of a fill-up written without the odometer were left out, and the
+    // consumption came out lower than it was.
+    it('gives no consumption when a fill-up between two readings has no reading', () => {
+        const fuel = (entryDate, odometerKm) => ({ category: 'fuel', entryDate, odometerKm, amount: 80, pricePerLiter: 1.6, currency: 'EUR' });
+
+        expect(getVanLogFuelEconomy([fuel('2026-03-01', 10000), fuel('2026-03-05', null), fuel('2026-03-09', 11000)])).toBeNull();
+        expect(getVanLogFuelEconomy([fuel('2026-03-01', 10000), fuel('2026-03-09', 11000), fuel('2026-03-12', null)])).not.toBeNull();
+    });
+
+    const fillUp = (odometerKm, amount, pricePerLiter = 1.6, currency = 'EUR') => ({
+        category: 'fuel', entryDate: '2026-03-01', odometerKm, amount, pricePerLiter, currency,
+    });
+
+    it('gives the km driven, the cost per km and the litres per 100 km from the odometer of the fill-ups', () => {
+        const economy = getVanLogFuelEconomy([fillUp(10000, 80), fillUp(10500, 64), fillUp(11000, 56)]);
+
+        expect(economy.km).toBe(1000);
+        expect(economy.costPerKm).toBeCloseTo(0.12);
+        expect(economy.liters).toBeCloseTo(75);
+        expect(economy.litersPer100Km).toBeCloseTo(7.5);
+        expect(economy.currency).toBe('EUR');
+    });
+
+    it('needs two fill-ups with a reading', () => {
+        expect(getVanLogFuelEconomy([fillUp(10000, 80), { ...fillUp(null, 60) }])).toBeNull();
+    });
+
+    it('gives no cost per km when the fill-ups were paid in more than one currency', () => {
+        const economy = getVanLogFuelEconomy([fillUp(10000, 80), fillUp(10400, 60), fillUp(10800, 500, 12, 'MAD')]);
+
+        expect(economy.costPerKm).toBeNull();
+        expect(economy.litersPer100Km).not.toBeNull();
+    });
+
+    it('gives no consumption when a fill-up has no price per litre', () => {
+        expect(getVanLogFuelEconomy([fillUp(10000, 80), fillUp(10500, 64, null)]).litersPer100Km).toBeNull();
+    });
+});
+
+// Regression: with expenses in two currencies there was no total at all, only one per currency.
+describe('getVanLogCombinedTotal', () => {
+    const summaries = [{ currency: 'EUR', total: 100 }, { currency: 'GBP', total: 50 }];
+    const rates = { base: 'EUR', date: '2026-12-11', rates: { EUR: 1, GBP: 0.5 } };
+
+    it('adds every currency up in the one of the rates', () => {
+        expect(getVanLogCombinedTotal(summaries, rates)).toEqual({ currency: 'EUR', total: 200, date: '2026-12-11' });
+    });
+
+    it('gives nothing when a currency cannot be converted, rather than a total that leaves it out', () => {
+        expect(getVanLogCombinedTotal([...summaries, { currency: 'MAD', total: 300 }], rates)).toBeNull();
+    });
+
+    it('gives nothing for a single currency, or without the rates', () => {
+        expect(getVanLogCombinedTotal([summaries[0]], rates)).toBeNull();
+        expect(getVanLogCombinedTotal(summaries, null)).toBeNull();
     });
 });

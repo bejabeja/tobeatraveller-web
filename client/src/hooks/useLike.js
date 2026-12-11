@@ -42,7 +42,8 @@ export const useLike = (itineraryId, initialLikesCount = 0) => {
         e.stopPropagation();
 
         if (!isAuthenticated) {
-            navigate("/login", { state: returnToState(location, LOGIN_REASONS.like) });
+            // To creating an account, not to "Welcome back": whoever likes a route signed out is mostly new here.
+            navigate("/register", { state: returnToState(location, LOGIN_REASONS.like) });
             return;
         }
         if (isToggling) return;

@@ -1,6 +1,6 @@
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
 
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import { renderHook } from '@testing-library/react-native';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 
@@ -61,5 +61,32 @@ describe('useDiscardGuard', () => {
     const event = navigation.leave();
 
     expect(event.preventDefault).not.toHaveBeenCalled();
+  });
+
+  // Regression: on the web Alert.alert does nothing, so a form with changes could not be left at all.
+  describe('on the web', () => {
+    const originalOS = Platform.OS;
+    beforeEach(() => { Platform.OS = 'web'; });
+    afterEach(() => { Platform.OS = originalOS; delete global.window.confirm; });
+
+    it('leaves once they confirm throwing the changes away', () => {
+      global.window.confirm = jest.fn(() => true);
+      const navigation = makeNavigation();
+      renderHook(() => useDiscardGuard(navigation, true));
+
+      navigation.leave({ type: 'GO_BACK' });
+
+      expect(navigation.dispatch).toHaveBeenCalledWith({ type: 'GO_BACK' });
+    });
+
+    it('stays on the form when they keep editing', () => {
+      global.window.confirm = jest.fn(() => false);
+      const navigation = makeNavigation();
+      renderHook(() => useDiscardGuard(navigation, true));
+
+      navigation.leave();
+
+      expect(navigation.dispatch).not.toHaveBeenCalled();
+    });
   });
 });

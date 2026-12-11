@@ -17,6 +17,7 @@ export * from './services/lifeDiary.js';
 export * from './services/auditLog.js';
 export * from './services/subscription.js';
 export * from './services/referral.js';
+export * from './utils/referralBalance.js';
 export * from './services/pushTokens.js';
 export * from './services/passport.js';
 export * from './services/recap.js';
@@ -57,14 +58,15 @@ export { getApiUrl, setApiUrl, setContentLanguage, getContentLanguage } from './
 export { setTokenStorage } from './utils/tokenStorage.js';
 export {
     parseError, setApiErrorTranslator, isPremiumRequiredError, isVanLogCapReachedError, isLifeDiaryCapReachedError,
-    isShoppingListCapReachedError, isInventoryCapReachedError, isPackingListCapReachedError, isNetworkError, isTimeoutError,
+    isShoppingListCapReachedError, isInventoryCapReachedError, isPackingListCapReachedError, isNetworkError, isTimeoutError, isNotFoundError,
 } from './utils/parseError.js';
 export { normalizeSearchText } from './utils/normalizeSearchText.js';
+export { decimalPlaceholder, parseDecimalInput } from './utils/decimalInput.js';
 export { ownCoverPhotoUrl } from './utils/coverPhoto.js';
 export { getPremiumView, isIndefinitePremium, isLiveSubscription } from './utils/subscriptionView.js';
 export { findSupplyByName, groupSuppliesByCategory, resolveQuickAddSupply, suggestSupplies } from './utils/supplies.js';
 export { initialVanLogTripId, vanLogEntryToFormValues, vanLogFormValuesToPayload } from './utils/vanLogEntryForm.js';
-export { groupVanLogEntriesByMonth, groupVanLogEntriesByTrip, getVanLogFuelPriceTrend, getTripBudgetProgress, getVanLogDateRangePresets, getVanLogSpendingByCurrency, getVanLogBreakdownByCurrency } from './utils/vanLogStats.js';
+export { groupVanLogEntriesByMonth, groupVanLogEntriesByTrip, getVanLogFuelPriceTrend, getTripBudgetProgress, getVanLogDateRangePresets, getVanLogSpendingByCurrency, getVanLogBreakdownByCurrency, getVanLogFuelEconomy, getVanLogCombinedTotal } from './utils/vanLogStats.js';
 export * from './utils/formatLocale.js';
 export { formatTimeAgo, timeAgo } from './utils/timeAgo.js';
 export { translateApiError, tripSaveError, userFacingError } from './utils/apiErrorMessages.js';

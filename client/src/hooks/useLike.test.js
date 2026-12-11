@@ -22,7 +22,7 @@ describe("useLike for a visitor", () => {
 
     await act(async () => { await result.current.handleToggleLike({ preventDefault: jest.fn(), stopPropagation: jest.fn() }); });
 
-    expect(mockNavigate).toHaveBeenCalledWith("/login", { state: { redirectTo: "/itinerary/abc?from=home", reason: "like" } });
+    expect(mockNavigate).toHaveBeenCalledWith("/register", { state: { redirectTo: "/itinerary/abc?from=home", reason: "like" } });
     expect(toggleLike).not.toHaveBeenCalled();
   });
 });

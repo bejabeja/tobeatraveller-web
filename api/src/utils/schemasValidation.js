@@ -157,6 +157,8 @@ export const PLACE_CATEGORIES = [
     "nature", "beach", "city", "park", "monument", "camping", "island",
     "sport", "vineyard", "other",
 ];
+// Still accepted on the places that have them, but no longer offered, nor asked of the AI, for a route in a van.
+export const RETIRED_PLACE_CATEGORIES = ["flight", "vineyard"];
 
 // Rejects what Postgres would refuse later as a 500: "2024-02-30" and "abc" are not dates,
 // and a latitude of 1000 overflows its column.
@@ -180,6 +182,8 @@ const MAX_MONEY_AMOUNT = 99999999;
 const MAX_SUPPLY_AMOUNT = 1000000;
 const MIN_DECIMAL_STEP = 0.01;
 const MAX_PRICE_PER_LITER = 1000;
+// An INTEGER column; no van reads more than this.
+const MAX_ODOMETER_KM = 9_999_999;
 const CURRENCY_CODE_PATTERN = /^[A-Za-z]{3}$/;
 
 const itineraryLocationSchema = z.object({
@@ -266,7 +270,7 @@ export const updateItineraryDataSchema = z.object({
 const CONTACT_NAME_MAX_LENGTH = 100;
 const CONTACT_SUBJECT_MAX_LENGTH = 150;
 const CONTACT_MESSAGE_MAX_LENGTH = 1000;
-const CONTACT_REASONS = ["payment", "account", "bug", "idea", "feedback", "other"];
+const CONTACT_REASONS = ["bug", "idea", "feedback", "account", "payment", "other"];
 const COMMENT_MAX_LENGTH = 500;
 
 export const contactSchema = z.object({
@@ -360,6 +364,7 @@ const vanLogEntryFields = z.object({
     amount: z.number().nonnegative("validation.amountNotNegative").max(MAX_MONEY_AMOUNT, "validation.tooLong").nullable().optional(),
     currency: z.string().regex(CURRENCY_CODE_PATTERN, "validation.currencyInvalid").transform((code) => code.toUpperCase()).nullable().optional(),
     pricePerLiter: z.number().positive("validation.pricePositive").max(MAX_PRICE_PER_LITER, "validation.tooLong").nullable().optional(),
+    odometerKm: z.number().int("validation.odometerWholeKm").nonnegative("validation.odometerNotNegative").max(MAX_ODOMETER_KM, "validation.tooLong").nullable().optional(),
     location: vanLogLocationSchema,
     notes: z.string().max(1000, "validation.tooLong").nullable().optional(),
     entryDate: requiredDateSchema,
@@ -370,9 +375,16 @@ const vanLogEntryFields = z.object({
 const withPricePerLiterOnlyForFuel = (schema) => schema.refine(
     (data) => data.category === 'fuel' || data.pricePerLiter == null,
     { message: "validation.pricePerLiterFuelOnly", path: ["pricePerLiter"] }
+).refine(
+    (data) => data.category === 'fuel' || data.odometerKm == null,
+    { message: "validation.odometerFuelOnly", path: ["odometerKm"] }
 );
 
 export const vanLogEntrySchema = withPricePerLiterOnlyForFuel(vanLogEntryFields);
+
+export const exchangeRatesQuerySchema = z.object({
+    base: z.string().regex(CURRENCY_CODE_PATTERN, "validation.currencyInvalid").transform((code) => code.toUpperCase()),
+});
 export const createVanLogEntrySchema = withPricePerLiterOnlyForFuel(vanLogEntryFields.extend(clientGeneratedIdField));
 
 export const lifeDiaryEntrySchema = z.object({

@@ -58,6 +58,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   selectFeed: () => mockFeed,
   selectFeedLoading: () => false,
   selectIsAuthenticated: () => mockAuthenticated,
+  selectBillingConfirmedOff: () => false,
   selectMe: () => mockMe,
   selectAuthUser: () => ({ id: 'u1', username: 'ana' }),
   selectUnreadCount: () => 0,

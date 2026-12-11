@@ -9,7 +9,8 @@ import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
   localCalendarDay, removeVanLogReceiptPhoto, reverseGeocode, searchDestinations, selectMyItineraries,
-  tripsToLinkTo, uploadVanLogReceiptPhoto, vanLogCategories, vanLogCategoryEmoji as CATEGORY_EMOJI, vanLogCommonCurrencies, vanLogEntrySchema,
+  translateValidationMessage, tripsToLinkTo, uploadVanLogReceiptPhoto, vanLogCategories, vanLogCategoryEmoji as CATEGORY_EMOJI, vanLogCommonCurrencies, vanLogEntrySchema,
+  decimalPlaceholder,
 } from '@tobeatraveller/shared';
 import { shadow } from '../../utils/styles';
 import { GEOAPIFY_KEY } from '../../utils/config';
@@ -19,6 +20,9 @@ import DateField from '../../components/DateField';
 import { UseCurrentLocationButton } from '../../components/UseCurrentLocationButton';
 import { newEntityId, runOrQueue } from '../../offline/outbox';
 import { CHANGE_KINDS, COLLECTIONS } from '../../offline/pendingChanges';
+
+const AMOUNT_DECIMALS = 2;
+const PRICE_PER_LITER_DECIMALS = 3;
 
 
 // The API returns location with flat lat/lon; the form works with nested coordinates internally.
@@ -34,7 +38,7 @@ const receiptFileFromAsset = (asset) => {
 };
 
 const VanLogEntryFormScreen = ({ navigation, route }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const entry = route.params?.entry ?? null;
   const isEditing = !!entry;
@@ -54,6 +58,7 @@ const VanLogEntryFormScreen = ({ navigation, route }) => {
     Boolean(entry?.currency) && !vanLogCommonCurrencies.includes(entry.currency)
   );
   const [pricePerLiter, setPricePerLiter] = useState(entry?.pricePerLiter != null ? String(entry.pricePerLiter) : '');
+  const [odometerKm, setOdometerKm] = useState(entry?.odometerKm != null ? String(entry.odometerKm) : '');
   const [entryDate, setEntryDate] = useState(entry?.entryDate ? entry.entryDate.slice(0, 10) : localCalendarDay());
   const [location, setLocation] = useState(() => normalizeLocation(entry?.location));
   const [locationQuery, setLocationQuery] = useState(entry?.location?.name ?? '');
@@ -168,6 +173,7 @@ const VanLogEntryFormScreen = ({ navigation, route }) => {
       amount,
       currency,
       pricePerLiter: category === 'fuel' ? pricePerLiter : '',
+      odometerKm: category === 'fuel' ? odometerKm : '',
       entryDate,
       location: location
         ? { name: location.name, country: location.country, label: location.label, coordinates: location.coordinates }
@@ -176,7 +182,7 @@ const VanLogEntryFormScreen = ({ navigation, route }) => {
     });
     if (!parsed.success) {
       const fieldErrors = {};
-      parsed.error.errors.forEach(e => { fieldErrors[e.path[0]] = e.message; });
+      parsed.error.errors.forEach(e => { fieldErrors[e.path[0]] = translateValidationMessage(t, e.message); });
       setErrors(fieldErrors);
       return;
     }
@@ -190,6 +196,7 @@ const VanLogEntryFormScreen = ({ navigation, route }) => {
       amount: data.amount,
       currency: data.currency || null,
       pricePerLiter: data.pricePerLiter,
+      odometerKm: data.odometerKm,
       location: location
         ? {
             name: location.name,
@@ -255,7 +262,7 @@ const VanLogEntryFormScreen = ({ navigation, route }) => {
                 style={styles.input}
                 value={amount}
                 onChangeText={v => { setAmount(v); setErrors(e => ({ ...e, amount: null })); setIsDirty(true); }}
-                placeholder="0.00"
+                placeholder={decimalPlaceholder(i18n.language, AMOUNT_DECIMALS)}
                 placeholderTextColor="#6b7280"
                 keyboardType="decimal-pad"
                 autoFocus={!entry}
@@ -340,10 +347,24 @@ const VanLogEntryFormScreen = ({ navigation, route }) => {
                   style={styles.input}
                   value={pricePerLiter}
                   onChangeText={v => { setPricePerLiter(v); setErrors(e => ({ ...e, pricePerLiter: null })); setIsDirty(true); }}
-                  placeholder="0.000"
+                  placeholder={decimalPlaceholder(i18n.language, PRICE_PER_LITER_DECIMALS)}
                   placeholderTextColor="#6b7280"
                   keyboardType="decimal-pad"
                 />
+              </Field>
+            )}
+
+            {category === 'fuel' && (
+              <Field label={t('vanLog.odometerLabel')} error={errors.odometerKm}>
+                <TextInput
+                  style={styles.input}
+                  value={odometerKm}
+                  onChangeText={v => { setOdometerKm(v); setErrors(e => ({ ...e, odometerKm: null })); setIsDirty(true); }}
+                  placeholderTextColor="#6b7280"
+                  keyboardType="number-pad"
+                  accessibilityLabel={t('vanLog.odometerLabel')}
+                />
+                <Text style={fieldStyles.hint}>{t('vanLog.odometerHint')}</Text>
               </Field>
             )}
 

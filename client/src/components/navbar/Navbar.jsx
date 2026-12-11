@@ -20,7 +20,7 @@ import {
 import { useSelector } from "react-redux";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { APP_LANGUAGES, selectUnreadCount, toAppLanguage } from "@tobeatraveller/shared";
+import { APP_LANGUAGES, selectBillingConfirmedOff, selectUnreadCount, toAppLanguage } from "@tobeatraveller/shared";
 import { selectIsAuthenticated } from "../../store/auth/authSelectors";
 import { selectMe } from "../../store/user/userInfoSelectors";
 import { generateAvatar } from "../../utils/constants/constants";
@@ -112,6 +112,7 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
   const { t } = useTranslation();
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const userMe     = useSelector(selectMe);
+  const isBetaFree = useSelector(selectBillingConfirmedOff);
   const unreadCount = useSelector(selectUnreadCount);
   const location   = useLocation();
 
@@ -321,7 +322,7 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
             <div className="marketing-navbar__links">
               <NavLink to="/explore" className="marketing-navbar__link">{t("nav.explore")}</NavLink>
               <NavLink to="/community" className="marketing-navbar__link">{t("community.title")}</NavLink>
-              <NavLink to="/subscription" className="marketing-navbar__link">{t("nav.subscription")}</NavLink>
+              <NavLink to="/subscription" className="marketing-navbar__link">{t(isBetaFree ? "nav.subscriptionBeta" : "nav.subscription")}</NavLink>
             </div>
 
             <div className="marketing-navbar__auth">

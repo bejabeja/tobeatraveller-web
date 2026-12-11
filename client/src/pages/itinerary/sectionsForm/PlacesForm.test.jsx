@@ -164,3 +164,21 @@ describe("PlacesForm generating with AI", () => {
     await waitFor(() => expect(onEstimatedBudget).toHaveBeenCalledWith(640));
   });
 });
+
+// Regression: the types of place were icons with no name to read on a phone, and a route in a
+// van offered "Flight" and "Vineyard".
+describe("the type of a place", () => {
+  it("shows each type with its name, without a flight or a vineyard", () => {
+    render(<LoadedTripForm places={[place("Cangas de Onís", 1)]} days={[1]} />);
+
+    expect(screen.getByRole("button", { name: "placeCategories.camping" })).toHaveTextContent("placeCategories.camping");
+    expect(screen.queryByRole("button", { name: "placeCategories.flight" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "placeCategories.vineyard" })).not.toBeInTheDocument();
+  });
+
+  it("keeps a flight on a place that already has it, chosen", () => {
+    render(<LoadedTripForm places={[{ ...place("Aeropuerto de Asturias", 1), category: "flight" }]} days={[1]} />);
+
+    expect(screen.getByRole("button", { name: "placeCategories.flight" })).toHaveAttribute("aria-pressed", "true");
+  });
+});

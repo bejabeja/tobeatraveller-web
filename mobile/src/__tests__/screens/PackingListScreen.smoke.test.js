@@ -158,15 +158,23 @@ it('moves something up within its category while reordering', async () => {
 // Regression: tapping the cart twice added the same thing again, raising its
 // amount on the shopping list.
 it('marks what is already on the shopping list instead of adding it again', async () => {
-  getShoppingList.mockResolvedValue([{ id: 's1', name: 'Toldo recogido' }]);
+  getShoppingList.mockResolvedValue([{ id: 's1', name: 'Bombona de gas' }]);
   runOrQueue.mockResolvedValue({ queued: false, result: { id: 's2', name: 'Calzos' } });
-  await renderScreen([item('i1', 'Toldo recogido', 'van'), item('i2', 'Calzos', 'van')]);
+  await renderScreen([item('i1', 'Bombona de gas', 'van'), item('i2', 'Calzos', 'van')]);
 
   expect(screen.getByLabelText('packingChecklist.onShoppingList')).toBeTruthy();
   await act(async () => { fireEvent.press(screen.getByLabelText('packingChecklist.addToShoppingList')); });
 
   expect(screen.getAllByLabelText('packingChecklist.onShoppingList')).toHaveLength(2);
   expect(screen.queryByLabelText('packingChecklist.addToShoppingList')).toBeNull();
+});
+
+// Regression: "Gas cerrado" or "Toldo recogido" offered to go on the shopping list, like something to buy.
+it('offers the shopping list only for things to buy, not for checks on the van', async () => {
+  getShoppingList.mockResolvedValue([]);
+  await renderScreen([item('i1', 'Toldo recogido', 'van'), item('i2', 'Bombona de gas', 'van')]);
+
+  expect(screen.getAllByLabelText('packingChecklist.addToShoppingList')).toHaveLength(1);
 });
 
 it('counts what is waiting to sync to the shopping list', async () => {

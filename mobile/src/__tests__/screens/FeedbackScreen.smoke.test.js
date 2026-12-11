@@ -23,7 +23,15 @@ const STACK_FROM_THE_EXPLORE_TAB = {
 };
 
 const renderScreen = async (navigationState = STACK_FROM_THE_EXPLORE_TAB) => {
-  const navigation = { goBack: jest.fn(), getState: () => navigationState };
+  const navigation = {
+    goBack: jest.fn(),
+    getState: () => navigationState,
+    dispatch: jest.fn(),
+    addListener: jest.fn((event, listener) => {
+      if (event === 'beforeRemove') navigation.beforeRemove = listener;
+      return () => {};
+    }),
+  };
   render(
     <SafeAreaProvider initialMetrics={INITIAL_METRICS}>
       <FeedbackScreen navigation={navigation} />
@@ -92,4 +100,17 @@ describe('FeedbackScreen', () => {
     expect(navigation.goBack).not.toHaveBeenCalled();
     expect(screen.getByDisplayValue('The map does not load')).toBeTruthy();
   });
+});
+
+// Regression: a message being written was lost without asking when leaving the screen.
+it('asks before throwing away a message being written', async () => {
+  const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const navigation = await renderScreen();
+  fireEvent.changeText(screen.getByPlaceholderText('feedback.messagePlaceholder'), 'The map does not load');
+  const event = { preventDefault: jest.fn(), data: { action: { type: 'GO_BACK' } } };
+
+  navigation.beforeRemove(event);
+
+  expect(event.preventDefault).toHaveBeenCalled();
+  expect(alertSpy).toHaveBeenCalledWith('editProfile.discardChanges', 'editProfile.discardChangesDesc', expect.any(Array));
 });

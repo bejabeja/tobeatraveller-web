@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key, fallback) => (typeof fallback === "string" ? fallback : key) }) }));
+jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key, fallback) => (typeof fallback === "string" ? fallback : key), i18n: { language: "es" } }) }));
 jest.mock("react-redux", () => ({ useSelector: () => [] }));
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
 jest.mock("../../services/vanLogs", () => ({
@@ -60,4 +60,18 @@ describe("VanLogEntryModal: leaving", () => {
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+});
+
+// Regression: a negative amount was refused by the API with nothing shown next to the field,
+// and the browser's own check stopped the form first, so the message never showed either.
+it("says an amount cannot be negative, next to the amount", async () => {
+  renderModal();
+  const amount = document.getElementById("van-log-entry-amount");
+  fireEvent.change(amount, { target: { value: "-5" } });
+  expect(amount.closest("form")).toHaveAttribute("novalidate");
+
+  fireEvent.submit(amount.closest("form"));
+
+  expect(await screen.findByText("validation.amountNotNegative")).toBeInTheDocument();
+  await waitFor(() => expect(amount).toHaveAttribute("aria-invalid", "true"));
 });

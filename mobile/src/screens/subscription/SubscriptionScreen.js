@@ -12,7 +12,6 @@ import {
 import { trackEvent } from '../../utils/analytics';
 import { shadow } from '../../utils/styles';
 import { SkeletonBox } from '../../components/Skeleton';
-import { useHasLiveSubscription } from '../../hooks/useHasLiveSubscription';
 import BetaPlans from './BetaPlans';
 import PlanComparison from './PlanComparison';
 
@@ -666,18 +665,16 @@ const styles = StyleSheet.create({
 
 // Decided here, above the purchase screen's hooks, so they never run conditionally. Until the API
 // has said whether billing is on, neither is shown: the beta notice would be wrong once it is.
-// While billing is off, whoever still pays for a subscription gets the purchase screen, the one
-// with the way to manage or cancel it.
+// While billing is off everyone gets the beta, with nothing to manage: managing a subscription
+// opened a portal that failed.
 const SubscriptionScreen = ({ navigation }) => {
   const billingEnabled = useSelector(selectBillingEnabled);
   const appConfigLoaded = useSelector(selectAppConfigLoaded);
-  const isAuthenticated = useSelector(selectIsAuthenticated);
-  const hasLiveSubscription = useHasLiveSubscription(appConfigLoaded && !billingEnabled && isAuthenticated);
 
-  if (!appConfigLoaded || (!billingEnabled && hasLiveSubscription === null)) {
+  if (!appConfigLoaded) {
     return <View style={styles.waiting}><ActivityIndicator color="#B5501B" /></View>;
   }
-  return billingEnabled || hasLiveSubscription
+  return billingEnabled
     ? <PurchaseScreen navigation={navigation} />
     : <BetaPlans navigation={navigation} />;
 };

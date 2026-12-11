@@ -129,7 +129,7 @@ describe("Referral page", () => {
   it("counts the months waiting for the launch and marks whose month is earned while billing is off", async () => {
     mockBillingEnabled = false;
     getMyReferralInfo.mockResolvedValue({
-      referralCode: "tbat", invited: 2, rewarded: 0, waiting: 1,
+      referralCode: "tbat", invited: 2, rewarded: 0, waiting: 1, monthsEarned: 0, monthsWaiting: 1, ownReward: null,
       invites: [
         { id: "i4", status: "waiting", referredUser: { username: "mar", avatarUrl: null } },
         { id: "i5", status: "pending", referredUser: { username: "teo", avatarUrl: null } },
@@ -143,6 +143,21 @@ describe("Referral page", () => {
     expect(screen.getByText("referral.statsWaiting").previousSibling).toHaveTextContent("1");
     expect(screen.getByText("referral.inviteStatusWaiting")).toBeInTheDocument();
     expect(screen.getByText("referral.inviteStatusPending")).toBeInTheDocument();
+  });
+
+  // Regression: the month for joining with an invite was counted nowhere, and whoever had not
+  // invited anyone yet saw no balance at all.
+  it("counts the month for joining with an invite, before inviting anyone", async () => {
+    mockBillingEnabled = true;
+    getMyReferralInfo.mockResolvedValue({
+      referralCode: "tbat", invited: 0, rewarded: 0, waiting: 0, monthsEarned: 1, monthsWaiting: 0, ownReward: "rewarded", invites: [],
+    });
+
+    render(<Referral />);
+
+    expect(await screen.findByText("referral.statsRewarded")).toBeInTheDocument();
+    expect(screen.getByText("referral.statsRewarded").previousSibling).toHaveTextContent("1");
+    expect(screen.getByText("referral.ownRewardIncluded")).toBeInTheDocument();
   });
 
   it("shares the beta text while billing is off", async () => {

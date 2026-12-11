@@ -8,13 +8,15 @@ import { useVanTrips } from "./useVanTrips";
 beforeEach(() => jest.clearAllMocks());
 
 describe("useVanTrips", () => {
-  it("asks only for the trips made by van, a few of them, and returns them", async () => {
+  // Regression: with no order given the newest trip by van came first, so a visitor opened the
+  // home page on someone's "My trip to Switzerland" instead of an official route.
+  it("asks for a few trips made by van, the official routes first, and returns them", async () => {
     getItinerariesByFilters.mockResolvedValue({ itineraries: [{ id: "t1" }, { id: "t2" }] });
 
     const { result } = renderHook(() => useVanTrips());
 
     await waitFor(() => expect(result.current).toHaveLength(2));
-    expect(getItinerariesByFilters).toHaveBeenCalledWith({ byVan: "true", limit: 3 });
+    expect(getItinerariesByFilters).toHaveBeenCalledWith({ byVan: "true", sortBy: "official", limit: 3 });
   });
 
   it("returns none, without failing, when they cannot be loaded", async () => {

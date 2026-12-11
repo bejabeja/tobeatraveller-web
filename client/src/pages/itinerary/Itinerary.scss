@@ -6,8 +6,10 @@
     position: relative;
     z-index: 2;
     width: 100%;
-    height: 55vh;
-    min-height: 320px;
+    // Grows with its content instead of a fixed height: with a long title and the copy button,
+    // a short phone pushed the title up under the back and like buttons, which the top padding keeps clear.
+    min-height: max(55vh, 320px);
+    padding-top: calc(1rem + 40px + 0.75rem);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -88,6 +90,33 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+  }
+
+  // Text and not only an icon: the action that makes a route your own trip, and a phone has no tooltip.
+  &__clone-btn {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.4rem;
+    padding: 0.55rem 1rem;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--primary-color);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+
+    &:hover {
+      background: white;
+    }
+
+    &:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 2px;
     }
   }
 
@@ -463,7 +492,7 @@
 @media (min-width: 768px) {
   .itinerary {
     &__hero {
-      height: 62vh;
+      min-height: 62vh;
     }
 
     &__hero-title {
@@ -495,11 +524,15 @@
       top: calc(var(--app-bar-height) + 1.5rem);
     }
 
-    // Beside the sidebar, four fixed columns left each card so narrow that words were split
-    // ("Presu-puest-o"): as many as fit whole, the rest on the next row.
-    &__stats {
-      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    }
+  }
+}
+
+// Beside the sidebar, four fixed columns left each card so narrow that words were split
+// ("Presu-puest-o"), and as many as fit left three in a row and the fourth alone below it
+// up to this width. Below it they stay two by two; from here all four fit in a row.
+@media (min-width: 1200px) {
+  .itinerary__stats {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   }
 }
 

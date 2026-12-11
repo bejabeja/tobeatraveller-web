@@ -40,6 +40,7 @@ const AddressProbe = () => {
 const renderExplore = (path = "/explore") => render(
   <MemoryRouter initialEntries={[path]}>
     <Link to="/explore?location=Lisboa">pick Lisboa on the map</Link>
+    <Link to="/explore?location=Porto&van=all">pick Porto on the map</Link>
     <AddressProbe />
     <Explore />
   </MemoryRouter>,
@@ -109,23 +110,53 @@ describe("Explore: the map", () => {
 });
 
 describe("Explore: trips by van", () => {
-  it("asks for them when the address says so, and shows the filter as on", () => {
-    renderExplore("/explore?van=true");
+  // Regression: Explore opened on "All", with trips of every kind before the routes by van.
+  it("opens on them, with the map, when nothing else is asked for", () => {
+    renderExplore();
 
-    expect(mockDispatch).toHaveBeenCalledWith({
-      type: "init-explore",
-      params: expect.objectContaining({ byVan: "true" }),
-    });
-    expect(screen.getByText(/tripByVan.label/)).toBeInTheDocument();
+    expect(mockDispatch).toHaveBeenCalledWith({ type: "init-explore", params: expect.objectContaining({ byVan: "true" }) });
+    expect(screen.getByTestId("world-map")).toBeInTheDocument();
   });
 
-  it("drops only the van filter from its chip and from the address", () => {
-    renderExplore("/explore?van=true&category=roadtrip");
+  it("shows every trip from an address that asks for them all", () => {
+    renderExplore("/explore?van=all");
+
+    expect(mockDispatch).toHaveBeenCalledWith({ type: "init-explore", params: expect.not.objectContaining({ byVan: "true" }) });
+  });
+
+  it("drops only the van filter from its chip, and the address keeps that every trip was asked for", () => {
+    renderExplore("/explore?category=roadtrip");
 
     fireEvent.click(screen.getAllByRole("button", { name: "explore.removeFilter" })[0]);
 
-    expect(screen.getByTestId("address")).not.toHaveTextContent("van=true");
+    expect(screen.getByTestId("address")).toHaveTextContent("van=all");
     expect(screen.getByTestId("address")).toHaveTextContent("category=roadtrip");
+  });
+
+  it("goes back to the trips by van when every filter is cleared", () => {
+    renderExplore("/explore?van=all&category=roadtrip");
+
+    fireEvent.click(screen.getByRole("button", { name: "explore.clearAll" }));
+
+    expect(screen.getByTestId("address")).toHaveTextContent(/^\/explore$/);
+  });
+});
+
+describe("Explore: a place chosen on the map while already here", () => {
+  it("shows every trip there when the map asked for them all", () => {
+    renderExplore();
+    mockDispatch.mockClear();
+
+    fireEvent.click(screen.getByRole("link", { name: "pick Porto on the map" }));
+
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: "init-explore",
+      params: expect.objectContaining({ query: "Porto" }),
+    });
+    expect(mockDispatch).not.toHaveBeenCalledWith({
+      type: "init-explore",
+      params: expect.objectContaining({ byVan: "true" }),
+    });
   });
 });
 

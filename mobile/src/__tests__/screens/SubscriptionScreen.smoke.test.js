@@ -600,15 +600,15 @@ describe('while billing is off (public beta)', () => {
     expect(screen.queryByText('subscription.ctaSubscribe')).toBeNull();
   });
 
-  // Regression: everyone got the beta preview, which has no way to manage or cancel a subscription
-  // someone is still paying for.
-  it('keeps the way to manage or cancel it for someone still paying', async () => {
+  // Regression: signed in with an old trial still on record, "Manage subscription" showed and
+  // opened a portal that failed, while nothing is charged.
+  it('offers nothing to manage while nothing is charged, even with a subscription on record', async () => {
     mockUser = { ...mockUser, isPremium: true, premiumUntil: new Date(Date.now() + 14 * 86400000).toISOString() };
-    getMySubscription.mockResolvedValue({ status: 'active', currentPeriodEnd: mockUser.premiumUntil, cancelAtPeriodEnd: false });
+    getMySubscription.mockResolvedValue({ status: 'trialing', currentPeriodEnd: mockUser.premiumUntil, cancelAtPeriodEnd: false });
     await renderBeta();
 
-    expect(screen.getByText('subscription.manageLink')).toBeTruthy();
-    expect(screen.queryByText('subscription.betaBadge')).toBeNull();
+    expect(screen.getByText('subscription.betaBadge')).toBeTruthy();
+    expect(screen.queryByText('subscription.manageLink')).toBeNull();
   });
 
   it('goes back from its header', async () => {

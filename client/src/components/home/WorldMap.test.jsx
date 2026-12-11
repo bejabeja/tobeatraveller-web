@@ -10,7 +10,7 @@ jest.mock("react-leaflet", () => ({
   useMap: jest.fn(),
   useMapEvents: jest.fn(),
 }));
-jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
+jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }) }));
 jest.mock("react-router-dom", () => ({ useNavigate: () => jest.fn() }));
 jest.mock("../../services/itineraries", () => ({
   getDestinations: jest.fn(() => Promise.resolve([])),

@@ -33,8 +33,6 @@ const STEP_CONFIG = {
   other:         { Icon: IoLocationOutline, color: "#94A3B8" },
 };
 
-export const ALL_STEP_TYPES = Object.keys(STEP_CONFIG);
-
 export const CATEGORY_EMOJI = {
   adventure:"🧗", relax:"🧘", culture:"🏛", romantic:"💕",
   roadtrip:"🚗", family:"👨‍👩‍👧", backpacking:"🎒", wellness:"🌿",

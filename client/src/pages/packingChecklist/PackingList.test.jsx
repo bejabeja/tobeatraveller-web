@@ -202,9 +202,9 @@ it("moves something up within its category while reordering", async () => {
 // Regression: tapping the cart twice added the same thing again, raising its
 // amount on the shopping list.
 it("marks what is already on the shopping list instead of adding it again", async () => {
-  getShoppingList.mockResolvedValue([{ id: "s1", name: "toldo recogido" }]);
+  getShoppingList.mockResolvedValue([{ id: "s1", name: "bombona de gas" }]);
   addShoppingListItem.mockResolvedValue({ id: "s2", name: "Calzos" });
-  renderList([item("i2", "Toldo recogido", "van"), item("i3", "Calzos", "van")]);
+  renderList([item("i2", "Bombona de gas", "van"), item("i3", "Calzos", "van")]);
 
   expect(await screen.findByRole("img", { name: "packingChecklist.onShoppingList" })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "packingChecklist.addToShoppingList" }));
@@ -225,13 +225,21 @@ it("starts again a list of one ticked thing", async () => {
 
 // Regression: taken off the shopping list meanwhile, it still showed as on it.
 it("checks the shopping list again on coming back to the tab", async () => {
-  getShoppingList.mockResolvedValueOnce([{ id: "s1", name: "Toldo recogido" }]).mockResolvedValueOnce([]);
-  renderList([item("i2", "Toldo recogido", "van")]);
+  getShoppingList.mockResolvedValueOnce([{ id: "s1", name: "Bombona de gas" }]).mockResolvedValueOnce([]);
+  renderList([item("i2", "Bombona de gas", "van")]);
   expect(await screen.findByRole("img", { name: "packingChecklist.onShoppingList" })).toBeInTheDocument();
 
   fireEvent(window, new Event("focus"));
 
   expect(await screen.findByRole("button", { name: "packingChecklist.addToShoppingList" })).toBeInTheDocument();
+});
+
+// Regression: "Gas cerrado" or "Toldo recogido" offered to go on the shopping list, like something to buy.
+it("offers the shopping list only for things to buy, not for checks on the van", async () => {
+  getShoppingList.mockResolvedValue([]);
+  renderList([item("i2", "Toldo recogido", "van"), item("i3", "Bombona de gas", "van")]);
+
+  expect(await screen.findAllByRole("button", { name: "packingChecklist.addToShoppingList" })).toHaveLength(1);
 });
 
 it("says which trip the list is for, with a way to it", async () => {

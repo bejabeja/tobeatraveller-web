@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
-  Alert, FlatList, Image, StyleSheet,
+  FlatList, Image, StyleSheet,
   Text, TouchableOpacity, View,
 } from 'react-native';
+import { showAlert } from '../../utils/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -133,7 +134,7 @@ const UserRow = ({ user, me, dispatch, onPress }) => {
       setFollowing(f => !f);
       if (me?.id) dispatch(setUserInfo(me.id));
     } catch {
-      Alert.alert(t('errors.somethingWrong'));
+      showAlert(t('errors.somethingWrong'), t('followers.couldNotUpdate'));
     }
     finally { setLoading(false); }
   };

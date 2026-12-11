@@ -3,12 +3,13 @@ import {
   ActivityIndicator, FlatList, Image, RefreshControl, StyleSheet,
   Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
+import { showAlert } from '../../utils/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
   followUser, initAllUsers, loadMoreUsers, unfollowUser,
-  selectAllUsers, selectAllUsersCurrentPage, selectAllUsersLoading,
+  selectAllUsers, selectAllUsersCurrentPage, selectAllUsersError, selectAllUsersLoading,
   selectAllUsersLoadingMore, selectAllUsersTotalPages,
   selectIsAuthenticated, selectMe, selectAuthUser, setUserInfo, ANALYTICS_EVENTS,
 } from '@tobeatraveller/shared';
@@ -32,6 +33,7 @@ const CommunityScreen = ({ navigation }) => {
   const allUsers     = useSelector(selectAllUsers);
   const users        = allUsers?.filter(user => String(user.id) !== String(authUser?.id));
   const loading      = useSelector(selectAllUsersLoading);
+  const loadError    = useSelector(selectAllUsersError);
   const loadingMore  = useSelector(selectAllUsersLoadingMore);
   const currentPage  = useSelector(selectAllUsersCurrentPage);
   const totalPages   = useSelector(selectAllUsersTotalPages);
@@ -141,7 +143,15 @@ const CommunityScreen = ({ navigation }) => {
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.4}
         ListEmptyComponent={
-          !loading ? (
+          // Without it a list that could not be loaded said nobody was here, which was not true.
+          !loading && loadError ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyHint}>{t('community.errorMsg')}</Text>
+              <TouchableOpacity style={styles.retryButton} onPress={handleRefresh} accessibilityRole="button">
+                <Text style={styles.retryButtonText}>{t('common.retry')}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : !loading ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyEmoji}>👥</Text>
               {/* The search box already shows what was searched and clears it:
@@ -227,7 +237,9 @@ const UserCard = ({ user, me, isAuthenticated, onPress }) => {
       setFollowing(f => !f);
       // Keep me.followingListIds fresh so state is correct on next render
       if (me?.id) dispatch(setUserInfo(me.id));
-    } catch {}
+    } catch {
+      showAlert(t('errors.somethingWrong'), t('followers.couldNotUpdate'));
+    }
     finally { setLoadingFollow(false); }
   };
 
@@ -355,6 +367,8 @@ const styles = StyleSheet.create({
   inviteText: { fontSize: 13, lineHeight: 19, color: '#6b7280', textAlign: 'center' },
   inviteButton: { marginTop: 4, paddingVertical: 10, paddingHorizontal: 20, borderRadius: 999, backgroundColor: '#B5501B' },
   inviteButtonText: { fontSize: 14, fontWeight: '700', color: '#fff' },
+  retryButton: { marginTop: 4, paddingVertical: 10, paddingHorizontal: 20, borderRadius: 999, backgroundColor: '#B5501B' },
+  retryButtonText: { fontSize: 14, fontWeight: '700', color: '#fff' },
 
   // Guest CTA
   guestCta: {

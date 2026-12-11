@@ -38,6 +38,7 @@ jest.mock('@tobeatraveller/shared', () => ({
 }));
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { getItineraryById, updateItinerary } from '@tobeatraveller/shared';
 import EditExperienceScreen from '../../screens/itinerary/EditExperienceScreen';
@@ -50,15 +51,33 @@ const TRIP = {
   places: [{ id: 'p1', name: 'Praia da Bordeira', description: 'Una playa', category: 'beach', dayNumber: 1, orderIndex: 0, latitude: 1, longitude: 2 }],
 };
 
+let beforeRemoveListener;
+const navigation = {
+  goBack: jest.fn(),
+  navigate: jest.fn(),
+  dispatch: jest.fn(),
+  addListener: jest.fn((event, listener) => {
+    if (event === 'beforeRemove') beforeRemoveListener = listener;
+    return () => {};
+  }),
+};
+
 const renderScreen = async (trip) => {
   getItineraryById.mockResolvedValue(trip);
   updateItinerary.mockResolvedValue({});
   render(
     <SafeAreaProvider initialMetrics={INITIAL_METRICS}>
-      <EditExperienceScreen route={{ params: { id: 't1' } }} navigation={{ goBack: jest.fn(), navigate: jest.fn() }} />
+      <EditExperienceScreen route={{ params: { id: 't1' } }} navigation={navigation} />
     </SafeAreaProvider>
   );
   await act(async () => {});
+};
+
+// What leaving the screen in any way (back button, Android back, iOS swipe) goes through.
+const leave = () => {
+  const event = { preventDefault: jest.fn(), data: { action: { type: 'GO_BACK' } } };
+  beforeRemoveListener(event);
+  return event;
 };
 
 const savedBody = () => JSON.parse(updateItinerary.mock.calls[0][1].get('itinerary'));
@@ -125,5 +144,42 @@ describe('editing an AI trip: its description', () => {
     await save();
 
     expect(savedBody().description).toBe('createExperience.autoDescription:{"count":3,"destination":"Lisboa"}');
+  });
+});
+
+describe('leaving an AI trip being edited', () => {
+  // Regression: leaving after editing, or after generating the route again, lost it all without asking.
+  it('asks before throwing away a change', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderScreen(TRIP);
+    fireEvent(screen.getByTestId('by-van'), 'valueChange', true);
+
+    const event = leave();
+
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledWith('editProfile.discardChanges', 'editProfile.discardChangesDesc', expect.any(Array));
+  });
+
+  it('leaves without asking when nothing was changed', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderScreen(TRIP);
+
+    const event = leave();
+
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(alertSpy).not.toHaveBeenCalled();
+  });
+
+  it('opens the trip without asking once the change is saved', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderScreen(TRIP);
+    fireEvent(screen.getByTestId('by-van'), 'valueChange', true);
+    await save();
+
+    const event = leave();
+
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(alertSpy).not.toHaveBeenCalled();
+    expect(navigation.navigate).toHaveBeenCalledWith('Itinerary', { id: 't1' });
   });
 });

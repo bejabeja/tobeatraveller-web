@@ -18,6 +18,7 @@ import {
   CONTACT_REASONS,
 } from '@tobeatraveller/shared';
 import { shadow } from '../../utils/styles';
+import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 
 const CONTACT_EMAIL = 'tobeatravellercompany@gmail.com';
 const RATE_LIMITED_STATUS = 429;
@@ -48,6 +49,7 @@ const ContactScreen = ({ navigation }) => {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [errors, setErrors] = useState({});
+  useDiscardGuard(navigation, !sent && Boolean(fields.subject.trim() || fields.message.trim()));
 
   // Tracks whether name/email still hold an autofilled value the user hasn't touched,
   // so a fuller profile that resolves after this screen mounted (e.g. app launch fetch

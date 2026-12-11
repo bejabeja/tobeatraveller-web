@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 process.env.GROQ_API_KEY ??= 'test-key';
 
 const { AIService } = await import('../../services/AIService.js');
-const { PLACE_CATEGORIES } = await import('../../utils/schemasValidation.js');
+const { PLACE_CATEGORIES, RETIRED_PLACE_CATEGORIES } = await import('../../utils/schemasValidation.js');
 
 const stubGroqResponse = (text) => ({
     choices: [{ message: { content: text } }],
@@ -79,11 +79,14 @@ describe('AIService.generateTextPrompt', () => {
         expect(await capturePrompt({})).toContain('a realistic total in EUR for all 1 traveler(s)');
     });
 
-    it('offers exactly the place categories the app can save', async () => {
+    // Regression: a route in a van came back with "Flight" and "Vineyard" places.
+    it('offers the place categories the app can save, without the ones retired for a route in a van', async () => {
         const prompt = await capturePrompt({});
         const [, categories] = prompt.match(/category: exactly one of \[([^\]]+)\]/);
 
-        expect(categories.split(', ')).toEqual(PLACE_CATEGORIES);
+        expect(categories.split(', ')).toEqual(PLACE_CATEGORIES.filter((category) => !RETIRED_PLACE_CATEGORIES.includes(category)));
+        expect(categories).not.toContain('flight');
+        expect(categories).not.toContain('vineyard');
     });
 
     it('falls back to the normal pace for an unrecognized value', async () => {

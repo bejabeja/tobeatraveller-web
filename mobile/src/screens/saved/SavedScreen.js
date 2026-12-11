@@ -20,13 +20,16 @@ const SavedScreen = ({ navigation }) => {
   const [itineraries, setItineraries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
+  // A failed load keeps the trips already shown: emptying them said "nothing saved yet", which was not true.
   const fetchFavorites = async () => {
     try {
       const data = await getUserFavorites();
       setItineraries(Array.isArray(data) ? data : []);
+      setLoadFailed(false);
     } catch {
-      setItineraries([]);
+      setLoadFailed(true);
     }
   };
 
@@ -88,15 +91,25 @@ const SavedScreen = ({ navigation }) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#B5501B" />
         }
-        ListEmptyComponent={
+        ListEmptyComponent={loadFailed ? (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptySubtitle}>{t('favorites.errorMsg')}</Text>
+            <TouchableOpacity style={styles.emptyAction} onPress={handleRefresh} accessibilityRole="button">
+              <Text style={styles.emptyActionText}>{t('common.retry')}</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
           <View style={styles.emptyState}>
             <Text style={styles.emptyEmoji}>🔖</Text>
             <Text style={styles.emptyTitle}>{t('favorites.noSavedTrips')}</Text>
             <Text style={styles.emptySubtitle}>
               {t('favorites.noSavedTripsDesc')}
             </Text>
+            <TouchableOpacity style={styles.emptyAction} onPress={() => navigation.navigate('Explore')} accessibilityRole="button">
+              <Text style={styles.emptyActionText}>{t('nav.explore')}</Text>
+            </TouchableOpacity>
           </View>
-        }
+        )}
         renderItem={({ item }) => (
           <View style={styles.cardWrapper}>
             {item._skeleton ? <ItineraryCardSkeleton />
@@ -141,6 +154,8 @@ const styles = StyleSheet.create({
     alignItems: 'center', paddingTop: 60, paddingHorizontal: 32,
   },
   emptyEmoji: { fontSize: 48, marginBottom: 16 },
+  emptyAction: { marginTop: 20, backgroundColor: '#B5501B', borderRadius: 999, paddingVertical: 11, paddingHorizontal: 28 },
+  emptyActionText: { color: '#fff', fontWeight: '700', fontSize: 14 },
   emptyTitle: { fontSize: 18, fontWeight: '700', color: '#111827', marginBottom: 8 },
   emptySubtitle: { fontSize: 14, color: '#6b7280', textAlign: 'center', lineHeight: 21 },
 

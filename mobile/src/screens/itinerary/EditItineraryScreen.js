@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import {
   EXISTING_ITINERARY_VISIBILITY_FALLBACK, getItineraryById, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries, updateItinerary,
+  parseDecimalInput,
 } from '@tobeatraveller/shared';
 import {
   BudgetSection, ByVanSection, Card, CategorySection, DatesSection,
@@ -16,6 +17,10 @@ import {
 } from './ItineraryFormShared';
 import { shadow } from '../../utils/styles';
 import { FormSkeleton } from '../../components/Skeleton';
+import { useDiscardGuard } from '../../hooks/useDiscardGuard';
+
+// What the form holds, as one string to compare with what was loaded: edited means different.
+const formSnapshot = (form) => JSON.stringify(form);
 
 const EditItineraryScreen = ({ route, navigation }) => {
   const { id } = route.params;
@@ -45,6 +50,14 @@ const EditItineraryScreen = ({ route, navigation }) => {
   const [places, setPlaces] = useState([]);
   const [days, setDays] = useState([1]);
   const [errors, setErrors] = useState({});
+  const [loadedSnapshot, setLoadedSnapshot] = useState(null);
+  const currentSnapshot = useMemo(() => formSnapshot({
+    title, description, category, startDate, endDate, budget, currency, travellers, isPublic, byVan, places, days,
+    keptImageIds: existingImages.map((image) => image.id),
+  }), [title, description, category, startDate, endDate, budget, currency, travellers, isPublic, byVan, places, days, existingImages]);
+  const hasUnsavedChanges = loadedSnapshot !== null
+    && (currentSnapshot !== loadedSnapshot || Boolean(photoUri) || newPhotos.length > 0);
+  const leaveWithoutAsking = useDiscardGuard(navigation, hasUnsavedChanges);
 
   useEffect(() => {
     (async () => {
@@ -74,6 +87,13 @@ const EditItineraryScreen = ({ route, navigation }) => {
           ? [...new Set(loaded.map(p => p.dayNumber))].sort((a, b) => a - b)
           : [1];
         setDays(uniqueDays);
+        setLoadedSnapshot(formSnapshot({
+          title: data.title ?? '', description: data.description ?? '', category: data.category ?? 'other',
+          startDate: data.startDate?.split('T')[0] ?? '', endDate: data.endDate?.split('T')[0] ?? '',
+          budget: data.budget?.toString() ?? '', currency: data.currency ?? 'EUR', travellers: data.numberOfPeople ?? 1,
+          isPublic: data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK, byVan: data.byVan ?? false,
+          places: loaded, days: uniqueDays, keptImageIds: (data.images ?? []).map((image) => image.id),
+        }));
       } catch {
         Alert.alert(t('errors.somethingWrong'), t('editItinerary.loadError'));
         navigation.goBack();
@@ -96,7 +116,7 @@ const EditItineraryScreen = ({ route, navigation }) => {
     if (!startDate) e.startDate = t('createItinerary.startDateRequired');
     if (!endDate) e.endDate = t('createItinerary.endDateRequired');
     if (startDate && endDate && endDate < startDate) e.endDate = t('createItinerary.endDateAfterStart');
-    if (budget && isNaN(parseFloat(budget))) e.budget = t('createItinerary.budgetRequired');
+    if (Number.isNaN(parseDecimalInput(budget))) e.budget = t('createItinerary.budgetRequired');
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -123,7 +143,7 @@ const EditItineraryScreen = ({ route, navigation }) => {
           lon: itinerary.location.lon,
         },
         startDate, endDate,
-        budget: budget ? Number(budget) : null, currency,
+        budget: parseDecimalInput(budget), currency,
         numberOfPeople: travellers, category, isPublic, byVan,
         places: places.map((p, i) => ({
           id: p.id, description: p.description,
@@ -143,18 +163,15 @@ const EditItineraryScreen = ({ route, navigation }) => {
       await updateItinerary(id, formData);
       if (me?.id) dispatch(setUserInfo(me.id));
       dispatch(setUserInfoItineraries());
+      leaveWithoutAsking();
       navigation.goBack();
     } catch (err) {
       Alert.alert(t('errors.somethingWrong'), err?.message || t('editItinerary.errorSave'));
     } finally { setSaving(false); }
   };
 
-  const handleCancel = () => {
-    Alert.alert(t('editProfile.discardChanges'), t('editProfile.discardChangesDesc'), [
-      { text: t('editProfile.keepEditing'), style: 'cancel' },
-      { text: t('common.discard'), style: 'destructive', onPress: () => navigation.goBack() },
-    ]);
-  };
+  // The guard asks only when something changed, whichever way they leave; this used to ask every time.
+  const handleCancel = () => navigation.goBack();
 
   const pickPhoto = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();

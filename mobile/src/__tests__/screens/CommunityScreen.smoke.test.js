@@ -24,6 +24,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   selectAllUsers: jest.fn(),
   selectAllUsersCurrentPage: jest.fn(),
   selectAllUsersLoading: jest.fn(),
+  selectAllUsersError: jest.fn(),
   selectAllUsersLoadingMore: jest.fn(),
   selectAllUsersTotalPages: jest.fn(),
   selectIsAuthenticated: jest.fn(),
@@ -32,10 +33,11 @@ jest.mock('@tobeatraveller/shared', () => ({
 }));
 
 import {
-  selectAllUsers, selectAllUsersCurrentPage, selectAllUsersLoading, selectAllUsersLoadingMore,
+  followUser, selectAllUsers, selectAllUsersCurrentPage, selectAllUsersError, selectAllUsersLoading, selectAllUsersLoadingMore,
   selectAllUsersTotalPages, selectAuthUser, selectIsAuthenticated, selectMe, initAllUsers,
 } from '@tobeatraveller/shared';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import CommunityScreen from '../../screens/community/CommunityScreen';
 
@@ -58,6 +60,7 @@ beforeEach(() => {
   selectMe.mockReturnValue({ id: 'u1', followingListIds: [] });
   selectAllUsers.mockReturnValue([{ id: 'u2', username: 'ana', totalItineraries: 1 }]);
   selectAllUsersLoading.mockReturnValue(false);
+  selectAllUsersError.mockReturnValue(null);
   selectAllUsersLoadingMore.mockReturnValue(false);
   selectAllUsersCurrentPage.mockReturnValue(1);
   selectAllUsersTotalPages.mockReturnValue(1);
@@ -148,4 +151,30 @@ it('opens with the people who have shared the most trips, and goes alphabetical 
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
 
   expect(initAllUsers).toHaveBeenLastCalledWith(expect.objectContaining({ sortBy: 'username' }));
+});
+
+// Regression: a follow that failed did nothing at all, without a word.
+it('says so when following someone fails, and keeps the button as it was', async () => {
+  const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  followUser.mockRejectedValueOnce(new Error('offline'));
+  await renderScreen();
+
+  await act(async () => { fireEvent.press(screen.getByText('community.follow')); });
+
+  expect(alertSpy).toHaveBeenCalledWith('errors.somethingWrong', 'followers.couldNotUpdate', undefined);
+  expect(screen.getByText('community.follow')).toBeTruthy();
+});
+
+// Regression: a list that could not be loaded said nobody was here yet.
+it('says the community could not be loaded, instead of that nobody is here, and asks again', async () => {
+  selectAllUsers.mockReturnValue([]);
+  selectAllUsersError.mockReturnValue('Network request failed');
+  await renderScreen();
+  initAllUsers.mockClear();
+
+  fireEvent.press(screen.getByText('common.retry'));
+
+  expect(screen.getByText('community.errorMsg')).toBeTruthy();
+  expect(screen.queryByText('community.inviteTitle')).toBeNull();
+  expect(initAllUsers).toHaveBeenCalledWith(expect.objectContaining({ page: 1 }));
 });

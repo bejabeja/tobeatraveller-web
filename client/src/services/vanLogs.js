@@ -1,4 +1,4 @@
 export {
     getVanLogEntries, createVanLogEntry, updateVanLogEntry, deleteVanLogEntry, getVanLogStats,
-    uploadVanLogReceiptPhoto, removeVanLogReceiptPhoto,
+    uploadVanLogReceiptPhoto, removeVanLogReceiptPhoto, getExchangeRates,
 } from '@tobeatraveller/shared';

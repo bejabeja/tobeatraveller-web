@@ -130,3 +130,14 @@ describe("Signup: what the API turned down", () => {
     expect(screen.getByText("auth.emailInUse")).toBeInTheDocument();
   });
 });
+
+// Regression: a like signed out led to "Welcome back", not to creating an account, and said nothing of why.
+it("says why it asks for an account when someone came from a like", () => {
+  render(
+    <MemoryRouter initialEntries={[{ pathname: "/register", state: { redirectTo: "/itinerary/abc", reason: "like" } }]}>
+      <Signup />
+    </MemoryRouter>
+  );
+
+  expect(screen.getByText("auth.joinReason.like")).toBeInTheDocument();
+});

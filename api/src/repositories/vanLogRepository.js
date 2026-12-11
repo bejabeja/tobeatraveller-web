@@ -6,7 +6,7 @@ import { VanLogEntry, toDateOnlyString } from '../models/vanLogEntry.js';
 export class VanLogRepository {
     async create(data) {
         const {
-            userId, category, title, amount, currency, pricePerLiter,
+            userId, category, title, amount, currency, pricePerLiter, odometerKm,
             location, notes, entryDate, itineraryId,
         } = data;
         const id = data.id ?? uuidv4();
@@ -15,9 +15,9 @@ export class VanLogRepository {
             INSERT INTO van_log_entries (
                 id, user_id, category, title, amount, currency, price_per_liter,
                 location_name, location_country, location_label, latitude, longitude,
-                notes, entry_date, location_country_code, itinerary_id
+                notes, entry_date, location_country_code, itinerary_id, odometer_km
             )
-            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
             RETURNING *;
         `;
 
@@ -25,7 +25,7 @@ export class VanLogRepository {
             id, userId, category, title ?? null, amount ?? null, currency ?? null, pricePerLiter ?? null,
             location?.name ?? null, location?.country ?? null, location?.label ?? null,
             location?.lat ?? null, location?.lon ?? null,
-            notes ?? null, entryDate, countryCodeFromName(location?.country), itineraryId ?? null,
+            notes ?? null, entryDate, countryCodeFromName(location?.country), itineraryId ?? null, odometerKm ?? null,
         ]);
 
         return VanLogEntry.fromDb(result.rows[0]);
@@ -107,16 +107,18 @@ export class VanLogRepository {
 
     async update(id, data) {
         const {
-            category, title, amount, currency, pricePerLiter,
+            category, title, amount, currency, pricePerLiter, odometerKm,
             location, notes, entryDate, itineraryId,
         } = data;
 
+        // An app that does not know the odometer yet sends none: the reading saved stays.
         const query = `
             UPDATE van_log_entries SET
                 category = $1, title = $2, amount = $3, currency = $4, price_per_liter = $5,
                 location_name = $6, location_country = $7, location_label = $8,
                 latitude = $9, longitude = $10, notes = $11, entry_date = $12,
                 location_country_code = $14, itinerary_id = $15,
+                odometer_km = CASE WHEN $16::boolean THEN $17::integer ELSE odometer_km END,
                 updated_at = CURRENT_TIMESTAMP
             WHERE id = $13
             RETURNING *;
@@ -127,6 +129,7 @@ export class VanLogRepository {
             location?.name ?? null, location?.country ?? null, location?.label ?? null,
             location?.lat ?? null, location?.lon ?? null,
             notes ?? null, entryDate, id, countryCodeFromName(location?.country), itineraryId ?? null,
+            odometerKm !== undefined, odometerKm ?? null,
         ]);
 
         return result.rows.length ? VanLogEntry.fromDb(result.rows[0]) : null;

@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { IoCheckmarkCircle, IoCheckmarkOutline, IoLocationOutline, IoTrashOutline } from "react-icons/io5";
 import { stepNameHintKey } from "@tobeatraveller/shared";
 import UseCurrentLocationButton from "../../components/form/UseCurrentLocationButton";
-import { ALL_STEP_TYPES, getStepCfg, MOOD_DEFS } from "./experienceSteps";
+import { getStepCfg, MOOD_DEFS } from "./experienceSteps";
+import { placeCategoriesToPick } from "../../utils/constants/constants";
 import Dialog from "../../components/dialog/Dialog";
 
 // The sheet to edit one moment of the plan; `form` is what useExperienceForm returns.
@@ -21,7 +22,7 @@ const StepEditSheet = ({ form }) => {
 
       <div className="cexp__modal-section-label">{ce("typeLabel")}</div>
       <div className="cexp__modal-types">
-        {ALL_STEP_TYPES.map(type => {
+        {placeCategoriesToPick(editDraft?.category).map(({ value: type }) => {
           const tc = getStepCfg(type);
           const on = editDraft?.category === type;
           return (

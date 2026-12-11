@@ -8,8 +8,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import {
   aiPaceOptions, currencyOptions, dayPlacesPreview, daysToFold, DEFAULT_AI_PACE, GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary,
-  getCurrencySymbol, isPremiumRequiredError, itineraryCategories, placeCategories, formatBudgetAmount,
+  getCurrencySymbol, isPremiumRequiredError, itineraryCategories, placeCategoriesToPick, formatBudgetAmount,
   localCalendarDay, stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, tripEndDate, userFacingError,
+  parseDecimalInput,
 } from '@tobeatraveller/shared';
 import DateField from '../../components/DateField';
 import { trackEvent } from '../../utils/analytics';
@@ -157,7 +158,7 @@ export const PlaceCard = ({
 
       {/* Step type selector */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.placeCatRow} contentContainerStyle={s.placeCatContent}>
-        {placeCategories.map(cat => {
+        {placeCategoriesToPick(place.category).map(cat => {
           const cfg = getStepConfig(cat.value);
           const selected = place.category === cat.value;
           return (
@@ -288,7 +289,7 @@ export const BudgetSection = ({ budget, setBudget, currency, setCurrency, travel
   const [showPicker, setShowPicker] = useState(false);
   const symbol = getCurrencySymbol(currency);
   const perPerson = (() => {
-    const b = parseFloat(budget);
+    const b = parseDecimalInput(budget);
     if (!b || travellers <= 1) return null;
     return formatBudgetAmount(b / travellers, currency, i18n.language);
   })();

@@ -1,5 +1,5 @@
 jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key) => key }),
+  useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }),
 }));
 
 jest.mock('@tobeatraveller/shared', () => {
@@ -9,6 +9,7 @@ jest.mock('@tobeatraveller/shared', () => {
     supplyUnits: constants.supplyUnits,
     supplyItemSchema: { safeParse: jest.fn() },
     translateValidationMessage: (t, message) => message,
+    decimalPlaceholder: jest.requireActual('../../../../shared/src/utils/decimalInput.js').decimalPlaceholder,
   };
 });
 

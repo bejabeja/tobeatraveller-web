@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
 import {
   formatAmount, formatBudgetAmount, formatCalendarDay, formatNumber, getTripBudgetProgress, getVanLogBreakdownByCurrency,
-  getVanLogFuelPriceTrend, getVanLogSpendingByCurrency, vanLogCategoryEmoji,
+  getVanLogCombinedTotal, getVanLogFuelEconomy, getVanLogFuelPriceTrend, getVanLogSpendingByCurrency, vanLogCategoryEmoji,
 } from "@tobeatraveller/shared";
+import { useExchangeRates } from "../../hooks/useExchangeRates";
 import "./VanLogStatsView.scss";
 
 const SHORT_DAY = { month: "short", day: "numeric" };
@@ -96,9 +97,39 @@ const FuelTrend = ({ fuelTrend, language, t }) => (
   </div>
 );
 
+const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+const WHOLE_KM = { maximumFractionDigits: 0 };
+
+const FuelEconomy = ({ economy, language, t }) => (
+  <div className="van-log-stats__block">
+    <span className="van-log-stats__block-title">{t("vanLog.fuelEconomyTitle")}</span>
+    <div className="van-log-stats__kpis">
+      <div className="van-log-stats__kpi">
+        <span className="van-log-stats__kpi-label">{t("vanLog.fuelEconomyKm")}</span>
+        <strong className="van-log-stats__kpi-value">{formatNumber(economy.km, language, WHOLE_KM)}</strong>
+      </div>
+      {economy.litersPer100Km != null && (
+        <div className="van-log-stats__kpi">
+          <span className="van-log-stats__kpi-label">{t("vanLog.fuelEconomyConsumption")}</span>
+          <strong className="van-log-stats__kpi-value">{formatNumber(economy.litersPer100Km, language, ONE_DECIMAL)}</strong>
+        </div>
+      )}
+      {economy.costPerKm != null && (
+        <div className="van-log-stats__kpi">
+          <span className="van-log-stats__kpi-label">{t("vanLog.fuelEconomyCostPerKm")}</span>
+          <strong className="van-log-stats__kpi-value">{formatAmount(economy.costPerKm, economy.currency, language, THREE_DECIMALS)}</strong>
+        </div>
+      )}
+    </div>
+  </div>
+);
+
 const VanLogStatsView = ({ entries, stats, filters, myItineraries, language, categoryLabel }) => {
   const { t } = useTranslation();
   const summaries = getVanLogSpendingByCurrency(entries, { dateFrom: filters.dateFrom, dateTo: filters.dateTo });
+  // The currency most expenses are in; only asked for when there is another to convert.
+  const mainCurrency = summaries.length > 1 ? summaries[0].currency : null;
+  const exchangeRates = useExchangeRates(mainCurrency);
   if (!stats || summaries.length === 0) {
     return <div className="van-log__empty"><p>{t("vanLog.noStatsYet")}</p></div>;
   }
@@ -114,10 +145,24 @@ const VanLogStatsView = ({ entries, stats, filters, myItineraries, language, cat
   const tripGroups = getVanLogBreakdownByCurrency(tripRows);
   const rowsOf = (groups, currency) => groups.find((group) => group.currency === currency)?.rows ?? [];
   const fuelTrend = getVanLogFuelPriceTrend(entries);
+  const fuelEconomy = getVanLogFuelEconomy(entries);
+  const combinedTotal = getVanLogCombinedTotal(summaries, exchangeRates);
   const showCurrencyHeading = summaries.length > 1;
 
   return (
     <div className="van-log-stats">
+      {combinedTotal && (
+        <div className="van-log-stats__block">
+          <div className="van-log-stats__kpi">
+            <span className="van-log-stats__kpi-label">{t("vanLog.combinedTotal", { currency: combinedTotal.currency })}</span>
+            <strong className="van-log-stats__kpi-value">≈ {formatAmount(combinedTotal.total, combinedTotal.currency, language)}</strong>
+          </div>
+          <p className="van-log-stats__fuel-summary">
+            {t("vanLog.combinedTotalNote", { date: formatCalendarDay(combinedTotal.date, language, SHORT_DAY) })}
+          </p>
+        </div>
+      )}
+
       {summaries.map((summary) => {
         const { currency } = summary;
         const categories = rowsOf(categoryGroups, currency);
@@ -212,6 +257,7 @@ const VanLogStatsView = ({ entries, stats, filters, myItineraries, language, cat
         );
       })}
 
+      {fuelEconomy && <FuelEconomy economy={fuelEconomy} language={language} t={t} />}
       {fuelTrend && <FuelTrend fuelTrend={fuelTrend} language={language} t={t} />}
     </div>
   );

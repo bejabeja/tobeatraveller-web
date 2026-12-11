@@ -4,6 +4,7 @@ import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 let mockIsMyProfile = true;
 let mockTripsLoaded = true;
 let mockTripsError = null;
+let mockProfileError = null;
 let mockIsBlocked = false;
 const mockToggleBlock = jest.fn();
 const mockDispatch = jest.fn();
@@ -17,7 +18,7 @@ jest.mock("../../hooks/useProfileData", () => ({
   useProfileData: () => ({
     user: { id: "user-1", username: "jane", followingListIds: [], followersListIds: [] },
     itineraries: [{ id: "trip-1", title: "Norway", isPublic: true }],
-    loadingUser: false, error: null, isMyProfile: mockIsMyProfile, loadingItineraries: false, itinerariesLoaded: mockTripsLoaded, itinerariesError: mockTripsError, isAuthenticated: true,
+    loadingUser: false, error: mockProfileError, retry: jest.fn(), isMyProfile: mockIsMyProfile, loadingItineraries: false, itinerariesLoaded: mockTripsLoaded, itinerariesError: mockTripsError, isAuthenticated: true,
   }),
 }));
 jest.mock("../../hooks/useFollow", () => ({ useFollow: () => ({ isFollowing: false, toggleFollow: jest.fn(), isLoadingFollow: false }) }));
@@ -269,5 +270,72 @@ describe("Profile of a person the viewer has blocked", () => {
     fireEvent.click(screen.getByRole("button", { name: "block.unblockButton" }));
 
     expect(mockToggleBlock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Report and block on someone else's profile", () => {
+  beforeEach(() => {
+    mockIsMyProfile = false;
+    mockIsBlocked = false;
+    mockToggleBlock.mockClear();
+  });
+
+  afterEach(() => {
+    mockIsMyProfile = true;
+  });
+
+  // Regression: two icon-only buttons next to "Follow", the "no" sign meaning nothing without its name.
+  it("keeps them in the more options menu, each with its name", () => {
+    renderProfile();
+
+    expect(screen.queryByRole("menuitem", { name: "block.button" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "common.moreOptions" }));
+
+    expect(screen.getByRole("menuitem", { name: "report.button" })).toHaveTextContent("report.button");
+    expect(screen.getByRole("menuitem", { name: "block.button" })).toHaveTextContent("block.button");
+  });
+
+  it("asks before blocking from the menu", () => {
+    renderProfile();
+    fireEvent.click(screen.getByRole("button", { name: "common.moreOptions" }));
+
+    fireEvent.click(screen.getByRole("menuitem", { name: "block.button" }));
+
+    expect(screen.getByText("block.confirmDesc")).toBeInTheDocument();
+    expect(mockToggleBlock).not.toHaveBeenCalled();
+  });
+
+  it("offers only to report someone already blocked, as unblocking sits in place of follow", () => {
+    mockIsBlocked = true;
+    renderProfile();
+
+    fireEvent.click(screen.getByRole("button", { name: "common.moreOptions" }));
+
+    expect(screen.getByRole("menuitem", { name: "report.button" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "block.button" })).not.toBeInTheDocument();
+    mockIsBlocked = false;
+  });
+});
+
+describe("Profile that cannot be shown", () => {
+  afterEach(() => { mockProfileError = null; });
+
+  // Regression: a profile that no longer exists offered "try again", which could never work.
+  it("says a profile that does not exist was not found, without offering to try again", () => {
+    mockProfileError = Object.assign(new Error("User not found"), { status: 404 });
+    renderProfile();
+
+    expect(screen.getByText("errors.profileUnavailable")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "common.retry" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "nav.explore" })).toHaveAttribute("href", "/explore");
+  });
+
+  it("offers to try again when the profile could not be loaded", () => {
+    mockProfileError = Object.assign(new Error("offline"), { status: 503 });
+    renderProfile();
+
+    expect(screen.getByText("errors.profileLoad")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "common.retry" })).toBeInTheDocument();
   });
 });

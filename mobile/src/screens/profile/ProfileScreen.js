@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import {
-  Image, ScrollView,
+  Alert, Image, ScrollView,
   Share, StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -39,6 +39,8 @@ const COMPLETENESS_FIELDS = [
 ];
 
 const PROFILE_TAB_ROUTE = 'Profile';
+const HTTP_NOT_FOUND = 404;
+const LOAD_ERRORS = { NOT_FOUND: 'notFound', FAILED: 'failed' };
 
 const ProfileScreen = ({ route, navigation }) => {
   const { t } = useTranslation();
@@ -67,6 +69,8 @@ const ProfileScreen = ({ route, navigation }) => {
   const [otherUser, setOtherUser] = useState(null);
   const [otherItineraries, setOtherItineraries] = useState([]);
   const [loading, setLoading] = useState(!!profileId && !isOwnProfile);
+  const [loadError, setLoadError] = useState(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
@@ -115,10 +119,19 @@ const ProfileScreen = ({ route, navigation }) => {
         setOtherItineraries(its ?? []);
         const following = me?.followingListIds?.some(f => String(f.id) === String(profileId));
         setIsFollowing(!!following);
-      } catch {}
+        setLoadError(null);
+      } catch (error) {
+        setLoadError(error?.status === HTTP_NOT_FOUND ? LOAD_ERRORS.NOT_FOUND : LOAD_ERRORS.FAILED);
+      }
       finally { setLoading(false); }
     })();
-  }, [profileId, isOwnProfile, me?.id]);
+  }, [profileId, isOwnProfile, me?.id, loadAttempt]);
+
+  const retryLoad = () => {
+    setLoadError(null);
+    setLoading(true);
+    setLoadAttempt((attempt) => attempt + 1);
+  };
 
   // By name (/@tbat), a page anyone can open, and on your own profile with
   // your invite code, so whoever signs up from it counts as invited by you.
@@ -170,6 +183,16 @@ const ProfileScreen = ({ route, navigation }) => {
     ]);
   };
 
+  // Report and block behind "⋯", each with its name, as on a trip: two bare icons next to
+  // "Follow" said nothing and were one slip away from it.
+  const openOtherProfileActions = () => {
+    Alert.alert(`@${user?.username}`, undefined, [
+      { text: t('report.button'), onPress: () => setIsReportOpen(true) },
+      ...(isBlocked || blockLoading ? [] : [{ text: t('block.button'), style: 'destructive', onPress: handleBlockPress }]),
+      { text: t('common.cancel'), style: 'cancel' },
+    ]);
+  };
+
   // The lists of who follows whom are for members, as on the other social apps.
   const openFollows = (type) => {
     if (!isAuthenticated) { promptSignIn(SIGN_IN_REASONS.FOLLOW_LIST); return; }
@@ -194,6 +217,7 @@ const ProfileScreen = ({ route, navigation }) => {
     } catch {
       if (profileIdRef.current !== requestedProfileId) return;
       setIsFollowing(wasFollowing);
+      showAlert(t('errors.somethingWrong'), t('followers.couldNotUpdate'));
     }
     finally { if (profileIdRef.current === requestedProfileId) setFollowLoading(false); }
   };
@@ -206,6 +230,32 @@ const ProfileScreen = ({ route, navigation }) => {
     return (
       <View style={[styles.container, { paddingTop: insets.top }]}>
         <ProfileSkeleton />
+      </View>
+    );
+  }
+
+  // Without this, a profile that could not be loaded showed an empty card, "@undefined" and a live
+  // "Follow". Asking again cannot bring back one that does not exist or is not available to this viewer.
+  if (!isOwnProfile && loadError) {
+    const notFound = loadError === LOAD_ERRORS.NOT_FOUND;
+    return (
+      <View style={[styles.errorScreen, { paddingTop: insets.top }]}>
+        {canGoBack && (
+          <TouchableOpacity
+            style={[styles.errorBackBtn, { top: insets.top + 12 }]}
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.back')}
+          >
+            <Text style={styles.errorBackBtnText}>←</Text>
+          </TouchableOpacity>
+        )}
+        <Text style={styles.errorText}>{t(notFound ? 'errors.profileUnavailable' : 'errors.profileLoad')}</Text>
+        {!notFound && (
+          <TouchableOpacity style={styles.errorRetryBtn} onPress={retryLoad} accessibilityRole="button">
+            <Text style={styles.errorRetryBtnText}>{t('common.retry')}</Text>
+          </TouchableOpacity>
+        )}
       </View>
     );
   }
@@ -308,23 +358,11 @@ const ProfileScreen = ({ route, navigation }) => {
                 {isAuthenticated && (
                   <TouchableOpacity
                     style={styles.iconBtn}
-                    onPress={() => setIsReportOpen(true)}
+                    onPress={openOtherProfileActions}
                     accessibilityRole="button"
-                    accessibilityLabel={t('report.button')}
+                    accessibilityLabel={t('common.moreOptions')}
                   >
-                    <Ionicons name="flag-outline" size={16} color="#374151" />
-                  </TouchableOpacity>
-                )}
-                {isAuthenticated && !isBlocked && (
-                  <TouchableOpacity
-                    style={styles.iconBtn}
-                    onPress={handleBlockPress}
-                    disabled={blockLoading}
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: blockLoading }}
-                    accessibilityLabel={t('block.button')}
-                  >
-                    <Ionicons name="ban-outline" size={16} color="#374151" />
+                    <Ionicons name="ellipsis-horizontal" size={16} color="#374151" />
                   </TouchableOpacity>
                 )}
               </>
@@ -625,6 +663,12 @@ const UnauthView = ({ navigation, insets, t }) => {
 };
 
 const styles = StyleSheet.create({
+  errorScreen: { flex: 1, alignItems: 'center', paddingHorizontal: 24, backgroundColor: '#fff' },
+  errorBackBtn: { position: 'absolute', left: 16, width: 40, padding: 4 },
+  errorBackBtnText: { fontSize: 20, color: '#374151' },
+  errorText: { textAlign: 'center', marginTop: 80, color: '#6b7280', fontSize: 15 },
+  errorRetryBtn: { marginTop: 16, paddingVertical: 10, paddingHorizontal: 24, borderRadius: 999, backgroundColor: '#B5501B' },
+  errorRetryBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
   container: { flex: 1, backgroundColor: '#f8fafc' },
 
   banner: { height: 110 },

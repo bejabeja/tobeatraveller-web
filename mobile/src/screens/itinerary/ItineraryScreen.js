@@ -24,7 +24,7 @@ import { WEB_URL } from '../../utils/config';
 import {
   addComment, addFavorite, checkIsFavorite, checkIsLiked, cloneItinerary, deleteComment,
   deleteItinerary, getCommentsPage, COMMENTS_PAGE_SIZE,
-  getItineraryById, getUserById, removeFavorite, toggleLike,
+  getItineraryById, getUserById, isNotFoundError, removeFavorite, toggleLike,
   selectIsAuthenticated, selectMe, MAX_COMMENT_LENGTH, updateCommentsCount, setUserInfo, setUserInfoItineraries,
   COMMENT_HIGHLIGHT_DURATION_MS, formatBudgetAmount, formatTimeAgo, formatTripDates, placeDirectionsUrl, tripCategoryLabelKey, ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES,
 } from '@tobeatraveller/shared';
@@ -33,8 +33,6 @@ import { trackEvent } from '../../utils/analytics';
 
 // "Other" says nothing about the trip, so it gets no badge.
 const OTHER_CATEGORY_KEY = 'tripCategories.other';
-// What the API says when the trip does not exist or is private, as opposed to a failed request.
-const ITINERARY_NOT_FOUND_MESSAGE = 'Itinerary not found';
 const COMMENT_ACTION_HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 };
 
 const ItineraryScreen = ({ route, navigation }) => {
@@ -89,7 +87,7 @@ const ItineraryScreen = ({ route, navigation }) => {
           setAuthor(user);
         }
       } catch (error) {
-        setLoadFailed(error.message !== ITINERARY_NOT_FOUND_MESSAGE);
+        setLoadFailed(!isNotFoundError(error));
       }
       finally { setLoading(false); }
     })();

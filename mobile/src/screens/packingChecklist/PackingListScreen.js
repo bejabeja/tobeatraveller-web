@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
-  ANALYTICS_EVENTS, deletePackingList, duplicatePackingList, getPackingListItems, getShoppingList, isNetworkError, isOnShoppingList,
+  ANALYTICS_EVENTS, deletePackingList, duplicatePackingList, getPackingListItems, getShoppingList, isNetworkError, isOnShoppingList, isVehicleCheck,
   copyListName, isPackingListCapReachedError, localCalendarDay, MOVE_DOWN, MOVE_UP, moveWithinCategory, normalizeSearchText,
   packingCategories, selectAuthUser, selectMyItineraries, tripsToLinkTo, updatePackingList,
 } from '@tobeatraveller/shared';
@@ -595,7 +595,7 @@ const PackingListScreen = ({ navigation, route }) => {
                       </View>
                     ) : (
                       <View style={styles.itemActions}>
-                        {!item.checked && (isOnShoppingList(shoppingList, item.name) ? (
+                        {!item.checked && !isVehicleCheck(item.name) && (isOnShoppingList(shoppingList, item.name) ? (
                           <View style={styles.itemActionBtn} accessible accessibilityLabel={p('onShoppingList')}>
                             <Ionicons name="checkmark-circle" size={16} color="#16a34a" />
                           </View>

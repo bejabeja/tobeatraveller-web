@@ -11,7 +11,9 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { getDestinations, getItinerariesByFilters, getPlacesInBounds } from "../../services/itineraries";
+import { exploreDestinationPath } from "../../utils/exploreUrlState";
 import { getCategoryIcon } from "../../assets/icons";
+import { basemapLabelField } from "../../utils/basemapLabelField";
 import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl";
 import { useCurrentLocation } from "../../hooks/useCurrentLocation";
 import "./WorldMap.scss";
@@ -55,11 +57,8 @@ const createPlaceMarker = () =>
     iconAnchor: [8, 8],
   });
 
-// The OpenMapTiles vector schema carries the local name in `name` and the
-// English one in `name_en`; the default style prefers the local name, so
-// every label layer using `name` gets forced to `name_en` (falling back to
-// `name` when a feature has no English variant).
-const forceEnglishLabels = (maplibreMap) => {
+const labelInLanguage = (maplibreMap, language) => {
+  const labelField = basemapLabelField(language);
   maplibreMap
     .getStyle()
     .layers.filter(
@@ -67,30 +66,30 @@ const forceEnglishLabels = (maplibreMap) => {
         layer.type === "symbol" &&
         JSON.stringify(layer.layout?.["text-field"] ?? "").includes("name")
     )
-    .forEach((layer) => {
-      maplibreMap.setLayoutProperty(layer.id, "text-field", [
-        "coalesce",
-        ["get", "name_en"],
-        ["get", "name"],
-      ]);
-    });
+    .forEach((layer) => maplibreMap.setLayoutProperty(layer.id, "text-field", labelField));
 };
 
-const EnglishBasemap = () => {
+const Basemap = () => {
   const map = useMap();
+  const { i18n } = useTranslation();
+  const [maplibreMap, setMaplibreMap] = useState(null);
 
   useEffect(() => {
     const glLayer = maplibreGL({
       style: BASEMAP_STYLE_URL,
       attribution: BASEMAP_ATTRIBUTION,
     }).addTo(map);
-    const maplibreMap = glLayer.getMaplibreMap();
+    const drawnMap = glLayer.getMaplibreMap();
 
-    if (maplibreMap.isStyleLoaded()) forceEnglishLabels(maplibreMap);
-    else maplibreMap.once("load", () => forceEnglishLabels(maplibreMap));
+    if (drawnMap.isStyleLoaded()) setMaplibreMap(drawnMap);
+    else drawnMap.once("load", () => setMaplibreMap(drawnMap));
 
     return () => map.removeLayer(glLayer);
   }, [map]);
+
+  useEffect(() => {
+    if (maplibreMap) labelInLanguage(maplibreMap, i18n.language);
+  }, [maplibreMap, i18n.language]);
 
   return null;
 };
@@ -315,7 +314,7 @@ const CityPinPreview = ({ destination }) => {
         <button
           type="button"
           className="world-map__preview-link"
-          onClick={() => navigate(`/explore?location=${encodeURIComponent(destination.name)}`)}
+          onClick={() => navigate(exploreDestinationPath(destination.name))}
         >
           {t("home.worldMapSeeAll")}
         </button>
@@ -402,7 +401,7 @@ const WorldMap = () => {
         maxBounds={[[-85, -180], [85, 180]]}
         maxBoundsViscosity={1.0}
       >
-        <EnglishBasemap />
+        <Basemap />
         <LocationCenterer />
         <CenterOnMeButton />
         <ViewportPlacesWatcher onZoomChange={setZoom} onPlacesChange={setPlaces} onLoadingChange={setPlacesLoading} />

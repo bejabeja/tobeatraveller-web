@@ -23,14 +23,18 @@ import { BADGE_EMOJI, countryFlag, filterItineraries, profileShareUrl, RECAP_SOU
 import { getMyReferralInfo } from "../../services/referral";
 import FollowsModal from "../../components/follows/FollowsModal";
 import ReportModal from "../../components/report/ReportModal";
+import TripActionsMenu from "../../components/itineraries/TripActionsMenu";
 import { useBlock } from "../../hooks/useBlock";
 import PassportShareDialog from "../../components/passport/PassportShareDialog";
 import RecapBanner from "../../components/recap/RecapBanner";
 import { PASSPORT_SHARE_SOURCES } from "../../utils/analyticsEvents";
 import OfficialBadge from "../../components/users/OfficialBadge";
 import Error from "../error/Error";
+import NotFound from "../error/NotFound";
 import { setUserInfoItineraries } from "../../store/user/userInfoActions";
 import "./Profile.scss";
+
+const HTTP_NOT_FOUND = 404;
 
 const COMPLETENESS_TIP_KEYS = [
   { key: "name",      tipKey: "profile.completenessTipName" },
@@ -126,6 +130,8 @@ const Profile = ({ id: idFromName }) => {
     url: user && profileShareUrl(window.location.origin, user.username),
   });
 
+  // Asking again cannot bring back a profile that does not exist or is not available to this viewer.
+  if (error?.status === HTTP_NOT_FOUND) return <NotFound message={t("errors.profileUnavailable")} />;
   if (error) return <Error message={t("errors.profileLoad")} onRetry={retry} />;
 
   // Blocking asks first: it ends any follow and hides their comments. Unblocking does not.
@@ -440,27 +446,15 @@ const HeaderSection = ({
                 </button>
               )}
               {!isMyProfile && isAuthenticated && (
-                <button
-                  type="button"
-                  className="btn profile__copy-btn"
-                  onClick={onReport}
-                  aria-label={t("report.button")}
-                  title={t("report.button")}
-                >
-                  <IoFlagOutline aria-hidden="true" />
-                </button>
-              )}
-              {!isMyProfile && isAuthenticated && !isBlocked && (
-                <button
-                  type="button"
-                  className="btn profile__copy-btn"
-                  onClick={onBlockClick}
-                  disabled={isLoadingBlock}
-                  aria-label={t("block.button")}
-                  title={t("block.button")}
-                >
-                  <IoBanOutline aria-hidden="true" />
-                </button>
+                <TripActionsMenu
+                  toggleClassName="btn profile__copy-btn"
+                  items={[
+                    { key: "report", label: t("report.button"), Icon: IoFlagOutline, onSelect: onReport },
+                    ...(isBlocked || isLoadingBlock
+                      ? []
+                      : [{ key: "block", label: t("block.button"), Icon: IoBanOutline, onSelect: onBlockClick, danger: true }]),
+                  ]}
+                />
               )}
             </div>
           </div>

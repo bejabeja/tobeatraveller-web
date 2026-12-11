@@ -179,7 +179,7 @@ describe("Home for a visitor", () => {
 
     expect(await screen.findByText("trips:Costa portuguesa en furgo")).toBeInTheDocument();
     expect(screen.getByText("home.vanTrips")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "common.seeAll" })[0]).toHaveAttribute("href", "/explore?van=true");
+    expect(screen.getByRole("link", { name: "home.seeAllRoutes" })).toHaveAttribute("href", "/explore");
     const shelves = screen.getAllByText(/^trips:/).map((shelf) => shelf.textContent);
     expect(shelves[0]).toBe("trips:Costa portuguesa en furgo");
   });

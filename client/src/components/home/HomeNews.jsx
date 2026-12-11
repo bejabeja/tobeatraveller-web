@@ -28,7 +28,7 @@ const HomeNews = () => {
       <section className="home-news" aria-labelledby="home-news-title">
         <div className="home-news__header">
           <h2 id="home-news-title" className="home-news__title">{t("home.newsTitle")}</h2>
-          <Link to="/notifications" className="home-news__see-all">{t("common.seeAll")}</Link>
+          <Link to="/notifications" className="home-news__see-all">{t("home.seeAllNews")}</Link>
         </div>
         <div className="home-news__list">
           {news.slice(0, MAX_NEWS).map((notification) => <NotificationItem key={notification.id} notification={notification} />)}

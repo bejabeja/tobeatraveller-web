@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { vanLogCategories, supplyCategories, supplyUnits } from "./constants/constants.js";
+import { parseDecimalInput } from "./decimalInput.js";
 
 // Messages here are translation keys (see validationMessages.js). Fields
 // without one of their own get these instead of Zod's English defaults.
@@ -18,6 +19,8 @@ z.setErrorMap((issue, ctx) => {
 
 // Single source of truth for itinerary/experience visibility defaults,
 // shared by web and mobile create/edit screens.
+const isDecimalTextOrEmpty = (val) => !Number.isNaN(parseDecimalInput(val));
+
 export const NEW_ITINERARY_DEFAULT_VISIBILITY = false;
 export const EXISTING_ITINERARY_VISIBILITY_FALLBACK = true;
 
@@ -144,7 +147,8 @@ export const createItinerarySchema = z
         budget: z
             .string()
             .optional()
-            .transform(val => (val && !isNaN(Number(val)) ? parseFloat(val) : null)),
+            .refine(isDecimalTextOrEmpty, "validation.numberInvalid")
+            .transform(parseDecimalInput),
 
         currency: z
             .string()
@@ -177,7 +181,8 @@ export const createItinerarySchema = z
 export const CONTACT_NAME_MAX_LENGTH = 100;
 export const CONTACT_SUBJECT_MAX_LENGTH = 150;
 export const CONTACT_MESSAGE_MAX_LENGTH = 1000;
-export const CONTACT_REASONS = ["payment", "account", "bug", "idea", "feedback", "other"];
+// The order the choices are offered in: payment, with nothing charged during the beta, comes near the end.
+export const CONTACT_REASONS = ["bug", "idea", "feedback", "account", "payment", "other"];
 
 export const contactSchema = z.object({
     name: z.string().min(2, "validation.nameMin").max(CONTACT_NAME_MAX_LENGTH, "validation.tooLong"),
@@ -202,11 +207,18 @@ export const vanLogEntrySchema = z.object({
     title: z.string().max(255, "validation.tooLong").optional().or(z.literal("")),
     amount: z.string()
         .optional()
-        .transform(val => (val && !isNaN(Number(val)) ? parseFloat(val) : null)),
+        .refine(isDecimalTextOrEmpty, "validation.numberInvalid")
+        .refine(val => !(parseDecimalInput(val) < 0), "validation.amountNotNegative")
+        .transform(parseDecimalInput),
     currency: z.string().max(3, "validation.currencyInvalid").optional().or(z.literal("")),
     pricePerLiter: z.string()
         .optional()
-        .transform(val => (val && !isNaN(Number(val)) ? parseFloat(val) : null)),
+        .refine(isDecimalTextOrEmpty, "validation.numberInvalid")
+        .transform(parseDecimalInput),
+    odometerKm: z.string()
+        .optional()
+        .refine(val => !val || /^\d+$/.test(val.trim()), "validation.odometerWholeKm")
+        .transform(val => (val && val.trim() ? Number(val.trim()) : null)),
     location: z.object({
         name: z.string().optional(),
         country: z.string().optional(),
@@ -250,8 +262,8 @@ export const supplyItemSchema = z.object({
     category: z.enum(SUPPLY_CATEGORY_VALUES, { errorMap: () => ({ message: "validation.chooseCategory" }) }),
     amount: z.string()
         .min(1, "validation.amountRequired")
-        .refine(val => !isNaN(Number(val)) && Number(val) > 0, "validation.amountPositive")
-        .transform(val => parseFloat(val)),
+        .refine(val => parseDecimalInput(val) > 0, "validation.amountPositive")
+        .transform(parseDecimalInput),
     unit: z.enum(SUPPLY_UNIT_VALUES, { errorMap: () => ({ message: "validation.chooseUnit" }) }),
     notes: z.string().max(500, "validation.tooLong").optional().or(z.literal("")),
 }).refine(data => !SUPPLY_WHOLE_UNITS.includes(data.unit) || Number.isInteger(data.amount), {

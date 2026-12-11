@@ -1,4 +1,5 @@
-import { createItineraryDataSchema, generateSmartItinerarySchema, updateItineraryDataSchema } from "../utils/schemasValidation.js";
+import { createItineraryDataSchema, generateSmartItinerarySchema, itineraryIdParamSchema, updateItineraryDataSchema } from "../utils/schemasValidation.js";
+import { NotFoundError } from "../errors/NotFoundError.js";
 import { ValidationError } from "../errors/ValidationError.js";
 import { contentLanguageOf } from "../utils/contentLanguage.js";
 
@@ -15,6 +16,8 @@ export class ItineraryController {
         this.itineraryService = itineraryService;
     }
     async getItineraryById(req, res, next) {
+        // Trip ids are UUIDs: any other id names no trip, and the database would turn it down as a bad request.
+        if (!itineraryIdParamSchema.safeParse(req.params.id).success) return next(new NotFoundError("Itinerary not found"));
         try {
             const { id } = req.params;
             const itinerary = await this.itineraryService.getItineraryById(id, req.user?.id, contentLanguageOf(req));

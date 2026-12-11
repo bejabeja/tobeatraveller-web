@@ -49,3 +49,50 @@ describe('GeoapifyService.findCampsiteNear()', () => {
         await expect(new GeoapifyService('key').findCampsiteNear({ lat: 43.54, lon: -5.66 })).rejects.toThrow('429');
     });
 });
+
+describe('GeoapifyService.findPlaceNear()', () => {
+    let fetchMock;
+    const geocodeResponse = (results, ok = true) => ({ ok, status: ok ? 200 : 429, json: async () => ({ results }) });
+
+    beforeEach(() => {
+        fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('looks for the place by its name only around where it was put', async () => {
+        fetchMock.mockResolvedValue(geocodeResponse([]));
+
+        await new GeoapifyService('key').findPlaceNear({ name: 'Lagos de Covadonga', lat: 43.13, lon: -4.99 });
+
+        const url = new URL(fetchMock.mock.calls[0][0]);
+        expect(url.searchParams.get('text')).toBe('Lagos de Covadonga');
+        expect(url.searchParams.get('filter')).toBe('circle:-4.99,43.13,40000');
+    });
+
+    // Regression: the AI put the Lagos de Covadonga about 15 km south of where they are.
+    it('gives where the place really is when the map is sure of it', async () => {
+        fetchMock.mockResolvedValue(geocodeResponse([{ lat: 43.27, lon: -4.986, rank: { confidence: 1 } }]));
+
+        const found = await new GeoapifyService('key').findPlaceNear({ name: 'Lagos de Covadonga', lat: 43.13, lon: -4.99 });
+
+        expect(found).toEqual({ lat: 43.27, lon: -4.986 });
+    });
+
+    it('gives nothing when the map is only guessing, as with another viewpoint nearby', async () => {
+        fetchMock.mockResolvedValue(geocodeResponse([{ lat: 43.17, lon: -4.9, rank: { confidence: 0 } }]));
+
+        expect(await new GeoapifyService('key').findPlaceNear({ name: 'Mirador del Fitu', lat: 43.15, lon: -5.0 })).toBeNull();
+    });
+
+    it('does not ask anything without a key', async () => {
+        expect(await new GeoapifyService(undefined).findPlaceNear({ name: 'Covadonga', lat: 43.3, lon: -5.05 })).toBeNull();
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('fails when Geoapify refuses the request, so the caller can stop asking', async () => {
+        fetchMock.mockResolvedValue(geocodeResponse([], false));
+
+        await expect(new GeoapifyService('key').findPlaceNear({ name: 'Covadonga', lat: 43.3, lon: -5.05 })).rejects.toThrow('429');
+    });
+});

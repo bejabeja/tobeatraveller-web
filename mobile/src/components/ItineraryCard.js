@@ -61,7 +61,7 @@ const ItineraryCard = ({ itinerary, onPress, compact = false }) => {
       {itinerary.isPublic === false && (
         <View style={[styles.visibilityBadge, compact && styles.badgeCompact]}>
           <Ionicons name="lock-closed" size={compact ? 9 : 10} color="#fff" />
-          {!compact && <Text style={styles.visibilityText}>{t('myItineraries.private')}</Text>}
+          {!compact && <Text style={styles.visibilityText}>{t('myItineraries.privateBadge')}</Text>}
         </View>
       )}
 

@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import {
   createItinerary, DEFAULT_TRIP_CATEGORY, hasItineraryDraftProgress, localCalendarDay, NEW_ITINERARY_DEFAULT_VISIBILITY, reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries, ANALYTICS_EVENTS, TRIP_KINDS, tripCreatedProperties,
+  parseDecimalInput,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import {
@@ -138,7 +139,7 @@ const CreateItineraryScreen = ({ navigation }) => {
     if (!startDate) e.startDate = t('createItinerary.startDateRequired');
     if (!endDate) e.endDate = t('createItinerary.endDateRequired');
     if (startDate && endDate && endDate < startDate) e.endDate = t('createItinerary.endDateAfterStart');
-    if (budget && isNaN(parseFloat(budget))) e.budget = t('createItinerary.budgetRequired');
+    if (Number.isNaN(parseDecimalInput(budget))) e.budget = t('createItinerary.budgetRequired');
     if (!currency) e.currency = t('createItinerary.currencyRequired');
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -202,7 +203,7 @@ const CreateItineraryScreen = ({ navigation }) => {
         },
         startDate,
         endDate,
-        budget: budget ? Number(budget) : null,
+        budget: parseDecimalInput(budget),
         currency,
         numberOfPeople: travellers,
         category,

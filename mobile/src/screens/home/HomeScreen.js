@@ -282,7 +282,7 @@ const HomeScreen = ({ navigation }) => {
             {!isAuthenticated && <Text style={styles.sectionSubtitle}>{t('home.peopleSubtitle')}</Text>}
           </View>
           <TouchableOpacity onPress={() => navigation.navigate('Community')}>
-            <Text style={styles.seeAll}>{t('common.seeAll')}</Text>
+            <Text style={styles.seeAll}>{t('home.seeAllPeople')}</Text>
           </TouchableOpacity>
         </View>
 

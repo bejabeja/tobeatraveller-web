@@ -17,6 +17,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   addComment: jest.fn(), addFavorite: jest.fn(), checkIsFavorite: jest.fn(() => Promise.resolve(false)),
   checkIsLiked: jest.fn(() => Promise.resolve({ isLiked: false, likesCount: 0 })), deleteComment: jest.fn(),
   cloneItinerary: jest.fn(), deleteItinerary: jest.fn(() => Promise.resolve()), getCommentsPage: jest.fn(() => Promise.resolve({ comments: [], totalCount: 0 })), COMMENTS_PAGE_SIZE: 50,
+  isNotFoundError: (error) => error?.status === 404,
   getItineraryById: jest.fn(), getUserById: jest.fn(() => Promise.resolve({ id: 'u1', username: 'tbat' })),
   removeFavorite: jest.fn(), toggleLike: jest.fn(),
   selectIsAuthenticated: () => mockIsAuthenticated, selectMe: () => (mockIsAuthenticated ? { id: 'u1', username: 'tbat' } : null),
@@ -165,8 +166,9 @@ it('says the trip could not be loaded, and lets them try again, when the request
   expect(await screen.findByText('Algarve')).toBeTruthy();
 });
 
+// Regression: it was told by the English message, so the same answer translated read as a failure to retry.
 it('says the trip was not found, with nothing to retry, when it does not exist or is private', async () => {
-  await renderWithoutTrip(new Error('Itinerary not found'));
+  await renderWithoutTrip(Object.assign(new Error('Viaje no encontrado'), { status: 404 }));
 
   expect(screen.getByText('itinerary.itineraryNotFound')).toBeTruthy();
   expect(screen.queryByText('common.retry')).toBeNull();

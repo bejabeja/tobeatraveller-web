@@ -102,6 +102,23 @@ describe('vanLogEntrySchema restricts pricePerLiter to the fuel category', () =>
     });
 });
 
+describe('vanLogEntrySchema takes the odometer of a fill-up', () => {
+    const fillUp = { title: null, amount: 60, currency: 'EUR', location: null, notes: null, entryDate: '2026-08-27', category: 'fuel' };
+
+    it('accepts the km the odometer read', () => {
+        expect(vanLogEntrySchema.safeParse({ ...fillUp, odometerKm: 182450 }).data.odometerKm).toBe(182450);
+    });
+
+    it('refuses a negative reading or one with decimals', () => {
+        expect(vanLogEntrySchema.safeParse({ ...fillUp, odometerKm: -1 }).success).toBe(false);
+        expect(vanLogEntrySchema.safeParse({ ...fillUp, odometerKm: 1200.5 }).success).toBe(false);
+    });
+
+    it('refuses an odometer on something that is not fuel', () => {
+        expect(vanLogEntrySchema.safeParse({ ...fillUp, category: 'parking', odometerKm: 182450 }).success).toBe(false);
+    });
+});
+
 // Regression coverage: createItinerary/updateItinerary used to JSON.parse the
 // request body straight into the service with no validation at all, so a
 // malformed or malicious payload (bad dates, an out-of-range category, a

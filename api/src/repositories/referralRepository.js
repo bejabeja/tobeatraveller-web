@@ -104,6 +104,19 @@ export class ReferralRepository {
         }));
     }
 
+    // The invite this person joined with, if any: it pays them a month too.
+    async findInviteOfReferredUser(referredUserId) {
+        const result = await db.query(
+            `SELECT r.status, (${MEETS_REWARD_BAR}) AS meets_reward_bar
+             FROM referrals r
+             JOIN users u ON u.id = r.referred_user_id
+             WHERE r.referred_user_id = $1`,
+            [referredUserId]
+        );
+        const row = result.rows[0];
+        return row ? { status: row.status, meetsRewardBar: row.meets_reward_bar } : null;
+    }
+
     async getStats(referrerId) {
         const result = await db.query(
             `SELECT

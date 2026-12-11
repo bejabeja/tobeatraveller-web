@@ -522,10 +522,19 @@ button.ci-wizard__dot {
       margin: 0.25rem 0;
     }
 
-    .form__icon-group-caption {
-      flex-basis: 100%;
-      font-size: 0.8rem;
-      color: var(--text-secondary-color);
+    // Each type with its name under the icon: the icons alone could not be told apart on a phone,
+    // where there is no hover to show their title.
+    .form__icon-group-button--labelled {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      min-width: 4.5rem;
+      font-size: 0.7rem;
+      line-height: 1.2;
+
+      svg {
+        font-size: 1.25rem;
+      }
     }
   }
 }

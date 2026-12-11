@@ -46,7 +46,7 @@ const CustomToaster = () => {
           color: "var(--toast-text)",
         },
         success: {
-          icon: "🚀",
+          icon: "✅",
           style: {
             width: "fit-content",
           },

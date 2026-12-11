@@ -3,7 +3,8 @@ import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { APP_LANGUAGES, toAppLanguage } from '@tobeatraveller/shared';
+import { useSelector } from 'react-redux';
+import { APP_LANGUAGES, selectBillingConfirmedOff, toAppLanguage } from '@tobeatraveller/shared';
 import i18n, { changeLanguage } from '../i18n';
 import { shadow } from '../utils/styles';
 
@@ -39,6 +40,8 @@ const AccountMenuButton = ({ navigation, color = '#374151', style, isGuest = fal
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
+  // "Subscription" put people off in a beta that is free for everyone.
+  const isBetaFree = useSelector(selectBillingConfirmedOff);
   const [languagesOpen, setLanguagesOpen] = useState(false);
   const currentLanguageCode = toAppLanguage(i18n.language);
   const currentLanguage = APP_LANGUAGES.find(({ code }) => code === currentLanguageCode);
@@ -106,7 +109,9 @@ const AccountMenuButton = ({ navigation, color = '#374151', style, isGuest = fal
                 <Text style={styles.section}>{t('home.yourTools')}</Text>
                 {TOOLS.map(renderItem)}
                 <View style={styles.divider} />
-                {ACCOUNT_ITEMS.map(renderItem)}
+                {ACCOUNT_ITEMS.map((item) => renderItem(
+                  item.screen === 'Subscription' && isBetaFree ? { ...item, labelKey: 'nav.subscriptionBeta' } : item
+                ))}
               </>
             )}
           </Pressable>

@@ -11,7 +11,7 @@ import Filters from "../../components/filters/Filters.jsx";
 import WorldMap from "../../components/home/WorldMap.jsx";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import { returnToState } from "../../utils/returnTo.js";
-import { exploreSearchParamsFromState, exploreStateFromSearchParams } from "../../utils/exploreUrlState.js";
+import { DEFAULT_EXPLORE_FILTERS, exploreSearchParamsFromState, exploreStateFromSearchParams } from "../../utils/exploreUrlState.js";
 import { selectIsAuthenticated } from "../../store/auth/authSelectors.js";
 
 import {
@@ -89,8 +89,9 @@ const Explore = () => {
   const locationParam = searchParams.get("location") ?? "";
   useEffect(() => {
     if (location.state?.[EXPLORE_ADDRESS_SYNC] || !locationParam || locationParam === (filters.query ?? "")) return;
-    setFilters({ query: locationParam });
-    setDefaultFilters({ query: locationParam });
+    const { filters: chosenOnTheMap } = exploreStateFromSearchParams(searchParams);
+    setFilters(chosenOnTheMap);
+    setDefaultFilters(chosenOnTheMap);
     setFilterResetKey((key) => key + 1);
     // Each visit to the address counts, not only a different one: the same pin chosen again after
     // clearing the filters is the same address.
@@ -132,15 +133,16 @@ const Explore = () => {
   };
 
   const clearAllFilters = () => {
-    setFilters({});
-    setDefaultFilters({});
+    setFilters(DEFAULT_EXPLORE_FILTERS);
+    setDefaultFilters(DEFAULT_EXPLORE_FILTERS);
     setFilterResetKey((k) => k + 1);
   };
 
   const hasMore = page < totalPages;
+  // The van filter is where Explore opens, not a search someone made: it keeps the map and the empty state for the trips by van.
   const hasActiveFilters =
     filters.query || filters.category || filters.budgetMin || filters.budgetMax ||
-    filters.durationMin || filters.durationMax || filters.travelersCount || filters.currency || filters.byVan;
+    filters.durationMin || filters.durationMax || filters.travelersCount || filters.currency;
 
   return (
     <div className="explore">

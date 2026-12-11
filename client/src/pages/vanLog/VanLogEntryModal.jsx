@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import {
   initialVanLogTripId, isVanLogCapReachedError, localCalendarDay, translateValidationMessage, tripsToLinkTo,
   vanLogCategories, vanLogCategoryEmoji, vanLogEntryToFormValues, vanLogFormValuesToPayload, userFacingError,
+  decimalPlaceholder,
 } from "@tobeatraveller/shared";
 import { InputForm, TextAreaForm } from "../../components/form/InputForm";
 import AutocompleteObjectInput from "../../components/form/AutocompleteObjectInput";
@@ -26,12 +27,14 @@ import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
 import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
 import "./VanLogEntryModal.scss";
 
+const AMOUNT_DECIMALS = 2;
+
 // One modal for creating and editing an expense, so both look and behave the
 // same. Without `entry` it starts on the quick path (category + amount, the
 // rest behind "more details"); with one it opens with everything filled in
 // and the details already showing.
 const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = false, defaultItineraryId = "" }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const titleId = useId();
   const isEditing = Boolean(entry);
   const [expanded, setExpanded] = useState(isEditing);
@@ -105,7 +108,7 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
           <Link to="/subscription" className="btn btn--primary">{t("premium.requiredCta")}</Link>
         </div>
       ) : (
-      <form className="van-log-form__body" onSubmit={handleSubmit(onSubmit)}>
+      <form className="van-log-form__body" onSubmit={handleSubmit(onSubmit)} noValidate>
         <label className="van-log-entry-modal__amount-label" htmlFor="van-log-entry-amount">
           {t("vanLog.amountLabel")}
         </label>
@@ -117,8 +120,9 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
             step="0.01"
             min="0"
             inputMode="decimal"
-            placeholder="0.00"
+            placeholder={decimalPlaceholder(i18n.language, AMOUNT_DECIMALS)}
             {...register("amount")}
+            aria-invalid={Boolean(errors.amount)}
             autoFocus={!isEditing}
           />
           <CurrencyField
@@ -129,6 +133,7 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
             compact
           />
         </div>
+        {errors.amount && <div className="input__error">{translateValidationMessage(t, errors.amount.message)}</div>}
 
         <span className="van-log-entry-modal__amount-label">{t("vanLog.categoryLabel")}</span>
         <div className="van-log-entry-modal__grid" role="group" aria-label={t("vanLog.categoryLabel")}>
@@ -190,14 +195,27 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
             />
 
             {category === "fuel" && (
-              <InputForm
-                label={t("vanLog.pricePerLiterLabel")}
-                name="pricePerLiter"
-                control={control}
-                error={errors.pricePerLiter}
-                type="number"
-                inputProps={{ step: "0.001", min: "0" }}
-              />
+              <>
+                <InputForm
+                  label={t("vanLog.pricePerLiterLabel")}
+                  name="pricePerLiter"
+                  control={control}
+                  error={errors.pricePerLiter}
+                  type="number"
+                  inputProps={{ step: "0.001", min: "0" }}
+                />
+                <div>
+                  <InputForm
+                    label={t("vanLog.odometerLabel")}
+                    name="odometerKm"
+                    control={control}
+                    error={errors.odometerKm}
+                    type="number"
+                    inputProps={{ step: "1", min: "0", inputMode: "numeric" }}
+                  />
+                  <p className="van-log-entry-modal__hint">{t("vanLog.odometerHint")}</p>
+                </div>
+              </>
             )}
 
             <AutocompleteObjectInput

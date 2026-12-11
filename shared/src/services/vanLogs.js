@@ -70,6 +70,18 @@ export const getVanLogStats = async (filters = {}) => {
     return response.json();
 };
 
+// How many of each currency one unit of `base` buys today: { base, date, rates }.
+export const getExchangeRates = async (base) => {
+    const response = await authFetch(`${baseUrl()}/exchange-rates?base=${encodeURIComponent(base)}`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+    });
+    if (!response.ok) {
+        await parseError(response, "Failed to get exchange rates");
+    }
+    return response.json();
+};
+
 // Kept as its own request (not folded into create/update) so a receipt photo
 // can be attached right after an entry is saved without changing the
 // create/update payload shape that mobile's offline outbox also relies on.

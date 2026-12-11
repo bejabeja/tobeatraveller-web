@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isNetworkError, isPremiumRequiredError, parseError, setApiErrorTranslator } from '../../utils/parseError.js';
+import { isNetworkError, isNotFoundError, isPremiumRequiredError, parseError, setApiErrorTranslator } from '../../utils/parseError.js';
 
 // Regression coverage: callers need to tell a 403 (e.g. a premium-only
 // feature) apart from any other failure to show the right message, which
@@ -79,5 +79,13 @@ describe('parseError with the app language', () => {
         const response = { status: 409, json: async () => ({ error: 'Email already in use' }) };
 
         await expect(parseError(response)).rejects.toMatchObject({ message: 'Email already in use' });
+    });
+});
+
+describe('isNotFoundError', () => {
+    it('tells a not found answer by its status, whatever its message says', () => {
+        expect(isNotFoundError(Object.assign(new Error('Viaje no encontrado'), { status: 404 }))).toBe(true);
+        expect(isNotFoundError(Object.assign(new Error('Itinerary not found'), { status: 500 }))).toBe(false);
+        expect(isNotFoundError(undefined)).toBe(false);
     });
 });

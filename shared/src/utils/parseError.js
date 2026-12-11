@@ -34,6 +34,11 @@ export const parseError = async (response, defaultMsg = "Something went wrong") 
 // the "whole feature needs premium" case specifically.
 export const isPremiumRequiredError = (error) => error?.status === 403 && !error?.field;
 
+const HTTP_NOT_FOUND = 404;
+
+// Told by its status and not by its message, which reaches the apps translated.
+export const isNotFoundError = (error) => error?.status === HTTP_NOT_FOUND;
+
 export const isVanLogCapReachedError = (error) => error?.status === 403 && error?.field === 'vanLogCap';
 
 export const isLifeDiaryCapReachedError = (error) => error?.status === 403 && error?.field === 'lifeDiaryCap';
