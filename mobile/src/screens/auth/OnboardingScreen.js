@@ -11,8 +11,6 @@ import { trackEvent } from '../../utils/analytics';
 import { useDispatch, useSelector } from 'react-redux';
 import { shadow } from '../../utils/styles';
 
-const DOTS = 3;
-
 const STEPS = { START: 'start', FOLLOW: 'follow' };
 
 // What the day on the road starts with, and where each first step leads in the app.
@@ -84,10 +82,9 @@ const OnboardingScreen = ({ navigation }) => {
     }
   };
 
+  // Only how many they follow, with no target: three dots to fill read as three people they had to follow.
   const progressLabel = count === 0
     ? t('onboarding.followPrompt')
-    : count >= DOTS
-    ? t('onboarding.readyToGo')
     : t('onboarding.followedCount', { count });
 
   const subtitle = step === STEPS.START ? t('onboarding.subtitleStart') : t('onboarding.subtitle');
@@ -134,11 +131,6 @@ const OnboardingScreen = ({ navigation }) => {
         {step === STEPS.FOLLOW && (
           <>
             <View style={styles.progress}>
-              <View style={styles.dots}>
-                {Array.from({ length: DOTS }, (_, i) => (
-                  <View key={i} style={[styles.dot, i < count && styles.dotFilled]} />
-                ))}
-              </View>
               <Text style={styles.progressLabel}>{progressLabel}</Text>
             </View>
             <View style={styles.grid}>
@@ -257,12 +249,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingTop: 20 },
 
   progress: { alignItems: 'center', gap: 8, marginBottom: 20 },
-  dots: { flexDirection: 'row', gap: 8 },
-  dot: {
-    width: 10, height: 10, borderRadius: 5,
-    borderWidth: 2, borderColor: '#B5501B', backgroundColor: 'transparent',
-  },
-  dotFilled: { backgroundColor: '#B5501B' },
   progressLabel: { fontSize: 13, color: '#6b7280', fontWeight: '500' },
 
   loader: { marginTop: 40 },

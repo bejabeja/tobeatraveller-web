@@ -1,5 +1,6 @@
 {
   "common": {
+    "undo": "Annuler",
     "selectOption": "Choisis une option",
     "save": "Enregistrer",
     "saving": "Enregistrement…",
@@ -117,6 +118,7 @@
     "tryAgain": "réessaie"
   },
   "nav": {
+    "onTheRoad": "En route",
     "signUpShort": "S'inscrire",
     "discover": "Découvrir",
     "home": "Accueil",
@@ -729,9 +731,20 @@
     "keepEditing": "Continuer à modifier",
     "discard": "Abandonner",
     "language": "Langue / Language",
-    "alreadyTaken": "✗ Déjà pris"
+    "alreadyTaken": "✗ Déjà pris",
+    "settingsPointer": "Tu cherches ton e-mail, ton mot de passe, la langue ou les notifications ?",
+    "settingsPointerLink": "Ils sont dans les Paramètres"
   },
   "itinerary": {
+    "editSections": {
+      "label": "Sections du voyage",
+      "basic": "Infos",
+      "dates": "Dates",
+      "photos": "Photos",
+      "places": "Lieux",
+      "budget": "Budget",
+      "visibility": "Visibilité"
+    },
     "shareTrip": "Partager le voyage",
     "cloneTrip": "Cloner le voyage",
     "cloneToMyTrips": "Copier dans mes voyages",
@@ -825,7 +838,10 @@
     "errorDelete": "Impossible de supprimer l'itinéraire. Réessaie.",
     "errorDeleteComment": "Impossible de supprimer le commentaire. Réessaie.",
     "errorFavorite": "Impossible de mettre à jour l'enregistrement. Réessaie.",
-    "errorLike": "Impossible de mettre à jour le j'aime. Réessaie."
+    "errorLike": "Impossible de mettre à jour le j'aime. Réessaie.",
+    "backToStep": "Revenir à l'étape {{step}}",
+    "cloneConfirmTitle": "Copier ce voyage dans tes voyages ?",
+    "cloneConfirmDesc": "Une copie privée est ajoutée à tes voyages pour que tu l'adaptes à ton itinéraire. Le voyage d'origine ne change pas."
   },
   "myItineraries": {
     "title": "Mes voyages",
@@ -1185,6 +1201,7 @@
     "title": "Notifications",
     "noNotifications": "Aucune notification pour l'instant",
     "noNotificationsDesc": "Quand quelqu'un te suit, aime ou commente tes voyages, tu le verras ici.",
+    "emptyAction": "Découvre d'autres vanlifers",
     "errorMsg": "Oups ! Un problème est survenu lors du chargement de tes notifications.",
     "startedFollowing": " a commencé à te suivre",
     "startedFollowingPlural": " ont commencé à te suivre",
@@ -1456,7 +1473,8 @@
     "dangerZone": "Zone de danger",
     "notifyOnTripReminders": "Rappel des bagages avant un voyage",
     "blockedPeople": "Personnes bloquées",
-    "blockedPeopleEmpty": "Tu n'as bloqué personne."
+    "blockedPeopleEmpty": "Tu n'as bloqué personne.",
+    "editProfileHint": "Nom, photo, bio et lieu que voient les autres."
   },
   "report": {
     "button": "Signaler",
@@ -1582,7 +1600,6 @@
     "usernameMin": "Au moins 2 caractères",
     "usernameMax": "50 caractères max.",
     "usernameNoSpaces": "Les espaces ne sont pas autorisés",
-    "confirmPasswordRequired": "Confirme ton mot de passe",
     "passwordsDontMatch": "Les mots de passe ne correspondent pas",
     "ageConfirmRequired": "Tu dois confirmer avoir au moins 16 ans",
     "termsRequired": "Tu dois accepter les Conditions et la Politique de confidentialité",
@@ -1608,13 +1625,14 @@
     "subtitle": "Suis quelques vanlifers pour remplir ton fil de routes",
     "subtitleStart": "Commence par ce que tu fais chaque jour sur la route.",
     "startTitle": "Par où commencer ?",
+    "startTrip": "Planifie ton premier itinéraire",
+    "startTripHint": "Tes étapes jour par jour, sous la main sur la route et prêtes à partager.",
     "follow": "Suivre",
     "following": "Abonné ✓",
     "continue": "Continuer →",
     "skip": "Passer pour l'instant",
     "followPrompt": "Suis quelques vanlifers pour remplir ton fil",
     "followedCount": "{{count}} suivis ✓",
-    "readyToGo": "Tout est prêt ! 🎉",
     "startExpense": "Enregistre ta première dépense",
     "startExpenseHint": "Carburant, péages, courses : ça s'accumule sur la route.",
     "startSupplies": "Commence ta liste de provisions",
@@ -1889,7 +1907,7 @@
       "Nous utilisons un seul cookie de session pour maintenir ta session ouverte. Ce cookie est strictement nécessaire au fonctionnement du service et ne requiert pas de consentement au titre de la réglementation ePrivacy.",
       "Si tu acceptes les cookies d'analyse dans le bandeau cookies affiché lors de ta première visite, nous chargeons également PostHog pour collecter les données d'analyse décrites à la section 4. Rien de lié à l'analyse n'est chargé tant que tu n'as pas accepté, et tu peux modifier ton choix à tout moment depuis « Préférences cookies » en bas de page. Nous n'utilisons ni cookies publicitaires ni pixels de suivi.",
       "Dans l'appli, les jetons d'authentification sont stockés dans le stockage sécurisé de l'appareil plutôt que dans des cookies. L'appli te demande la première fois si elle peut mesurer son utilisation ; rien de lié à l'analyse n'est chargé tant que tu n'as pas accepté, et tu peux modifier ce choix à tout moment dans les Paramètres.",
-      "Pendant que tu crées un voyage, un brouillon est conservé sur ton propre appareil (pas sur nos serveurs) afin que tu ne le perdes pas si tu fermes la page ou l'appli. Il est supprimé lorsque tu publies le voyage, lorsque tu l'abandonnes, lorsque tu te déconnectes et, dans tous les cas, au bout de 30 jours. Les photos n'y sont pas conservées. Ce stockage est strictement nécessaire à ce que tu as demandé au service, il ne requiert donc pas de consentement."
+      "Pendant que tu crées un voyage, un brouillon est conservé sur ton propre appareil (pas sur nos serveurs) afin que tu ne le perdes pas si tu fermes la page ou l'appli. Il est supprimé lorsque tu publies le voyage, lorsque tu l'abandonnes, lorsque tu te déconnectes et, dans tous les cas, au bout de 30 jours. Sur le web, les photos que tu choisis y sont conservées, elles aussi uniquement dans ton navigateur ; dans l'appli, elles ne le sont pas. Ce stockage est strictement nécessaire à ce que tu as demandé au service, il ne requiert donc pas de consentement."
     ],
     "s8Title": "8. Sécurité des données",
     "s8Body": "Les mots de passe sont hachés à l'aide d'un algorithme sécurisé avant d'être stockés. Toutes les données sont transmises via HTTPS. Nous appliquons des mesures techniques et organisationnelles raisonnables pour protéger tes données, même si aucun système n'est totalement à l'abri des risques.",
@@ -1968,7 +1986,8 @@
     "betaHowItWorksStep3": "Une fois qu'il a confirmé son e-mail et partagé son premier voyage, vous gagnez tous les deux 1 mois de Premium, crédité au lancement des plans",
     "betaShareText": "J'utilise ToBeATraveller pour planifier et partager des road trips. Rejoins-moi avec mon lien et nous aurons tous les deux un mois de Premium offert au lancement des plans !",
     "betaAccountCardDesc": "Gagne un mois de Premium offert pour chaque ami qui rejoint, prêt pour le lancement des plans",
-    "betaNote": "Premium est gratuit pour tous pendant la bêta : tes mois t'attendent et commencent au lancement des plans."
+    "betaNote": "Premium est gratuit pour tous pendant la bêta : tes mois t'attendent et commencent au lancement des plans.",
+    "signupCodeToggle": "Tu as un code d'invitation ?"
   },
   "offline": {
     "pendingSync": "En attente de synchronisation",

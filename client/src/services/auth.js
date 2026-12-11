@@ -1,3 +1,4 @@
+import { clearAllItineraryDraftPhotos } from '../utils/itineraryDraftPhotos';
 import { clearAllItineraryDrafts } from '../utils/itineraryDraftStorage';
 import { getApiUrl } from "@tobeatraveller/shared";
 import { parseError } from "../utils/parseError";
@@ -57,6 +58,7 @@ export const logout = async () => {
     }
 
     clearAllItineraryDrafts();
+    clearAllItineraryDraftPhotos();
 
     return response.json();
 }

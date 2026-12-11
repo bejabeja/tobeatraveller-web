@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { DEFAULT_AI_PACE, experienceDates, isPremiumRequiredError, joinStepNote, userFacingError } from "@tobeatraveller/shared";
+import { DEFAULT_AI_PACE, DEFAULT_TRIP_CATEGORY, experienceDates, isPremiumRequiredError, joinStepNote, userFacingError } from "@tobeatraveller/shared";
 import { GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary } from "../../services/itineraries";
 import { useGeocodeSearch } from "../../hooks/useGeocodeSearch";
 import { useCurrentLocation } from "../../hooks/useCurrentLocation";
@@ -11,22 +11,19 @@ import { ANALYTICS_EVENTS, TRIP_KINDS } from "../../utils/analyticsEvents";
 const SEARCH_DELAY_MS = 350;
 const MIN_SEARCH_LENGTH = 2;
 export const DEFAULT_EXPERIENCE_DAYS = 7;
-export const DEFAULT_EXPERIENCE_CATEGORY = "adventure";
 export const MIN_DAYS = 1;
 export const MAX_DAYS = 30;
 export const MIN_TRAVELERS = 1;
 export const MAX_TRAVELERS = 20;
 
-// The state and actions shared by creating an experience and editing one: the
+// The state and actions of editing an experience (a trip planned with AI): the
 // destination, the AI generation, the moments and the body sent to the API.
-// What only one of them does (the draft, loading a saved trip, saving) stays
-// in its page.
+// Loading the saved trip and saving it stay in its page. New trips, with AI
+// or not, are created in the trip form.
 export const useExperienceForm = ({
   initialPhase,
   initialIsPublic,
   initialByVan = false,
-  // Creating, the new plan names the experience after its destination; editing keeps the name it has.
-  renameOnGenerate,
   onGenerateStart = () => {},
   onPremiumRequired,
 }) => {
@@ -42,7 +39,7 @@ export const useExperienceForm = ({
   const [destSearching, setDestSearching] = useState(false);
   const [days, setDays]                 = useState(DEFAULT_EXPERIENCE_DAYS);
   const [startDate, setStartDate]       = useState(null);
-  const [category, setCategory]         = useState(DEFAULT_EXPERIENCE_CATEGORY);
+  const [category, setCategory]         = useState(DEFAULT_TRIP_CATEGORY);
   const [travelers, setTravelers]       = useState(MIN_TRAVELERS);
   const [budget, setBudget]             = useState(null);
   const [keptDescription, setKeptDescription] = useState(null);
@@ -130,7 +127,6 @@ export const useExperienceForm = ({
       trackEvent(ANALYTICS_EVENTS.AI_ITINERARY_GENERATED, { kind: TRIP_KINDS.EXPERIENCE, pace, days });
       setSteps(generated);
       setBudget(data.estimatedBudget ?? null);
-      if (renameOnGenerate) setTitle(ce("defaultTitle", { destination: destination.name }));
       setPhase("review");
     } catch (error) {
       if (isPremiumRequiredError(error)) onPremiumRequired();

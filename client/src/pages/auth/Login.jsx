@@ -20,6 +20,8 @@ import { LOGIN_REASONS } from "../../utils/returnTo";
 import { loginSchema } from "../../utils/schemasValidation";
 import "./Auth.scss";
 
+const UNAUTHORIZED_STATUS = 401;
+
 const GUEST_EMAIL = "test.tobeatraveller@gmail.com";
 const GUEST_PASSWORD = "testtest";
 
@@ -53,7 +55,8 @@ const Login = () => {
   });
 
   useEffect(() => {
-    if (errorInAuth === "Invalid credentials") {
+    // The API answers 401 only to a wrong email or password; an outage answers otherwise.
+    if (errorInAuth?.status === UNAUTHORIZED_STATUS) {
       setError("password", { type: "manual", message: t("auth.invalidCredentials") });
     }
   }, [errorInAuth, setError, t]);

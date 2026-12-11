@@ -3,6 +3,7 @@ import { GoHome, GoSignIn } from "react-icons/go";
 import {
   IoAddOutline,
   IoBookOutline,
+  IoBusOutline,
   IoBriefcaseOutline,
   IoCartOutline,
   IoChatbubbleEllipsesOutline,
@@ -11,15 +12,13 @@ import {
   IoChevronForward,
   IoChevronForward as IoChevronForwardOutline,
   IoCompassOutline,
-  IoFlashOutline,
   IoJournalOutline,
-  IoListOutline,
   IoNotificationsOutline,
   IoPeopleOutline,
   IoSearchOutline,
 } from "react-icons/io5";
 import { useSelector } from "react-redux";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { APP_LANGUAGES, selectUnreadCount, toAppLanguage } from "@tobeatraveller/shared";
 import { selectIsAuthenticated } from "../../store/auth/authSelectors";
@@ -27,6 +26,8 @@ import { selectMe } from "../../store/user/userInfoSelectors";
 import { generateAvatar } from "../../utils/constants/constants";
 import { returnToState } from "../../utils/returnTo";
 import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl";
+import { trackEvent } from "../../utils/analytics";
+import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
 import Dialog from "../dialog/Dialog";
 import FeedbackDialog from "../feedback/FeedbackDialog";
 import "./Navbar.scss";
@@ -35,6 +36,9 @@ import "./Navbar.scss";
 // The four tools the subscription page sells (see PREMIUM_FEATURES in
 // @tobeatraveller/shared), shown here too and not just inside Mi cuenta. All
 // of them are free up to a limit, so none carries a "Premium" badge.
+// One way to create a trip, by hand or with AI from its places step: no choice to make first.
+const CREATE_TRIP_PATH = "/create-itinerary";
+
 const PREMIUM_TOOLS = [
   { to: "/van-log", Icon: IoBookOutline, labelKey: "nav.vanLog" },
   { to: "/supplies", Icon: IoCartOutline, labelKey: "nav.supplies" },
@@ -106,13 +110,12 @@ const SIDEBAR_COLLAPSED_STORAGE_KEY = "sidebar-collapsed";
 
 const Navbar = ({ onOpenSearch, pageFailed = false }) => {
   const { t } = useTranslation();
-  const navigate   = useNavigate();
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const userMe     = useSelector(selectMe);
   const unreadCount = useSelector(selectUnreadCount);
   const location   = useLocation();
 
-  const [createOpen, setCreateOpen]     = useState(false);
+  const [toolsOpen, setToolsOpen]       = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [isCollapsed, setIsCollapsed]   = useState(() => {
     const stored = localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY);
@@ -123,10 +126,11 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
   const isHomePage = location.pathname === "/";
 
   useEffect(() => {
-    setCreateOpen(false);
+    setToolsOpen(false);
   }, [location]);
 
-  const createSheetTitleId = useId();
+  const toolsSheetTitleId = useId();
+  const isOnATool = PREMIUM_TOOLS.some(({ to }) => location.pathname.startsWith(to));
 
   // Home's hero photo runs full-bleed behind the marketing nav (see
   // .marketing-navbar--overlay); the nav starts transparent over it and
@@ -174,8 +178,6 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
     });
   };
 
-  const openCreate = () => setCreateOpen(true);
-  const handleCreate = (path) => { setCreateOpen(false); navigate(path); };
 
   return (
     <>
@@ -188,9 +190,9 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
               Living up here instead of in the bottom-nav's icon row keeps it
               reachable without sitting next to that page-specific button. */}
           {isAuthenticated && (
-            <button type="button" className="mobile-header__create" onClick={openCreate} aria-label={t("nav.createTrip")}>
+            <Link to={CREATE_TRIP_PATH} className="mobile-header__create" aria-label={t("nav.createTrip")}>
               <IoAddOutline className="mobile-header__create-icon" />
-            </button>
+            </Link>
           )}
           <Link to="/" className="logo">
             <img src="/logo.svg" alt="ToBeATraveller" className="logo__full" height="28" />
@@ -198,6 +200,12 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
           {/* Desktop gets notifications as a sidebar nav-item; the mobile
               bottom-nav has no room for a 6th icon, so it lives here instead,
               the only other persistent chrome on small screens. */}
+          {/* Its tab in the bottom bar went to the tools, used every day on the road. */}
+          {isAuthenticated && (
+            <button type="button" className="mobile-header__search" onClick={onOpenSearch} aria-label={t("globalSearch.trigger")}>
+              <IoSearchOutline className="mobile-header__search-icon" />
+            </button>
+          )}
           {isAuthenticated && (
             <Link to="/notifications" className="mobile-header__notif" aria-label={t("nav.notifications")}>
               <IoNotificationsOutline className="mobile-header__notif-icon" />
@@ -231,13 +239,13 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
             <img src="/logo.svg" alt="ToBeATraveller" className="logo__full" height="28" />
           </Link>
 
-          {/* Single create button: opens sheet. First thing under the logo,
+          {/* Single create button, straight to the form. First thing under the logo,
               like Gmail's Compose or Notion's New page, since creating a
               trip is this app's central action, not just another nav item. */}
-          <button className="nav-create" onClick={openCreate} title={t("nav.createTrip")}>
+          <Link to={CREATE_TRIP_PATH} className="nav-create" title={t("nav.createTrip")}>
             <IoAddOutline className="nav-icon" />
             <span>{t("nav.createTrip")}</span>
-          </button>
+          </Link>
 
           <div className="nav-section">
             <h3>{t("nav.discover")}</h3>
@@ -335,16 +343,30 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
           <IoCompassOutline className="bottom-nav__icon" />
           <span>{t("nav.explore")}</span>
         </NavLink>
+        {/* What is done every day on the road, a tap away instead of inside "Me". */}
+        {isAuthenticated && (
+          <button
+            type="button"
+            className={`bottom-nav__item${isOnATool ? " active" : ""}`}
+            onClick={() => setToolsOpen(true)}
+            aria-haspopup="dialog"
+          >
+            <IoBusOutline className="bottom-nav__icon" />
+            <span>{t("nav.onTheRoad")}</span>
+          </button>
+        )}
         {/* For everyone: signed out, its preview of people is itself an
             invitation to join. The plans stay a link away, in the footer. */}
         <NavLink to="/community" className="bottom-nav__item">
           <IoPeopleOutline className="bottom-nav__icon" />
           <span>{t("community.title")}</span>
         </NavLink>
-        <button type="button" className="bottom-nav__item" onClick={onOpenSearch}>
-          <IoSearchOutline className="bottom-nav__icon" />
-          <span>{t("globalSearch.trigger")}</span>
-        </button>
+        {!isAuthenticated && (
+          <button type="button" className="bottom-nav__item" onClick={onOpenSearch}>
+            <IoSearchOutline className="bottom-nav__icon" />
+            <span>{t("globalSearch.trigger")}</span>
+          </button>
+        )}
         {isAuthenticated ? (
           <NavLink to="/account" className="bottom-nav__item">
             {/* Own avatar instead of a generic icon, like Instagram/TikTok/X's
@@ -366,39 +388,35 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
 
       {isAuthenticated && <FeedbackDialog isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />}
 
-      {/* Create sheet */}
-      {createOpen && (
-        <Dialog onClose={() => setCreateOpen(false)} labelledBy={createSheetTitleId} backdropClassName="create-sheet__backdrop" className="create-sheet">
+      {toolsOpen && (
+        <Dialog onClose={() => setToolsOpen(false)} labelledBy={toolsSheetTitleId} backdropClassName="create-sheet__backdrop" className="create-sheet">
           <div className="create-sheet__handle" aria-hidden="true" />
-          <h2 id={createSheetTitleId} className="create-sheet__title">{t("nav.createSheetTitle")}</h2>
+          <h2 id={toolsSheetTitleId} className="create-sheet__title">{t("nav.yourTools")}</h2>
 
-          <button type="button" autoFocus className="create-sheet__option create-sheet__option--itinerary" onClick={() => handleCreate("/create-itinerary")}>
-            <div className="create-sheet__option-icon">
-              <IoListOutline size={24} aria-hidden="true" />
-            </div>
-            <div className="create-sheet__option-text">
-              <strong>{t("nav.createSheetItinerary")}</strong>
-              <span>{t("nav.createSheetItineraryDesc")}</span>
-            </div>
-            <IoChevronForwardOutline size={16} className="create-sheet__option-arrow" aria-hidden="true" />
-          </button>
+          {PREMIUM_TOOLS.map(({ to, Icon, labelKey }, index) => (
+            <Link
+              key={to}
+              to={to}
+              autoFocus={index === 0}
+              className="create-sheet__option create-sheet__option--tool"
+              onClick={() => trackEvent(ANALYTICS_EVENTS.TOOL_OPENED_FROM_TAB_BAR, { tool: to })}
+            >
+              <div className="create-sheet__option-icon">
+                <Icon size={24} aria-hidden="true" />
+              </div>
+              <div className="create-sheet__option-text">
+                <strong>{t(labelKey)}</strong>
+              </div>
+              <IoChevronForwardOutline size={16} className="create-sheet__option-arrow" aria-hidden="true" />
+            </Link>
+          ))}
 
-          <button type="button" className="create-sheet__option create-sheet__option--experience" onClick={() => handleCreate("/create-experience")}>
-            <div className="create-sheet__option-icon">
-              <IoFlashOutline size={24} aria-hidden="true" />
-            </div>
-            <div className="create-sheet__option-text">
-              <strong>{t("nav.createSheetExperience")}</strong>
-              <span>{t("nav.createSheetExperienceDesc")}</span>
-            </div>
-            <IoChevronForwardOutline size={16} className="create-sheet__option-arrow" aria-hidden="true" />
-          </button>
-
-          <button type="button" className="create-sheet__cancel" onClick={() => setCreateOpen(false)}>
+          <button type="button" className="create-sheet__cancel" onClick={() => setToolsOpen(false)}>
             {t("nav.createSheetCancel")}
           </button>
         </Dialog>
       )}
+
     </>
   );
 };

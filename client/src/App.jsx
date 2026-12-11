@@ -75,7 +75,6 @@ const PackingLists = lazyWithReload(() => import("./pages/packingChecklist/Packi
 const PackingList = lazyWithReload(() => import("./pages/packingChecklist/PackingList"));
 const LifeDiary = lazyWithReload(() => import("./pages/lifeDiary/LifeDiary"));
 const CreateItinerary = lazyWithReload(() => import("./pages/itinerary/create/CreateItinerary"));
-const CreateExperience = lazyWithReload(() => import("./pages/experience/CreateExperience"));
 const EditExperience = lazyWithReload(() => import("./pages/experience/EditExperience"));
 const EditItinerary = lazyWithReload(() => import("./pages/itinerary/edit/EditItinerary"));
 const InternalDashboard = lazyWithReload(() => import("./pages/internal/InternalDashboard"));
@@ -243,7 +242,8 @@ const App = () => {
                   <Route path="/profile/edit/:id" element={<EditProfile />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/create-itinerary" element={<CreateItinerary />} />
-                  <Route path="/create-experience" element={<CreateExperience />} />
+                  {/* Planning with AI is now a step of the trip form; kept so old links still land there. */}
+                  <Route path="/create-experience" element={<Navigate to="/create-itinerary" replace />} />
                   <Route path="/experience/edit/:id" element={<EditExperience />} />
                   <Route path="/itinerary/edit/:id" element={<EditItinerary />} />
 

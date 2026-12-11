@@ -45,4 +45,30 @@ describe("useProfileData: retry", () => {
     expect(result.current.following).toEqual([{ id: "u3" }]);
     expect(getUserById).toHaveBeenCalledTimes(2);
   });
+
+  // Regression: on retry the followers stayed marked as loaded, so the empty list showed before the answer.
+  it("shows the followers as loading again while a retry is on its way", async () => {
+    getUserById.mockRejectedValueOnce(new Error("offline")).mockReturnValueOnce(new Promise(() => {}));
+    const { result } = renderHook(() => useProfileData("ana", { withFollows: true }));
+    await waitFor(() => expect(result.current.error).toBeTruthy());
+
+    act(() => result.current.retry());
+
+    await waitFor(() => expect(result.current.error).toBeNull());
+    expect(result.current.loadingFollowers).toBe(true);
+    expect(result.current.loadingFollowing).toBe(true);
+  });
+
+  // Regression: following someone from the list refreshes userMe, which reran the load and
+  // replaced the whole list with a skeleton.
+  it("keeps the followers on screen when the load runs again for the same profile", async () => {
+    getUserById.mockResolvedValue({ id: "ana", username: "ana" });
+    const { result } = renderHook(() => useProfileData("ana", { withFollows: true }));
+    await waitFor(() => expect(result.current.loadingFollowers).toBe(false));
+
+    act(() => result.current.retry());
+
+    expect(result.current.loadingFollowers).toBe(false);
+    await waitFor(() => expect(getUserById).toHaveBeenCalledTimes(2));
+  });
 });

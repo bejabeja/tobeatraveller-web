@@ -5,11 +5,17 @@ import {
   readItineraryDraft,
   saveItineraryDraft,
 } from "./itineraryDraftStorage";
+import { clearItineraryDraftPhotos } from "./itineraryDraftPhotos";
+
+jest.mock("./itineraryDraftPhotos", () => ({ clearItineraryDraftPhotos: jest.fn(() => Promise.resolve()) }));
 
 const draft = { values: { title: "Ruta por Portugal", destination: { name: "Lisboa" }, places: [] }, days: [1], step: 1, pace: "relaxed" };
 
 describe("itineraryDraftStorage", () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    clearItineraryDraftPhotos.mockClear();
+  });
 
   it("gives back the draft that was saved for that account", () => {
     saveItineraryDraft("user-1", draft);
@@ -35,6 +41,22 @@ describe("itineraryDraftStorage", () => {
     localStorage.setItem(itineraryDraftKey("user-1"), "{not json");
 
     expect(readItineraryDraft("user-1")).toBeNull();
+  });
+
+  it("removes the photos of a trip draft that is no longer offered, with the draft itself", () => {
+    localStorage.setItem(itineraryDraftKey("user-1"), "{not json");
+
+    readItineraryDraft("user-1");
+
+    expect(clearItineraryDraftPhotos).toHaveBeenCalledWith("user-1");
+  });
+
+  it("keeps the photos of a trip draft that is still offered", () => {
+    saveItineraryDraft("user-1", draft);
+
+    readItineraryDraft("user-1");
+
+    expect(clearItineraryDraftPhotos).not.toHaveBeenCalled();
   });
 
   // Regression-in-waiting: signing out on a shared device must not leave a stranger's trip behind.

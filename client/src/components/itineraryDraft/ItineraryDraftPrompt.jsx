@@ -14,7 +14,6 @@ const ItineraryDraftPrompt = ({ draft, onContinue, onDiscard }) => {
       <span className="draft-prompt__emoji" aria-hidden="true">📝</span>
       <h1 id="draft-prompt-title" className="draft-prompt__title">{t("createItinerary.draftTitle")}</h1>
       <p className="draft-prompt__desc">{t("createItinerary.draftDesc", { title: name, date: savedOn })}</p>
-      <p className="draft-prompt__note">{t("createItinerary.draftNote")}</p>
       <div className="draft-prompt__actions">
         <button type="button" className="btn btn--primary" onClick={onContinue}>{t("createItinerary.draftContinue")}</button>
         <button type="button" className="btn btn--secondary" onClick={onDiscard}>{t("createItinerary.draftDiscard")}</button>

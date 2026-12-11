@@ -60,6 +60,10 @@
     span { font-size: 0.875rem; max-width: 320px; line-height: 1.5; width: auto; }
   }
 
+  &__empty-action {
+    margin-top: 0.75rem;
+  }
+
   &__empty-icon {
     font-size: 3rem;
     color: var(--border-color);

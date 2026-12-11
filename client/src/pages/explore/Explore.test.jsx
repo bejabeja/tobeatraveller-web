@@ -64,6 +64,20 @@ describe("Explore: the map", () => {
     expect(screen.getByTestId("world-map")).toBeInTheDocument();
   });
 
+  // The map above the results pushed the routes below the first screen of a phone.
+  it("keeps it closed on a phone, with a way to open it", () => {
+    window.matchMedia = jest.fn(() => ({ matches: true }));
+    try {
+      renderExplore();
+
+      expect(screen.queryByTestId("world-map")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "explore.showMap" }));
+      expect(screen.getByTestId("world-map")).toBeInTheDocument();
+    } finally {
+      delete window.matchMedia;
+    }
+  });
+
   it("steps aside once they search, so the results are what they see", () => {
     renderExplore("/explore?location=Lisboa");
 

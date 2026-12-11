@@ -7,6 +7,10 @@ import { resetAnalytics } from "../../utils/analytics";
 import { resetUserInfo } from "../user/userInfoActions";
 import { getUserHint, saveUserHint } from "./userHint";
 
+// What the forms need to put the error next to its field: the API's status and field, not its
+// English words, which may change.
+const authFailure = (error) => ({ message: error.message, status: error.status, field: error.field });
+
 export const createUser = (user, onSuccess) => {
     return async (dispatch) => {
         try {
@@ -23,7 +27,7 @@ export const createUser = (user, onSuccess) => {
             dispatch({ type: "@auth/login", payload: newUser });
             if (onSuccess) onSuccess();
         } catch (error) {
-            dispatch({ type: "@auth/create-user", error: error.message });
+            dispatch({ type: "@auth/create-user", error: authFailure(error) });
         }
     };
 };
@@ -43,7 +47,7 @@ export const loginUser = (user, onSuccess) => {
             dispatch({ type: "@auth/login", payload: newUser });
             if (onSuccess) onSuccess();
         } catch (error) {
-            dispatch({ type: "@auth/login", payload: null, error: error.message });
+            dispatch({ type: "@auth/login", payload: null, error: authFailure(error) });
         }
     };
 };

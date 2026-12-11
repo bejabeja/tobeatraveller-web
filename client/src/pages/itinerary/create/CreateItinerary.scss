@@ -32,6 +32,36 @@
   }
 }
 
+button.ci-wizard__dot {
+  position: relative;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+
+  // The dot stays small; the finger needs more room than 8px to hit it.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 3px;
+  }
+}
+
+.ci-wizard__cancel {
+  margin-left: auto;
+  background: none;
+  border: none;
+  padding: 0.25rem 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary-color);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .ci-wizard__step-label {
   font-size: 0.78rem;
   color: var(--text-secondary-color);
@@ -130,14 +160,17 @@
   }
 }
 
-.form__container > div:not(.ci-wizard__nav) {
+.form__container > div:not(.ci-wizard__nav),
+.form__container > .edit-section > div {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   justify-content: flex-start;
 }
 
-.form__container > div:not(.form__cta):not(.ci-wizard__nav) {
+// When editing, the parts are grouped in sections to jump to: the card is still each part.
+.form__container > div:not(.form__cta):not(.ci-wizard__nav):not(.edit-section),
+.form__container > .edit-section > div {
   background: var(--white-color, #fff);
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 12px;
@@ -382,6 +415,36 @@
     font-size: 1rem;
     margin-right: 0;
   }
+}
+
+.form__ai-intention {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form__ai-intention-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.form__ai-intention-input {
+  width: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--white-color);
+  padding: 0.65rem 0.8rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--text-color);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.form__ai-intention-hint {
+  font-size: 0.75rem;
+  color: var(--text-secondary-color);
 }
 
 .form__section-check {

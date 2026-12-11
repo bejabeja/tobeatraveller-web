@@ -24,6 +24,24 @@ const stateWith = ({ billingEnabled, isPremium = false, loaded = true, failed = 
 const renderAccount = () => render(<MemoryRouter><Account /></MemoryRouter>);
 
 describe("Account", () => {
+  // Regression: editing the profile was only reachable from the profile page, not from here.
+  it("leads to editing the profile and to the settings", () => {
+    mockState = stateWith({ billingEnabled: false });
+    renderAccount();
+
+    expect(screen.getByRole("link", { name: /profile.editProfile/ })).toHaveAttribute("href", "/profile/edit/u1");
+    expect(screen.getByRole("link", { name: /settings.title/ })).toHaveAttribute("href", "/settings");
+  });
+
+  // The tools have their own tab on a phone now: listed here too, they were the same thing twice.
+  it("leaves the tools to their own tab", () => {
+    mockState = stateWith({ billingEnabled: false });
+    renderAccount();
+
+    expect(screen.queryByRole("link", { name: /nav.vanLog/ })).not.toBeInTheDocument();
+    expect(screen.queryByText("nav.yourTools")).not.toBeInTheDocument();
+  });
+
   // Regression: before the settings arrived, billing counted as off, so a Premium person saw
   // "Free during the beta" in place of their plan for a moment.
   it("shows neither the beta notice nor a plan card until it is known whether billing is on", () => {

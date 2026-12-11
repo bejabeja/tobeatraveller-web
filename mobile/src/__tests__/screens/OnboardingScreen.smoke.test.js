@@ -101,6 +101,20 @@ describe('after the first steps', () => {
     expect(navigation.replace).toHaveBeenCalledWith('Tabs');
   });
 
+  // Regression: three dots to fill and "All set" at the third read as three people they had to follow.
+  it('only says how many they follow, with no target to reach', async () => {
+    getSuggestedUsers.mockResolvedValue(['ana', 'bea', 'carla'].map((username, i) => ({ id: `u${i + 2}`, username, totalItineraries: 1 })));
+    await reachFirstSteps();
+    fireEvent.press(screen.getByText('onboarding.skip'));
+
+    for (const button of screen.getAllByText('onboarding.follow')) {
+      await act(async () => { fireEvent.press(button); });
+    }
+
+    expect(screen.getByText('onboarding.followedCount:3')).toBeTruthy();
+    expect(screen.queryByText('onboarding.readyToGo')).toBeNull();
+  });
+
   it('waits for the suggestions before deciding whether there is anyone to follow', async () => {
     getSuggestedUsers.mockReturnValue(new Promise(() => {}));
     const navigation = await reachFirstSteps();

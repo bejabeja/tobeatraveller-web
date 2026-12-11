@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { keptExperienceDescription, ownCoverPhotoUrl, splitStepNote, SUPPORTED_APP_LANGUAGES, tripSaveError } from "@tobeatraveller/shared";
+import { DEFAULT_TRIP_CATEGORY, keptExperienceDescription, ownCoverPhotoUrl, splitStepNote, SUPPORTED_APP_LANGUAGES, tripSaveError } from "@tobeatraveller/shared";
 import AiGenerationUpsell from "../../components/aiGenerationUpsell/AiGenerationUpsell";
 import { getItineraryById, updateItinerary } from "../../services/itinerary";
 import { setUserInfo, setUserInfoItineraries } from "../../store/user/userInfoActions";
@@ -12,7 +12,7 @@ import { selectMe } from "../../store/user/userInfoSelectors";
 import { EXISTING_ITINERARY_VISIBILITY_FALLBACK } from "../../utils/schemasValidation";
 import ExperienceForm from "./ExperienceForm";
 import FormSkeleton from "../../components/pageSkeleton/FormSkeleton";
-import { DEFAULT_EXPERIENCE_CATEGORY, DEFAULT_EXPERIENCE_DAYS, MIN_TRAVELERS, useExperienceForm } from "./useExperienceForm";
+import { DEFAULT_EXPERIENCE_DAYS, MIN_TRAVELERS, useExperienceForm } from "./useExperienceForm";
 
 const byDayThenOrder = (a, b) => (a.dayNumber ?? 1) - (b.dayNumber ?? 1) || (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
 
@@ -50,7 +50,6 @@ const EditExperience = () => {
   const form = useExperienceForm({
     initialPhase: "review",
     initialIsPublic: EXISTING_ITINERARY_VISIBILITY_FALLBACK,
-    renameOnGenerate: false,
     onGenerateStart: () => setAiPremiumRequired(false),
     onPremiumRequired: () => setAiPremiumRequired(true),
   });
@@ -64,7 +63,7 @@ const EditExperience = () => {
       form.setTitle(data.title ?? "");
       form.setDays(data.tripTotalDays ?? DEFAULT_EXPERIENCE_DAYS);
       form.setStartDate(data.startDate ?? null);
-      form.setCategory((data.category || DEFAULT_EXPERIENCE_CATEGORY).split(",")[0]);
+      form.setCategory((data.category || DEFAULT_TRIP_CATEGORY).split(",")[0]);
       form.setTravelers(data.numberOfPeople ?? MIN_TRAVELERS);
       form.setBudget(Number(data.budget) > 0 ? Number(data.budget) : null);
       form.setKeptDescription(keptExperienceDescription(data.description, { days: data.tripTotalDays, destination: data.location?.name }, t));

@@ -233,6 +233,15 @@ const Settings = () => {
             <h2 className="ep__section-label">{t("settings.account")}</h2>
           </div>
           <div className="settings__rows">
+            {/* What others see is edited in another page: reachable from here too. */}
+            {authUser?.id && (
+              <SettingsActionRow
+                as={Link}
+                to={`/profile/edit/${authUser.id}`}
+                label={t("profile.editProfile")}
+                hint={t("settings.editProfileHint")}
+              />
+            )}
             <div className="settings__row">
               <span className="settings__row-label">{t("auth.emailLabel")}</span>
               {userMe?.email

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import {
@@ -27,6 +27,7 @@ import { selectMyItineraries } from "../../store/user/userInfoSelectors";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
+import { putBack, useUndoableDelete } from "../../hooks/useUndoableDelete";
 import PackingItemFormModal from "./PackingItemFormModal";
 import PackingListFormModal from "./PackingListFormModal";
 import PackingListTripModal from "./PackingListTripModal";
@@ -37,7 +38,6 @@ import "./PackingChecklist.scss";
 // an obvious match falls back to "other" rather than guessing wrong.
 const PACKING_TO_SUPPLY_CATEGORY = { cleaning: "cleaning", toiletries: "hygiene" };
 
-const UNDO_DELETE_WINDOW_MS = 5000;
 // A short list is read at a glance; the search box only helps a long one.
 const SEARCH_FROM_ITEMS = 15;
 const DEFAULT_NEW_ITEM_CATEGORY = "other";
@@ -76,14 +76,14 @@ const PackingList = () => {
   const [shoppingList, setShoppingList] = useState([]);
   const [choosingTrip, setChoosingTrip] = useState(false);
   const trips = tripsToLinkTo(useSelector(selectMyItineraries), localCalendarDay());
-  const pendingDeletes = useRef({}); // { [itemId]: timeoutId }
+  const { scheduleDelete, isPendingDelete } = useUndoableDelete();
 
   const loadList = () => {
     setLoading(true);
     Promise.all([getPackingLists(), getPackingListItems(listId)])
       .then(([{ lists }, listItems]) => {
         setList(lists.find((candidate) => candidate.id === listId) ?? null);
-        setItems(listItems);
+        setItems(listItems.filter(i => !isPendingDelete(i.id)));
         setError(null);
       })
       .catch((err) => setError(err?.status === NOT_FOUND_STATUS ? "notFound" : "error"))
@@ -102,18 +102,6 @@ const PackingList = () => {
     return () => window.removeEventListener("focus", loadShoppingList);
   }, []);
 
-  // A pending undo-delete's setTimeout isn't cancelled by React on unmount, so
-  // without this it can outlive the page (navigate away and back within the undo
-  // window) and complete the delete against a component instance nobody sees
-  // anymore, desyncing the UI. Flushing immediately on unmount keeps the outcome
-  // deterministic: either you see the undo option, or leaving finalizes it.
-  useEffect(() => () => {
-    Object.entries(pendingDeletes.current).forEach(([itemId, timeoutId]) => {
-      clearTimeout(timeoutId);
-      deletePackingChecklistItem(itemId).catch(() => toast.error(p("deleteError")));
-    });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- only on leaving the page, not when the language changes
-
   const categoryLabel = (value) => {
     const fallback = packingCategories.find(c => c.value === value)?.label ?? value;
     return p(`category.${value}`, fallback);
@@ -122,7 +110,8 @@ const PackingList = () => {
   const restart = async () => {
     setRestarting(true);
     try {
-      setItems(await restartPackingList(listId));
+      const restarted = await restartPackingList(listId);
+      setItems(restarted.filter(i => !isPendingDelete(i.id)));
       toast.success(p("restartDone"));
     } catch (err) {
       toast.error(userFacingError(t, err, p("saveError")));
@@ -182,39 +171,16 @@ const PackingList = () => {
     }
   };
 
-  const undoRemove = (item) => {
-    const timeoutId = pendingDeletes.current[item.id];
-    if (!timeoutId) return;
-    clearTimeout(timeoutId);
-    delete pendingDeletes.current[item.id];
-    setItems(prev => [...prev, item]);
-    toast.dismiss(`delete-${item.id}`);
-  };
-
   const removeItem = (item) => {
+    const index = items.indexOf(item);
     setItems(prev => prev.filter(i => i.id !== item.id));
-
-    toast.custom(
-      () => (
-        <div className="packing-checklist__undo-toast">
-          <span>{p("itemDeleted", { name: item.name })}</span>
-          <button type="button" className="packing-checklist__undo-btn" onClick={() => undoRemove(item)}>
-            {p("undo")}
-          </button>
-        </div>
-      ),
-      { id: `delete-${item.id}`, duration: UNDO_DELETE_WINDOW_MS }
-    );
-
-    pendingDeletes.current[item.id] = setTimeout(async () => {
-      delete pendingDeletes.current[item.id];
-      try {
-        await deletePackingChecklistItem(item.id);
-      } catch (err) {
-        setItems(prev => [...prev, item]);
-        toast.error(userFacingError(t, err, p("deleteError")));
-      }
-    }, UNDO_DELETE_WINDOW_MS);
+    scheduleDelete({
+      id: item.id,
+      message: p("itemDeleted", { name: item.name }),
+      errorMessage: p("deleteError"),
+      deleteOnServer: () => deletePackingChecklistItem(item.id),
+      restore: () => setItems(prev => putBack(prev, item, index)),
+    });
   };
 
   const addToShoppingList = async (item) => {

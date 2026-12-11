@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }) }));
 jest.mock("react-redux", () => ({ useDispatch: () => jest.fn() }));
-jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
+jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn(), custom: jest.fn(), dismiss: jest.fn() } }));
 jest.mock("../../services/lifeDiary", () => ({
   getLifeDiaryEntries: jest.fn(),
   getLifeDiaryUsage: jest.fn(() => Promise.resolve({ limited: false })),
@@ -14,7 +14,7 @@ jest.mock("../../components/LoadingButton", () => ({ children, onClick }) => <bu
 jest.mock("./LifeDiaryFormModal", () => () => null);
 jest.mock("../../components/toolPage/ToolHeader", () => () => null);
 
-import { getLifeDiaryEntries } from "../../services/lifeDiary";
+import { deleteLifeDiaryEntry, getLifeDiaryEntries } from "../../services/lifeDiary";
 import toast from "react-hot-toast";
 import LifeDiary from "./LifeDiary";
 
@@ -80,5 +80,29 @@ describe("the diary by pages", () => {
 
     await screen.findByText('"moment l1"');
     expect(screen.queryByRole("button", { name: "common.loadMore" })).not.toBeInTheDocument();
+  });
+});
+
+describe("deleting an entry", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    getLifeDiaryEntries.mockReset();
+    getLifeDiaryEntries.mockResolvedValue({ entries: [entry("l1", "2026-09-21"), entry("l2", "2026-09-01")], totalCount: 2 });
+  });
+
+  // Regression: the diary asked in a modal, while the packing list let a delete be undone.
+  it("takes it off at once, without asking, and lets it be undone in its place", async () => {
+    render(<MemoryRouter><LifeDiary /></MemoryRouter>);
+    await screen.findByText('"moment l1"');
+
+    await userEvent.click(screen.getAllByRole("button", { name: "common.delete" })[0]);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByText('"moment l1"')).not.toBeInTheDocument();
+    render(toast.custom.mock.calls.at(-1)[0]);
+    await userEvent.click(screen.getByRole("button", { name: "common.undo" }));
+
+    expect(screen.getAllByText(/"moment l\d"/).map((node) => node.textContent)).toEqual(['"moment l1"', '"moment l2"']);
+    expect(deleteLifeDiaryEntry).not.toHaveBeenCalled();
   });
 });

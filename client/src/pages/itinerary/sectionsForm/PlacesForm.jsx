@@ -3,7 +3,7 @@ import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { MdClose, MdKeyboardArrowDown, MdKeyboardArrowRight, MdKeyboardArrowUp, MdOutlineExplore } from "react-icons/md";
 import toast from "react-hot-toast";
-import { aiPaceOptions, dayPlacesPreview, daysToFold, DEFAULT_AI_PACE, isPremiumRequiredError, userFacingError } from "@tobeatraveller/shared";
+import { AI_INTENTION_MAX_LENGTH, aiPaceOptions, dayPlacesPreview, daysToFold, DEFAULT_AI_PACE, isPremiumRequiredError, userFacingError } from "@tobeatraveller/shared";
 import { getCategoryIcon } from "../../../assets/icons";
 import AiGenerationUpsell from "../../../components/aiGenerationUpsell/AiGenerationUpsell";
 import AutocompletePlaceInput from "../../../components/form/AutocompletePlaceInput";
@@ -20,6 +20,7 @@ const PlacesForm = ({
   destination, days, setDays, isPublic, tripDays, isComplete,
   category, numberOfTravellers, budget, currency,
   pace: controlledPace, setPace: setControlledPace,
+  intention: controlledIntention, setIntention: setControlledIntention, onEstimatedBudget,
 }) => {
   const { t, i18n } = useTranslation();
   const f = (key, vars) => t(`itineraryForm.${key}`, vars);
@@ -34,6 +35,9 @@ const PlacesForm = ({
   const [uncontrolledPace, setUncontrolledPace] = useState(DEFAULT_AI_PACE);
   const pace = controlledPace ?? uncontrolledPace;
   const setPace = setControlledPace ?? setUncontrolledPace;
+  const [uncontrolledIntention, setUncontrolledIntention] = useState("");
+  const intention = controlledIntention ?? uncontrolledIntention;
+  const setIntention = setControlledIntention ?? setUncontrolledIntention;
   const [foldedDays, setFoldedDays] = useState(() => new Set());
   // From 0, so places already there when the form appears (the edit page
   // shows it once the trip has loaded) count as arriving at once too.
@@ -128,6 +132,7 @@ const PlacesForm = ({
       const data = await generateSmartItinerary({
         destination: destination.name, days: totalDays,
         category, numberOfTravellers, budget, currency, pace, language: i18n.language,
+        intention: intention.trim() || undefined,
       });
       const generatedPlaces = data.places.map((p) => ({
         description: p.description,
@@ -144,6 +149,7 @@ const PlacesForm = ({
       }));
       trackEvent(ANALYTICS_EVENTS.AI_ITINERARY_GENERATED, { kind: TRIP_KINDS.ITINERARY, pace, days: totalDays });
       replace(generatedPlaces);
+      if (data.estimatedBudget) onEstimatedBudget?.(data.estimatedBudget);
       const uniqueDays = [...new Set(generatedPlaces.map((p) => p.dayNumber))].sort((a, b) => a - b);
       setDays(uniqueDays);
       setFoldedDays(new Set(daysToFold(uniqueDays, generatedPlaces.length)));
@@ -191,6 +197,22 @@ const PlacesForm = ({
             {isGenerating ? f("generating") : f("generateWithAI")}
           </button>
         </div>
+      </div>
+
+      {/* What planning with AI asked apart, now part of the one form: what the route is for. */}
+      <div className="form__ai-intention">
+        <label htmlFor="ai-intention" className="form__ai-intention-label">{t("createExperience.lookingFor")}</label>
+        <textarea
+          id="ai-intention"
+          className="form__ai-intention-input"
+          value={intention}
+          onChange={(event) => setIntention(event.target.value)}
+          placeholder={t("createExperience.intentionPlaceholder", { destination: destination?.name || "…" })}
+          rows={2}
+          maxLength={AI_INTENTION_MAX_LENGTH}
+          disabled={isGenerating}
+        />
+        <span className="form__ai-intention-hint">{t("createExperience.intentionHint")}</span>
       </div>
 
       {aiPremiumRequired && (

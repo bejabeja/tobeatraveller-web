@@ -275,9 +275,17 @@ const Hero = ({
   const { isLiked, likesCount, handleToggleLike } = useLike(itinerary.id, itinerary.likesCount);
   const goBack = useGoBack(EXPLORE_PATH);
   const isSavingRef = useRef(false);
+  const [confirmingClone, setConfirmingClone] = useState(false);
+  const [cloning, setCloning] = useState(false);
+
+  // Said before it happens: a copy appears in their trips and they are taken to edit it.
+  const requestClone = () => {
+    if (!isAuthenticated) { navigate("/login", { state: loginState }); return; }
+    setConfirmingClone(true);
+  };
 
   const handleClone = async () => {
-    if (!isAuthenticated) { navigate("/login", { state: loginState }); return; }
+    setCloning(true);
     try {
       const cloned = await cloneItinerary(itinerary.id);
       trackEvent(ANALYTICS_EVENTS.TRIP_CLONED);
@@ -285,6 +293,9 @@ const Hero = ({
       navigate(cloned.source === "experience" ? `/experience/edit/${cloned.id}` : `/itinerary/edit/${cloned.id}`);
     } catch {
       toast.error(t("itinerary.cloneFailed"));
+      setConfirmingClone(false);
+    } finally {
+      setCloning(false);
     }
   };
 
@@ -386,13 +397,13 @@ const Hero = ({
                 Icon: FaEdit,
                 to: itinerary.source === 'experience' ? `/experience/edit/${itinerary.id}` : `/itinerary/edit/${itinerary.id}`,
               },
-              { key: "clone", label: t("itinerary.cloneTrip"), Icon: FaClone, onSelect: handleClone },
+              { key: "clone", label: t("itinerary.cloneTrip"), Icon: FaClone, onSelect: requestClone },
               { key: "delete", label: t("common.delete"), Icon: FaTrashAlt, onSelect: () => setIsModalOpen(true), danger: true },
             ]}
           />
         ) : (
           <>
-            <button type="button" className="action-icon-btn" onClick={handleClone} title={t("itinerary.cloneToMyTrips")} aria-label={t("itinerary.cloneToMyTrips")}>
+            <button type="button" className="action-icon-btn" onClick={requestClone} title={t("itinerary.cloneToMyTrips")} aria-label={t("itinerary.cloneToMyTrips")}>
               <FaClone />
             </button>
             <button
@@ -411,6 +422,15 @@ const Hero = ({
           </>
         )}
       </div>
+      <Modal
+        isOpen={confirmingClone}
+        onClose={() => setConfirmingClone(false)}
+        onConfirm={handleClone}
+        title={t("itinerary.cloneConfirmTitle")}
+        description={t("itinerary.cloneConfirmDesc")}
+        confirmText={t("itinerary.cloneToMyTrips")}
+        loading={cloning}
+      />
     </div>
   );
 };

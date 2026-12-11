@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
-  createItinerary, hasItineraryDraftProgress, localCalendarDay, NEW_ITINERARY_DEFAULT_VISIBILITY, reverseGeocode, searchDestinations, selectAuthUser, selectMe,
+  createItinerary, DEFAULT_TRIP_CATEGORY, hasItineraryDraftProgress, localCalendarDay, NEW_ITINERARY_DEFAULT_VISIBILITY, reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries, ANALYTICS_EVENTS, TRIP_KINDS, tripCreatedProperties,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
@@ -47,7 +47,7 @@ const CreateItineraryScreen = ({ navigation }) => {
   const [destResults, setDestResults] = useState([]);
   const [destSearching, setDestSearching] = useState(false);
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState('other');
+  const [category, setCategory] = useState(DEFAULT_TRIP_CATEGORY);
   const [startDate, setStartDate] = useState(today);
   const [endDate, setEndDate] = useState(today);
   const [budget, setBudget] = useState('');
@@ -161,7 +161,7 @@ const CreateItineraryScreen = ({ navigation }) => {
     setDestination(saved.destination ?? null);
     setDestQuery(saved.destination?.name ?? '');
     setDescription(saved.description ?? '');
-    setCategory(saved.category ?? 'other');
+    setCategory(saved.category ?? DEFAULT_TRIP_CATEGORY);
     setStartDate(saved.startDate ?? today);
     setEndDate(saved.endDate ?? today);
     setBudget(saved.budget ?? '');

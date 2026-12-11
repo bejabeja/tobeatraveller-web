@@ -9,7 +9,7 @@ import {
   IoRefreshOutline,
 } from "react-icons/io5";
 import { PiVan } from "react-icons/pi";
-import { aiPaceOptions } from "@tobeatraveller/shared";
+import { AI_INTENTION_MAX_LENGTH, aiPaceOptions } from "@tobeatraveller/shared";
 import ByVanToggle from "../../components/form/ByVanToggle";
 import UseCurrentLocationButton from "../../components/form/UseCurrentLocationButton";
 import Modal from "../../components/modal/Modal";
@@ -27,10 +27,9 @@ import "./CreateExperience.scss";
 const MAX_BUDGET_AMOUNT = 99999999;
 
 const TITLE_MAX_LENGTH = 50;
-const INTENTION_MAX_LENGTH = 400;
 
-// The two phases of an experience (what to ask the AI, then the plan it wrote),
-// shared by creating and editing one. `form` is what useExperienceForm returns.
+// The two phases of editing an experience (what to ask the AI, then the plan it
+// wrote). `form` is what useExperienceForm returns.
 const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, onByVanChange, generateNotice }) => {
   const { t } = useTranslation();
   const ce = (key, vars) => t(`createExperience.${key}`, vars);
@@ -175,11 +174,11 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, o
               onChange={e => form.setIntention(e.target.value)}
               placeholder={ce("intentionPlaceholder", { destination: destination?.name ?? "…" })}
               rows={3}
-              maxLength={INTENTION_MAX_LENGTH}
+              maxLength={AI_INTENTION_MAX_LENGTH}
             />
             <div className="cexp__intention-footer">
               <span className="cexp__intention-hint">{ce("intentionHint")}</span>
-              <span className="cexp__intention-counter">{intention.length}/{INTENTION_MAX_LENGTH}</span>
+              <span className="cexp__intention-counter">{intention.length}/{AI_INTENTION_MAX_LENGTH}</span>
             </div>
           </div>
 

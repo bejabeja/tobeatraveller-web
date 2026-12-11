@@ -30,6 +30,12 @@ export const placeCategories = [
 ];
 
 // Named in the apps through tripCategories.* in the locales.
+// A new trip starts as a road trip: the app is for van life.
+export const DEFAULT_TRIP_CATEGORY = "roadtrip";
+
+// What a person can tell the AI they want from a route; the API allows a little more.
+export const AI_INTENTION_MAX_LENGTH = 400;
+
 export const itineraryCategories = [
   { value: "adventure" },
   { value: "relax" },

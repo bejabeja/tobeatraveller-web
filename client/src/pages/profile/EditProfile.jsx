@@ -4,7 +4,7 @@ import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { IoCameraOutline, IoTrashOutline, IoArrowBackOutline } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { formatDate, profilePath, userFacingError } from "@tobeatraveller/shared";
 import { InputForm, TextAreaForm } from "../../components/form/InputForm";
@@ -38,7 +38,8 @@ const EditProfile = () => {
   const navigate = useNavigate();
 
   const [errorSubmit, setErrorSubmit] = useState(null);
-  const [showCancelModal, setShowCancelModal] = useState(false);
+  // Where they meant to go when they had changes not saved: back (-1) or another page.
+  const [leavingTo, setLeavingTo] = useState(null);
   const [usernameStatus, setUsernameStatus] = useState(null);
   const { avatarFile, avatarPreview, removeAvatar, handleAvatarChange, handleRemoveAvatar, handleUndoRemove } = useAvatarUpload();
   const { reverseGeocode } = useGeocodeSearch();
@@ -141,10 +142,11 @@ const EditProfile = () => {
     }
   };
 
-  const handleCancel = () => {
-    if (hasChanges) setShowCancelModal(true);
-    else navigate(-1);
+  const requestLeave = (to) => {
+    if (hasChanges) setLeavingTo(to);
+    else navigate(to);
   };
+  const handleCancel = () => requestLeave(-1);
 
   const saveDisabled = isSubmitting || usernameStatus === "taken" || usernameStatus === "checking" || !hasChanges;
   const saveLabel = isSubmitting ? t("common.saving") : t("editProfile.saveProfile");
@@ -225,12 +227,20 @@ const EditProfile = () => {
           <button type="button" className="btn btn--secondary" onClick={handleCancel}>{t("editProfile.cancel")}</button>
           <button type="submit" className="btn btn--primary" disabled={saveDisabled}>{saveLabel}</button>
         </div>
+
+        {/* The account itself is not edited here: say where it is, asking first if something is not saved. */}
+        <p className="ep__settings-pointer">
+          {t("editProfile.settingsPointer")}{" "}
+          <Link to="/settings" onClick={(event) => { event.preventDefault(); requestLeave("/settings"); }}>
+            {t("editProfile.settingsPointerLink")}
+          </Link>
+        </p>
       </form>
 
       <Modal
-        isOpen={showCancelModal}
-        onClose={() => setShowCancelModal(false)}
-        onConfirm={() => navigate(-1)}
+        isOpen={leavingTo !== null}
+        onClose={() => setLeavingTo(null)}
+        onConfirm={() => navigate(leavingTo)}
         title={t("editProfile.discardChanges")}
         description={t("editProfile.discardChangesDesc")}
         confirmText={t("editProfile.discard")}

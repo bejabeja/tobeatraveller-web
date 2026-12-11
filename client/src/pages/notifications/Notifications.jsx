@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { IoNotificationsOutline } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import {
   loadMoreNotifications,
   openNotifications,
@@ -66,6 +67,8 @@ const Notifications = () => {
           <IoNotificationsOutline className="notifications__empty-icon" />
           <p>{t("notifications.noNotifications")}</p>
           <span>{t("notifications.noNotificationsDesc")}</span>
+          {/* They come from other people: the way to them, instead of a page that only waits. */}
+          <Link to="/community" className="btn btn--primary notifications__empty-action">{t("notifications.emptyAction")}</Link>
         </div>
       ) : (
         <>

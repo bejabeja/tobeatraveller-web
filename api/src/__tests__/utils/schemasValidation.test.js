@@ -37,6 +37,19 @@ describe('signupSchema rejects whitespace-only passwords', () => {
     });
 });
 
+// The apps stopped asking to type the password twice; installed versions still send both.
+describe('signupSchema password confirmation', () => {
+    it('accepts a signup without the password typed twice', () => {
+        expect(signupSchema.safeParse({ ...validSignupData, confirmPassword: undefined, password: 'abcdefgh' }).success).toBe(true);
+    });
+
+    it('still refuses a confirmation that does not match, from an app that sends one', () => {
+        const result = signupSchema.safeParse({ ...validSignupData, password: 'abcdefgh', confirmPassword: 'abcdefgi' });
+
+        expect(result.error.errors[0].message).toBe('validation.passwordsMismatch');
+    });
+});
+
 describe('password minimum length', () => {
     const signupWith = (password) => signupSchema.safeParse({ ...validSignupData, password, confirmPassword: password });
 

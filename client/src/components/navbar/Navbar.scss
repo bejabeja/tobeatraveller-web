@@ -53,6 +53,27 @@
   font-size: 1.4rem;
 }
 
+// Beside the notifications, the room of an icon and a gap to their left.
+.mobile-header__search {
+  position: absolute;
+  right: calc(1rem + 36px + 0.25rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-color);
+}
+
+.mobile-header__search-icon {
+  font-size: 1.35rem;
+}
+
 .mobile-header__create {
   position: absolute;
   left: 1rem;
@@ -545,6 +566,7 @@
   background-color: var(--primary-color);
   color: var(--white-color);
   font-family: inherit;
+  text-decoration: none;
   transition: opacity 0.2s;
 
   &:hover { opacity: 0.85; }
@@ -556,7 +578,7 @@
   }
 }
 
-/* ── Create choice sheet ── */
+/* ── Bottom sheet (the tools) ── */
 .create-sheet__backdrop {
   position: fixed;
   inset: 0;
@@ -617,14 +639,11 @@
     font-family: inherit;
     transition: border-color 0.15s, background 0.15s;
 
-    &--itinerary {
+    &--tool {
+      text-decoration: none;
+      padding: 0.75rem 1rem;
       .create-sheet__option-icon { background: rgba(26,83,92,0.12); color: #1A535C; }
       &:hover { border-color: #1A535C; background: rgba(26,83,92,0.04); }
-    }
-
-    &--experience {
-      .create-sheet__option-icon { background: rgba(181, 80, 27,0.12); color: #B5501B; }
-      &:hover { border-color: #B5501B; background: rgba(181, 80, 27,0.04); }
     }
   }
 

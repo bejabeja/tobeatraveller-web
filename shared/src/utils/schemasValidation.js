@@ -61,12 +61,8 @@ export const signupSchema = z.object({
     password: z.string()
         .min(PASSWORD_MIN_LENGTH, "validation.passwordMin")
         .refine((password) => password.trim().length >= PASSWORD_MIN_LENGTH, "validation.passwordMin"),
-    confirmPassword: z.string(),
     // Optional; a code is its owner's username, so it's at most as long.
     referralCode: z.string().trim().max(50, "validation.tooLong").optional(),
-}).refine((data) => data.password === data.confirmPassword, {
-    message: "validation.passwordsMismatch",
-    path: ["confirmPassword"],
 });
 
 export const loginSchema = z.object({

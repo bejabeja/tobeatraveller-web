@@ -56,6 +56,13 @@ describe("Onboarding: the first steps", () => {
     expect(screen.getByText("onboarding.subtitleStart")).toBeInTheDocument();
   });
 
+  // Regression: the first steps were only the daily tools, not the routes the app is about.
+  it("offers to plan the first route, by hand, which needs no Premium", async () => {
+    renderOnboarding();
+
+    expect(await screen.findByRole("link", { name: /onboarding.startTrip/ })).toHaveAttribute("href", "/create-itinerary");
+  });
+
   // Regression: "record your first expense" landed on an empty list and the person had to press add again.
   it("sends the first expense step to Expenses with the form already open", async () => {
     renderOnboarding();
@@ -135,6 +142,20 @@ describe("Onboarding: after the first steps", () => {
     fireEvent.click(cont);
 
     expect(await screen.findByText("the app")).toBeInTheDocument();
+  });
+
+  // Regression: three dots to fill and "All set" at the third read as three people they had to follow.
+  it("only says how many they follow, with no target to reach", async () => {
+    const people = ["ana", "bea", "carla"].map((username, i) => ({ id: `u${i + 2}`, username, totalItineraries: 1 }));
+    getSuggestedUsers.mockResolvedValue(people);
+    await reachFirstSteps();
+    await waitFor(() => expect(screen.getByRole("button", { name: "onboarding.skip" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "onboarding.skip" }));
+
+    (await screen.findAllByRole("button", { name: "onboarding.follow" })).forEach((button) => fireEvent.click(button));
+
+    expect(await screen.findByText("onboarding.followedCount:3")).toBeInTheDocument();
+    expect(screen.queryByText("onboarding.readyToGo")).not.toBeInTheDocument();
   });
 
   it("waits for the suggestions before deciding whether there is anyone to follow", async () => {

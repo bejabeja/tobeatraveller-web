@@ -58,22 +58,6 @@
     animation: ob-fadeIn 0.5s ease 0.15s both;
   }
 
-  &__dots { display: flex; gap: 0.5rem; }
-
-  &__dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    border: 2px solid var(--primary-color);
-    background: transparent;
-    transition: background 0.25s, transform 0.25s;
-
-    &--filled {
-      background: var(--primary-color);
-      transform: scale(1.25);
-    }
-  }
-
   &__progress-label {
     font-size: 0.875rem;
     color: var(--text-secondary-color);

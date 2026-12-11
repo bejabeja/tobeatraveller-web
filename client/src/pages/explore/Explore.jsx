@@ -44,6 +44,10 @@ const FilterTag = ({ children, modifier, onRemove, removeLabel }) => (
   </span>
 );
 
+// On a phone the map above the results pushed the routes below the first screen: it starts closed there.
+const PHONE_SCREEN_QUERY = "(max-width: 479px)";
+const isPhoneScreen = () => window.matchMedia?.(PHONE_SCREEN_QUERY).matches ?? false;
+
 const Explore = () => {
   const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
@@ -78,7 +82,7 @@ const Explore = () => {
   const [sortBy, setSortBy] = useState(initialState.sortBy);
   const [filterResetKey, setFilterResetKey] = useState(0);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
-  const [mapOpen, setMapOpen] = useState(true);
+  const [mapOpen, setMapOpen] = useState(() => !isPhoneScreen());
 
   // A destination chosen on the map (it goes to /explore?location=...) while already
   // here is the same page, so the filters must follow the address themselves.

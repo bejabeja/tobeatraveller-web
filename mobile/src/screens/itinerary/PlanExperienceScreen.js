@@ -10,7 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  aiPaceOptions, createItinerary, DEFAULT_AI_PACE, GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary,
+  aiPaceOptions, createItinerary, DEFAULT_AI_PACE, DEFAULT_TRIP_CATEGORY, GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary,
   isPremiumRequiredError, ITINERARY_DRAFT_KINDS, itineraryCategories, NEW_ITINERARY_DEFAULT_VISIBILITY, placeCategories,
   reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries,
@@ -67,7 +67,7 @@ const PlanExperienceScreen = ({ navigation }) => {
   const [destSearching, setDestSearching] = useState(false);
   const [days, setDays]                   = useState(7);
   const [startDateText, setStartDateText] = useState('');
-  const [category, setCategory]           = useState('adventure');
+  const [category, setCategory]           = useState(DEFAULT_TRIP_CATEGORY);
   const [travelers, setTravelers]         = useState(1);
   const [pace, setPace]                   = useState(DEFAULT_AI_PACE);
   const [intention, setIntention]         = useState('');
@@ -119,7 +119,7 @@ const PlanExperienceScreen = ({ navigation }) => {
     setDestQuery(saved.destQuery ?? saved.destination?.name ?? '');
     setDays(saved.days ?? 7);
     setStartDateText(saved.startDateText ?? '');
-    setCategory(saved.category ?? 'adventure');
+    setCategory(saved.category ?? DEFAULT_TRIP_CATEGORY);
     setTravelers(saved.travelers ?? 1);
     setIntention(saved.intention ?? '');
     setIsPublic(saved.isPublic ?? NEW_ITINERARY_DEFAULT_VISIBILITY);

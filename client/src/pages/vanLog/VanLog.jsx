@@ -10,11 +10,10 @@ import {
 import {
   formatAmount, formatBudgetAmount, formatCalendarDay, formatNumber, getTripBudgetProgress, getVanLogDateRangePresets,
   groupVanLogEntriesByMonth, groupVanLogEntriesByTrip, isPremiumRequiredError, localCalendarDay, normalizeSearchText, vanLogCategories, vanLogCategoryEmoji,
-  locationLine, refreshUnreadCountSoon, userFacingError,
+  locationLine, refreshUnreadCountSoon,
 } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import SelectMenu from "../../components/form/SelectMenu";
-import Modal from "../../components/modal/Modal";
 import { selectMyItineraries } from "../../store/user/userInfoSelectors";
 import { deleteVanLogEntry, getVanLogEntries, getVanLogStats } from "../../services/vanLogs";
 import VanLogEntryModal from "./VanLogEntryModal";
@@ -23,6 +22,7 @@ import VanLogStatsView from "./VanLogStatsView";
 import ToolHeader from "../../components/toolPage/ToolHeader";
 import ToolEmptyState from "../../components/toolPage/ToolEmptyState";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
+import { useUndoableDelete } from "../../hooks/useUndoableDelete";
 import "./VanLog.scss";
 
 const EMPTY_FILTERS = { category: "", country: "", currency: "", dateFrom: "", dateTo: "", itineraryId: "" };
@@ -70,8 +70,7 @@ const VanLog = () => {
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [search, setSearch] = useState("");
-  const [deletingId, setDeletingId] = useState(null);
-  const [deleting, setDeleting] = useState(false);
+  const { scheduleDelete, isPendingDelete } = useUndoableDelete();
   // null = closed; `entry` null = adding (optionally for a given trip), set = editing it.
   const [entryModal, setEntryModal] = useState(null);
   const location = useLocation();
@@ -122,7 +121,7 @@ const VanLog = () => {
     getVanLogEntries(filters)
       .then((res) => {
         if (requestId !== requestIdRef.current) return;
-        setEntries(res);
+        setEntries(res.filter((entry) => !isPendingDelete(entry.id)));
         setError(null);
       })
       .catch((err) => {
@@ -136,6 +135,10 @@ const VanLog = () => {
     loadStats(requestId);
     loadEntries(requestId);
   };
+  // A delete ends up to UNDO_DELETE_WINDOW_MS later, maybe with other filters chosen meanwhile:
+  // it asks again with the filters on screen then, not the ones of when it was deleted.
+  const latestRefresh = useRef(refresh);
+  latestRefresh.current = refresh;
 
   useEffect(() => { refresh(); }, [filters]); // eslint-disable-line react-hooks/exhaustive-deps -- asked again only when the filters change
 
@@ -163,18 +166,17 @@ const VanLog = () => {
     refresh();
   };
 
-  const confirmDelete = async () => {
-    setDeleting(true);
-    try {
-      await deleteVanLogEntry(deletingId);
-      toast.success(t("vanLog.deleted"));
-      setDeletingId(null);
-      refresh();
-    } catch (err) {
-      toast.error(userFacingError(t, err, t("vanLog.deleteError")));
-    } finally {
-      setDeleting(false);
-    }
+  // The totals come from the server: asked again once the expense is really gone, or back.
+  const removeEntry = (entry) => {
+    setEntries((prev) => prev.filter((item) => item.id !== entry.id));
+    scheduleDelete({
+      id: entry.id,
+      message: t("vanLog.deleted"),
+      errorMessage: t("vanLog.deleteError"),
+      deleteOnServer: () => deleteVanLogEntry(entry.id),
+      restore: () => latestRefresh.current(),
+      onDeleted: () => latestRefresh.current(),
+    });
   };
 
   const updateFilter = (key, value) => setFilters((prev) => ({ ...prev, [key]: value }));
@@ -657,7 +659,7 @@ const VanLog = () => {
                                   <button
                                     type="button"
                                     className="van-log__entry-menu-danger"
-                                    onClick={() => { setOpenMenuId(null); setDeletingId(entry.id); }}
+                                    onClick={() => { setOpenMenuId(null); removeEntry(entry); }}
                                   >
                                     {t("common.delete")}
                                   </button>
@@ -721,16 +723,6 @@ const VanLog = () => {
           defaultItineraryId={entryModal.tripId}
         />
       )}
-
-      <Modal
-        isOpen={!!deletingId}
-        onClose={() => setDeletingId(null)}
-        onConfirm={confirmDelete}
-        title={t("vanLog.deleteConfirmTitle")}
-        description={t("vanLog.deleteConfirmDesc")}
-        type="danger"
-        loading={deleting}
-      />
     </section>
   );
 };

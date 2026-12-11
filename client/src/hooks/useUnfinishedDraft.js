@@ -1,19 +1,14 @@
 import { useMemo } from "react";
-import { draftToResume, ITINERARY_DRAFT_KINDS } from "@tobeatraveller/shared";
+import { draftToResume } from "@tobeatraveller/shared";
 import { readItineraryDraft } from "../utils/itineraryDraftStorage";
 
-const DRAFT_PATHS = {
-  [ITINERARY_DRAFT_KINDS.FORM]: "/create-itinerary",
-  [ITINERARY_DRAFT_KINDS.AI_PLAN]: "/create-experience",
-};
+// On the web a trip is only created in the form, with planning by AI one of its steps.
+const DRAFT_PATH = "/create-itinerary";
 
 // The trip they left half done on this device, with where to pick it up. Read
 // when the page opens: coming back from the form mounts it again.
 export const useUnfinishedDraft = (userId) => useMemo(() => {
   if (!userId) return null;
-  const draft = draftToResume({
-    form: readItineraryDraft(userId, ITINERARY_DRAFT_KINDS.FORM),
-    plan: readItineraryDraft(userId, ITINERARY_DRAFT_KINDS.AI_PLAN),
-  });
-  return draft && { ...draft, path: DRAFT_PATHS[draft.kind] };
+  const draft = draftToResume({ form: readItineraryDraft(userId) });
+  return draft && { ...draft, path: DRAFT_PATH };
 }, [userId]);

@@ -24,7 +24,10 @@ const ME = { id: "user-1", username: "jane", name: "", bio: "", location: "", ab
 
 const renderEditProfile = () => render(
   <MemoryRouter initialEntries={["/profile/edit/user-1"]}>
-    <Routes><Route path="/profile/edit/:id" element={<EditProfile />} /></Routes>
+    <Routes>
+      <Route path="/profile/edit/:id" element={<EditProfile />} />
+      <Route path="/settings" element={<p>the settings</p>} />
+    </Routes>
   </MemoryRouter>
 );
 
@@ -84,5 +87,28 @@ describe("EditProfile username changes", () => {
 
     expect(screen.queryByText("4/50")).not.toBeInTheDocument();
     expect(screen.getByText("150/160")).toBeInTheDocument();
+  });
+});
+
+describe("EditProfile: the way to the settings", () => {
+  beforeEach(() => { mockMe = ME; });
+
+  // Regression: email, password and language are not here, and nothing said where they were.
+  it("goes to the settings when nothing was changed", () => {
+    renderEditProfile();
+
+    fireEvent.click(screen.getByRole("link", { name: "editProfile.settingsPointerLink" }));
+
+    expect(screen.getByText("the settings")).toBeInTheDocument();
+  });
+
+  it("asks before leaving for the settings with changes not saved", () => {
+    renderEditProfile();
+    fireEvent.change(screen.getByLabelText(/editProfile.bioLabel/), { target: { value: "Vivo en la furgo" } });
+
+    fireEvent.click(screen.getByRole("link", { name: "editProfile.settingsPointerLink" }));
+
+    expect(screen.queryByText("the settings")).not.toBeInTheDocument();
+    expect(screen.getByText("editProfile.discardChanges")).toBeInTheDocument();
   });
 });

@@ -9,12 +9,12 @@ import { generateAvatar } from "../../utils/constants/constants";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import "./Onboarding.scss";
 
-const DOTS = 3;
-
 const STEPS = { START: "start", FOLLOW: "follow" };
 
 // What the day on the road starts with, and where each first step leads on the web.
+// Planning a route by hand is free; with AI it can need Premium, so that is not the first step offered.
 const START_ACTIONS = {
+  startTrip: { emoji: "🗺️", path: "/create-itinerary" },
   startExpense: { emoji: "⛽", path: "/van-log", state: { quickAdd: true } },
   startSupplies: { emoji: "🛒", path: "/supplies" },
   startChecklist: { emoji: "✅", path: "/packing-checklist" },
@@ -86,10 +86,9 @@ const Onboarding = () => {
   // After the first steps: someone to follow if there is anyone, the app if not.
   const leaveStart = () => (users.length > 0 ? setStep(STEPS.FOLLOW) : handleFinish());
 
+  // Only how many they follow, with no target: three dots to fill read as three people they had to follow.
   const progressLabel = count === 0
     ? t("onboarding.followPrompt")
-    : count >= DOTS
-    ? t("onboarding.readyToGo")
     : t("onboarding.followedCount", { count });
 
   const subtitle = step === STEPS.START ? t("onboarding.subtitleStart") : t("onboarding.subtitle");
@@ -140,11 +139,6 @@ const Onboarding = () => {
         {step === STEPS.FOLLOW && (
           <>
             <div className="onboarding__progress">
-              <div className="onboarding__dots">
-                {Array.from({ length: DOTS }, (_, i) => (
-                  <span key={i} className={`onboarding__dot${i < count ? " onboarding__dot--filled" : ""}`} />
-                ))}
-              </div>
               <p className="onboarding__progress-label" ref={stepHeadingRef} tabIndex={-1}>{progressLabel}</p>
             </div>
             <div className="onboarding__grid">

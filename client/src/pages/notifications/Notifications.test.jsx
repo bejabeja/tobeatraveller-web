@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 
 let mockNotifications;
 
@@ -46,5 +47,14 @@ describe("Notifications", () => {
     expect(screen.getByText("notification:n2")).toBeInTheDocument();
     expect(screen.queryByText("notifications.new")).not.toBeInTheDocument();
     expect(screen.queryByText("notifications.earlier")).not.toBeInTheDocument();
+  });
+
+  // Regression: with nothing yet, the page only waited, with nowhere to go.
+  it("offers a way to other vanlifers when there is nothing yet", () => {
+    mockNotifications = [];
+
+    render(<MemoryRouter><Notifications /></MemoryRouter>);
+
+    expect(screen.getByRole("link", { name: "notifications.emptyAction" })).toHaveAttribute("href", "/community");
   });
 });

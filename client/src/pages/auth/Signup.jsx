@@ -23,6 +23,8 @@ import { preloadImg } from "../../utils/preloadImg";
 import { signupSchema } from "../../utils/schemasValidation";
 import "./Auth.scss";
 
+const CONFLICT_STATUS = 409;
+
 const Signup = () => {
   const { t, i18n } = useTranslation();
   usePageMeta({ title: t("auth.createAccount"), description: t("auth.createAccountSubtitle") });
@@ -37,6 +39,8 @@ const Signup = () => {
   const imageAuthLoaded = useSelector(selectimageAuthLoaded);
   const errorInAuth = useSelector(selectAuthError);
   const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken"
+  // Most people come without one: the field waits behind a link, open when the invite link brought it.
+  const [referralOpen, setReferralOpen] = useState(Boolean(linkReferralCode));
 
   useEffect(() => {
     if (imageAuthLoaded) return;
@@ -56,29 +60,24 @@ const Signup = () => {
     control,
     handleSubmit,
     setError,
-    trigger,
-    formState: { errors, isSubmitting, touchedFields },
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(signupSchema),
     mode: "onBlur",
-    defaultValues: { email: "", username: "", password: "", confirmPassword: "", referralCode: linkReferralCode },
+    defaultValues: { email: "", username: "", password: "", referralCode: linkReferralCode },
   });
 
   const usernameValue = useWatch({ control, name: "username" });
-  const passwordValue = useWatch({ control, name: "password" });
   const latestUsernameRef = useRef("");
 
   useEffect(() => {
-    if (errorInAuth === "Email already in use") {
+    if (errorInAuth?.status !== CONFLICT_STATUS) return;
+    if (errorInAuth.field === "email") {
       setError("email", { type: "manual", message: t("auth.emailInUse") });
-    } else if (errorInAuth === "Username is not available. Please choose another one.") {
+    } else if (errorInAuth.field === "username") {
       setError("username", { type: "manual", message: t("auth.usernameNotAvailable") });
     }
   }, [errorInAuth, setError, t]);
-
-  useEffect(() => {
-    if (touchedFields.confirmPassword) trigger("confirmPassword");
-  }, [passwordValue, trigger, touchedFields.confirmPassword]);
 
   useEffect(() => {
     if (!usernameValue || usernameValue.length < 2 || /\s/.test(usernameValue)) {
@@ -187,23 +186,28 @@ const Signup = () => {
             autoComplete="new-password"
             hint={t("errors.passwordMin")}
           />
-          <PasswordInputForm name="confirmPassword" label={t("auth.confirmPasswordLabel")} control={control} error={errors.confirmPassword} autoComplete="new-password" />
 
-          <div className="auth__referral-field">
-            <InputForm
-              name="referralCode"
-              label={t("referral.signupCodeLabel")}
-              type="text"
-              control={control}
-              error={errors.referralCode}
-              placeholder={t("referral.signupCodePlaceholder")}
-              inputProps={{ autoCapitalize: "none", spellCheck: false }}
-              autoComplete="off"
-              maxLength={50}
-              showCounter={false}
-            />
-            {!linkReferralCode && <p className="auth__field-hint">{t("referral.signupCodeHint")}</p>}
-          </div>
+          {referralOpen ? (
+            <div className="auth__referral-field">
+              <InputForm
+                name="referralCode"
+                label={t("referral.signupCodeLabel")}
+                type="text"
+                control={control}
+                error={errors.referralCode}
+                placeholder={t("referral.signupCodePlaceholder")}
+                inputProps={{ autoCapitalize: "none", spellCheck: false }}
+                autoComplete="off"
+                maxLength={50}
+                showCounter={false}
+              />
+              {!linkReferralCode && <p className="auth__field-hint">{t("referral.signupCodeHint")}</p>}
+            </div>
+          ) : (
+            <button type="button" className="auth__referral-toggle" onClick={() => setReferralOpen(true)}>
+              {t("referral.signupCodeToggle")}
+            </button>
+          )}
 
           <div className="auth__consent" ref={consentRef}>
             <label className={`auth__consent-label${consentErrors.ageConfirmed ? " auth__consent-label--error" : ""}`}>

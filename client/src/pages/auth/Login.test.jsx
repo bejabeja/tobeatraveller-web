@@ -1,8 +1,15 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
-jest.mock("react-redux", () => ({ useDispatch: () => jest.fn(), useSelector: () => true }));
-jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
+let mockAuthError = null;
+
+jest.mock("react-redux", () => ({
+  useDispatch: () => jest.fn(),
+  useSelector: (selector) => (selector.name === "selectAuthError" ? mockAuthError : true),
+}));
+// The same t on every render, like the real one: a new one would run the effects that depend on it each time.
+const mockT = (key) => key;
+jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: mockT }) }));
 jest.mock("../../store/auth/authActions", () => ({ loginUser: jest.fn(), setImageAuthLoaded: jest.fn() }));
 jest.mock("../../utils/preloadImg", () => ({ preloadImg: jest.fn() }));
 jest.mock("../../utils/devBuild", () => ({ IS_DEV_BUILD: false }));
@@ -41,5 +48,26 @@ describe("Login, reached from something that needs an account", () => {
     fireEvent.click(screen.getByRole("link", { name: /auth.createAccountLink/ }));
 
     expect(screen.getByText("sign up, back to /itinerary/abc")).toBeInTheDocument();
+  });
+});
+
+describe("Login: a wrong email or password", () => {
+  afterEach(() => { mockAuthError = null; });
+
+  // Regression: matched by the API's English words, the error left the field when they changed.
+  it("says so next to the password, whatever the API's words", () => {
+    mockAuthError = { status: 401, message: "Credenciales incorrectas" };
+
+    renderLogin(undefined);
+
+    expect(screen.getByText("auth.invalidCredentials")).toBeInTheDocument();
+  });
+
+  it("does not blame the password when the server failed", () => {
+    mockAuthError = { status: 500, message: "Login failed" };
+
+    renderLogin(undefined);
+
+    expect(screen.queryByText("auth.invalidCredentials")).not.toBeInTheDocument();
   });
 });

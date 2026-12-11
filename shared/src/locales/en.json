@@ -1,5 +1,6 @@
 {
   "common": {
+    "undo": "Undo",
     "selectOption": "Choose an option",
     "save": "Save",
     "saving": "Saving…",
@@ -117,6 +118,7 @@
     "tryAgain": "try again"
   },
   "nav": {
+    "onTheRoad": "On the road",
     "signUpShort": "Sign up",
     "discover": "Discover",
     "home": "Home",
@@ -717,9 +719,20 @@
     "keepEditing": "Keep editing",
     "discard": "Discard",
     "language": "Language / Idioma",
-    "alreadyTaken": "✗ Already taken"
+    "alreadyTaken": "✗ Already taken",
+    "settingsPointer": "Looking for your email, password, language or notifications?",
+    "settingsPointerLink": "They are in Settings"
   },
   "itinerary": {
+    "editSections": {
+      "label": "Trip sections",
+      "basic": "Details",
+      "dates": "Dates",
+      "photos": "Photos",
+      "places": "Places",
+      "budget": "Budget",
+      "visibility": "Visibility"
+    },
     "shareTrip": "Share trip",
     "cloneTrip": "Clone trip",
     "cloneToMyTrips": "Copy to my trips",
@@ -812,7 +825,10 @@
     "errorDelete": "Could not delete itinerary. Please try again.",
     "errorDeleteComment": "Could not delete comment. Please try again.",
     "errorFavorite": "Could not update saved status. Please try again.",
-    "errorLike": "Could not update like. Please try again."
+    "errorLike": "Could not update like. Please try again.",
+    "backToStep": "Back to step {{step}}",
+    "cloneConfirmTitle": "Copy this trip to your trips?",
+    "cloneConfirmDesc": "A private copy is added to your trips for you to adapt to your route. The original trip does not change."
   },
   "myItineraries": {
     "title": "My trips",
@@ -1167,6 +1183,7 @@
     "title": "Notifications",
     "noNotifications": "No notifications yet",
     "noNotificationsDesc": "When someone follows you, likes or comments on your trips, you'll see it here.",
+    "emptyAction": "Discover other vanlifers",
     "errorMsg": "Oops! Something went wrong while loading your notifications.",
     "startedFollowing": " started following you",
     "startedFollowingPlural": " started following you",
@@ -1433,7 +1450,8 @@
     "dangerZone": "Danger zone",
     "notifyOnTripReminders": "Packing reminder before a trip",
     "blockedPeople": "Blocked people",
-    "blockedPeopleEmpty": "You have not blocked anyone."
+    "blockedPeopleEmpty": "You have not blocked anyone.",
+    "editProfileHint": "Name, photo, bio and location others see."
   },
   "report": {
     "button": "Report",
@@ -1559,7 +1577,6 @@
     "usernameMin": "At least 2 characters",
     "usernameMax": "Max 50 characters",
     "usernameNoSpaces": "No spaces allowed",
-    "confirmPasswordRequired": "Please confirm your password",
     "passwordsDontMatch": "Passwords don't match",
     "ageConfirmRequired": "You must confirm you are at least 16 years old",
     "termsRequired": "You must accept the Terms and Privacy Policy",
@@ -1585,13 +1602,14 @@
     "subtitle": "Follow some vanlifers to fill your feed with routes",
     "subtitleStart": "Start with what you do every day on the road.",
     "startTitle": "Where do you start?",
+    "startTrip": "Plan your first route",
+    "startTripHint": "Your stops day by day, at hand on the road and ready to share.",
     "follow": "Follow",
     "following": "Following ✓",
     "continue": "Continue →",
     "skip": "Skip for now",
     "followPrompt": "Follow a few vanlifers to fill your feed",
     "followedCount": "{{count}} followed ✓",
-    "readyToGo": "You're all set! 🎉",
     "startExpense": "Record your first expense",
     "startExpenseHint": "Fuel, tolls, groceries: it adds up on the road.",
     "startSupplies": "Start your supplies list",
@@ -1865,7 +1883,7 @@
       "We use a single session cookie to keep you logged in. This cookie is strictly necessary for the service to function and does not require consent under ePrivacy rules.",
       "If you accept analytics cookies in the cookie banner shown on your first visit, we also load PostHog to collect the analytics data described in section 4. Nothing analytics-related loads until you accept, and you can change your choice at any time from \"Cookie preferences\" in the footer. We do not use advertising cookies or tracking pixels.",
       "In the app, authentication tokens are stored in the device's secure storage rather than cookies. The app asks the first time whether it may measure how it is used; nothing analytics-related loads until you accept, and you can change it at any time in Settings.",
-      "While you create a trip, a draft of it is kept on your own device (not on our servers) so you do not lose it if you close the page or the app. It is removed when you publish the trip, when you discard it, when you sign out, and in any case after 30 days. Photos are not kept in it. This storage is strictly necessary for what you asked the service to do, so it does not require consent."
+      "While you create a trip, a draft of it is kept on your own device (not on our servers) so you do not lose it if you close the page or the app. It is removed when you publish the trip, when you discard it, when you sign out, and in any case after 30 days. On the web, the photos you choose are kept with it, also only in your browser; in the app they are not. This storage is strictly necessary for what you asked the service to do, so it does not require consent."
     ],
     "s8Title": "8. Data security",
     "s8Body": "Passwords are hashed using a secure algorithm before being stored. All data is transmitted over HTTPS. We apply reasonable technical and organisational measures to protect your data, though no system is completely immune to risk.",
@@ -1944,7 +1962,8 @@
     "betaHowItWorksStep3": "Once they confirm their email and share their first trip, you both earn 1 month of Premium, paid when the plans launch",
     "betaShareText": "I'm using ToBeATraveller to plan and share road trips. Join with my link and we both get a free month of Premium when the plans launch!",
     "betaAccountCardDesc": "Earn a free month of Premium for every friend who joins, ready for when the plans launch",
-    "betaNote": "Premium is free for everyone during the beta, so your months wait for you and start when the plans launch."
+    "betaNote": "Premium is free for everyone during the beta, so your months wait for you and start when the plans launch.",
+    "signupCodeToggle": "Have an invite code?"
   },
   "offline": {
     "pendingSync": "Waiting to sync",

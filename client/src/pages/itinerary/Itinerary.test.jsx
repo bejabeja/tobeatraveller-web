@@ -1,11 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { within } from "@testing-library/react";
 
 jest.mock("react-redux", () => ({ useDispatch: () => jest.fn(), useSelector: (selector) => selector() }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }) }));
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
-jest.mock("../../store/auth/authSelectors", () => ({ selectIsAuthenticated: () => false }));
+let mockAuthenticated = false;
+jest.mock("../../store/auth/authSelectors", () => ({ selectIsAuthenticated: () => mockAuthenticated }));
 let mockMe = null;
 jest.mock("../../store/user/userInfoSelectors.js", () => ({ selectMe: () => mockMe }));
 jest.mock("../../store/user/userInfoActions.js", () => ({ setUserInfo: jest.fn(), setUserInfoItineraries: jest.fn() }));
@@ -22,7 +23,7 @@ let mockHeroImages;
 jest.mock("../../components/itineraries/HeroCarousel.jsx", () => ({ images }) => { mockHeroImages = images; return null; });
 jest.mock("../../components/seo/JsonLd.jsx", () => () => null);
 
-import { getItineraryById } from "../../services/itinerary.js";
+import { cloneItinerary, getItineraryById } from "../../services/itinerary.js";
 import { getUserById } from "../../services/users.js";
 import { shareTrip } from "../../utils/shareTrip";
 import { trackEvent } from "../../utils/analytics";
@@ -249,5 +250,33 @@ describe("the places of a trip", () => {
     fireEvent.click(await screen.findByRole("button", { name: "common.back" }));
 
     expect(await screen.findByText("explore page")).toBeInTheDocument();
+  });
+});
+
+describe("copying someone else's trip", () => {
+  beforeEach(() => {
+    mockAuthenticated = true;
+    getItineraryById.mockResolvedValue(TRIP);
+    cloneItinerary.mockReset().mockResolvedValue({ id: "copy-1", source: "itinerary" });
+  });
+  afterEach(() => { mockAuthenticated = false; });
+
+  // Regression: one tap on an unlabelled icon made a copy and opened it, without saying what was happening.
+  it("says what copying does before making the copy", async () => {
+    renderTrip();
+
+    fireEvent.click(await screen.findByRole("button", { name: "itinerary.cloneToMyTrips" }));
+
+    expect(screen.getByText("itinerary.cloneConfirmDesc")).toBeInTheDocument();
+    expect(cloneItinerary).not.toHaveBeenCalled();
+  });
+
+  it("makes the copy once they confirm", async () => {
+    renderTrip();
+    fireEvent.click(await screen.findByRole("button", { name: "itinerary.cloneToMyTrips" }));
+
+    fireEvent.click(document.querySelector(".modal__btn-confirm"));
+
+    await waitFor(() => expect(cloneItinerary).toHaveBeenCalledWith("t1"));
   });
 });

@@ -3,11 +3,15 @@ import { MemoryRouter } from "react-router-dom";
 
 const mockDispatch = jest.fn();
 
+let mockAuthError = null;
+
 jest.mock("react-redux", () => ({
   useDispatch: () => mockDispatch,
-  useSelector: () => true,
+  useSelector: (selector) => (selector.name === "selectAuthError" ? mockAuthError : true),
 }));
-jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { resolvedLanguage: "es" } }) }));
+// The same t on every render, like the real one: a new one would run the effects that depend on it each time.
+const mockT = (key) => key;
+jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: mockT, i18n: { resolvedLanguage: "es" } }) }));
 jest.mock("../../services/users", () => ({ checkUsernameAvailable: jest.fn().mockResolvedValue(true) }));
 jest.mock("../../store/auth/authActions", () => ({
   createUser: jest.fn((user) => ({ type: "create", user })),
@@ -26,7 +30,6 @@ const fillAndSubmit = async (password = "secret123") => {
   fireEvent.change(screen.getByLabelText("auth.emailLabel"), { target: { value: "ana@example.com" } });
   fireEvent.change(screen.getByLabelText("auth.usernameLabel"), { target: { value: "ana" } });
   fireEvent.change(screen.getByLabelText("auth.passwordLabel"), { target: { value: password } });
-  fireEvent.change(screen.getByLabelText("auth.confirmPasswordLabel"), { target: { value: password } });
   screen.getAllByRole("checkbox").forEach((checkbox) => fireEvent.click(checkbox));
   await screen.findByText("auth.usernameAvailable", {}, { timeout: 2000 });
   fireEvent.click(screen.getByRole("button", { name: "auth.createAccount" }));
@@ -34,6 +37,16 @@ const fillAndSubmit = async (password = "secret123") => {
 
 describe("Signup invite code", () => {
   beforeEach(() => jest.clearAllMocks());
+
+  // Regression: everyone saw an invite code field, though most people come without one.
+  it("keeps the code field behind a link when no invite link brought one", () => {
+    renderSignup();
+
+    expect(screen.queryByLabelText("referral.signupCodeLabel")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "referral.signupCodeToggle" }));
+
+    expect(screen.getByLabelText("referral.signupCodeLabel")).toBeInTheDocument();
+  });
 
   it("fills in the code of the invite link it came from", () => {
     renderSignup("/register?ref=tbat");
@@ -46,6 +59,7 @@ describe("Signup invite code", () => {
   it("sends a code typed by hand", async () => {
     renderSignup();
 
+    fireEvent.click(screen.getByRole("button", { name: "referral.signupCodeToggle" }));
     fireEvent.change(screen.getByLabelText("referral.signupCodeLabel"), { target: { value: " tbat " } });
     await fillAndSubmit();
 
@@ -82,5 +96,37 @@ describe("Signup password", () => {
     await fillAndSubmit("secret12");
 
     await waitFor(() => expect(createUser).toHaveBeenCalled());
+  });
+
+  // The password can be shown while typed: asking for it twice was one more field for nothing.
+  it("asks for the password once", async () => {
+    renderSignup();
+
+    expect(screen.queryByLabelText("auth.confirmPasswordLabel")).not.toBeInTheDocument();
+    await fillAndSubmit("secret12");
+
+    await waitFor(() => expect(createUser).toHaveBeenCalled());
+    expect(createUser.mock.calls[0][0]).not.toHaveProperty("confirmPassword");
+  });
+});
+
+describe("Signup: what the API turned down", () => {
+  afterEach(() => { mockAuthError = null; });
+
+  // Regression: matched by the API's English words, the error left its field when they changed.
+  it("puts a taken username next to its field, whatever the API's words", () => {
+    mockAuthError = { status: 409, field: "username", message: "Ese nombre ya está cogido" };
+
+    renderSignup();
+
+    expect(screen.getByText("auth.usernameNotAvailable")).toBeInTheDocument();
+  });
+
+  it("puts an email in use next to its field", () => {
+    mockAuthError = { status: 409, field: "email", message: "Email in use" };
+
+    renderSignup();
+
+    expect(screen.getByText("auth.emailInUse")).toBeInTheDocument();
   });
 });

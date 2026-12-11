@@ -29,15 +29,15 @@ const RegisterScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken"
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [referralCode, setReferralCode] = useState('');
+  // Most people come without one: the field waits behind a link.
+  const [referralOpen, setReferralOpen] = useState(false);
 
   const timer = useRef(null);
   const latestUsernameRef = useRef('');
@@ -70,8 +70,6 @@ const RegisterScreen = ({ navigation }) => {
     else if (/\s/.test(username)) e.username = t('errors.usernameNoSpaces');
     if (!password) e.password = t('errors.passwordRequired');
     else if (password.length < PASSWORD_MIN_LENGTH) e.password = t('errors.passwordMin');
-    if (!confirmPassword) e.confirmPassword = t('errors.confirmPasswordRequired');
-    else if (password !== confirmPassword) e.confirmPassword = t('errors.passwordsDontMatch');
     if (!ageConfirmed) e.ageConfirmed = t('errors.ageConfirmRequired');
     if (!termsAccepted) e.termsAccepted = t('errors.termsRequired');
     setErrors(e);
@@ -84,7 +82,7 @@ const RegisterScreen = ({ navigation }) => {
     try {
       await dispatch(registerUser(
         {
-          email: email.trim(), username: username.trim(), password, confirmPassword, termsAccepted, ageConfirmed,
+          email: email.trim(), username: username.trim(), password, termsAccepted, ageConfirmed,
           referralCode: referralCode.trim() || undefined,
           language: i18n.resolvedLanguage,
         },
@@ -196,35 +194,24 @@ const RegisterScreen = ({ navigation }) => {
               />
               <Text style={fieldStyles.hint}>{t('errors.passwordMin')}</Text>
 
-              <Field
-                label={t("auth.confirmPasswordLabel")}
-                value={confirmPassword}
-                onChangeText={v => { setConfirmPassword(v); clearError('confirmPassword'); }}
-                secureTextEntry={!showConfirm}
-                textContentType="newPassword"
-                autoComplete="password-new"
-                error={errors.confirmPassword}
-                right={
-                  <TouchableOpacity
-                    onPress={() => setShowConfirm(s => !s)}
-                    style={styles.eyeBtn}
-                    accessibilityRole="button"
-                    accessibilityLabel={showConfirm ? t('auth.hidePassword') : t('auth.showPassword')}
-                  >
-                    <Text style={styles.eyeIcon}>{showConfirm ? '🙈' : '👁'}</Text>
-                  </TouchableOpacity>
-                }
-              />
-
-              <Field
-                label={t('referral.signupCodeLabel')}
-                value={referralCode}
-                onChangeText={setReferralCode}
-                autoCapitalize="none"
-                autoCorrect={false}
-                placeholder={t('referral.signupCodePlaceholder')}
-              />
-              <Text style={fieldStyles.hint}>{t('referral.signupCodeHint')}</Text>
+              {referralOpen ? (
+                <>
+                  <Field
+                    label={t('referral.signupCodeLabel')}
+                    value={referralCode}
+                    onChangeText={setReferralCode}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoFocus
+                    placeholder={t('referral.signupCodePlaceholder')}
+                  />
+                  <Text style={fieldStyles.hint}>{t('referral.signupCodeHint')}</Text>
+                </>
+              ) : (
+                <TouchableOpacity onPress={() => setReferralOpen(true)} accessibilityRole="button" style={styles.referralToggle}>
+                  <Text style={styles.referralToggleText}>{t('referral.signupCodeToggle')}</Text>
+                </TouchableOpacity>
+              )}
 
               {/* Age + Terms consent */}
               <View style={styles.consentBox}>
@@ -371,6 +358,8 @@ const styles = StyleSheet.create({
   consentTextBold: { fontWeight: '700', color: '#111827' },
   consentBold: { fontWeight: '600', color: '#374151' },
   consentLink: { color: '#B5501B', fontWeight: '500' },
+  referralToggle: { alignSelf: 'flex-start', paddingVertical: 8, marginBottom: 8 },
+  referralToggleText: { color: '#B5501B', fontSize: 14, textDecorationLine: 'underline' },
   required: { color: '#dc2626', fontWeight: '700' },
   consentError: { fontSize: 11, color: '#dc2626', marginLeft: 28 },
   authError: { color: '#dc2626', fontSize: 13, textAlign: 'center', marginBottom: 4 },

@@ -1,20 +1,26 @@
 import {
   ITINERARY_DRAFT_KEY_PREFIX,
+  ITINERARY_DRAFT_KINDS,
   itineraryDraftKey,
   parseItineraryDraft,
   serializeItineraryDraft,
 } from "@tobeatraveller/shared";
+import { clearItineraryDraftPhotos } from "./itineraryDraftPhotos";
 
 // The browser can refuse (private window, full storage, blocked): a draft is
 // a convenience, so none of these may ever break the page.
-export const readItineraryDraft = (userId, kind) => {
+export const readItineraryDraft = (userId, kind = ITINERARY_DRAFT_KINDS.FORM) => {
   try {
     const key = itineraryDraftKey(userId, kind);
     const raw = localStorage.getItem(key);
     const draft = parseItineraryDraft(raw);
     // One that is too old, damaged or from another version is no longer offered, and
     // is not left on the device either: the privacy policy says it is removed.
-    if (raw && !draft) localStorage.removeItem(key);
+    if (raw && !draft) {
+      localStorage.removeItem(key);
+      // The photos of the trip form's draft go with it, not left until someone opens the form again.
+      if (kind === ITINERARY_DRAFT_KINDS.FORM) clearItineraryDraftPhotos(userId);
+    }
     return draft;
   } catch {
     return null;

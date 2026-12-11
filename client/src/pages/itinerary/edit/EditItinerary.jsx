@@ -8,6 +8,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ownCoverPhotoUrl, tripSaveError } from "@tobeatraveller/shared";
 import FormSkeleton from "../../../components/pageSkeleton/FormSkeleton";
 import "../create/CreateItinerary.scss";
+import EditSectionIndex from "./EditSectionIndex";
 import Modal from "../../../components/modal/Modal";
 import { getItineraryById, updateItinerary } from "../../../services/itinerary";
 import {
@@ -25,6 +26,15 @@ import ImageUpload from "../sectionsForm/ImageUpload";
 import PlacesForm from "../sectionsForm/PlacesForm";
 import TravellersForm from "../sectionsForm/TravellersForm";
 import VisibilityForm from "../sectionsForm/VisibilityForm";
+
+const EDIT_SECTIONS = [
+  { id: "edit-basic", labelKey: "basic" },
+  { id: "edit-dates", labelKey: "dates" },
+  { id: "edit-photos", labelKey: "photos" },
+  { id: "edit-places", labelKey: "places" },
+  { id: "edit-budget", labelKey: "budget" },
+  { id: "edit-visibility", labelKey: "visibility" },
+];
 
 const EditItinerary = () => {
   const { t } = useTranslation();
@@ -241,39 +251,52 @@ const EditItinerary = () => {
       <h1 className="form__title">{t("itinerary.editItinerary")}</h1>
 
       <form className="form__container" onSubmit={(e) => e.preventDefault()}>
-        <BasicInfoForm control={control} errors={errors} disabled={true} />
-        <DatesForm
-          control={control}
-          errors={errors}
-          watch={watch}
-          setValue={setValue}
-        />
-        <ImageUpload
-          onUpload={(file) => { setImageFile(file); setCoverRemoved(!file); }}
-          imageUrl={watch("imageUrl")}
-        />
-        <GalleryUpload images={galleryImages} onChange={setGalleryImages} />
-        <PlacesForm
-          control={control}
-          errors={errors}
-          fields={fields}
-          append={append}
-          remove={remove}
-          replace={replace}
-          move={move}
-          destination={watch("destination")}
-          days={days}
-          setDays={setDays}
-          isPublic={watch("isPublic")}
-          tripDays={tripDays}
-          category={watch("category")}
-          numberOfTravellers={watch("numberOfTravellers")}
-          budget={watch("budget")}
-          currency={watch("currency")}
-        />
-        <BudgetForm control={control} errors={errors} tripDays={tripDays} setValue={setValue} />
-        <TravellersForm control={control} errors={errors} />
-        <VisibilityForm control={control} />
+        <EditSectionIndex sections={EDIT_SECTIONS} />
+        <div id="edit-basic" className="edit-section" tabIndex={-1}>
+          <BasicInfoForm control={control} errors={errors} disabled={true} />
+        </div>
+        <div id="edit-dates" className="edit-section" tabIndex={-1}>
+          <DatesForm
+            control={control}
+            errors={errors}
+            watch={watch}
+            setValue={setValue}
+          />
+        </div>
+        <div id="edit-photos" className="edit-section" tabIndex={-1}>
+          <ImageUpload
+            onUpload={(file) => { setImageFile(file); setCoverRemoved(!file); }}
+            imageUrl={watch("imageUrl")}
+          />
+          <GalleryUpload images={galleryImages} onChange={setGalleryImages} />
+        </div>
+        <div id="edit-places" className="edit-section" tabIndex={-1}>
+          <PlacesForm
+            control={control}
+            errors={errors}
+            fields={fields}
+            append={append}
+            remove={remove}
+            replace={replace}
+            move={move}
+            destination={watch("destination")}
+            days={days}
+            setDays={setDays}
+            isPublic={watch("isPublic")}
+            tripDays={tripDays}
+            category={watch("category")}
+            numberOfTravellers={watch("numberOfTravellers")}
+            budget={watch("budget")}
+            currency={watch("currency")}
+          />
+        </div>
+        <div id="edit-budget" className="edit-section" tabIndex={-1}>
+          <BudgetForm control={control} errors={errors} tripDays={tripDays} setValue={setValue} />
+          <TravellersForm control={control} errors={errors} />
+        </div>
+        <div id="edit-visibility" className="edit-section" tabIndex={-1}>
+          <VisibilityForm control={control} />
+        </div>
         {isMyItinerary() && (
           <div className="form__cta form__cta--sticky">
             <button type="button" className="btn btn--ghost" onClick={handleCancel}>

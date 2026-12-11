@@ -10,7 +10,6 @@ import {
 } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import TripActionsMenu from "../../components/itineraries/TripActionsMenu";
-import Modal from "../../components/modal/Modal";
 import {
   addInventoryItem, addShoppingListItem, deleteInventoryItem, deleteShoppingListItem, getInventory, getShoppingList,
   getSuppliesUsage, markInventoryItemUsedUp, markShoppingListItemPurchased, updateInventoryItem, updateShoppingListItem,
@@ -19,6 +18,7 @@ import SupplyFormModal from "./SupplyFormModal";
 import ToolHeader from "../../components/toolPage/ToolHeader";
 import ToolEmptyState from "../../components/toolPage/ToolEmptyState";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
+import { putBack, useUndoableDelete } from "../../hooks/useUndoableDelete";
 import Dialog from "../../components/dialog/Dialog";
 import "./Supplies.scss";
 
@@ -46,8 +46,7 @@ const Supplies = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [formTarget, setFormTarget] = useState(null); // { mode: 'add-shopping' | 'add-inventory' | 'edit-shopping' | 'edit-inventory', item?, capReached? }
-  const [deleteTarget, setDeleteTarget] = useState(null); // { mode, id }
-  const [deleting, setDeleting] = useState(false);
+  const { scheduleDelete, isPendingDelete } = useUndoableDelete();
   const [quantityPrompt, setQuantityPrompt] = useState(null); // { type: 'purchase' | 'consume', item }
   const [quantityValue, setQuantityValue] = useState("");
   const [confirmingQuantity, setConfirmingQuantity] = useState(false);
@@ -63,8 +62,8 @@ const Supplies = () => {
     if (!silent) setLoading(true);
     Promise.all([getShoppingList(), getInventory()])
       .then(([shoppingRes, inventoryRes]) => {
-        setShoppingList(shoppingRes);
-        setInventory(inventoryRes);
+        setShoppingList(shoppingRes.filter((item) => !isPendingDelete(item.id)));
+        setInventory(inventoryRes.filter((item) => !isPendingDelete(item.id)));
         setError(null);
       })
       .catch((err) => setError(isPremiumRequiredError(err) ? "premium" : "error"))
@@ -75,7 +74,7 @@ const Supplies = () => {
     getSuppliesUsage().then(setFreeTierUsage).catch(() => {});
   };
 
-  useEffect(() => { loadData(); loadUsage(); }, []);
+  useEffect(() => { loadData(); loadUsage(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- loaded once on opening the page
 
   // A pending purchase's timer is not cancelled by React on unmount, so it
   // would finish against a page nobody sees. Leaving the page finalizes the
@@ -178,20 +177,22 @@ const Supplies = () => {
     : true;
   const quantityStep = quantityUnitAllowsDecimals ? "0.01" : "1";
 
-  const confirmDelete = async () => {
-    setDeleting(true);
-    try {
-      if (deleteTarget.mode === "shopping") await deleteShoppingListItem(deleteTarget.id);
-      else await deleteInventoryItem(deleteTarget.id);
-      toast.success(s("deleted"));
-      setDeleteTarget(null);
-      loadData();
-      loadUsage();
-    } catch (err) {
-      toast.error(userFacingError(t, err, s("deleteError")));
-    } finally {
-      setDeleting(false);
-    }
+  const removeItem = (listType, item) => {
+    const [list, setList, deleteOnServer] = listType === "shopping"
+      ? [shoppingList, setShoppingList, deleteShoppingListItem]
+      : [inventory, setInventory, deleteInventoryItem];
+    const index = list.indexOf(item);
+    // A purchase still waiting would move it to the inventory before the delete reaches the server.
+    undoPurchase(item);
+    setList((prev) => prev.filter((other) => other.id !== item.id));
+    scheduleDelete({
+      id: item.id,
+      message: s("deleted"),
+      errorMessage: s("deleteError"),
+      deleteOnServer: () => deleteOnServer(item.id),
+      restore: () => setList((prev) => putBack(prev, item, index)),
+      onDeleted: loadUsage,
+    });
   };
 
   const setPurchasePending = (itemId, isPending) => setPendingPurchaseIds((prev) => {
@@ -326,7 +327,7 @@ const Supplies = () => {
         ...(tab === "shopping"
           ? [{ key: "amount", label: s("differentAmount"), Icon: IoBagCheckOutline, onSelect: () => openQuantityPrompt("purchase", item) }]
           : []),
-        { key: "delete", label: t("common.delete"), Icon: IoTrashOutline, onSelect: () => setDeleteTarget({ mode: tab, id: item.id }), danger: true },
+        { key: "delete", label: t("common.delete"), Icon: IoTrashOutline, onSelect: () => removeItem(tab, item), danger: true },
       ]}
     />
   );
@@ -526,16 +527,6 @@ const Supplies = () => {
           onSave={handleSave}
         />
       )}
-
-      <Modal
-        isOpen={!!deleteTarget}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={confirmDelete}
-        title={s("deleteConfirmTitle")}
-        description={s("deleteConfirmDesc")}
-        type="danger"
-        loading={deleting}
-      />
 
       {quantityPrompt && (
         <Dialog onClose={() => setQuantityPrompt(null)} labelledBy={quantityPromptTitleId} backdropClassName="supplies__purchase-backdrop" className="supplies__purchase-panel">

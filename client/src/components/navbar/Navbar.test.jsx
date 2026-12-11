@@ -11,12 +11,15 @@ jest.mock("../../store/auth/authSelectors", () => ({ selectIsAuthenticated: () =
 jest.mock("../../store/user/userInfoSelectors", () => ({ selectMe: () => (mockAuthenticated ? { id: "u1", username: "tbat" } : null) }));
 jest.mock("@tobeatraveller/shared", () => ({
   ...jest.requireActual("../../../../shared/src/utils/constants/languages.js"),
+  ...jest.requireActual("../../../../shared/src/utils/analyticsEvents.js"),
   selectUnreadCount: () => 0,
   generateAvatar: (username) => `avatar:${username}`,
 }));
 
+jest.mock("../../utils/analytics", () => ({ trackEvent: jest.fn() }));
 jest.mock("../feedback/FeedbackDialog", () => ({ isOpen }) => (isOpen ? <div role="dialog" aria-label="feedback.title" /> : null));
 
+import { trackEvent } from "../../utils/analytics";
 import Navbar from "./Navbar";
 
 const renderNavbar = () => render(<MemoryRouter initialEntries={["/explore"]}><Navbar onOpenSearch={jest.fn()} /></MemoryRouter>);
@@ -53,20 +56,14 @@ describe("Navbar signed in", () => {
     expect(screen.queryByRole("link", { name: "nav.createAccountBtn" })).not.toBeInTheDocument();
   });
 
-  // Regression: the sheet was a plain box under the bars fixed to the window,
-  // with no way out from the keyboard.
-  // Giving the focus back to the button is the browser's, on closing the native dialog.
-  it("opens what to create as a dialog with the focus inside, and Escape closes it", () => {
+  // Regression: a sheet asked first whether to plan by hand or with AI, two forms doing the same.
+  it("goes straight to the trip form from the \"+\", with AI one of its steps", () => {
     const { container } = renderNavbar();
-    const opener = within(container.querySelector(".mobile-header")).getByRole("button", { name: "nav.createTrip" });
-    opener.focus();
 
-    fireEvent.click(opener);
-    const dialog = screen.getByRole("dialog", { name: "nav.createSheetTitle" });
-    expect(dialog).toContainElement(document.activeElement);
-
-    fireEvent(dialog, new Event("cancel", { cancelable: true }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(within(container.querySelector(".mobile-header")).getByRole("link", { name: "nav.createTrip" }))
+      .toHaveAttribute("href", "/create-itinerary");
+    expect(within(container.querySelector(".navbar")).getByRole("link", { name: "nav.createTrip" }))
+      .toHaveAttribute("href", "/create-itinerary");
   });
 
   it("opens \"Help us improve\" from the sidebar", () => {
@@ -95,5 +92,49 @@ describe("Navbar over the home hero", () => {
     const { container } = renderHome({ pageFailed: true });
 
     expect(container.querySelector(".marketing-navbar")).not.toHaveClass("marketing-navbar--transparent");
+  });
+});
+
+describe("Navbar on a phone: the tools a tap away", () => {
+  const bottomBar = (container) => within(container.querySelector(".bottom-nav"));
+
+  // Regression: the tools used every day on the road were two taps away, inside "Me".
+  it("gives the tools a tab of their own, and search a place in the header", () => {
+    mockAuthenticated = true;
+    const { container } = renderNavbar();
+
+    fireEvent.click(bottomBar(container).getByRole("button", { name: "nav.onTheRoad" }));
+    const sheet = screen.getByRole("dialog", { name: "nav.yourTools" });
+    expect(within(sheet).getByRole("link", { name: "nav.vanLog" })).toHaveAttribute("href", "/van-log");
+    expect(within(sheet).getByRole("link", { name: "nav.lifeDiary" })).toHaveAttribute("href", "/life-diary");
+
+    expect(bottomBar(container).queryByRole("button", { name: "globalSearch.trigger" })).not.toBeInTheDocument();
+    expect(within(container.querySelector(".mobile-header")).getByRole("button", { name: "globalSearch.trigger" })).toBeInTheDocument();
+  });
+
+  it("closes the sheet on going to a tool, and counts which one", () => {
+    mockAuthenticated = true;
+    const { container } = renderNavbar();
+
+    fireEvent.click(bottomBar(container).getByRole("button", { name: "nav.onTheRoad" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "nav.yourTools" })).getByRole("link", { name: "nav.supplies" }));
+
+    expect(screen.queryByRole("dialog", { name: "nav.yourTools" })).not.toBeInTheDocument();
+    expect(trackEvent).toHaveBeenCalledWith("tool_opened_from_tab_bar", { tool: "/supplies" });
+  });
+
+  it("marks the tab while on one of the tools", () => {
+    mockAuthenticated = true;
+    const { container } = render(<MemoryRouter initialEntries={["/supplies"]}><Navbar onOpenSearch={jest.fn()} /></MemoryRouter>);
+
+    expect(bottomBar(container).getByRole("button", { name: "nav.onTheRoad" })).toHaveClass("active");
+  });
+
+  it("keeps search in the bottom bar for whoever is signed out, who has no tools", () => {
+    mockAuthenticated = false;
+    const { container } = renderNavbar();
+
+    expect(bottomBar(container).getByRole("button", { name: "globalSearch.trigger" })).toBeInTheDocument();
+    expect(bottomBar(container).queryByRole("button", { name: "nav.onTheRoad" })).not.toBeInTheDocument();
   });
 });

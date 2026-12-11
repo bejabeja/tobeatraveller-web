@@ -30,6 +30,8 @@ export const ANALYTICS_EVENTS = Object.freeze({
     SUBSCRIPTION_PORTAL_OPENED: 'subscription_portal_opened',
     PACKING_LIST_CREATED: 'packing_list_created',
     PACKING_LIST_LINKED_TO_TRIP: 'packing_list_linked_to_trip',
+    // Which tool, from the phone's tab bar: to see if a tab of its own earns its place.
+    TOOL_OPENED_FROM_TAB_BAR: 'tool_opened_from_tab_bar',
 });
 
 // A regular trip, or an experience (planned by day count, with a start date

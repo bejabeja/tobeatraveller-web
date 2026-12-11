@@ -5,15 +5,15 @@ import { useTranslation } from "react-i18next";
 import {
   IoAddOutline, IoJournalOutline, IoLocationOutline, IoPencilOutline, IoTrashOutline,
 } from "react-icons/io5";
-import { formatCalendarDay, isPremiumRequiredError, LIFE_DIARY_PAGE_SIZE, locationLine, refreshUnreadCountSoon, userFacingError } from "@tobeatraveller/shared";
+import { formatCalendarDay, isPremiumRequiredError, LIFE_DIARY_PAGE_SIZE, locationLine, refreshUnreadCountSoon } from "@tobeatraveller/shared";
 import LoadingButton from "../../components/LoadingButton";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
-import Modal from "../../components/modal/Modal";
 import { deleteLifeDiaryEntry, getLifeDiaryEntries, getLifeDiaryUsage } from "../../services/lifeDiary";
 import LifeDiaryFormModal from "./LifeDiaryFormModal";
 import ToolHeader from "../../components/toolPage/ToolHeader";
 import ToolEmptyState from "../../components/toolPage/ToolEmptyState";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
+import { putBack, useUndoableDelete } from "../../hooks/useUndoableDelete";
 import "./LifeDiary.scss";
 
 const ENTRY_DATE_FORMAT = { day: "numeric", month: "short", year: "numeric" };
@@ -32,15 +32,18 @@ const LifeDiary = () => {
   const [error, setError] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState(null);
-  const [deletingId, setDeletingId] = useState(null);
-  const [deleting, setDeleting] = useState(false);
+  const { scheduleDelete, isPendingDelete, notYetDeletedCount } = useUndoableDelete();
   const [expandedId, setExpandedId] = useState(null);
   const [freeTierUsage, setFreeTierUsage] = useState(null);
 
   const loadEntries = () => {
     setLoading(true);
     getLifeDiaryEntries({ limit: LIFE_DIARY_PAGE_SIZE })
-      .then((page) => { setEntries(page.entries); setTotalCount(page.totalCount); setError(null); })
+      .then((page) => {
+        setEntries(page.entries.filter((entry) => !isPendingDelete(entry.id)));
+        setTotalCount(page.totalCount - notYetDeletedCount());
+        setError(null);
+      })
       .catch((err) => setError(isPremiumRequiredError(err) ? "premium" : "error"))
       .finally(() => setLoading(false));
   };
@@ -58,9 +61,9 @@ const LifeDiary = () => {
         }
         setEntries((prev) => {
           const known = new Set(prev.map((entry) => entry.id));
-          return [...prev, ...page.entries.filter((entry) => !known.has(entry.id))];
+          return [...prev, ...page.entries.filter((entry) => !known.has(entry.id) && !isPendingDelete(entry.id))];
         });
-        setTotalCount(page.totalCount);
+        setTotalCount(page.totalCount - notYetDeletedCount());
       })
       .catch(() => toast.error(d("loadMoreError")))
       .finally(() => setLoadingMore(false));
@@ -70,7 +73,7 @@ const LifeDiary = () => {
     getLifeDiaryUsage().then(setFreeTierUsage).catch(() => {});
   };
 
-  useEffect(() => { loadEntries(); loadUsage(); }, []);
+  useEffect(() => { loadEntries(); loadUsage(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- loaded once on opening the page
 
   const atFreeTierCap = !!freeTierUsage?.limited && freeTierUsage.used >= freeTierUsage.limit;
 
@@ -85,20 +88,21 @@ const LifeDiary = () => {
     loadUsage();
   };
 
-  const confirmDelete = async () => {
-    setDeleting(true);
-    try {
-      await deleteLifeDiaryEntry(deletingId);
-      toast.success(d("deleted"));
-      setDeletingId(null);
-      setEntries((prev) => prev.filter((entry) => entry.id !== deletingId));
-      setTotalCount((count) => Math.max(count - 1, 0));
-      loadUsage();
-    } catch (err) {
-      toast.error(userFacingError(t, err, d("deleteError")));
-    } finally {
-      setDeleting(false);
-    }
+  const removeEntry = (entry) => {
+    const index = entries.indexOf(entry);
+    setEntries((prev) => prev.filter((item) => item.id !== entry.id));
+    setTotalCount((count) => Math.max(count - 1, 0));
+    scheduleDelete({
+      id: entry.id,
+      message: d("deleted"),
+      errorMessage: d("deleteError"),
+      deleteOnServer: () => deleteLifeDiaryEntry(entry.id),
+      restore: () => {
+        setEntries((prev) => putBack(prev, entry, index));
+        setTotalCount((count) => count + 1);
+      },
+      onDeleted: loadUsage,
+    });
   };
 
   const toggleExpanded = (id) => setExpandedId((prev) => (prev === id ? null : id));
@@ -158,7 +162,7 @@ const LifeDiary = () => {
                     <button type="button" onClick={() => openEdit(entry)} aria-label={t("common.edit")}>
                       <IoPencilOutline />
                     </button>
-                    <button type="button" onClick={() => setDeletingId(entry.id)} aria-label={t("common.delete")}>
+                    <button type="button" onClick={() => removeEntry(entry)} aria-label={t("common.delete")}>
                       <IoTrashOutline />
                     </button>
                   </div>
@@ -220,16 +224,6 @@ const LifeDiary = () => {
           initialCapReached={!editingEntry && atFreeTierCap}
         />
       )}
-
-      <Modal
-        isOpen={!!deletingId}
-        onClose={() => setDeletingId(null)}
-        onConfirm={confirmDelete}
-        title={d("deleteConfirmTitle")}
-        description={d("deleteConfirmDesc")}
-        type="danger"
-        loading={deleting}
-      />
     </section>
   );
 };

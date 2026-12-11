@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { getAllFollowers, getAllFollowing } from "../services/followers";
 import { getItinerariesByUserId } from "../services/itineraries";
@@ -29,6 +29,9 @@ export const useProfileData = (profileId, { withFollows = false } = {}) => {
     const [loadingItineraries, setLoadingItineraries] = useState(true);
     const [error, setError] = useState(null);
     const [attempt, setAttempt] = useState(0);
+    // The effect runs again whenever userMe changes (e.g. after following someone in the list):
+    // the follows of a profile already shown are refreshed in place, not swapped for a skeleton.
+    const followsLoadedFor = useRef(null);
 
     const isMyProfile = String(authUser?.id) === String(profileId);
 
@@ -43,6 +46,9 @@ export const useProfileData = (profileId, { withFollows = false } = {}) => {
             if (isAuthenticated && userMe === null && userMeLoading) return;
             if (!isMyProfile) {
                 setLoadingUser(true);
+                const followsShown = followsLoadedFor.current === profileId;
+                setLoadingFollowers(withFollows && !followsShown);
+                setLoadingFollowing(withFollows && !followsShown);
                 setLoadingItineraries(true);
                 setError(null);
                 try {
@@ -62,6 +68,7 @@ export const useProfileData = (profileId, { withFollows = false } = {}) => {
                         if (cancelled) return;
                         setFollowersData(followersRes);
                         setFollowingData(followingRes);
+                        followsLoadedFor.current = profileId;
                     }
                 } catch (err) {
                     if (!cancelled) setError(err);

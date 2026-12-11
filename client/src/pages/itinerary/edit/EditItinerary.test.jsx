@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 jest.mock("react-redux", () => ({ useSelector: (selector) => selector(), useDispatch: () => jest.fn() }));
@@ -147,5 +147,24 @@ describe("EditItinerary: the cover photo", () => {
     await save();
 
     expect(savedBody().removePhoto).toBeUndefined();
+  });
+});
+
+describe("EditItinerary: the way to each part", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  // Regression: one long form, with nothing to jump past many places to the budget or who sees it.
+  it("takes the person to the part chosen in the index", async () => {
+    const scrollIntoView = jest.fn();
+    window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    renderPage(TRIP);
+
+    const index = await screen.findByRole("navigation", { name: "itinerary.editSections.label" });
+    fireEvent.click(within(index).getByRole("button", { name: "itinerary.editSections.visibility" }));
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toContainElement(screen.getByRole("checkbox", { name: "by van" }));
+    expect(document.activeElement).toBe(scrollIntoView.mock.contexts[0]);
+    delete window.HTMLElement.prototype.scrollIntoView;
   });
 });

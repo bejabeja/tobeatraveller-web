@@ -195,6 +195,12 @@ describe("Settings: where the plan and the invitations are", () => {
     expect(await screen.findByRole("link", { name: /settings.plan$/ })).toHaveAttribute("href", "/subscription");
     expect(screen.getByRole("link", { name: /settings.inviteFriends$/ })).toHaveAttribute("href", "/invite");
   });
+
+  it("leads to editing what others see of the profile", async () => {
+    render(<MemoryRouter><Settings /></MemoryRouter>);
+
+    expect(await screen.findByRole("link", { name: /profile.editProfile/ })).toHaveAttribute("href", "/profile/edit/user-1");
+  });
 });
 
 // As parseError leaves it: the API's own words in apiMessage.

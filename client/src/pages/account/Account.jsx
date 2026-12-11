@@ -1,12 +1,9 @@
 import {
-  IoBookOutline,
-  IoBriefcaseOutline,
   IoCardOutline,
-  IoCartOutline,
   IoChatbubbleEllipsesOutline,
   IoChevronForward,
+  IoCreateOutline,
   IoGiftOutline,
-  IoJournalOutline,
   IoMailOutline,
   IoSettingsOutline,
   IoSparkles,
@@ -34,63 +31,16 @@ const Account = () => {
 
   const isPremium = billingEnabled && !!userMe?.isPremium;
 
-  // This page is the sole destination for the mobile bottom-nav's "Me" tab
-  // (no more intermediate quick-menu in between, see Navbar.jsx), so it
-  // needs to cover everything: profile-y links plus the premium tools and
-  // logout. On screens >=480px those last two groups are hidden (see
-  // .account__link-item--mobile-only) because the desktop sidebar already
-  // lists the tools and the Topbar's account menu already has logout.
-  // Grouped into titled sections (like iOS Settings/Airbnb's account page)
-  // rather than one flat list.
-  const sections = [
-    {
-      title: t("nav.yourTools"),
-      mobileOnly: true,
-      items: [
-        { to: "/van-log", Icon: IoBookOutline, label: t("nav.vanLog") },
-        { to: "/supplies", Icon: IoCartOutline, label: t("nav.supplies") },
-        { to: "/packing-checklist", Icon: IoBriefcaseOutline, label: t("nav.packingChecklist") },
-        { to: "/life-diary", Icon: IoJournalOutline, label: t("nav.lifeDiary") },
-      ],
-    },
-    {
-      items: [
-        { to: "/settings", Icon: IoSettingsOutline, label: t("settings.title") },
-        { onClick: () => setFeedbackOpen(true), Icon: IoChatbubbleEllipsesOutline, label: t("feedback.entry") },
-        { to: "/contact", Icon: IoMailOutline, label: t("settings.contactUs") },
-        { onClick: logout, Icon: GoSignOut, label: t("auth.logout"), mobileOnly: true },
-      ],
-    },
+  // The menu behind the phone's "Me" tab. Each place has its own part: the profile is what
+  // others see, editing it changes that, the settings hold what is private, and the tools
+  // have their own tab. Logout only here on a phone, since the Topbar has it on wider screens.
+  const links = [
+    ...(userMe?.id ? [{ to: `/profile/edit/${userMe.id}`, Icon: IoCreateOutline, label: t("profile.editProfile") }] : []),
+    { to: "/settings", Icon: IoSettingsOutline, label: t("settings.title") },
+    { onClick: () => setFeedbackOpen(true), Icon: IoChatbubbleEllipsesOutline, label: t("feedback.entry") },
+    { to: "/contact", Icon: IoMailOutline, label: t("settings.contactUs") },
+    { onClick: logout, Icon: GoSignOut, label: t("auth.logout"), mobileOnly: true },
   ];
-
-  const renderSection = (section, key) => (
-    <div
-      key={key}
-      className={`account__section${section.mobileOnly ? " account__section--mobile-only" : ""}`}
-    >
-      {section.title && <h3 className="account__section-title">{section.title}</h3>}
-      <ul className="account__links">
-        {section.items.map(({ to, onClick, Icon, label, mobileOnly }) => {
-          const content = (
-            <>
-              <Icon className="account__link-icon" aria-hidden="true" />
-              <span className="account__link-label">{label}</span>
-              <IoChevronForward className="account__link-arrow" aria-hidden="true" />
-            </>
-          );
-          return (
-            <li key={to ?? label} className={mobileOnly ? "account__link-item--mobile-only" : undefined}>
-              {to ? (
-                <Link to={to} className="account__link">{content}</Link>
-              ) : (
-                <button type="button" className="account__link" onClick={onClick}>{content}</button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
 
   return (
     <section className="account">
@@ -160,7 +110,26 @@ const Account = () => {
         <IoChevronForward className="account__upsell-arrow" aria-hidden="true" />
       </Link>
 
-      {sections.map((section, i) => renderSection(section, section.title ?? i))}
+      <ul className="account__links">
+        {links.map(({ to, onClick, Icon, label, mobileOnly }) => {
+          const content = (
+            <>
+              <Icon className="account__link-icon" aria-hidden="true" />
+              <span className="account__link-label">{label}</span>
+              <IoChevronForward className="account__link-arrow" aria-hidden="true" />
+            </>
+          );
+          return (
+            <li key={to ?? label} className={mobileOnly ? "account__link-item--mobile-only" : undefined}>
+              {to ? (
+                <Link to={to} className="account__link">{content}</Link>
+              ) : (
+                <button type="button" className="account__link" onClick={onClick}>{content}</button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
       <FeedbackDialog isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </section>
   );

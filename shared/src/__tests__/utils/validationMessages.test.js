@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { loginSchema, signupSchema, supplyItemSchema } from '../../utils/schemasValidation.js';
+import { loginSchema, resetPasswordSchema, signupSchema, supplyItemSchema } from '../../utils/schemasValidation.js';
 import { translateValidationMessage } from '../../utils/validationMessages.js';
 
 const LOCALES = ['es', 'en', 'fr', 'it', 'de'].map(language => [language, JSON.parse(readFileSync(new URL(`../../locales/${language}.json`, import.meta.url)))]);
@@ -19,11 +19,13 @@ describe('validation messages', () => {
     });
 
     it('gives keys, not English, for the messages written in the schemas', () => {
-        const result = signupSchema.safeParse({ email: 'nope', username: 'a b', password: '123', confirmPassword: '456' });
+        const result = signupSchema.safeParse({ email: 'nope', username: 'a b', password: '123' });
 
         expect(messagesOf(result)).toEqual(expect.arrayContaining([
-            'validation.emailInvalid', 'validation.usernameNoSpaces', 'validation.passwordMin', 'validation.passwordsMismatch',
+            'validation.emailInvalid', 'validation.usernameNoSpaces', 'validation.passwordMin',
         ]));
+        expect(messagesOf(resetPasswordSchema.safeParse({ newPassword: 'abcdefgh', confirmPassword: 'abcdefgi' })))
+            .toContain('validation.passwordsMismatch');
     });
 
     it("gives a key instead of Zod's English default for a missing field", () => {

@@ -1,16 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { DEFAULT_AI_PACE, localCalendarDay, translateApiError, tripSaveError } from "@tobeatraveller/shared";
+import { DEFAULT_AI_PACE, DEFAULT_TRIP_CATEGORY, ITINERARY_DRAFT_KINDS, localCalendarDay, translateApiError, tripSaveError } from "@tobeatraveller/shared";
 import Modal from "../../../components/modal/Modal";
 import ItineraryDraftPrompt from "../../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../../hooks/useItineraryDraft";
 import SubmitButton from "../../../components/form/SubmitButton";
 import { createItinerary } from "../../../services/itinerary";
+import { clearItineraryDraft } from "../../../utils/itineraryDraftStorage";
 import { setUserInfo, setUserInfoItineraries } from "../../../store/user/userInfoActions";
 import { selectAuthUser } from "../../../store/auth/authSelectors";
 import { selectMe } from "../../../store/user/userInfoSelectors";
@@ -29,6 +30,8 @@ import { usePageMeta } from "../../../hooks/usePageMeta.js";
 import "./CreateItinerary.scss";
 
 const TOTAL_STEPS = 5;
+// The currency the AI estimates a budget in when the person chose none.
+const DEFAULT_ESTIMATE_CURRENCY = "EUR";
 // Long enough not to write on every keystroke, short enough that closing the tab loses almost nothing.
 const DRAFT_SAVE_DELAY_MS = 600;
 
@@ -70,6 +73,11 @@ const CreateItinerary = () => {
   const [galleryImages, setGalleryImages] = useState([]);
   const [days, setDays] = useState([1]);
   const [pace, setPace] = useState(DEFAULT_AI_PACE);
+  const [intention, setIntention] = useState("");
+  // What ImageUpload shows when it opens again: the cover chosen or brought back with the draft.
+  const [coverPreviewUrl, setCoverPreviewUrl] = useState("");
+  // While the draft's photos are being read, saving would store "no photos" over them.
+  const readingDraftPhotos = useRef(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const userMe = useSelector(selectMe);
   const authUser = useSelector(selectAuthUser);
@@ -90,14 +98,25 @@ const CreateItinerary = () => {
       budget: "",
       currency: "",
       numberOfTravellers: "1",
-      category: "adventure",
+      category: DEFAULT_TRIP_CATEGORY,
       isPublic: NEW_ITINERARY_DEFAULT_VISIBILITY,
       // The app is for van life: a trip is by van unless the person says it was not.
       byVan: true,
     },
   });
 
-  const { pendingDraft, resolvePending, save: saveDraft, clear: clearDraft, finish: finishDraft } = useItineraryDraft(authUser?.id);
+  const {
+    pendingDraft, resolvePending, save: saveDraft, savePhotos: saveDraftPhotos, readPhotos: readDraftPhotos,
+    clear: clearDraft, finish: finishDraft,
+  } = useItineraryDraft(authUser?.id);
+
+  // Planning with AI was a form of its own, with its own draft: that form is now a step of
+  // this one, so a draft of it is never offered again and is not left on the device.
+  useEffect(() => {
+    if (authUser?.id) clearItineraryDraft(authUser.id, ITINERARY_DRAFT_KINDS.AI_PLAN);
+  }, [authUser?.id]);
+
+  useEffect(() => () => { if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl); }, [coverPreviewUrl]);
   const formValues = useWatch({ control });
 
   const startDate = watch("startDate");
@@ -150,16 +169,42 @@ const CreateItinerary = () => {
       clearDraft();
       return undefined;
     }
-    const timer = setTimeout(() => saveDraft({ values: getValues(), days, step, pace }), DRAFT_SAVE_DELAY_MS);
+    const timer = setTimeout(() => {
+      saveDraft({ values: getValues(), days, step, pace, intention });
+      if (!readingDraftPhotos.current) saveDraftPhotos({ cover: imageFile, gallery: galleryImages });
+    }, DRAFT_SAVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [pendingDraft, hasProgress, formValues, days, step, pace, getValues, saveDraft, clearDraft]);
+  }, [pendingDraft, hasProgress, formValues, days, step, pace, intention, imageFile, galleryImages, getValues, saveDraft, saveDraftPhotos, clearDraft]);
 
   const restoreDraft = () => {
     reset({ ...getValues(), ...pendingDraft.values });
     setDays(pendingDraft.days);
     if (pendingDraft.pace) setPace(pendingDraft.pace);
+    if (pendingDraft.intention) setIntention(pendingDraft.intention);
     setStep(Math.min(pendingDraft.step, TOTAL_STEPS - 1));
     resolvePending();
+    readingDraftPhotos.current = true;
+    readDraftPhotos().then((photos) => {
+      readingDraftPhotos.current = false;
+      if (!photos) return;
+      if (photos.cover) {
+        setImageFile(photos.cover);
+        setCoverPreviewUrl(URL.createObjectURL(photos.cover));
+      }
+      if (photos.gallery?.length) setGalleryImages(photos.gallery);
+    });
+  };
+
+  const chooseCover = (file) => {
+    setImageFile(file);
+    setCoverPreviewUrl(file ? URL.createObjectURL(file) : "");
+  };
+
+  // The AI says what the route may cost: kept unless the person already wrote a budget.
+  const keepEstimatedBudget = (amount) => {
+    if (getValues("budget")) return;
+    setValue("budget", String(amount), { shouldDirty: true });
+    if (!getValues("currency")) setValue("currency", DEFAULT_ESTIMATE_CURRENCY, { shouldDirty: true });
   };
 
   const discardDraft = () => {
@@ -253,15 +298,27 @@ const CreateItinerary = () => {
 
       {/* ── Step indicator ───────────────────────────────────────────── */}
       <div className="ci-wizard__indicator">
-        {STEP_META.map((_, i) => (
-          <div
+        {/* A step already done can be gone back to in one tap; the ones ahead still need "Next". */}
+        {STEP_META.map((_, i) => (i < step ? (
+          <button
             key={i}
-            className={`ci-wizard__dot ${i === step ? "ci-wizard__dot--active" : ""} ${i < step ? "ci-wizard__dot--done" : ""}`}
+            type="button"
+            className="ci-wizard__dot ci-wizard__dot--done"
+            onClick={() => setStep(i)}
+            aria-label={t("itinerary.backToStep", { step: i + 1 })}
           />
-        ))}
+        ) : (
+          <div key={i} className={`ci-wizard__dot${i === step ? " ci-wizard__dot--active" : ""}`} />
+        )))}
         <span className="ci-wizard__step-label">
           {t("itinerary.stepOf", { current: step + 1, total: TOTAL_STEPS })}
         </span>
+        {/* The bottom has "Back" past the first step: leaving stays at hand on every step. */}
+        {step > 0 && (
+          <button type="button" className="ci-wizard__cancel" onClick={handleCancel}>
+            {t("common.cancel")}
+          </button>
+        )}
       </div>
 
       {/* ── Step header ──────────────────────────────────────────────── */}
@@ -300,11 +357,13 @@ const CreateItinerary = () => {
             numberOfTravellers={watch("numberOfTravellers")}
             budget={watch("budget")} currency={watch("currency")}
             pace={pace} setPace={setPace}
+            intention={intention} setIntention={setIntention}
+            onEstimatedBudget={keepEstimatedBudget}
           />
         )}
         {step === 4 && (
           <>
-            <ImageUpload onUpload={(file) => setImageFile(file)} isComplete={!!imageFile} imageUrl="" />
+            <ImageUpload onUpload={chooseCover} isComplete={!!imageFile} imageUrl={coverPreviewUrl} />
             <GalleryUpload images={galleryImages} onChange={setGalleryImages} />
             {/* Said right under the choice that causes it, before publishing, not only as a refusal after pressing the button. */}
             <VisibilityForm

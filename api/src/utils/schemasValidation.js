@@ -96,7 +96,9 @@ export const signupSchema = z.object({
     password: z.string()
         .min(PASSWORD_MIN_LENGTH, "validation.passwordMin")
         .refine((password) => password.trim().length >= PASSWORD_MIN_LENGTH, "validation.passwordMin"),
-    confirmPassword: z.string(),
+    // The apps no longer ask for it (the password can be shown while typed); versions
+    // already installed still send it, and then it must still match.
+    confirmPassword: z.string().optional(),
     location: z.string().max(50, "validation.tooLong").optional().or(z.literal("")),
     termsAccepted: z.literal(true, {
         errorMap: () => ({ message: "validation.termsRequired" }),
@@ -112,7 +114,7 @@ export const signupSchema = z.object({
     language: z.enum(SUPPORTED_LANGUAGES).optional(),
     campaign: z.object({ source: campaignPart, medium: campaignPart, campaign: campaignPart }).optional().catch(undefined),
 }).refine((data) => {
-    return data.password === data.confirmPassword;
+    return data.confirmPassword === undefined || data.password === data.confirmPassword;
 }, {
     message: "validation.passwordsMismatch",
     path: ["confirmPassword"],

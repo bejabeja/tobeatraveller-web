@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { itineraryDraftKey, serializeItineraryDraft } from "@tobeatraveller/shared";
+import { ITINERARY_DRAFT_KINDS, itineraryDraftKey, serializeItineraryDraft } from "@tobeatraveller/shared";
 
 let mockAuthUser = { id: "user-1" };
 
@@ -36,9 +36,17 @@ jest.mock("../sectionsForm/BasicInfoForm", () => {
 });
 jest.mock("../sectionsForm/BudgetForm", () => ({ __esModule: true, default: () => null }));
 jest.mock("../sectionsForm/DatesForm", () => ({ __esModule: true, default: () => null }));
-jest.mock("../sectionsForm/GalleryUpload", () => ({ __esModule: true, default: () => null }));
-jest.mock("../sectionsForm/ImageUpload", () => ({ __esModule: true, default: () => null }));
-jest.mock("../sectionsForm/PlacesForm", () => ({ __esModule: true, default: () => null }));
+jest.mock("../sectionsForm/GalleryUpload", () => ({ __esModule: true, default: ({ images }) => <p>gallery:{images.length}</p> }));
+jest.mock("../sectionsForm/ImageUpload", () => ({ __esModule: true, default: ({ imageUrl }) => <p>cover:{imageUrl}</p> }));
+jest.mock("../../../utils/itineraryDraftPhotos", () => ({
+  saveItineraryDraftPhotos: jest.fn(),
+  readItineraryDraftPhotos: jest.fn(() => Promise.resolve(null)),
+  clearItineraryDraftPhotos: jest.fn(),
+}));
+jest.mock("../sectionsForm/PlacesForm", () => ({
+  __esModule: true,
+  default: ({ onEstimatedBudget }) => <button type="button" onClick={() => onEstimatedBudget(640)}>AI estimate</button>,
+}));
 jest.mock("../sectionsForm/TravellersForm", () => ({ __esModule: true, default: () => null }));
 jest.mock("../sectionsForm/VisibilityForm", () => {
   const React = require("react");
@@ -59,14 +67,15 @@ jest.mock("../sectionsForm/VisibilityForm", () => {
 
 import toast from "react-hot-toast";
 import { createItinerary } from "../../../services/itinerary";
+import { clearItineraryDraftPhotos, readItineraryDraftPhotos } from "../../../utils/itineraryDraftPhotos";
 import CreateItinerary from "./CreateItinerary";
 
 const SAVED_AT = new Date("2026-09-20T10:00:00Z");
 const SAVE_PAUSE_MS = 700;
 
-const storeDraft = (userId, { title = "Ruta por Portugal", step = 0, isPublic, byVan } = {}) => localStorage.setItem(
+const storeDraft = (userId, { title = "Ruta por Portugal", step = 0, isPublic, byVan, budget, currency } = {}) => localStorage.setItem(
   itineraryDraftKey(userId),
-  serializeItineraryDraft({ values: { title, destination: { name: "Lisboa" }, places: [], isPublic, byVan }, days: [1, 2], step, pace: "relaxed" }, SAVED_AT),
+  serializeItineraryDraft({ values: { title, destination: { name: "Lisboa" }, places: [], isPublic, byVan, budget, currency }, days: [1, 2], step, pace: "relaxed" }, SAVED_AT),
 );
 const storedDraftOf = (userId) => JSON.parse(localStorage.getItem(itineraryDraftKey(userId)));
 
@@ -94,7 +103,8 @@ describe("CreateItinerary draft", () => {
     expect(screen.getByText("createItinerary.draftTitle")).toBeInTheDocument();
     expect(screen.getByText(/Ruta por Portugal/)).toBeInTheDocument();
     expect(screen.getByText(/Sep 20, 2026/)).toBeInTheDocument();
-    expect(screen.getByText("createItinerary.draftNote")).toBeInTheDocument();
+    // The photos come back with the draft now: no warning that they were lost.
+    expect(screen.queryByText("createItinerary.draftNote")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("title")).not.toBeInTheDocument();
   });
 
@@ -134,6 +144,16 @@ describe("CreateItinerary draft", () => {
     act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
 
     expect(storedDraftOf("user-1").values.title).toBe("Ruta por Galicia");
+  });
+
+  // The app is for van life: a new trip used to start as "adventure".
+  it("starts a new trip as a road trip", () => {
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
+
+    expect(storedDraftOf("user-1").values.category).toBe("roadtrip");
   });
 
   it("saves nothing for a form nobody touched", () => {
@@ -256,5 +276,117 @@ describe("CreateItinerary: saving with a field to fix on an earlier step", () =>
     expect(screen.getByRole("heading", { name: "itinerary.step0Title" })).toBeInTheDocument();
     expect(toast.error).toHaveBeenCalledWith(expect.any(String));
     expect(createItinerary).not.toHaveBeenCalled();
+  });
+});
+
+describe("CreateItinerary: moving between steps", () => {
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
+    localStorage.clear();
+    mockAuthUser = { id: "user-1" };
+  });
+  afterEach(() => jest.useRealTimers());
+
+  const continueDraftOnStep = (step) => {
+    storeDraft("user-1", { step });
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+  };
+
+  // Regression: going back three steps took three taps on "Back".
+  it("goes back to a step already done in one tap", () => {
+    continueDraftOnStep(3);
+
+    fireEvent.click(screen.getByRole("button", { name: 'itinerary.backToStep:{"step":1}' }));
+
+    expect(screen.getByRole("heading", { name: "itinerary.step0Title" })).toBeInTheDocument();
+  });
+
+  it("offers no jump to a step not reached yet", () => {
+    continueDraftOnStep(1);
+
+    expect(screen.getAllByRole("button", { name: /^itinerary\.backToStep/ })).toHaveLength(1);
+  });
+
+  // Regression: past the first step the only way out was "Back" step by step, or leaving through the menu.
+  it("lets them cancel from any step, asking before throwing away what was written", () => {
+    continueDraftOnStep(3);
+
+    fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
+
+    expect(screen.getByRole("button", { name: "common.discard" })).toBeInTheDocument();
+  });
+});
+
+describe("CreateItinerary: the photos of an unfinished trip", () => {
+  afterEach(() => jest.useRealTimers());
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
+    localStorage.clear();
+    mockAuthUser = { id: "user-1" };
+    URL.createObjectURL = jest.fn(() => "blob:cover");
+    URL.revokeObjectURL = jest.fn();
+  });
+
+  // Regression: the photos were only on the screen, and reloading the page lost them.
+  it("brings back the cover and the gallery chosen before, with the rest of the trip", async () => {
+    const cover = new File(["c"], "cover.jpg", { type: "image/jpeg" });
+    readItineraryDraftPhotos.mockResolvedValueOnce({ cover, gallery: [new File(["g"], "g.jpg", { type: "image/jpeg" })] });
+    storeDraft("user-1", { step: 4 });
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+
+    expect(await screen.findByText("cover:blob:cover")).toBeInTheDocument();
+    expect(screen.getByText("gallery:1")).toBeInTheDocument();
+    expect(URL.createObjectURL).toHaveBeenCalledWith(cover);
+  });
+
+  it("forgets them with the draft when the person starts a new one", () => {
+    storeDraft("user-1");
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftDiscard" }));
+
+    expect(clearItineraryDraftPhotos).toHaveBeenCalledWith("user-1");
+  });
+
+  // Planning with AI was a form of its own; its old draft is not left behind on the device.
+  it("does not leave a draft of the old AI form on the device", () => {
+    localStorage.setItem(itineraryDraftKey("user-1", ITINERARY_DRAFT_KINDS.AI_PLAN), serializeItineraryDraft({ values: { title: "Plan" }, days: [1], step: 0 }, SAVED_AT));
+
+    renderPage();
+
+    expect(localStorage.getItem(itineraryDraftKey("user-1", ITINERARY_DRAFT_KINDS.AI_PLAN))).toBeNull();
+  });
+});
+
+describe("CreateItinerary: the budget the AI estimates", () => {
+  afterEach(() => jest.useRealTimers());
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
+    localStorage.clear();
+    mockAuthUser = { id: "user-1" };
+  });
+
+  const generateOnPlacesStep = (draft) => {
+    storeDraft("user-1", { step: 3, ...draft });
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+    fireEvent.click(screen.getByRole("button", { name: "AI estimate" }));
+    act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
+  };
+
+  // Planning with AI kept what it estimated; now that it is a step of this form, it does too.
+  it("keeps it, in euros, when the person wrote no budget", () => {
+    generateOnPlacesStep();
+
+    expect(storedDraftOf("user-1").values).toEqual(expect.objectContaining({ budget: "640", currency: "EUR" }));
+  });
+
+  it("leaves the budget the person wrote", () => {
+    generateOnPlacesStep({ budget: "300", currency: "USD" });
+
+    expect(storedDraftOf("user-1").values).toEqual(expect.objectContaining({ budget: "300", currency: "USD" }));
   });
 });
