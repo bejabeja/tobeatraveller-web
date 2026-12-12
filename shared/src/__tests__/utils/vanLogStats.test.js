@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     getTripBudgetProgress, getVanLogBreakdownByCurrency, getVanLogDateRangePresets, getVanLogFuelPriceTrend,
-    getVanLogCombinedTotal, getVanLogFuelEconomy, getVanLogSpendingByCurrency, groupVanLogEntriesByMonth, groupVanLogEntriesByTrip,
+    getVanLogCombinedTotal, getVanLogMainCurrency, getVanLogFuelEconomy, getVanLogSpendingByCurrency, groupVanLogEntriesByMonth, groupVanLogEntriesByTrip,
 } from '../../utils/vanLogStats.js';
 import { getVanLogStatsFromEntries } from '../../utils/vanLogStats.js';
 
@@ -72,7 +72,7 @@ describe('getTripBudgetProgress', () => {
         const progress = getTripBudgetProgress(trip, [{ currency: 'EUR', total: 125 }]);
 
         expect(progress).toEqual({
-            spent: 125, budget: 500, currency: 'EUR', isOver: false, overBy: 0, remaining: 375, fillPercent: 25,
+            spent: 125, budget: 500, currency: 'EUR', estimated: false, isOver: false, overBy: 0, remaining: 375, fillPercent: 25,
         });
     });
 
@@ -108,6 +108,33 @@ describe('getTripBudgetProgress', () => {
         const progress = getTripBudgetProgress(trip, [{ currency: 'USD', total: 80 }, { currency: 'EUR', total: 50 }]);
 
         expect(progress.spent).toBe(50);
+    });
+
+    it('adds the spend in other currencies to the budget at today\'s rate, as an estimate', () => {
+        const rates = { base: 'EUR', date: '2026-12-11', rates: { EUR: 1, CHF: 0.9 } };
+
+        const progress = getTripBudgetProgress(trip, [{ currency: 'EUR', total: 50 }, { currency: 'CHF', total: 90 }], rates);
+
+        expect(progress.spent).toBeCloseTo(150);
+        expect(progress.estimated).toBe(true);
+    });
+
+    it('counts spend logged only in another currency once the rates come', () => {
+        const rates = { base: 'EUR', date: '2026-12-11', rates: { EUR: 1, USD: 1.25 } };
+
+        const progress = getTripBudgetProgress(trip, [{ currency: 'USD', total: 80 }], rates);
+
+        expect(progress.spent).toBeCloseTo(64);
+        expect(progress.currency).toBe('EUR');
+    });
+
+    it('does not convert with rates from a currency other than the trip\'s', () => {
+        const rates = { base: 'USD', date: '2026-12-11', rates: { USD: 1, EUR: 0.8 } };
+
+        const progress = getTripBudgetProgress(trip, [{ currency: 'USD', total: 80 }, { currency: 'EUR', total: 50 }], rates);
+
+        expect(progress.spent).toBe(50);
+        expect(progress.estimated).toBe(false);
     });
 
     it.each([
@@ -453,5 +480,28 @@ describe('getVanLogStatsFromEntries', () => {
         const stats = getVanLogStatsFromEntries(entries, { currency: 'GBP' });
 
         expect(stats.availableCurrencies).toEqual(['EUR', 'GBP']);
+    });
+});
+
+describe('getVanLogMainCurrency', () => {
+    it('picks the currency with the most expenses, whatever their amount', () => {
+        const byCategory = [
+            { category: 'fuel', currency: 'EUR', total: 300, count: 2 },
+            { category: 'food', currency: 'CHF', total: 40, count: 2 },
+            { category: 'parking', currency: 'CHF', total: 10, count: 1 },
+        ];
+
+        expect(getVanLogMainCurrency(byCategory)).toBe('CHF');
+    });
+
+    it('breaks a tie by the currency code, as the stats do', () => {
+        const byCategory = [{ currency: 'GBP', count: 1 }, { currency: 'EUR', count: 1 }];
+
+        expect(getVanLogMainCurrency(byCategory)).toBe('EUR');
+    });
+
+    it('has none without expenses', () => {
+        expect(getVanLogMainCurrency([])).toBeNull();
+        expect(getVanLogMainCurrency(undefined)).toBeNull();
     });
 });

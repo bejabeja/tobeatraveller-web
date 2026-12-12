@@ -4,7 +4,7 @@ import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { DEFAULT_AI_PACE, DEFAULT_TRIP_CATEGORY, ITINERARY_DRAFT_KINDS, localCalendarDay, translateApiError, tripSaveError } from "@tobeatraveller/shared";
 import Modal from "../../../components/modal/Modal";
 import ItineraryDraftPrompt from "../../../components/itineraryDraft/ItineraryDraftPrompt";
@@ -67,6 +67,7 @@ const CreateItinerary = () => {
   usePageMeta({ title: t("nav.createTrip") });
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const resumeRequested = useLocation().state?.resumeDraft === true;
 
   const [step, setStep] = useState(0);
   const [imageFile, setImageFile] = useState(null);
@@ -207,6 +208,12 @@ const CreateItinerary = () => {
     if (!getValues("currency")) setValue("currency", DEFAULT_ESTIMATE_CURRENCY, { shouldDirty: true });
   };
 
+  // Coming from the link that offers to pick it up, they already chose to continue.
+  useEffect(() => {
+    if (resumeRequested && pendingDraft) restoreDraft();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeRequested, pendingDraft]);
+
   const discardDraft = () => {
     clearDraft();
     resolvePending();
@@ -284,6 +291,8 @@ const CreateItinerary = () => {
 
   const meta = STEP_META[step];
   const incompleteHintKey = !canAdvance ? `itinerary.step${step}Incomplete` : null;
+
+  if (pendingDraft && resumeRequested) return null;
 
   if (pendingDraft) {
     return (

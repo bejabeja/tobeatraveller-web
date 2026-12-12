@@ -140,18 +140,35 @@ export const getVanLogFuelEconomy = (entries) => {
     };
 };
 
-// Every currency's total in the one the rates are for (getExchangeRates), only when there is
-// more than one and all of them can be converted: an estimate at today's rate, not what was paid.
-export const getVanLogCombinedTotal = (summaries, exchangeRates) => {
-    if (summaries.length < 2 || !exchangeRates?.rates) return null;
+// Every total in the one currency the rates are for (getExchangeRates), or null when one of
+// them cannot be converted: an estimate at today's rate, not what was paid.
+const convertTotals = (totals, exchangeRates) => {
+    if (!exchangeRates?.rates) return null;
     const { base, date, rates } = exchangeRates;
     let total = 0;
-    for (const summary of summaries) {
-        const rate = rates[summary.currency];
+    for (const { currency, total: amount } of totals) {
+        const rate = rates[currency];
         if (!rate) return null;
-        total += summary.total / rate;
+        total += amount / rate;
     }
     return { currency: base, total, date };
+};
+
+// Every currency's total in the one the rates are for, only when there is more than one.
+export const getVanLogCombinedTotal = (summaries, exchangeRates) => (
+    summaries.length < 2 ? null : convertTotals(summaries, exchangeRates)
+);
+
+// The currency most of these expenses are in (the same the stats put first): the one a
+// total of several currencies is given in. byCategory rows carry how many expenses each has.
+export const getVanLogMainCurrency = (byCategory = []) => {
+    const counts = new Map();
+    for (const row of byCategory) {
+        if (row.currency == null) continue;
+        counts.set(row.currency, (counts.get(row.currency) ?? 0) + (row.count ?? 0));
+    }
+    const [main] = [...counts.entries()].sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b));
+    return main?.[0] ?? null;
 };
 
 const MILLISECONDS_PER_DAY = 86400000;
@@ -263,22 +280,27 @@ export const getVanLogBreakdownByCurrency = (rows) => {
 
 // Itineraries already carry a budget (set when the trip was planned), so this
 // compares it against what Van Log logged for that trip instead of asking the
-// user to keep a second budget just for expenses. Returns null when there is
-// nothing meaningful to show: no trip, no budget, or spend logged only in
-// other currencies (showing "0 spent" there would be wrong, not imprecise,
-// since converting between currencies isn't done anywhere in the app).
-export const getTripBudgetProgress = (trip, totalsByCurrency) => {
+// user to keep a second budget just for expenses. Spend in other currencies is
+// converted with `exchangeRates` from the trip's currency, as an estimate. Without
+// them it is left out, and null when there is no spend in the trip's currency at
+// all: "0 spent" there would be wrong, not imprecise. Null too with no trip or no budget.
+export const getTripBudgetProgress = (trip, totalsByCurrency, exchangeRates = null) => {
     const budget = parseFloat(trip?.budget);
     if (!(budget > 0)) return null;
 
+    const onlyTripCurrency = totalsByCurrency.every((total) => total.currency === trip.currency);
+    const converted = !onlyTripCurrency && exchangeRates?.base === trip.currency
+        ? convertTotals(totalsByCurrency, exchangeRates)
+        : null;
     const spentInTripCurrency = totalsByCurrency.find((total) => total.currency === trip.currency);
-    if (!spentInTripCurrency && totalsByCurrency.length > 0) return null;
+    if (!converted && !spentInTripCurrency && totalsByCurrency.length > 0) return null;
 
-    const spent = spentInTripCurrency?.total ?? 0;
+    const spent = converted?.total ?? spentInTripCurrency?.total ?? 0;
     return {
         spent,
         budget,
         currency: trip.currency,
+        estimated: Boolean(converted),
         isOver: spent > budget,
         overBy: Math.max(0, spent - budget),
         remaining: Math.max(0, budget - spent),

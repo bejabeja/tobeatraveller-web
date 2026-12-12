@@ -7,12 +7,13 @@ import {
 } from "react-icons/io5";
 import {
   findSupplyByName, formatNumber, groupSuppliesByCategory, isInventoryCapReachedError, isPremiumRequiredError, isShoppingListCapReachedError, normalizeSearchText,
-  resolveQuickAddSupply, suggestSupplies, supplyCategories, supplyUnits, userFacingError,
+  quickAddCategory, resolveQuickAddSupply, suggestSupplies, supplyCategories, supplyUnits, userFacingError,
   applyPendingSupplyChanges, CHANGE_KINDS, COLLECTIONS, isDerivedItem, isNetworkError,
 } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import TripActionsMenu from "../../components/itineraries/TripActionsMenu";
 import { getInventory, getShoppingList, getSuppliesUsage } from "../../services/supplies";
+import VanLevels from "../../components/vanLevels/VanLevels";
 import PendingChangesNotice from "../../components/pendingChanges/PendingChangesNotice";
 import { newEntityId, runOrQueue } from "../../offline/outbox";
 import { useOutbox, useRefetchAfterSync } from "../../offline/useOutbox";
@@ -30,9 +31,26 @@ import "./Supplies.scss";
 // purchase is only sent when the window closes, so a slip in the shop can be
 // undone (moving an item to the inventory has no server-side way back).
 const UNDO_PURCHASE_WINDOW_MS = 5000;
+const JUST_BOUGHT_CHANGE_PREFIX = "just-bought-";
+
+// The inventory with what was just ticked as bought already in it, as the notice says, while
+// it can still be undone: added to the item of the same name or as one of its own, which has
+// no id on the server to act on yet. It is not waiting for a connection, so it is not marked so.
+const withPurchasesShown = (inventory, boughtItems) => {
+  if (boughtItems.length === 0) return inventory;
+  const purchases = boughtItems.map((item) => ({
+    id: `${JUST_BOUGHT_CHANGE_PREFIX}${item.id}`,
+    collection: COLLECTIONS.SHOPPING_LIST,
+    kind: CHANGE_KINDS.PURCHASE,
+    entityId: item.id,
+    payload: { amount: item.amount },
+  }));
+  const loaded = new Map(inventory.map((item) => [item.id, item]));
+  return applyPendingSupplyChanges({ shoppingList: boughtItems, inventory }, purchases).inventory
+    .map((item) => ({ ...item, _pending: loaded.get(item.id)?._pending ?? false, _syncFailed: loaded.get(item.id)?._syncFailed ?? false }));
+};
 const SEARCH_FROM_ITEMS = 15;
 const PURCHASE_UNDO_TOAST_ID = "purchase-undo";
-const DEFAULT_QUICK_ADD_CATEGORY = "food";
 const SKELETON_ROWS = 4;
 const LIST_COLLECTION = { shopping: COLLECTIONS.SHOPPING_LIST, inventory: COLLECTIONS.INVENTORY };
 
@@ -65,18 +83,26 @@ const Supplies = () => {
   const [error, setError] = useState(null);
   const [formTarget, setFormTarget] = useState(null); // { mode: 'add-shopping' | 'add-inventory' | 'edit-shopping' | 'edit-inventory', item?, capReached? }
   const { scheduleDelete, isPendingDelete } = useUndoableDelete();
+  // What was ticked as bought, by id: waiting out its undo window, then until the lists
+  // that already have it come back from the server.
+  const [purchasesShown, setPurchasesShown] = useState(() => new Map());
   // What waits out its undo window is hidden here too: one never sent lives only in the queue,
   // so taking it off the loaded list would leave it on screen.
   const shoppingList = suppliesWithPending.shoppingList.filter((item) => !isPendingDelete(item.id));
-  const inventory = suppliesWithPending.inventory.filter((item) => !isPendingDelete(item.id));
+  const inventory = withPurchasesShown(
+    suppliesWithPending.inventory.filter((item) => !isPendingDelete(item.id)),
+    // Once queued without a connection, the purchase is in the outbox and counted from there.
+    [...purchasesShown.values()].filter((item) => !changes.some((change) => change.kind === CHANGE_KINDS.PURCHASE && change.entityId === item.id)),
+  );
   const [quantityPrompt, setQuantityPrompt] = useState(null); // { type: 'purchase' | 'consume', item }
   const [quantityValue, setQuantityValue] = useState("");
   const [confirmingQuantity, setConfirmingQuantity] = useState(false);
   const [freeTierUsage, setFreeTierUsage] = useState(null);
   const [newItemName, setNewItemName] = useState("");
-  const [newItemCategory, setNewItemCategory] = useState(DEFAULT_QUICK_ADD_CATEGORY);
+  // null until the person picks one: the name then says where it goes (quickAddCategory).
+  const [pickedCategory, setPickedCategory] = useState(null);
+  const newItemCategory = quickAddCategory(newItemName, pickedCategory);
   const [addingItem, setAddingItem] = useState(false);
-  const [pendingPurchaseIds, setPendingPurchaseIds] = useState(() => new Set());
   const pendingPurchases = useRef({});
   const addInputRef = useRef(null);
 
@@ -98,7 +124,7 @@ const Supplies = () => {
 
   const loadData = ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
-    Promise.all([getShoppingList(), getInventory()])
+    return Promise.all([getShoppingList(), getInventory()])
       .then(([shoppingRes, inventoryRes]) => {
         showSupplies({ shoppingList: shoppingRes, inventory: inventoryRes });
         setShowingCached(false);
@@ -246,9 +272,9 @@ const Supplies = () => {
     });
   };
 
-  const setPurchasePending = (itemId, isPending) => setPendingPurchaseIds((prev) => {
-    const next = new Set(prev);
-    if (isPending) next.add(itemId); else next.delete(itemId);
+  const setPurchasePending = (item, isPending) => setPurchasesShown((prev) => {
+    const next = new Map(prev);
+    if (isPending) next.set(item.id, item); else next.delete(item.id);
     return next;
   });
 
@@ -285,13 +311,13 @@ const Supplies = () => {
       const { queued } = await purchaseItem(item);
       if (!queued) {
         setShoppingList((prev) => prev.filter((candidate) => candidate.id !== item.id));
-        loadData({ silent: true });
         loadUsage();
+        await loadData({ silent: true });
       }
     } catch (err) {
       toast.error(userFacingError(t, err, s("saveError")));
     } finally {
-      setPurchasePending(item.id, false);
+      setPurchasePending(item, false);
     }
   };
 
@@ -300,7 +326,7 @@ const Supplies = () => {
     if (!pending) return;
     clearTimeout(pending.timeoutId);
     delete pendingPurchases.current[item.id];
-    setPurchasePending(item.id, false);
+    setPurchasePending(item, false);
     syncPurchaseToast();
   };
 
@@ -309,7 +335,7 @@ const Supplies = () => {
   };
 
   const startPurchase = (item) => {
-    setPurchasePending(item.id, true);
+    setPurchasePending(item, true);
     pendingPurchases.current[item.id] = {
       item,
       timeoutId: setTimeout(() => commitPurchase(item), UNDO_PURCHASE_WINDOW_MS),
@@ -327,7 +353,11 @@ const Supplies = () => {
 
   const addQuickItem = async (text) => {
     const name = text.trim();
-    if (!name) return;
+    if (!name) {
+      toast.error(s("quickAddEmpty"));
+      addInputRef.current?.focus();
+      return;
+    }
     if (atCurrentListCap) {
       openAddItem();
       return;
@@ -344,7 +374,7 @@ const Supplies = () => {
         collection: LIST_COLLECTION[tab],
         kind: CHANGE_KINDS.CREATE,
         entityId,
-        payload: { ...resolveQuickAddSupply(name, newItemCategory, knownItems), id: entityId },
+        payload: { ...resolveQuickAddSupply(name, pickedCategory, knownItems), id: entityId },
         label: name,
       });
       setNewItemName("");
@@ -376,7 +406,7 @@ const Supplies = () => {
   // What is already ticked drops to the bottom of its category.
   const groups = groupSuppliesByCategory(items, supplyCategories).map((group) => ({
     ...group,
-    items: [...group.items].sort((a, b) => Number(pendingPurchaseIds.has(a.id)) - Number(pendingPurchaseIds.has(b.id))),
+    items: [...group.items].sort((a, b) => Number(purchasesShown.has(a.id)) - Number(purchasesShown.has(b.id))),
   }));
 
   const renderMenu = (item) => (
@@ -406,6 +436,7 @@ const Supplies = () => {
 
       {showingCached && <p className="supplies__cached" role="status">{t("common.showingCachedData")}</p>}
       <PendingChangesNotice />
+      <VanLevels />
 
       <div className="supplies__tabs">
         <button
@@ -452,7 +483,7 @@ const Supplies = () => {
                 className={`supplies__cat-chip${newItemCategory === value ? " supplies__cat-chip--active" : ""}`}
                 aria-pressed={newItemCategory === value}
                 // Back to the field, so Enter still adds the product after choosing.
-                onClick={() => { setNewItemCategory(value); addInputRef.current?.focus(); }}
+                onClick={() => { setPickedCategory(value); addInputRef.current?.focus(); }}
               >
                 {categoryLabel(value)}
               </button>
@@ -534,7 +565,7 @@ const Supplies = () => {
               </h2>
               <div className="supplies__rows">
                 {groupItems.map((item) => {
-                  const isPending = pendingPurchaseIds.has(item.id);
+                  const isPending = tab === "shopping" && purchasesShown.has(item.id);
                   // What a purchase or use still waiting to be sent will create has no id
                   // on the server to act on until that change is sent.
                   const canAct = !isDerivedItem(item);

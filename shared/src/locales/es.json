@@ -1026,6 +1026,8 @@
     "noSearchResults": "Ningún producto coincide con \"{{query}}\".",
     "category": {
       "food": "Comida",
+      "water": "Agua",
+      "gas": "Gas",
       "hygiene": "Higiene",
       "health": "Salud",
       "cleaning": "Limpieza",
@@ -1052,7 +1054,8 @@
       "units_many": "unidades",
       "packs_many": "paquetes",
       "cans_many": "latas"
-    }
+    },
+    "quickAddEmpty": "Escribe qué quieres añadir."
   },
   "packingChecklist": {
     "purpose": "Listas de lo que llevar a un viaje, desde cero o a partir de una plantilla. Ve marcando lo que cargas en la furgo.",
@@ -1593,7 +1596,9 @@
     "odometerWholeKm": "Escribe los kilómetros sin decimales",
     "odometerNotNegative": "Los kilómetros no pueden ser negativos",
     "odometerFuelOnly": "Los kilómetros solo se apuntan en un repostaje",
-    "numberInvalid": "Escribe solo un número, por ejemplo 12,50"
+    "numberInvalid": "Escribe solo un número, por ejemplo 12,50",
+    "levelPercent": "Un nivel va de 0 a 100.",
+    "levelsEmpty": "Di al menos un nivel."
   },
   "errors": {
     "title": "Algo no ha ido bien",
@@ -2441,5 +2446,21 @@
     "appleStepAdd": "Desliza hacia abajo y elige «Añadir a pantalla de inicio».",
     "appleStepConfirm": "Toca «Añadir». Aparecerá con el resto de tus apps.",
     "appleDone": "Entendido"
+  },
+  "vanLevels": {
+    "title": "Niveles de la furgo",
+    "water": "Agua limpia",
+    "gas": "Gas",
+    "battery": "Batería",
+    "unknown": "Sin dato",
+    "step0": "Vacío",
+    "step25": "Un cuarto",
+    "step50": "La mitad",
+    "step75": "Tres cuartos",
+    "step100": "Lleno",
+    "setTo": "{{level}}: {{value}}",
+    "updatedOn": "Actualizado el {{date}}",
+    "saveError": "No se pudo guardar el nivel.",
+    "needsConnection": "Los niveles se guardan cuando hay conexión."
   }
 }

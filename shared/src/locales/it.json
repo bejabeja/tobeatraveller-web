@@ -1043,6 +1043,8 @@
     "noSearchResults": "Nessun articolo corrisponde a \"{{query}}\".",
     "category": {
       "food": "Cibo",
+      "water": "Acqua",
+      "gas": "Gas",
       "hygiene": "Igiene",
       "health": "Salute",
       "cleaning": "Pulizia",
@@ -1069,7 +1071,8 @@
       "units_many": "pz",
       "packs_many": "confezioni",
       "cans_many": "lattine"
-    }
+    },
+    "quickAddEmpty": "Scrivi cosa vuoi aggiungere."
   },
   "packingChecklist": {
     "purpose": "Liste di cosa portare in viaggio, da zero o da un modello. Spunta le cose mentre prepari la valigia.",
@@ -1593,7 +1596,9 @@
     "odometerWholeKm": "Scrivi i chilometri senza decimali",
     "odometerNotNegative": "I chilometri non possono essere negativi",
     "odometerFuelOnly": "Il contachilometri si annota solo su un rifornimento",
-    "numberInvalid": "Scrivi solo un numero, per esempio 12,50"
+    "numberInvalid": "Scrivi solo un numero, per esempio 12,50",
+    "levelPercent": "Un livello va da 0 a 100.",
+    "levelsEmpty": "Indica almeno un livello."
   },
   "errors": {
     "title": "Qualcosa è andato storto",
@@ -2441,5 +2446,21 @@
     "appleStepAdd": "Scorri e scegli «Aggiungi alla schermata Home».",
     "appleStepConfirm": "Tocca «Aggiungi». Comparirà insieme alle altre app.",
     "appleDone": "Ho capito"
+  },
+  "vanLevels": {
+    "title": "Livelli del van",
+    "water": "Acqua pulita",
+    "gas": "Gas",
+    "battery": "Batteria",
+    "unknown": "Non indicato",
+    "step0": "Vuoto",
+    "step25": "Un quarto",
+    "step50": "Metà",
+    "step75": "Tre quarti",
+    "step100": "Pieno",
+    "setTo": "{{level}}: {{value}}",
+    "updatedOn": "Aggiornato il {{date}}",
+    "saveError": "Non è stato possibile salvare il livello.",
+    "needsConnection": "I livelli si salvano quando sei online."
   }
 }

@@ -27,19 +27,28 @@ describe('summarizeVanToday', () => {
             shoppingList: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
         });
 
-        expect(summary).toEqual({ monthTotals: [{ currency: 'EUR', total: 412.3 }], shoppingCount: 3 });
+        expect(summary).toEqual({ monthTotals: [{ currency: 'EUR', total: 412.3 }], monthMainCurrency: null, shoppingCount: 3 });
     });
 
     // Regression-in-waiting: "nothing spent" and "could not load" are different answers.
     it('tells nothing spent (an empty list) apart from not knowing (null)', () => {
-        expect(summarizeVanToday({ stats: { totalsByCurrency: [] }, shoppingList: [] })).toEqual({ monthTotals: [], shoppingCount: 0 });
-        expect(summarizeVanToday({ stats: null, shoppingList: null })).toEqual({ monthTotals: null, shoppingCount: null });
-        expect(summarizeVanToday({})).toEqual({ monthTotals: null, shoppingCount: null });
+        expect(summarizeVanToday({ stats: { totalsByCurrency: [] }, shoppingList: [] })).toEqual({ monthTotals: [], monthMainCurrency: null, shoppingCount: 0 });
+        expect(summarizeVanToday({ stats: null, shoppingList: null })).toEqual({ monthTotals: null, monthMainCurrency: null, shoppingCount: null });
+        expect(summarizeVanToday({})).toEqual({ monthTotals: null, monthMainCurrency: null, shoppingCount: null });
     });
 
     it('does not lose one answer because the other failed', () => {
         expect(summarizeVanToday({ stats: { totalsByCurrency: [{ currency: 'EUR', total: 5 }] }, shoppingList: undefined }))
-            .toEqual({ monthTotals: [{ currency: 'EUR', total: 5 }], shoppingCount: null });
-        expect(summarizeVanToday({ stats: undefined, shoppingList: [{ id: 'a' }] })).toEqual({ monthTotals: null, shoppingCount: 1 });
+            .toEqual({ monthTotals: [{ currency: 'EUR', total: 5 }], monthMainCurrency: null, shoppingCount: null });
+        expect(summarizeVanToday({ stats: undefined, shoppingList: [{ id: 'a' }] })).toEqual({ monthTotals: null, monthMainCurrency: null, shoppingCount: 1 });
+    });
+
+    it('says which currency a month spent in several is added up in: the one with the most expenses', () => {
+        const summary = summarizeVanToday({ stats: {
+            totalsByCurrency: [{ currency: 'EUR', total: 60 }, { currency: 'CHF', total: 45 }],
+            byCategory: [{ category: 'fuel', currency: 'EUR', total: 60, count: 1 }, { category: 'food', currency: 'CHF', total: 45, count: 3 }],
+        } });
+
+        expect(summary.monthMainCurrency).toBe('CHF');
     });
 });

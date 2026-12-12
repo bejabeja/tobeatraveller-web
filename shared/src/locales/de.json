@@ -1029,6 +1029,8 @@
     "noSearchResults": "Keine Artikel passen zu „{{query}}“.",
     "category": {
       "food": "Lebensmittel",
+      "water": "Wasser",
+      "gas": "Gas",
       "hygiene": "Hygiene",
       "health": "Gesundheit",
       "cleaning": "Reinigung",
@@ -1052,7 +1054,8 @@
       "packs_other": "Packungen",
       "cans_one": "Dose",
       "cans_other": "Dosen"
-    }
+    },
+    "quickAddEmpty": "Schreib, was du hinzufügen möchtest."
   },
   "packingChecklist": {
     "purpose": "Checklisten für das, was du auf eine Reise mitnimmst, von Grund auf oder aus einer Vorlage. Hake beim Packen alles ab.",
@@ -1570,7 +1573,9 @@
     "odometerWholeKm": "Gib die Kilometer ohne Nachkommastellen ein",
     "odometerNotNegative": "Die Kilometer können nicht negativ sein",
     "odometerFuelOnly": "Der Kilometerstand gehört nur zu einer Tankfüllung",
-    "numberInvalid": "Gib nur eine Zahl ein, zum Beispiel 12,50"
+    "numberInvalid": "Gib nur eine Zahl ein, zum Beispiel 12,50",
+    "levelPercent": "Ein Füllstand liegt zwischen 0 und 100.",
+    "levelsEmpty": "Gib mindestens einen Füllstand an."
   },
   "errors": {
     "title": "Etwas ist schiefgelaufen",
@@ -2382,5 +2387,21 @@
     "appleStepAdd": "Scrolle nach unten und wähle „Zum Home-Bildschirm“.",
     "appleStepConfirm": "Tippe auf „Hinzufügen“. Sie erscheint bei deinen anderen Apps.",
     "appleDone": "Verstanden"
+  },
+  "vanLevels": {
+    "title": "Füllstände im Van",
+    "water": "Frischwasser",
+    "gas": "Gas",
+    "battery": "Batterie",
+    "unknown": "Keine Angabe",
+    "step0": "Leer",
+    "step25": "Ein Viertel",
+    "step50": "Halb",
+    "step75": "Drei Viertel",
+    "step100": "Voll",
+    "setTo": "{{level}}: {{value}}",
+    "updatedOn": "Aktualisiert am {{date}}",
+    "saveError": "Der Füllstand konnte nicht gespeichert werden.",
+    "needsConnection": "Füllstände werden gespeichert, wenn du online bist."
   }
 }

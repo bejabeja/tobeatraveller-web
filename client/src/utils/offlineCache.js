@@ -20,8 +20,10 @@ export const cacheSet = (key, value) => {
 export const lifeDiaryCacheKey = (userId) => `lifediary:${userId}`;
 export const packingListsCacheKey = (userId) => `packinglists:${userId}`;
 export const packingListItemsCacheKey = (userId, listId) => `packinglist:${userId}:${listId}`;
+export const vanLevelsCacheKey = (userId) => `vanlevels:${userId}`;
 export const suppliesCacheKey = (userId) => `supplies:${userId}`;
 export const vanLogEntriesCacheKey = (userId) => `vanlog:entries:${userId}`;
+export const exchangeRatesCacheKey = (base) => `exchange-rates:${base}`;
 export const offlineEditingCacheKey = (userId) => `offline-editing:${userId}`;
 
 // What is kept is personal data: it goes on sign-out instead of staying readable in a

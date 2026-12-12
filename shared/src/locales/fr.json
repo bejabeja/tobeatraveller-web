@@ -1043,6 +1043,8 @@
     "noSearchResults": "Aucun article ne correspond à « {{query}} ».",
     "category": {
       "food": "Alimentation",
+      "water": "Eau",
+      "gas": "Gaz",
       "hygiene": "Hygiène",
       "health": "Santé",
       "cleaning": "Ménage",
@@ -1069,7 +1071,8 @@
       "units_many": "unités",
       "packs_many": "paquets",
       "cans_many": "boîtes"
-    }
+    },
+    "quickAddEmpty": "Écrivez ce que vous voulez ajouter."
   },
   "packingChecklist": {
     "purpose": "Des listes de ce qu'il faut emporter en voyage, à partir de zéro ou d'un modèle. Coche au fur et à mesure que tu prépares ta valise.",
@@ -1593,7 +1596,9 @@
     "odometerWholeKm": "Écris les kilomètres sans décimales",
     "odometerNotNegative": "Les kilomètres ne peuvent pas être négatifs",
     "odometerFuelOnly": "Le compteur ne se note que sur un plein",
-    "numberInvalid": "Écris seulement un nombre, par exemple 12,50"
+    "numberInvalid": "Écris seulement un nombre, par exemple 12,50",
+    "levelPercent": "Un niveau va de 0 à 100.",
+    "levelsEmpty": "Indiquez au moins un niveau."
   },
   "errors": {
     "title": "Un problème est survenu",
@@ -2441,5 +2446,21 @@
     "appleStepAdd": "Fais défiler et choisis « Sur l'écran d'accueil ».",
     "appleStepConfirm": "Touche « Ajouter ». Elle apparaîtra avec tes autres apps.",
     "appleDone": "Compris"
+  },
+  "vanLevels": {
+    "title": "Niveaux du van",
+    "water": "Eau propre",
+    "gas": "Gaz",
+    "battery": "Batterie",
+    "unknown": "Non renseigné",
+    "step0": "Vide",
+    "step25": "Un quart",
+    "step50": "La moitié",
+    "step75": "Trois quarts",
+    "step100": "Plein",
+    "setTo": "{{level}} : {{value}}",
+    "updatedOn": "Mis à jour le {{date}}",
+    "saveError": "Le niveau n'a pas pu être enregistré.",
+    "needsConnection": "Les niveaux sont enregistrés quand vous êtes connecté."
   }
 }

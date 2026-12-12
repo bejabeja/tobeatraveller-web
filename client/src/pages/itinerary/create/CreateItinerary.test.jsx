@@ -118,6 +118,15 @@ describe("CreateItinerary draft", () => {
     expect(screen.queryByText("createItinerary.draftTitle")).not.toBeInTheDocument();
   });
 
+  it("brings back what was written without asking again when the person comes from the link to pick it up", () => {
+    storeDraft("user-1");
+
+    render(<MemoryRouter initialEntries={[{ pathname: "/create-itinerary", state: { resumeDraft: true } }]}><CreateItinerary /></MemoryRouter>);
+
+    expect(screen.getByLabelText("title")).toHaveValue("Ruta por Portugal");
+    expect(screen.queryByText("createItinerary.draftTitle")).not.toBeInTheDocument();
+  });
+
   it("starts from nothing, and forgets the draft, when the person starts a new one", () => {
     storeDraft("user-1");
     renderPage();

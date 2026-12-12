@@ -50,7 +50,8 @@ export class UserService {
         inventoryRepository = null, shoppingListRepository = null, packingChecklistRepository = null,
         subscriptionRepository = null, referralService = null, pushTokensRepository = null,
         badgeRepository = null, packingListRepository = null, notificationsService = null,
-        subscriptionService = null, emailVerificationService = null, feedbackRepository = null
+        subscriptionService = null, emailVerificationService = null, feedbackRepository = null,
+        vanLevelsRepository = null
     ) {
         this.userRepository = userRepository;
         this.itinerariesRepository = itinerariesRepository;
@@ -70,6 +71,7 @@ export class UserService {
         this.notificationsService = notificationsService;
         this.subscriptionService = subscriptionService;
         this.emailVerificationService = emailVerificationService;
+        this.vanLevelsRepository = vanLevelsRepository;
         this.feedbackRepository = feedbackRepository;
     }
 
@@ -466,7 +468,7 @@ export class UserService {
             itineraries, followers, following, commentsResult, likesResult, favoritesResult,
             lifeDiaryEntries, vanLogEntries, inventoryItems, shoppingListItems, packingChecklistItems, packingLists,
             pushDevices, badges, countryStamps, declaredCountries, previousReferralCodes, signup, subscriptions, blockedUsersResult,
-            feedback,
+            feedback, vanLevels,
         ] = await Promise.all([
             this.itinerariesRepository.findByUserId(id),
             this.followRepository.getFollowers(id),
@@ -509,6 +511,7 @@ export class UserService {
                  WHERE b.blocker_id = $1 ORDER BY b.created_at DESC`, [id]
             ),
             this.feedbackRepository ? this.feedbackRepository.findByUserId(id) : [],
+            this.vanLevelsRepository ? this.vanLevelsRepository.findByUserId(id) : null,
         ]);
 
         // Same batched entry+images composition as LifeDiaryService.getEntriesByUser.
@@ -570,6 +573,7 @@ export class UserService {
             supplies: {
                 inventory: inventoryItems.map(item => item.toDTO()),
                 shoppingList: shoppingListItems.map(item => item.toDTO()),
+                vanLevels: vanLevels ? vanLevels.toDTO() : null,
             },
             packingLists: packingLists.map(list => ({
                 ...list.toDTO(),

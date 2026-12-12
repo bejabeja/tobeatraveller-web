@@ -8,14 +8,14 @@ jest.mock("react-i18next", () => ({
     i18n: { resolvedLanguage: "en" },
   }),
 }));
-jest.mock("../../services/vanLogs", () => ({ getVanLogStats: jest.fn() }));
+jest.mock("../../services/vanLogs", () => ({ getVanLogStats: jest.fn(), getExchangeRates: jest.fn() }));
 jest.mock("../../services/supplies", () => ({ getShoppingList: jest.fn() }));
 jest.mock("react-redux", () => ({ useSelector: (selector) => selector() }));
 jest.mock("../../store/auth/authSelectors", () => ({ selectAuthUser: () => ({ id: "user-1" }) }));
-jest.mock("../../offline/useOutbox", () => ({ useOutbox: () => ({ changes: [] }) }));
+jest.mock("../../offline/useOutbox", () => ({ useOutbox: () => ({ changes: [] }), useRefetchAfterSync: () => {} }));
 
 import { getShoppingList } from "../../services/supplies";
-import { getVanLogStats } from "../../services/vanLogs";
+import { getExchangeRates, getVanLogStats } from "../../services/vanLogs";
 import VanToday from "./VanToday";
 
 const Where = () => {
@@ -44,6 +44,18 @@ describe("VanToday", () => {
 
     expect(await screen.findByText("€412.30")).toBeInTheDocument();
     expect(screen.getByText("vanToday.shoppingCount:3")).toBeInTheDocument();
+  });
+
+  it("adds up a month spent in several currencies in the one most expenses are in", async () => {
+    getVanLogStats.mockResolvedValue({
+      totalsByCurrency: [{ currency: "EUR", total: 60 }, { currency: "CHF", total: 45 }],
+      byCategory: [{ category: "fuel", currency: "EUR", total: 60, count: 1 }, { category: "food", currency: "CHF", total: 45, count: 2 }],
+    });
+    getExchangeRates.mockResolvedValue({ base: "CHF", date: "2026-12-11", rates: { CHF: 1, EUR: 1.2 } });
+
+    renderToday();
+
+    expect(await screen.findByText("≈ CHF 95.00")).toBeInTheDocument();
   });
 
   it("asks only for this month's expenses", async () => {

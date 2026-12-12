@@ -785,6 +785,21 @@ describe('UserService.exportUserData()', () => {
         }]);
     });
 
+    it('includes the van levels the person last gave, with the rest of the supplies', async () => {
+        const userRepository = { getUserById: async () => accountWithPassword(), findRetiredReferralCodes: async () => [], getSignupMetadata: async () => NO_SIGNUP_METADATA };
+        const levels = { water: 40, gas: null, battery: 90, updatedAt: '2026-12-12T08:00:00Z' };
+        const vanLevelsRepository = { findByUserId: vi.fn(async () => ({ toDTO: () => levels })) };
+        const service = new UserService(
+            userRepository, { findByUserId: async () => [] }, { getFollowers: async () => [], getFollowing: async () => [] },
+            null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, vanLevelsRepository
+        );
+
+        const exported = await service.exportUserData('user-1', { id: 'user-1', username: 'jane' }, {}, 'correct-password');
+
+        expect(vanLevelsRepository.findByUserId).toHaveBeenCalledWith('user-1');
+        expect(exported.supplies.vanLevels).toEqual(levels);
+    });
+
     it('includes the people the user has blocked, since it is their own data', async () => {
         const db = (await import('../../db/clientPostgres.js')).default;
         db.query.mockImplementation(async (sql) => (
@@ -874,7 +889,7 @@ describe('UserService.exportUserData()', () => {
         const result = await service.exportUserData('user-1', { id: 'user-1', username: 'jane' }, {}, 'correct-password');
 
         expect(result.vanLogEntries).toEqual([{ id: 'van-1' }]);
-        expect(result.supplies).toEqual({ inventory: [{ id: 'inv-1' }], shoppingList: [{ id: 'shop-1' }] });
+        expect(result.supplies).toEqual({ inventory: [{ id: 'inv-1' }], shoppingList: [{ id: 'shop-1' }], vanLevels: null });
         expect(result.packingLists).toEqual([{ id: 'list-1', name: 'Invierno', items: [{ id: 'pack-1' }] }]);
         expect(result.lifeDiaryEntries).toEqual([{
             id: 'entry-1', images: [{ id: 'img-1', entryId: 'entry-1', photoUrl: 'https://cloudinary/img.jpg' }],
@@ -953,7 +968,7 @@ describe('UserService.exportUserData()', () => {
         const result = await service.exportUserData('user-1', { id: 'user-1', username: 'jane' }, {}, 'correct-password');
 
         expect(result.vanLogEntries).toEqual([]);
-        expect(result.supplies).toEqual({ inventory: [], shoppingList: [] });
+        expect(result.supplies).toEqual({ inventory: [], shoppingList: [], vanLevels: null });
         expect(result.packingLists).toEqual([]);
         expect(result.lifeDiaryEntries).toEqual([]);
     });

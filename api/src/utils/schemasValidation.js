@@ -424,6 +424,17 @@ export const consumeAmountSchema = z.object({
     consumedAmount: z.number().min(MIN_DECIMAL_STEP, "validation.amountPositive").max(MAX_SUPPLY_AMOUNT, "validation.tooLong").optional(),
 });
 
+// How full the water tank, the gas bottle and the leisure battery are, in percent. null clears
+// one; what is left out stays as it was, but something has to be said.
+const LEVEL_MIN_PERCENT = 0;
+const LEVEL_MAX_PERCENT = 100;
+const levelPercent = z.number().int("validation.levelPercent")
+    .min(LEVEL_MIN_PERCENT, "validation.levelPercent").max(LEVEL_MAX_PERCENT, "validation.levelPercent")
+    .nullable().optional();
+export const vanLevelsSchema = z.object({ water: levelPercent, gas: levelPercent, battery: levelPercent })
+    .strict()
+    .refine((levels) => Object.values(levels).some((level) => level !== undefined), "validation.levelsEmpty");
+
 // How many of one thing a list can ask for; more is a typo, not a plan.
 const PACKING_ITEM_MAX_QUANTITY = 99;
 // Far above any real list, and well under what an INTEGER column holds.

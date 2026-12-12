@@ -20,6 +20,7 @@ jest.mock("../../offline/useOutbox", () => ({
   useRefetchAfterSync: jest.fn(),
 }));
 jest.mock("../../hooks/usePageMeta.js", () => ({ usePageMeta: jest.fn() }));
+jest.mock("../../components/vanLevels/VanLevels", () => () => null);
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn(), custom: jest.fn(), dismiss: jest.fn() } }));
 
 import { getInventory, getShoppingList, getSuppliesUsage } from "../../services/supplies";

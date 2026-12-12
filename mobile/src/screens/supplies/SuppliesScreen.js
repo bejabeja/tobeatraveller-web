@@ -10,7 +10,7 @@ import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
   findSupplyByName, formatNumber, getInventory, getShoppingList, groupSuppliesByCategory, isNetworkError, isPremiumRequiredError,
-  isTimeoutError, normalizeSearchText, resolveQuickAddSupply, selectAuthUser, suggestSupplies, supplyCategories, supplyUnits,
+  isTimeoutError, normalizeSearchText, quickAddCategory, resolveQuickAddSupply, selectAuthUser, suggestSupplies, supplyCategories, supplyUnits,
 } from '@tobeatraveller/shared';
 import FeatureLoadState from '../../components/FeatureLoadState';
 import { PendingChangesNotice } from '../../components/PendingChangesNotice';
@@ -28,10 +28,9 @@ import { ListRowSkeleton } from '../../components/Skeleton';
 // is only sent when the window closes, so a slip in the shop can be undone.
 const UNDO_PURCHASE_WINDOW_MS = 5000;
 const SEARCH_FROM_ITEMS = 15;
-const DEFAULT_QUICK_ADD_CATEGORY = 'food';
 
 const CATEGORY_EMOJI = {
-  food: '🍎', hygiene: '🧴', health: '💊', cleaning: '🧽', home: '🏠', vehicle: '🚗', leisure: '⛺', other: '📦',
+  food: '🍎', water: '💧', gas: '🔥', hygiene: '🧴', health: '💊', cleaning: '🧽', home: '🏠', vehicle: '🚗', leisure: '⛺', other: '📦',
 };
 
 const SuppliesScreen = ({ navigation }) => {
@@ -54,7 +53,9 @@ const SuppliesScreen = ({ navigation }) => {
   const [loadError, setLoadError] = useState(null); // null | 'premium' | 'error'
   const [showingCached, setShowingCached] = useState(false);
   const [newItemName, setNewItemName] = useState('');
-  const [newItemCategory, setNewItemCategory] = useState(DEFAULT_QUICK_ADD_CATEGORY);
+  // null until the person picks one: the name then says where it goes (quickAddCategory).
+  const [pickedCategory, setPickedCategory] = useState(null);
+  const newItemCategory = quickAddCategory(newItemName, pickedCategory);
   const [pendingPurchases, setPendingPurchases] = useState([]); // [{ item, timeoutId }]
   const [restockedName, setRestockedName] = useState(null);
   const { changes } = useOutbox();
@@ -225,7 +226,7 @@ const SuppliesScreen = ({ navigation }) => {
         collection: isShopping ? COLLECTIONS.SHOPPING_LIST : COLLECTIONS.INVENTORY,
         kind: CHANGE_KINDS.CREATE,
         entityId,
-        payload: { ...resolveQuickAddSupply(name, newItemCategory, knownItems), id: entityId },
+        payload: { ...resolveQuickAddSupply(name, pickedCategory, knownItems), id: entityId },
         label: name,
       });
       const listKey = isShopping ? 'shoppingList' : 'inventory';
@@ -405,7 +406,7 @@ const SuppliesScreen = ({ navigation }) => {
                 <TouchableOpacity
                   key={value}
                   style={[styles.chip, selected && styles.chipSelected]}
-                  onPress={() => setNewItemCategory(value)}
+                  onPress={() => setPickedCategory(value)}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
                 >

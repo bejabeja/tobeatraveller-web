@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 let mockTrips = [];
 let mockDraft = null;
@@ -10,6 +10,7 @@ jest.mock("react-redux", () => ({ useSelector: (selector) => selector() }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
 jest.mock("../../services/packingChecklist", () => ({ getPackingLists: jest.fn(() => Promise.resolve({ lists: [] })) }));
 jest.mock("../../hooks/usePackingListProgress", () => ({ usePackingListProgress: () => (list) => list }));
+jest.mock("../../offline/useOutbox", () => ({ useRefetchAfterSync: () => {} }));
 jest.mock("../../hooks/useUnfinishedDraft", () => ({ useUnfinishedDraft: () => mockDraft }));
 jest.mock("../../store/auth/authSelectors", () => ({ selectAuthUser: () => ({ id: "u1" }) }));
 jest.mock("../../store/user/userInfoSelectors", () => ({
@@ -79,6 +80,23 @@ describe("NextTrip", () => {
 
     expect(screen.getByRole("link", { name: /Algarve/ })).toHaveAttribute("href", "/itinerary/t1");
     expect(screen.getByRole("link", { name: /Escapada a Lisboa/ })).toHaveAttribute("href", "/create-itinerary");
+  });
+
+  it("tells the form the person chose to pick up the unfinished trip when they follow its link", () => {
+    mockDraft = { ...DRAFT, state: { resumeDraft: true } };
+    const Form = () => <p>{useLocation().state?.resumeDraft ? "resuming" : "asking"}</p>;
+    render(
+      <MemoryRouter>
+        <Routes>
+          <Route path="/" element={<NextTrip />} />
+          <Route path="/create-itinerary" element={<Form />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole("link", { name: /Escapada a Lisboa/ }));
+
+    expect(screen.getByText("resuming")).toBeInTheDocument();
   });
 
   it("says an unfinished trip without a title yet is unnamed", () => {

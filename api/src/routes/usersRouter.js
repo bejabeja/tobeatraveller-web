@@ -10,6 +10,7 @@ import { BadgeRepository } from "../repositories/badgeRepository.js";
 import { BlocksRepository } from "../repositories/blocksRepository.js";
 import { FollowRepository } from "../repositories/followRepository.js";
 import { InventoryRepository } from "../repositories/inventoryRepository.js";
+import { VanLevelsRepository } from "../repositories/vanLevelsRepository.js";
 import { ItineraryRepository } from "../repositories/itineraryRepository.js";
 import { NotificationsRepository } from "../repositories/notificationsRepository.js";
 import { LifeDiaryRepository } from "../repositories/lifeDiaryRepository.js";
@@ -62,7 +63,7 @@ export const createUsersRouter = () => {
         subscriptionRepository, new ReferralService(new ReferralRepository(), userRepository, auditLogService),
         pushTokensRepository, badgeRepository, packingListRepository, notificationsService,
         new SubscriptionService(subscriptionRepository, userRepository, auditLogService, stripeClient),
-        null, new FeedbackRepository()
+        null, new FeedbackRepository(), new VanLevelsRepository()
     );
     const cloudinaryService = new CloudinaryService();
     const userController = new UserController(userService, cloudinaryService, new AuthService(userRepository, null, null, null, new AuthSessionRepository()));

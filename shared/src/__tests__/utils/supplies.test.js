@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findSupplyByName, groupSuppliesByCategory, resolveQuickAddSupply, suggestSupplies } from '../../utils/supplies.js';
+import { findSupplyByName, groupSuppliesByCategory, guessSupplyCategory, quickAddCategory, resolveQuickAddSupply, suggestSupplies } from '../../utils/supplies.js';
 
 const CATEGORIES = [{ value: 'food' }, { value: 'cleaning' }, { value: 'other' }];
 
@@ -62,6 +62,15 @@ describe('resolveQuickAddSupply', () => {
         expect(resolveQuickAddSupply('  Leche  ', 'other', known).name).toBe('Leche');
     });
 
+    // Regression: "Agua" went under Food, the category beside the field when nothing was picked.
+    it('puts water under water when no category was picked', () => {
+        expect(resolveQuickAddSupply('Agua', null, known).category).toBe('water');
+    });
+
+    it('keeps the category the person picked over the one the name says', () => {
+        expect(resolveQuickAddSupply('Agua', 'food', known).category).toBe('food');
+    });
+
     it('falls back to the chosen category, one unit, for a product it has not seen', () => {
         expect(resolveQuickAddSupply('Detergente', 'cleaning', known)).toEqual({ name: 'Detergente', category: 'cleaning', amount: 1, unit: 'units' });
     });
@@ -100,5 +109,29 @@ describe('suggestSupplies', () => {
         const many = Array.from({ length: 9 }, (_, index) => ({ name: `Lata ${index}`, unit: 'cans', category: 'food' }));
 
         expect(suggestSupplies(many, 'lata')).toHaveLength(5);
+    });
+});
+
+describe('guessSupplyCategory', () => {
+    it.each([
+        ['Agua', 'water'], ['Garrafa de agua 8 l', 'water'], ['Mineral water', 'water'], ['Eau', 'water'],
+        ['Bombona de butano', 'gas'], ['Gas', 'gas'], ['Propane bottle', 'gas'], ['Gasflasche', 'gas'], ['Bombola GPL', 'gas'],
+    ])('says %s is %s', (name, category) => {
+        expect(guessSupplyCategory(name)).toBe(category);
+    });
+
+    it.each(['Aguacate', 'Gasoil', 'Pasta', ''])('does not guess for %s', (name) => {
+        expect(guessSupplyCategory(name)).toBeNull();
+    });
+});
+
+describe('quickAddCategory', () => {
+    it('is food when nothing was picked and the name says nothing', () => {
+        expect(quickAddCategory('Pasta', null)).toBe('food');
+    });
+
+    it('follows the name until a category is picked', () => {
+        expect(quickAddCategory('Bombona', null)).toBe('gas');
+        expect(quickAddCategory('Bombona', 'vehicle')).toBe('vehicle');
     });
 });

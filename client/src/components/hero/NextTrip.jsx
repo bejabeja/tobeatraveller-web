@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -6,6 +6,7 @@ import { findNextTrip, listsForTrip, localCalendarDay } from "@tobeatraveller/sh
 import { getPackingLists } from "../../services/packingChecklist";
 import { usePackingListProgress } from "../../hooks/usePackingListProgress";
 import { loadKeepingCopy } from "../../offline/keptCopy";
+import { useRefetchAfterSync } from "../../offline/useOutbox";
 import { packingListsCacheKey } from "../../utils/offlineCache";
 import { useUnfinishedDraft } from "../../hooks/useUnfinishedDraft";
 import { selectAuthUser } from "../../store/auth/authSelectors";
@@ -28,13 +29,18 @@ const NextTrip = () => {
   const tripList = keptTripList ? progressOf(keptTripList) : keptTripList;
 
   // Its packing list, to show how far along it is (or offer to start one).
-  useEffect(() => {
-    setTripList(undefined);
+  const loadTripList = useCallback(() => {
     if (!nextTripId) return;
     loadKeepingCopy(packingListsCacheKey(userId), getPackingLists)
       .then(({ lists }) => setTripList(listsForTrip(lists, nextTripId)[0] ?? null))
       .catch(() => {});
   }, [nextTripId, userId]);
+
+  useEffect(() => {
+    setTripList(undefined);
+    loadTripList();
+  }, [loadTripList]);
+  useRefetchAfterSync(loadTripList);
 
   // Failing never marks them loaded: nothing then, as before, instead of a room that pulses for good.
   if (!loaded && failed) return null;
@@ -61,7 +67,7 @@ const NextTrip = () => {
   if (!next) {
     return draft ? (
       <div className="hero__next-trip">
-        <Link to={draft.path} className="hero__next-trip-card">
+        <Link to={draft.path} state={draft.state} className="hero__next-trip-card">
           <span className="hero__next-trip-label">{t("home.draftLabel")}</span>
           <span className="hero__next-trip-title">{draft.name || t("home.draftUnnamed")}</span>
           <span className="hero__next-trip-when">{t("home.draftContinue")} →</span>
@@ -100,7 +106,7 @@ const NextTrip = () => {
           </Link>
         )}
         {draft && (
-          <Link to={draft.path} className="hero__plan-link">
+          <Link to={draft.path} state={draft.state} className="hero__plan-link">
             ✏️ {t("home.draftLabel")}: {draft.name || t("home.draftUnnamed")}
           </Link>
         )}

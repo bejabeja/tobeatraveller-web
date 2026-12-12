@@ -14,7 +14,7 @@ import { shadow } from '../../utils/styles';
 const AMOUNT_DECIMALS = 2;
 
 const CATEGORY_EMOJI = {
-  food: '🍎', hygiene: '🧴', health: '💊', cleaning: '🧽', home: '🏠', vehicle: '🚗', leisure: '⛺', other: '📦',
+  food: '🍎', water: '💧', gas: '🔥', hygiene: '🧴', health: '💊', cleaning: '🧽', home: '🏠', vehicle: '🚗', leisure: '⛺', other: '📦',
 };
 const MAX_SUGGESTIONS = 5;
 

@@ -19,7 +19,7 @@ const VanToday = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { loading, summary } = useVanToday();
-  const { monthTotals, shoppingCount } = summary;
+  const { monthTotals, monthCombinedTotal, shoppingCount } = summary;
 
   const monthText = loading
     ? LOADING_TEXT
@@ -27,6 +27,8 @@ const VanToday = () => {
     ? t("vanToday.unavailable")
     : monthTotals.length === 0
     ? t("vanToday.monthNothing")
+    : monthCombinedTotal
+    ? `≈ ${formatAmount(monthCombinedTotal.total, monthCombinedTotal.currency, i18n.resolvedLanguage)}`
     : monthTotals.map(({ currency, total }) => formatAmount(total, currency, i18n.resolvedLanguage)).join(" · ");
 
   const shoppingText = loading

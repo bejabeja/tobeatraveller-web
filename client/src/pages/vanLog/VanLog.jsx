@@ -8,7 +8,8 @@ import {
   IoMapOutline, IoReceiptOutline, IoSearchOutline, IoWalletOutline,
 } from "react-icons/io5";
 import {
-  formatAmount, formatBudgetAmount, formatCalendarDay, formatNumber, getTripBudgetProgress, getVanLogDateRangePresets,
+  formatAmount, formatBudgetAmount, formatCalendarDay, formatNumber, getTripBudgetProgress, getVanLogCombinedTotal, getVanLogDateRangePresets,
+  getVanLogMainCurrency,
   groupVanLogEntriesByMonth, groupVanLogEntriesByTrip, isPremiumRequiredError, localCalendarDay, normalizeSearchText, vanLogCategories, vanLogCategoryEmoji,
   locationLine, refreshUnreadCountSoon, applyPendingChanges, CHANGE_KINDS, COLLECTIONS, filterVanLogEntries,
   isNetworkError, sortByEntryDateDesc, withLinkedTrip, getVanLogStatsFromEntries,
@@ -28,6 +29,7 @@ import VanLogStatsView from "./VanLogStatsView";
 import ToolHeader from "../../components/toolPage/ToolHeader";
 import ToolEmptyState from "../../components/toolPage/ToolEmptyState";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
+import { useExchangeRates } from "../../hooks/useExchangeRates";
 import { useUndoableDelete } from "../../hooks/useUndoableDelete";
 import "./VanLog.scss";
 
@@ -259,6 +261,16 @@ const VanLog = () => {
     return t(`vanLog.category.${value}`, fallback);
   };
 
+  const totalsByCurrency = stats?.totalsByCurrency ?? [];
+  const activeTripFilter = filters.itineraryId
+    ? (myItineraries ?? []).find((trip) => trip.id === filters.itineraryId)
+    : null;
+  // Spend in several currencies is added up in the one most expenses are in, and against a
+  // trip's budget in the trip's own: an estimate at today's rate (see useExchangeRates).
+  const combinedRates = useExchangeRates(totalsByCurrency.length > 1 ? getVanLogMainCurrency(stats?.byCategory) : null);
+  const tripMixesCurrencies = Boolean(activeTripFilter) && totalsByCurrency.some((total) => total.currency !== activeTripFilter.currency);
+  const budgetRates = useExchangeRates(tripMixesCurrencies ? activeTripFilter.currency : null);
+
   if (error) {
     return (
       <section className="section__container">
@@ -269,7 +281,6 @@ const VanLog = () => {
 
   const freeTierUsage = stats?.freeTierUsage;
   const atFreeTierCap = !!freeTierUsage?.limited && freeTierUsage.used >= freeTierUsage.limit;
-  const totalsByCurrency = stats?.totalsByCurrency ?? [];
   const countryTotals = stats?.byCountry ?? [];
   // byCountry ignores the country filter on purpose (see vanLogService.getStats)
   // so this dropdown keeps listing every country the user has ever logged.
@@ -281,10 +292,8 @@ const VanLog = () => {
   // in), so the picker is deduped down to one entry per trip.
   const tripOptions = [...new Map(tripTotals.map((t) => [t.tripId, t.tripTitle])).entries()]
     .map(([id, title]) => ({ id, title }));
-  const activeTripFilter = filters.itineraryId
-    ? (myItineraries ?? []).find((trip) => trip.id === filters.itineraryId)
-    : null;
-  const tripBudgetProgress = getTripBudgetProgress(activeTripFilter, totalsByCurrency);
+  const tripBudgetProgress = getTripBudgetProgress(activeTripFilter, totalsByCurrency, budgetRates);
+  const combinedTotal = getVanLogCombinedTotal(totalsByCurrency, combinedRates);
   // On the Stats tab the total is one of its own figures, so it is not shown twice.
   const showSummaryTotal = activeTab === "entries" && totalsByCurrency.length > 0;
   // Client-side only: entries aren't paginated, so everything matching the
@@ -377,6 +386,14 @@ const VanLog = () => {
                   <strong key={ct.currency}>{formatAmount(ct.total, ct.currency, language)}</strong>
                 ))}
               </div>
+              {combinedTotal && (
+                <span
+                  className="van-log__summary-combined"
+                  title={t("vanLog.combinedTotalNote", { date: formatCalendarDay(combinedTotal.date, language) })}
+                >
+                  {t("vanLog.combinedTotal", { currency: combinedTotal.currency })} ≈ {formatAmount(combinedTotal.total, combinedTotal.currency, language)}
+                </span>
+              )}
             </div>
           )}
 
@@ -389,7 +406,7 @@ const VanLog = () => {
                 </span>
                 <span className="van-log__budget-progress-value">
                   {t("vanLog.budgetProgressValue", {
-                    spent: formatAmount(tripBudgetProgress.spent, tripBudgetProgress.currency, language),
+                    spent: `${tripBudgetProgress.estimated ? "≈ " : ""}${formatAmount(tripBudgetProgress.spent, tripBudgetProgress.currency, language)}`,
                     budget: formatBudgetAmount(tripBudgetProgress.budget, tripBudgetProgress.currency, language),
                   })}
                 </span>

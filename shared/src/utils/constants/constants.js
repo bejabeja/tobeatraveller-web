@@ -110,6 +110,8 @@ export const vanLogCommonCurrencies = [
 // (api/ doesn't depend on shared/, so this list is duplicated by necessity).
 export const supplyCategories = [
   { value: "food", label: "Food" },
+  { value: "water", label: "Water" },
+  { value: "gas", label: "Gas" },
   { value: "hygiene", label: "Hygiene" },
   { value: "health", label: "Health" },
   { value: "cleaning", label: "Cleaning" },

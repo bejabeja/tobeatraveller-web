@@ -1029,6 +1029,8 @@
     "noSearchResults": "No items match \"{{query}}\".",
     "category": {
       "food": "Food",
+      "water": "Water",
+      "gas": "Gas",
       "hygiene": "Hygiene",
       "health": "Health",
       "cleaning": "Cleaning",
@@ -1052,7 +1054,8 @@
       "packs_other": "packs",
       "cans_one": "can",
       "cans_other": "cans"
-    }
+    },
+    "quickAddEmpty": "Type what you want to add."
   },
   "packingChecklist": {
     "purpose": "Checklists of what to bring on a trip, from scratch or from a template. Tick things off as you pack.",
@@ -1570,7 +1573,9 @@
     "odometerWholeKm": "Write the km without decimals",
     "odometerNotNegative": "The km cannot be negative",
     "odometerFuelOnly": "The odometer only goes on a fill-up",
-    "numberInvalid": "Type a number only, for example 12.50"
+    "numberInvalid": "Type a number only, for example 12.50",
+    "levelPercent": "A level goes from 0 to 100.",
+    "levelsEmpty": "Give at least one level."
   },
   "errors": {
     "title": "Something went wrong",
@@ -2382,5 +2387,21 @@
     "appleStepAdd": "Scroll down and choose “Add to Home Screen”.",
     "appleStepConfirm": "Tap “Add”. It will sit with the rest of your apps.",
     "appleDone": "Got it"
+  },
+  "vanLevels": {
+    "title": "Van levels",
+    "water": "Fresh water",
+    "gas": "Gas",
+    "battery": "Battery",
+    "unknown": "Not set",
+    "step0": "Empty",
+    "step25": "A quarter",
+    "step50": "Half",
+    "step75": "Three quarters",
+    "step100": "Full",
+    "setTo": "{{level}}: {{value}}",
+    "updatedOn": "Updated on {{date}}",
+    "saveError": "The level could not be saved.",
+    "needsConnection": "Levels are saved when you are online."
   }
 }
