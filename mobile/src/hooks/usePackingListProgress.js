@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { selectAuthUser } from '@tobeatraveller/shared';
-import { COLLECTIONS, packingListProgress } from '../offline/pendingChanges';
+import { COLLECTIONS, packingListProgress } from '@tobeatraveller/shared';
 import { useOutbox } from '../offline/useOutbox';
 import { cacheGet, packingListItemsCacheKey } from '../utils/offlineCache';
 

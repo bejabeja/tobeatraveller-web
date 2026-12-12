@@ -259,3 +259,12 @@ export const filterVanLogEntries = (entries, filters) => entries.filter(entry =>
   && (!filters.dateFrom || (entry.entryDate ?? '').slice(0, 10) >= filters.dateFrom)
   && (!filters.dateTo || (entry.entryDate ?? '').slice(0, 10) <= filters.dateTo)
   && (!filters.itineraryId || vanLogEntryTripId(entry) === filters.itineraryId));
+
+// A pending create/edit carries the plain `itineraryId` payload, while the
+// list and the grouping read the `itinerary` object the server returns, so
+// the pending one is turned into that shape (the title from the user's trips).
+export const withLinkedTrip = (entry, tripTitleById) => {
+  if (!('itineraryId' in entry)) return entry;
+  if (!entry.itineraryId) return { ...entry, itinerary: null };
+  return { ...entry, itinerary: { id: entry.itineraryId, title: tripTitleById.get(entry.itineraryId) ?? entry.itinerary?.title ?? '' } };
+};

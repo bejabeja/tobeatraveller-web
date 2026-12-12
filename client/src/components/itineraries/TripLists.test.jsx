@@ -3,8 +3,12 @@ import { MemoryRouter } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key, vars) => (vars ? `${key}:${Object.values(vars).join("/")}` : key) }) }));
 jest.mock("../../services/packingChecklist", () => ({ getPackingLists: jest.fn() }));
+jest.mock("react-redux", () => ({ useSelector: (selector) => selector() }));
+jest.mock("../../store/auth/authSelectors", () => ({ selectAuthUser: () => ({ id: "user-1" }) }));
+jest.mock("../../hooks/usePackingListProgress", () => ({ usePackingListProgress: () => (list) => list }));
 
 import { getPackingLists } from "../../services/packingChecklist";
+import { cacheSet, packingListsCacheKey } from "../../utils/offlineCache";
 import TripLists from "./TripLists";
 
 it("lists the trip's packing lists and offers a new one for it", async () => {
@@ -18,4 +22,15 @@ it("lists the trip's packing lists and offers a new one for it", async () => {
   expect(await screen.findByRole("link", { name: /Equipaje/ })).toHaveAttribute("href", "/packing-checklist/l1");
   expect(screen.queryByText("Otra")).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: /packingChecklist.newListForTrip/ })).toHaveAttribute("href", "/packing-checklist?forTrip=t1");
+});
+
+it("shows the trip's lists kept from the last visit when there is no connection", async () => {
+  cacheSet(packingListsCacheKey("user-1"), { lists: [
+    { id: "l1", name: "Equipaje", itemCount: 12, checkedCount: 4, itinerary: { id: "t1", title: "Algarve" } },
+  ] });
+  getPackingLists.mockRejectedValue(Object.assign(new Error("Failed to fetch"), { isNetworkError: true }));
+
+  render(<MemoryRouter><TripLists itineraryId="t1" /></MemoryRouter>);
+
+  expect(await screen.findByRole("link", { name: /Equipaje/ })).toHaveAttribute("href", "/packing-checklist/l1");
 });

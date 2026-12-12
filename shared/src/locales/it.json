@@ -366,7 +366,7 @@
     "featureLifeDiaryTitle": "Diario di vita",
     "featureLifeDiaryDesc": "Conserva ricordi, foto e momenti speciali di ogni tappa.",
     "featureOfflineEditingTitle": "Salva anche offline",
-    "featureOfflineEditingDesc": "Presto nell'app mobile: aggiungi e modifica spese, scorte e il tuo diario senza copertura. Si sincronizza da solo quando torna il segnale.",
+    "featureOfflineEditingDesc": "Segna spese, scorte, il tuo diario e le tue liste senza copertura, anche dal sito installato sul telefono. Si sincronizza da solo quando torna il segnale.",
     "featureAiItineraries": "Itinerari generati dall'IA",
     "featureAiItinerariesDesc": "Genera in pochi secondi un piano completo giorno per giorno per la tua destinazione.",
     "featureNoAdsTitle": "Niente pubblicità",
@@ -437,7 +437,7 @@
     "paymentFailedTitle": "C'è un problema con il tuo ultimo pagamento",
     "paymentFailedDesc": "Non siamo riusciti ad addebitare la tua carta. Aggiorna il metodo di pagamento per mantenere l'accesso a Premium.",
     "metaTitle": "Piani Premium",
-    "metaDescription": "Tieni sotto controllo spese, scorte e diario on the road, lavora offline nell'app e pianifica road trip con l'IA. Gratis durante la beta.",
+    "metaDescription": "Tieni sotto controllo spese, scorte e diario on the road, segna le spese offline e pianifica road trip con l'IA. Gratis durante la beta.",
     "guestTitle": "Ospite d'onore",
     "guestDesc": "Il tuo Premium è offerto da noi, senza data di fine. Grazie per essere una delle persone che rendono ToBeATraveller quello che è.",
     "guestNote": "Non è un abbonamento a pagamento, quindi qui non c'è nulla da gestire.",
@@ -2053,7 +2053,8 @@
       "restartList": "Ricomincia"
     },
     "actionUnconfirmed": "Non siamo riusciti a confermare il salvataggio: la connessione ha impiegato troppo tempo. Controlla l'elenco prima di riprovare.",
-    "editingIsPremium": "Sei offline. Salvare le modifiche offline è una funzione Premium; riprova quando torni online."
+    "editingIsPremium": "Sei offline. Salvare le modifiche offline è una funzione Premium; riprova quando torni online.",
+    "savedOffline": "Salvato offline. Verrà inviato da solo quando torna la copertura."
   },
   "badges": {
     "explorer": {
@@ -2431,5 +2432,14 @@
     "submit": "Invia",
     "sent": "Grazie! Il team lo leggerà.",
     "sendError": "Non siamo riusciti a inviare il tuo messaggio. Riprova."
+  },
+  "installApp": {
+    "title": "Installa sul telefono",
+    "desc": "Aprila dalla schermata Home, a schermo intero, come qualsiasi altra app.",
+    "appleTitle": "Aggiungila alla schermata Home",
+    "appleStepShare": "Tocca il pulsante Condividi del browser",
+    "appleStepAdd": "Scorri e scegli «Aggiungi alla schermata Home».",
+    "appleStepConfirm": "Tocca «Aggiungi». Comparirà insieme alle altre app.",
+    "appleDone": "Ho capito"
   }
 }

@@ -1,8 +1,9 @@
+import { describe, expect, it } from 'vitest';
 import {
   applyPendingChanges, applyPendingSupplyChanges, CHANGE_KINDS, CHANGE_STATUS, COLLECTIONS,
   discardChangeFromQueue, enqueueChange, filterVanLogEntries, isDerivedItem, nextChangeToSync,
   remapEntityId, sortByEntryDateDesc, packingListProgress,
-} from '../../offline/pendingChanges';
+} from '../../offline/pendingChanges.js';
 
 let changeCounter = 0;
 const change = (overrides) => ({

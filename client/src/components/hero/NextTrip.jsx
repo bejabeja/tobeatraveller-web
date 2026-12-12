@@ -4,6 +4,9 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { findNextTrip, listsForTrip, localCalendarDay } from "@tobeatraveller/shared";
 import { getPackingLists } from "../../services/packingChecklist";
+import { usePackingListProgress } from "../../hooks/usePackingListProgress";
+import { loadKeepingCopy } from "../../offline/keptCopy";
+import { packingListsCacheKey } from "../../utils/offlineCache";
 import { useUnfinishedDraft } from "../../hooks/useUnfinishedDraft";
 import { selectAuthUser } from "../../store/auth/authSelectors";
 import { selectMyItineraries, selectMyItinerariesError, selectMyItinerariesLoaded } from "../../store/user/userInfoSelectors";
@@ -13,21 +16,25 @@ const NextTrip = () => {
   const itineraries = useSelector(selectMyItineraries);
   const loaded = useSelector(selectMyItinerariesLoaded);
   const failed = Boolean(useSelector(selectMyItinerariesError));
-  const draft = useUnfinishedDraft(useSelector(selectAuthUser)?.id);
+  const userId = useSelector(selectAuthUser)?.id;
+  const draft = useUnfinishedDraft(userId);
+  const progressOf = usePackingListProgress();
   const next = loaded ? findNextTrip(itineraries, localCalendarDay()) : null;
   const nextTripId = next?.itinerary.id;
   // Undefined until its lists are known: offering to start one before (or
   // when they can't be loaded) could make a second list for the same trip.
-  const [tripList, setTripList] = useState(undefined);
+  const [keptTripList, setTripList] = useState(undefined);
+  // What was ticked without a connection counts in its progress too.
+  const tripList = keptTripList ? progressOf(keptTripList) : keptTripList;
 
   // Its packing list, to show how far along it is (or offer to start one).
   useEffect(() => {
     setTripList(undefined);
     if (!nextTripId) return;
-    getPackingLists()
+    loadKeepingCopy(packingListsCacheKey(userId), getPackingLists)
       .then(({ lists }) => setTripList(listsForTrip(lists, nextTripId)[0] ?? null))
       .catch(() => {});
-  }, [nextTripId]);
+  }, [nextTripId, userId]);
 
   // Failing never marks them loaded: nothing then, as before, instead of a room that pulses for good.
   if (!loaded && failed) return null;

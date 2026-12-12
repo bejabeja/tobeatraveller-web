@@ -6,6 +6,8 @@ import { getUserForAuth } from "../../services/users";
 import { resetAnalytics } from "../../utils/analytics";
 import { resetUserInfo } from "../user/userInfoActions";
 import { getUserHint, saveUserHint } from "./userHint";
+import { clearOutbox } from "../../offline/outbox";
+import { cacheClearAll } from "../../utils/offlineCache";
 
 // What the forms need to put the error next to its field: the API's status and field, not its
 // English words, which may change.
@@ -57,6 +59,8 @@ export const logoutUser = () => {
         try {
             await logout();
             saveUserHint(null);
+            await clearOutbox();
+            cacheClearAll();
             resetAnalytics();
             dispatch({ type: "@auth/logout" });
             dispatch(resetUserInfo());

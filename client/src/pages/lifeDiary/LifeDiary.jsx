@@ -1,14 +1,22 @@
-import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
+import { useEffect, useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import {
   IoAddOutline, IoJournalOutline, IoLocationOutline, IoPencilOutline, IoTrashOutline,
 } from "react-icons/io5";
-import { formatCalendarDay, isPremiumRequiredError, LIFE_DIARY_PAGE_SIZE, locationLine, refreshUnreadCountSoon } from "@tobeatraveller/shared";
+import {
+  applyPendingChanges, CHANGE_KINDS, COLLECTIONS, formatCalendarDay, isNetworkError, isPremiumRequiredError, LIFE_DIARY_PAGE_SIZE,
+  locationLine, refreshUnreadCountSoon, sortByEntryDateDesc,
+} from "@tobeatraveller/shared";
 import LoadingButton from "../../components/LoadingButton";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
-import { deleteLifeDiaryEntry, getLifeDiaryEntries, getLifeDiaryUsage } from "../../services/lifeDiary";
+import { getLifeDiaryEntries, getLifeDiaryUsage } from "../../services/lifeDiary";
+import PendingChangesNotice from "../../components/pendingChanges/PendingChangesNotice";
+import { runOrQueue } from "../../offline/outbox";
+import { useOutbox, useRefetchAfterSync } from "../../offline/useOutbox";
+import { selectAuthUser } from "../../store/auth/authSelectors";
+import { cacheGet, cacheSet, lifeDiaryCacheKey } from "../../utils/offlineCache";
 import LifeDiaryFormModal from "./LifeDiaryFormModal";
 import ToolHeader from "../../components/toolPage/ToolHeader";
 import ToolEmptyState from "../../components/toolPage/ToolEmptyState";
@@ -25,7 +33,17 @@ const LifeDiary = () => {
   const dispatch = useDispatch();
   const d = (key, vars) => t(`lifeDiary.${key}`, vars);
 
-  const [entries, setEntries] = useState([]);
+  // The session user, not the full profile: it is there even when the page opens offline,
+  // so the entries kept from the last visit can still be found.
+  const authUser = useSelector(selectAuthUser);
+  const cacheKey = lifeDiaryCacheKey(authUser?.id);
+  const [serverEntries, setEntries] = useState([]);
+  const [showingCached, setShowingCached] = useState(false);
+  const { changes } = useOutbox();
+  const entriesWithPending = useMemo(
+    () => sortByEntryDateDesc(applyPendingChanges(serverEntries, changes, COLLECTIONS.LIFE_DIARY)),
+    [serverEntries, changes]
+  );
   const [totalCount, setTotalCount] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -33,6 +51,9 @@ const LifeDiary = () => {
   const [formOpen, setFormOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState(null);
   const { scheduleDelete, isPendingDelete, notYetDeletedCount } = useUndoableDelete();
+  // What waits out its undo window is hidden here too: one never sent lives only in the queue,
+  // so taking it off the loaded list would leave it on screen.
+  const entries = entriesWithPending.filter((entry) => !isPendingDelete(entry.id));
   const [expandedId, setExpandedId] = useState(null);
   const [freeTierUsage, setFreeTierUsage] = useState(null);
 
@@ -43,8 +64,22 @@ const LifeDiary = () => {
         setEntries(page.entries.filter((entry) => !isPendingDelete(entry.id)));
         setTotalCount(page.totalCount - notYetDeletedCount());
         setError(null);
+        setShowingCached(false);
+        cacheSet(cacheKey, page.entries);
       })
-      .catch((err) => setError(isPremiumRequiredError(err) ? "premium" : "error"))
+      .catch((err) => {
+        const cached = isNetworkError(err) ? cacheGet(cacheKey) : null;
+        if (cached) {
+          // What was kept is all there is to show: "load more" needs the server.
+          const kept = cached.filter((entry) => !isPendingDelete(entry.id));
+          setEntries(kept);
+          setTotalCount(kept.length);
+          setError(null);
+          setShowingCached(true);
+          return;
+        }
+        setError(isPremiumRequiredError(err) ? "premium" : "error");
+      })
       .finally(() => setLoading(false));
   };
 
@@ -52,16 +87,18 @@ const LifeDiary = () => {
   // would otherwise make one skipped or shown twice.
   const loadMore = () => {
     setLoadingMore(true);
-    getLifeDiaryEntries({ limit: LIFE_DIARY_PAGE_SIZE, offset: entries.length })
+    getLifeDiaryEntries({ limit: LIFE_DIARY_PAGE_SIZE, offset: serverEntries.length })
       .then((page) => {
         // An empty page is the end, whatever the total says: asking again would never end.
         if (page.entries.length === 0) {
-          setTotalCount(entries.length);
+          setTotalCount(serverEntries.length);
           return;
         }
         setEntries((prev) => {
           const known = new Set(prev.map((entry) => entry.id));
-          return [...prev, ...page.entries.filter((entry) => !known.has(entry.id) && !isPendingDelete(entry.id))];
+          const merged = [...prev, ...page.entries.filter((entry) => !known.has(entry.id) && !isPendingDelete(entry.id))];
+          cacheSet(cacheKey, merged);
+          return merged;
         });
         setTotalCount(page.totalCount - notYetDeletedCount());
       })
@@ -74,6 +111,7 @@ const LifeDiary = () => {
   };
 
   useEffect(() => { loadEntries(); loadUsage(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- loaded once on opening the page
+  useRefetchAfterSync(loadEntries);
 
   const atFreeTierCap = !!freeTierUsage?.limited && freeTierUsage.used >= freeTierUsage.limit;
 
@@ -81,24 +119,33 @@ const LifeDiary = () => {
   const openEdit = (entry) => { setEditingEntry(entry); setFormOpen(true); };
   const closeForm = () => setFormOpen(false);
 
-  const handleSaved = () => {
-    dispatch(refreshUnreadCountSoon());
+  const handleSaved = ({ queued } = {}) => {
     closeForm();
+    if (queued) return;
+    dispatch(refreshUnreadCountSoon());
     loadEntries();
     loadUsage();
   };
 
+  // Undo puts back the loaded copy, not the one with waiting changes on top: those are still
+  // in the queue and would show twice.
   const removeEntry = (entry) => {
-    const index = entries.indexOf(entry);
+    const index = serverEntries.findIndex((item) => item.id === entry.id);
+    const loadedEntry = serverEntries[index];
     setEntries((prev) => prev.filter((item) => item.id !== entry.id));
     setTotalCount((count) => Math.max(count - 1, 0));
     scheduleDelete({
       id: entry.id,
       message: d("deleted"),
       errorMessage: d("deleteError"),
-      deleteOnServer: () => deleteLifeDiaryEntry(entry.id),
+      deleteOnServer: () => runOrQueue({
+        collection: COLLECTIONS.LIFE_DIARY,
+        kind: CHANGE_KINDS.DELETE,
+        entityId: entry.id,
+        label: entry.location?.name || entry.entryDate,
+      }),
       restore: () => {
-        setEntries((prev) => putBack(prev, entry, index));
+        setEntries((prev) => (loadedEntry ? putBack(prev, loadedEntry, index) : [...prev]));
         setTotalCount((count) => count + 1);
       },
       onDeleted: loadUsage,
@@ -126,6 +173,9 @@ const LifeDiary = () => {
         ActionIcon={IoAddOutline}
         onAction={openCreate}
       />
+
+      {showingCached && <p className="life-diary__cached" role="status">{t("common.showingCachedData")}</p>}
+      <PendingChangesNotice />
 
       {loading ? (
         <div className="life-diary__entries" role="status" aria-busy="true" aria-label={t("common.loading")}>
@@ -157,6 +207,11 @@ const LifeDiary = () => {
                       </span>
                     )}
                     <span className="life-diary__entry-date">{formatCalendarDay(entry.entryDate, i18n.language, ENTRY_DATE_FORMAT)}</span>
+                    {entry._pending && (
+                      <span className={`life-diary__entry-pending${entry._syncFailed ? " life-diary__entry-pending--failed" : ""}`}>
+                        {t(entry._syncFailed ? "offline.notSynced" : "offline.pendingSync")}
+                      </span>
+                    )}
                   </div>
                   <div className="life-diary__entry-actions">
                     <button type="button" onClick={() => openEdit(entry)} aria-label={t("common.edit")}>
@@ -208,7 +263,7 @@ const LifeDiary = () => {
               </article>
             );
           })}
-          {entries.length < totalCount && (
+          {!showingCached && serverEntries.length < totalCount && (
             <div className="life-diary__more">
               <LoadingButton onClick={loadMore} isLoading={loadingMore}>{t("common.loadMore")}</LoadingButton>
             </div>

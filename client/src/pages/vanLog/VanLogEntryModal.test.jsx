@@ -4,13 +4,15 @@ import { MemoryRouter } from "react-router-dom";
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key, fallback) => (typeof fallback === "string" ? fallback : key), i18n: { language: "es" } }) }));
 jest.mock("react-redux", () => ({ useSelector: () => [] }));
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
-jest.mock("../../services/vanLogs", () => ({
-  createVanLogEntry: jest.fn(), updateVanLogEntry: jest.fn(), uploadVanLogReceiptPhoto: jest.fn(), removeVanLogReceiptPhoto: jest.fn(),
-}));
+jest.mock("../../services/vanLogs", () => ({ uploadVanLogReceiptPhoto: jest.fn(), removeVanLogReceiptPhoto: jest.fn() }));
+jest.mock("../../offline/outbox", () => ({ newEntityId: () => "new-entry-id", runOrQueue: jest.fn() }));
 jest.mock("./CurrencyField", () => () => null);
 jest.mock("./ReceiptPhotoInput", () => () => null);
 jest.mock("../../components/form/AutocompleteObjectInput", () => () => null);
 
+import toast from "react-hot-toast";
+import { CHANGE_KINDS, COLLECTIONS } from "@tobeatraveller/shared";
+import { runOrQueue } from "../../offline/outbox";
 import VanLogEntryModal from "./VanLogEntryModal";
 
 const renderModal = () => {
@@ -74,4 +76,50 @@ it("says an amount cannot be negative, next to the amount", async () => {
 
   expect(await screen.findByText("validation.amountNotNegative")).toBeInTheDocument();
   await waitFor(() => expect(amount).toHaveAttribute("aria-invalid", "true"));
+});
+
+describe("VanLogEntryModal: saving without a connection", () => {
+  const fillAndSave = () => {
+    const onSaved = jest.fn();
+    render(<MemoryRouter><VanLogEntryModal onClose={jest.fn()} onSaved={onSaved} /></MemoryRouter>);
+    fireEvent.click(screen.getAllByRole("button", { pressed: false })[0]);
+    const amount = document.getElementById("van-log-entry-amount");
+    fireEvent.change(amount, { target: { value: "12" } });
+    fireEvent.submit(amount.closest("form"));
+    return onSaved;
+  };
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it("keeps a new expense with its own id, so it can be sent later without being created twice", async () => {
+    runOrQueue.mockResolvedValue({ queued: true });
+
+    const onSaved = fillAndSave();
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(runOrQueue).toHaveBeenCalledWith(expect.objectContaining({
+      collection: COLLECTIONS.VAN_LOG,
+      kind: CHANGE_KINDS.CREATE,
+      entityId: "new-entry-id",
+      payload: expect.objectContaining({ id: "new-entry-id", amount: 12 }),
+    }));
+  });
+
+  it("says the expense was saved offline when it waits to be sent", async () => {
+    runOrQueue.mockResolvedValue({ queued: true });
+
+    const onSaved = fillAndSave();
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(toast.success).toHaveBeenCalledWith("offline.savedOffline");
+  });
+
+  it("says the expense was saved when it reached the server", async () => {
+    runOrQueue.mockResolvedValue({ queued: false, result: { id: "new-entry-id" } });
+
+    const onSaved = fillAndSave();
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(toast.success).toHaveBeenCalledWith("vanLog.created");
+  });
 });

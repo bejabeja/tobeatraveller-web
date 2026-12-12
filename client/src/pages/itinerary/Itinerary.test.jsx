@@ -6,7 +6,8 @@ jest.mock("react-redux", () => ({ useDispatch: () => jest.fn(), useSelector: (se
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }) }));
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
 let mockAuthenticated = false;
-jest.mock("../../store/auth/authSelectors", () => ({ selectIsAuthenticated: () => mockAuthenticated }));
+jest.mock("../../store/auth/authSelectors", () => ({ selectIsAuthenticated: () => mockAuthenticated, selectAuthUser: () => null }));
+jest.mock("../../hooks/usePackingListProgress", () => ({ usePackingListProgress: () => (list) => list }));
 let mockMe = null;
 jest.mock("../../store/user/userInfoSelectors.js", () => ({ selectMe: () => mockMe }));
 jest.mock("../../store/user/userInfoActions.js", () => ({ setUserInfo: jest.fn(), setUserInfoItineraries: jest.fn() }));

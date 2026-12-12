@@ -3,20 +3,20 @@ jest.mock('expo-crypto', () => {
   return { randomUUID: () => `uuid-${++counter}` };
 });
 
-jest.mock('../../offline/changeExecutors', () => ({ executeChange: jest.fn() }));
-
-jest.mock('@tobeatraveller/shared', () => {
-  const { isNetworkError, isTimeoutError, setApiErrorTranslator } = jest.requireActual('../../../../shared/src/utils/parseError.js');
-  const { setContentLanguage } = jest.requireActual('../../../../shared/src/utils/apiConfig.js');
-  return { isNetworkError, isTimeoutError, setApiErrorTranslator, setContentLanguage };
-});
+jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/parseError.js'),
+  ...jest.requireActual('../../../../shared/src/utils/apiConfig.js'),
+  ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
+  ...jest.requireActual('../../../../shared/src/offline/outbox.js'),
+  executeChange: jest.fn(),
+}));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import i18next from 'i18next';
 import '../../i18n';
 import * as outbox from '../../offline/outbox';
-import * as pendingChanges from '../../offline/pendingChanges';
-import { executeChange } from '../../offline/changeExecutors';
+import * as pendingChanges from '@tobeatraveller/shared';
+import { executeChange } from '@tobeatraveller/shared';
 
 const networkError = () => Object.assign(new Error('Network request failed'), { isNetworkError: true });
 const timeoutError = () => Object.assign(new Error('Request timed out'), { isNetworkError: true, isTimeout: true });

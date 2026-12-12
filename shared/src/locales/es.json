@@ -366,7 +366,7 @@
     "featureLifeDiaryTitle": "Diario de ruta",
     "featureLifeDiaryDesc": "Guarda recuerdos, fotos y momentos destacados de cada parada.",
     "featureOfflineEditingTitle": "Guardar sin conexión",
-    "featureOfflineEditingDesc": "Pronto en la app móvil: añade y edita gastos, suministros y tu diario sin cobertura. Se sincroniza solo al volver la señal.",
+    "featureOfflineEditingDesc": "Apunta gastos, provisiones, tu diario y tus listas sin cobertura, también desde la web instalada en el móvil. Se sincroniza solo al volver la señal.",
     "featureAiItineraries": "Viajes generados con IA",
     "featureAiItinerariesDesc": "Genera un plan completo día a día para tu destino en segundos.",
     "featureNoAdsTitle": "Sin anuncios",
@@ -437,7 +437,7 @@
     "paymentFailedTitle": "Hay un problema con tu último pago",
     "paymentFailedDesc": "No hemos podido cobrar tu tarjeta. Actualiza tu método de pago para no perder el acceso Premium.",
     "metaTitle": "Planes Premium",
-    "metaDescription": "Controla gastos, provisiones y tu diario en ruta, trabaja sin conexión en la app y planifica rutas con IA. Gratis durante la beta.",
+    "metaDescription": "Controla gastos, provisiones y tu diario en ruta, apunta gastos sin conexión y planifica rutas con IA. Gratis durante la beta.",
     "guestTitle": "Invitado de honor",
     "guestDesc": "Tu Premium va por nuestra cuenta, sin fecha de fin. Gracias por ser una de las personas que hacen ToBeATraveller lo que es.",
     "guestNote": "No es una suscripción de pago, así que aquí no hay nada que gestionar.",
@@ -2053,7 +2053,8 @@
       "restartList": "Empezar de nuevo"
     },
     "actionUnconfirmed": "No pudimos confirmar si se guardó: la conexión tardó demasiado. Revisa la lista antes de repetirlo.",
-    "editingIsPremium": "Estás sin conexión. Guardar cambios sin conexión es una función Premium; inténtalo cuando vuelva la cobertura."
+    "editingIsPremium": "Estás sin conexión. Guardar cambios sin conexión es una función Premium; inténtalo cuando vuelva la cobertura.",
+    "savedOffline": "Guardado sin conexión. Se enviará solo al volver la cobertura."
   },
   "badges": {
     "explorer": {
@@ -2431,5 +2432,14 @@
     "submit": "Enviar",
     "sent": "¡Gracias! El equipo lo leerá.",
     "sendError": "No hemos podido enviar tu mensaje. Inténtalo de nuevo."
+  },
+  "installApp": {
+    "title": "Instalar en el móvil",
+    "desc": "Ábrela desde tu pantalla de inicio, a pantalla completa, como cualquier otra app.",
+    "appleTitle": "Añádela a tu pantalla de inicio",
+    "appleStepShare": "Toca el botón Compartir del navegador",
+    "appleStepAdd": "Desliza hacia abajo y elige «Añadir a pantalla de inicio».",
+    "appleStepConfirm": "Toca «Añadir». Aparecerá con el resto de tus apps.",
+    "appleDone": "Entendido"
   }
 }

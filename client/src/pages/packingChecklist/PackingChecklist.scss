@@ -1,4 +1,20 @@
 .packing-checklist {
+  &__cached {
+    margin: 0 0 1rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary-color);
+  }
+
+  &__item-pending {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-color-dark);
+
+    &--failed {
+      color: var(--error-color);
+    }
+  }
+
   &__toolbar {
     display: flex;
     align-items: center;

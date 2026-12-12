@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { discardChange, retryAllFailedChanges, retryChange, UNCONFIRMED_ERROR_CODE } from '../../offline/outbox';
-import { CHANGE_STATUS } from '../../offline/pendingChanges';
+import { CHANGE_STATUS } from '@tobeatraveller/shared';
 import { useOutbox } from '../../offline/useOutbox';
 import { shadow } from '../../utils/styles';
 

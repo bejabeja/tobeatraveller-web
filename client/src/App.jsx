@@ -21,7 +21,12 @@ import {
   refreshUnreadCount,
   CELEBRATION_CHECK_DELAY_MS,
   selectUnreadCount,
+  selectBillingConfirmedOff,
+  selectAppConfigLoaded,
+  selectAppConfigFailed,
+  ADMIN_ROLES,
 } from "@tobeatraveller/shared";
+import { useOutboxSync } from "./offline/useOutbox";
 import { useCanonicalUrl } from "./hooks/useCanonicalUrl";
 import { identifyUser, initAnalyticsIfConsented } from "./utils/analytics";
 import { rememberCampaignFrom } from "./utils/campaignAttribution";
@@ -41,6 +46,7 @@ import {
 } from "./store/auth/authSelectors";
 import { initFilters } from "./store/filters/filterActions";
 import { loadMyUserInfo } from "./store/user/userInfoActions";
+import { selectMe } from "./store/user/userInfoSelectors";
 
 // Code-split per route so the initial bundle isn't the whole app.
 const Home = lazyWithReload(() => import("./pages/home/Home"));
@@ -92,6 +98,10 @@ const App = () => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const userAuthenticated = useSelector(selectAuthUser);
   const unreadCount = useSelector(selectUnreadCount);
+  const userMe = useSelector(selectMe);
+  const billingConfirmedOff = useSelector(selectBillingConfirmedOff);
+  const appConfigLoaded = useSelector(selectAppConfigLoaded);
+  const appConfigFailed = useSelector(selectAppConfigFailed);
   const [searchOpen, setSearchOpen] = useState(false);
   const [pageFailed, setPageFailed] = useState(false);
   const celebrations = useAchievementCelebrations(isAuthenticated ? userAuthenticated?.id : null, unreadCount);
@@ -101,6 +111,14 @@ const App = () => {
   useSyncPendingDeclaredCountries(isAuthenticated ? userAuthenticated?.id : null);
   useSyncUserLanguage(isAuthenticated ? userAuthenticated?.id : null);
   useRetryAppConfig();
+  const sessionUser = userMe ?? userAuthenticated;
+  const mayEditOffline = Boolean(billingConfirmedOff || sessionUser?.isPremium || ADMIN_ROLES.includes(sessionUser?.role));
+  // A "no" is only an answer once the plan and the profile came back; opened without a
+  // connection neither does, and the last known answer is used instead.
+  useOutboxSync(
+    isAuthenticated ? userAuthenticated?.id : null,
+    mayEditOffline || (appConfigLoaded && !appConfigFailed && userMe) ? mayEditOffline : null
+  );
 
   // Shared between Navbar's mobile bottom-nav trigger and Topbar's desktop
   // trigger, which are siblings (not parent/child), so the modal itself

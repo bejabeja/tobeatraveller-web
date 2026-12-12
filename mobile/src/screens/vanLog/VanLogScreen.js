@@ -20,8 +20,8 @@ import { PendingChangesNotice } from '../../components/PendingChangesNotice';
 import { PendingSyncBadge } from '../../components/PendingSyncBadge';
 import { runOrQueue } from '../../offline/outbox';
 import {
-  applyPendingChanges, CHANGE_KINDS, COLLECTIONS, filterVanLogEntries, sortByEntryDateDesc,
-} from '../../offline/pendingChanges';
+  applyPendingChanges, CHANGE_KINDS, COLLECTIONS, filterVanLogEntries, sortByEntryDateDesc, withLinkedTrip,
+} from '@tobeatraveller/shared';
 import { useOutbox, useRefetchAfterSync } from '../../offline/useOutbox';
 import { cacheGet, cacheSet } from '../../utils/offlineCache';
 import { shadow } from '../../utils/styles';
@@ -41,15 +41,6 @@ const groupEntriesByMonth = (entries, language) => groupVanLogEntriesByMonth(ent
 const groupEntriesByTrip = (entries, noTripLabel) => groupVanLogEntriesByTrip(entries).map(
   ({ key, title, total, currency, entries: data }) => ({ key, title: title || noTripLabel, total, currency, data })
 );
-
-// A pending create/edit carries the plain `itineraryId` payload, while the
-// list and the grouping read the `itinerary` object the server returns, so
-// the pending one is turned into that shape (the title from the user's trips).
-const withLinkedTrip = (entry, tripTitleById) => {
-  if (!('itineraryId' in entry)) return entry;
-  if (!entry.itineraryId) return { ...entry, itinerary: null };
-  return { ...entry, itinerary: { id: entry.itineraryId, title: tripTitleById.get(entry.itineraryId) ?? entry.itinerary?.title ?? '' } };
-};
 
 const NOTES_PREVIEW_LINES = 2;
 const ENTRY_ACTION_HIT_SLOP = { top: 10, bottom: 10, left: 8, right: 8 };

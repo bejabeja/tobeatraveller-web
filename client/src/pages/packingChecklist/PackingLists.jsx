@@ -5,7 +5,7 @@ import { useSelector } from "react-redux";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
-  isPackingListCapReachedError, localCalendarDay, PACKING_TEMPLATES, packingTemplateItems, suggestedTemplateForTrip,
+  isNetworkError, isPackingListCapReachedError, localCalendarDay, PACKING_TEMPLATES, packingTemplateItems, suggestedTemplateForTrip,
   toAppLanguage, tripsToLinkTo, userFacingError,
 } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
@@ -13,9 +13,14 @@ import ToolEmptyState from "../../components/toolPage/ToolEmptyState";
 import ToolHeader from "../../components/toolPage/ToolHeader";
 import { createPackingList, getPackingLists } from "../../services/packingChecklist";
 import { selectMyItineraries, selectMyItinerariesLoaded } from "../../store/user/userInfoSelectors";
+import { selectAuthUser } from "../../store/auth/authSelectors";
+import { usePackingListProgress } from "../../hooks/usePackingListProgress";
+import { useRefetchAfterSync } from "../../offline/useOutbox";
+import { cacheGet, cacheSet, packingListsCacheKey } from "../../utils/offlineCache";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
 import PackingListFormModal from "./PackingListFormModal";
+import PendingChangesNotice from "../../components/pendingChanges/PendingChangesNotice";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import "./PackingLists.scss";
 
@@ -43,20 +48,36 @@ const PackingLists = () => {
   const [error, setError] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [capReached, setCapReached] = useState(false);
+  const [showingCached, setShowingCached] = useState(false);
+  const cacheKey = packingListsCacheKey(useSelector(selectAuthUser)?.id);
+  const progressOf = usePackingListProgress();
 
   const loadLists = () => {
     setLoading(true);
     getPackingLists()
-      .then(({ lists: loaded, freeTierUsage }) => {
-        setLists(loaded);
-        setUsage(freeTierUsage);
+      .then((result) => {
+        setLists(result.lists);
+        setUsage(result.freeTierUsage);
         setError(null);
+        setShowingCached(false);
+        cacheSet(cacheKey, result);
       })
-      .catch(() => setError("error"))
+      .catch((err) => {
+        const cached = isNetworkError(err) ? cacheGet(cacheKey) : null;
+        if (!cached) {
+          setError("error");
+          return;
+        }
+        setLists(cached.lists ?? []);
+        setUsage(cached.freeTierUsage);
+        setError(null);
+        setShowingCached(true);
+      })
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { loadLists(); }, []);
+  useEffect(() => { loadLists(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- loaded once on opening the page
+  useRefetchAfterSync(loadLists);
 
   const atFreeLimit = !!usage?.limited && usage.used >= usage.limit;
 
@@ -110,6 +131,9 @@ const PackingLists = () => {
         onAction={openForm}
       />
 
+      {showingCached && <p className="packing-lists__cached" role="status">{t("common.showingCachedData")}</p>}
+      <PendingChangesNotice />
+
       {loading ? (
         <div className="packing-lists__grid" role="status" aria-busy="true" aria-label={t("common.loading")}>
           {Array.from({ length: SKELETON_CARDS }, (_, i) => (
@@ -123,7 +147,7 @@ const PackingLists = () => {
         <ToolEmptyState Icon={IoListOutline} text={p("noLists")} actionLabel={p("newList")} onAction={openForm} />
       ) : (
         <ul className="packing-lists__grid">
-          {lists.map((list) => {
+          {lists.map(progressOf).map((list) => {
             const done = list.itemCount > 0 && list.checkedCount === list.itemCount;
             return (
               <li key={list.id}>

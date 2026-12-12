@@ -1,11 +1,15 @@
-jest.mock('@tobeatraveller/shared', () => ({
-  addPackingListItem: jest.fn(),
-  restartPackingList: jest.fn(),
+import { expect, it, vi } from 'vitest';
+
+vi.mock('../../services/packingChecklist.js', () => ({
+  addPackingListItem: vi.fn(),
+  deletePackingChecklistItem: vi.fn(),
+  restartPackingList: vi.fn(),
+  updatePackingChecklistItem: vi.fn(),
 }));
 
-import { addPackingListItem, restartPackingList } from '@tobeatraveller/shared';
-import { executeChange } from '../../offline/changeExecutors';
-import { CHANGE_KINDS, COLLECTIONS } from '../../offline/pendingChanges';
+import { addPackingListItem, restartPackingList } from '../../services/packingChecklist.js';
+import { executeChange } from '../../offline/changeExecutors.js';
+import { CHANGE_KINDS, COLLECTIONS } from '../../offline/pendingChanges.js';
 
 it('adds a queued packing item to the list it was added to', () => {
   executeChange({

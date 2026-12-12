@@ -18,7 +18,7 @@ import { PendingSyncBadge } from '../../components/PendingSyncBadge';
 import { newEntityId, runOrQueue } from '../../offline/outbox';
 import {
   applyPendingSupplyChanges, CHANGE_KINDS, COLLECTIONS, isDerivedItem,
-} from '../../offline/pendingChanges';
+} from '@tobeatraveller/shared';
 import { useOutbox, useRefetchAfterSync } from '../../offline/useOutbox';
 import { cacheGet, cacheSet, suppliesCacheKey } from '../../utils/offlineCache';
 import { shadow } from '../../utils/styles';

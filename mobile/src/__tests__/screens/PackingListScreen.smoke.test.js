@@ -16,6 +16,9 @@ jest.mock('../../offline/useOutbox', () => ({ useOutbox: () => ({ changes: mockC
 jest.mock('../../utils/analytics', () => ({ trackEvent: jest.fn() }));
 jest.mock('../../offline/outbox', () => ({ newEntityId: () => 'new-id', runOrQueue: jest.fn() }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
+  createOutbox: jest.requireActual('../../../../shared/src/offline/outbox.js').createOutbox,
+  executeChange: jest.fn(),
   ...jest.requireActual('../../../../shared/src/utils/constants/premiumFeatures.js'),
   ...jest.requireActual('../../../../shared/src/utils/constants/packingTemplates.js'),
   COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,

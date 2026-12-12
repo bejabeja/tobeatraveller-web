@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
 jest.mock("../../services/lifeDiary", () => ({ createLifeDiaryEntry: jest.fn(), updateLifeDiaryEntry: jest.fn() }));
+jest.mock("../../offline/outbox", () => ({ newEntityId: () => "new-entry-id", runOrQueue: jest.fn() }));
 jest.mock("../itinerary/sectionsForm/GalleryUpload", () => () => null);
 jest.mock("../../components/form/AutocompleteObjectInput", () => () => null);
 jest.mock("../../components/form/SubmitButton", () => () => <button type="submit">save</button>);
@@ -18,7 +19,9 @@ jest.mock("../../components/form/InputForm", () => {
 
 import LifeDiaryFormModal from "./LifeDiaryFormModal";
 import toast from "react-hot-toast";
+import { CHANGE_KINDS, COLLECTIONS } from "@tobeatraveller/shared";
 import { createLifeDiaryEntry } from "../../services/lifeDiary";
+import { runOrQueue } from "../../offline/outbox";
 
 const renderForm = (onClose = jest.fn()) => {
   render(<MemoryRouter><LifeDiaryFormModal onClose={onClose} onSaved={jest.fn()} /></MemoryRouter>);
@@ -85,12 +88,35 @@ describe("LifeDiaryFormModal: an empty page", () => {
   });
 
   it("saves a page with something written", async () => {
-    createLifeDiaryEntry.mockResolvedValue({});
+    runOrQueue.mockResolvedValue({ queued: false, result: {} });
     renderForm();
     fireEvent.change(screen.getByLabelText("lifeDiary.bestMomentLabel"), { target: { value: "Atardecer en Sagres" } });
 
     fireEvent.click(screen.getByRole("button", { name: "save" }));
 
-    await waitFor(() => expect(createLifeDiaryEntry).toHaveBeenCalled());
+    await waitFor(() => expect(runOrQueue).toHaveBeenCalled());
+  });
+});
+
+describe("LifeDiaryFormModal: saving without a connection", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it("keeps a new page with its own id to send later, and says it was saved offline", async () => {
+    runOrQueue.mockResolvedValue({ queued: true });
+    const onSaved = jest.fn();
+    render(<MemoryRouter><LifeDiaryFormModal onClose={jest.fn()} onSaved={onSaved} /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText("lifeDiary.bestMomentLabel"), { target: { value: "Atardecer en Sagres" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "save" }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith({ queued: true }));
+    expect(runOrQueue).toHaveBeenCalledWith(expect.objectContaining({
+      collection: COLLECTIONS.LIFE_DIARY,
+      kind: CHANGE_KINDS.CREATE,
+      entityId: "new-entry-id",
+      payload: expect.objectContaining({ id: "new-entry-id", bestMoment: "Atardecer en Sagres" }),
+    }));
+    expect(createLifeDiaryEntry).not.toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith("offline.savedOffline");
   });
 });

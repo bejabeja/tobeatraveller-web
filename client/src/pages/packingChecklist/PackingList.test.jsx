@@ -5,6 +5,32 @@ import { chooseOption } from "../../testUtils/chooseOption";
 let mockTrips = [];
 jest.mock("react-redux", () => ({ useSelector: (selector) => selector() }));
 jest.mock("../../store/user/userInfoSelectors", () => ({ selectMyItineraries: () => mockTrips }));
+jest.mock("../../store/auth/authSelectors", () => ({ selectAuthUser: () => ({ id: "user-1" }) }));
+jest.mock("../../offline/useOutbox", () => ({
+  useOutbox: () => ({ changes: [], pendingCount: 0, failedCount: 0, syncing: false }),
+  useRefetchAfterSync: jest.fn(),
+}));
+// Online, each change goes straight to its service: the queue is left out here, so these
+// tests stay about the page. The queue has its own tests.
+jest.mock("../../offline/outbox", () => {
+  const { CHANGE_KINDS, COLLECTIONS } = jest.requireActual("@tobeatraveller/shared");
+  const send = ({ collection, kind, entityId, payload }) => {
+    const packing = jest.requireMock("../../services/packingChecklist");
+    const supplies = jest.requireMock("../../services/supplies");
+    if (collection === COLLECTIONS.SHOPPING_LIST) return supplies.addShoppingListItem(payload);
+    if (kind === CHANGE_KINDS.CREATE) {
+      const { listId, ...newItem } = payload;
+      return packing.addPackingListItem(listId, newItem);
+    }
+    if (kind === CHANGE_KINDS.UPDATE) return packing.updatePackingChecklistItem(entityId, payload);
+    if (kind === CHANGE_KINDS.DELETE) return packing.deletePackingChecklistItem(entityId);
+    return packing.restartPackingList(entityId);
+  };
+  return {
+    newEntityId: () => "new-id",
+    runOrQueue: jest.fn(async (change) => ({ queued: false, result: await send(change) })),
+  };
+});
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key, vars) => (vars && typeof vars === "object" ? `${key}:${Object.values(vars).join("/")}` : key), i18n: { language: "es" } }),
 }));
@@ -30,6 +56,7 @@ import {
 import toast from "react-hot-toast";
 import { addShoppingListItem, getShoppingList } from "../../services/supplies";
 import { trackEvent } from "../../utils/analytics";
+import { cacheSet, packingListItemsCacheKey, packingListsCacheKey } from "../../utils/offlineCache";
 import PackingList from "./PackingList";
 
 const LIST = { id: "l1", name: "Antes de arrancar", itemCount: 2, checkedCount: 1 };
@@ -84,7 +111,7 @@ it("adds something to the chosen category from the one box", async () => {
   chooseOption(screen.getByRole("combobox", { name: "packingChecklist.categoryLabel" }), "clothing");
   fireEvent.click(screen.getByRole("button", { name: "packingChecklist.add" }));
 
-  await waitFor(() => expect(addPackingListItem).toHaveBeenCalledWith("l1", { category: "clothing", name: "Botas" }));
+  await waitFor(() => expect(addPackingListItem).toHaveBeenCalledWith("l1", { id: "new-id", category: "clothing", name: "Botas" }));
   expect(await screen.findByRole("heading", { name: /packingChecklist.category.clothing/ })).toBeInTheDocument();
 });
 
@@ -293,4 +320,22 @@ it("names the browser tab after the list", async () => {
   renderList();
 
   await waitFor(() => expect(document.title).toBe(`${LIST.name} - ToBeATraveller`));
+});
+
+it("shows the list kept from the last visit when there is no connection, and says so", async () => {
+  const networkError = Object.assign(new Error("Failed to fetch"), { isNetworkError: true });
+  localStorage.clear();
+  cacheSet(packingListsCacheKey("user-1"), { lists: [LIST], freeTierUsage: null });
+  cacheSet(packingListItemsCacheKey("user-1", "l1"), [item("i1", "Gas cerrado", "van")]);
+  getPackingLists.mockRejectedValue(networkError);
+  getPackingListItems.mockRejectedValue(networkError);
+
+  render(
+    <MemoryRouter initialEntries={["/packing-checklist/l1"]}>
+      <Routes><Route path="/packing-checklist/:listId" element={<PackingList />} /></Routes>
+    </MemoryRouter>
+  );
+
+  expect(await screen.findByText("Gas cerrado")).toBeInTheDocument();
+  expect(screen.getByText("common.showingCachedData")).toBeInTheDocument();
 });

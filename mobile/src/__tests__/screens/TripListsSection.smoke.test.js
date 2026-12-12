@@ -6,6 +6,9 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key, vars) => (
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('react-redux', () => ({ useSelector: (selector) => selector() }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
+  createOutbox: jest.requireActual('../../../../shared/src/offline/outbox.js').createOutbox,
+  executeChange: jest.fn(),
   ...jest.requireActual('../../../../shared/src/utils/packingLists.js'),
   COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
   isNetworkError: jest.requireActual('../../../../shared/src/utils/parseError.js').isNetworkError,

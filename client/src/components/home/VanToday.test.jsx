@@ -10,6 +10,9 @@ jest.mock("react-i18next", () => ({
 }));
 jest.mock("../../services/vanLogs", () => ({ getVanLogStats: jest.fn() }));
 jest.mock("../../services/supplies", () => ({ getShoppingList: jest.fn() }));
+jest.mock("react-redux", () => ({ useSelector: (selector) => selector() }));
+jest.mock("../../store/auth/authSelectors", () => ({ selectAuthUser: () => ({ id: "user-1" }) }));
+jest.mock("../../offline/useOutbox", () => ({ useOutbox: () => ({ changes: [] }) }));
 
 import { getShoppingList } from "../../services/supplies";
 import { getVanLogStats } from "../../services/vanLogs";

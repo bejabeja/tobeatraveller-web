@@ -14,10 +14,15 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }),
 }));
 
+// The real queue sends what it holds through the shared executors: they reach the same mocked services.
+jest.mock('../../../../shared/src/services/supplies.js', () => jest.requireMock('@tobeatraveller/shared'));
 jest.mock('@tobeatraveller/shared', () => {
   const parseError = jest.requireActual('../../../../shared/src/utils/parseError.js');
   const { normalizeSearchText } = jest.requireActual('../../../../shared/src/utils/normalizeSearchText.js');
   return {
+    ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
+    createOutbox: jest.requireActual('../../../../shared/src/offline/outbox.js').createOutbox,
+    executeChange: (change) => jest.requireActual('../../../../shared/src/offline/changeExecutors.js').executeChange(change),
     isNetworkError: parseError.isNetworkError,
     isPremiumRequiredError: parseError.isPremiumRequiredError,
     normalizeSearchText,

@@ -366,7 +366,7 @@
     "featureLifeDiaryTitle": "Journal de vie",
     "featureLifeDiaryDesc": "Garde tes souvenirs, photos et meilleurs moments de chaque étape.",
     "featureOfflineEditingTitle": "Enregistre hors ligne",
-    "featureOfflineEditingDesc": "Bientôt dans l'appli mobile : ajoute et modifie tes dépenses, tes provisions et ton journal sans réseau. Tout se synchronise tout seul au retour du signal.",
+    "featureOfflineEditingDesc": "Note tes dépenses, tes provisions, ton journal et tes listes sans réseau, aussi depuis le site installé sur ton téléphone. Tout se synchronise tout seul au retour du signal.",
     "featureAiItineraries": "Itinéraires générés par l'IA",
     "featureAiItinerariesDesc": "Génère en quelques secondes un plan complet jour par jour pour ta destination.",
     "featureNoAdsTitle": "Sans pub",
@@ -437,7 +437,7 @@
     "paymentFailedTitle": "Il y a un problème avec ton dernier paiement",
     "paymentFailedDesc": "Nous n'avons pas pu débiter ta carte. Mets à jour ton moyen de paiement pour garder ton accès Premium.",
     "metaTitle": "Formules Premium",
-    "metaDescription": "Suis tes dépenses, tes provisions et ton journal sur la route, travaille hors connexion dans l'appli et planifie tes road trips avec l'IA. Gratuit pendant la bêta.",
+    "metaDescription": "Suis tes dépenses, tes provisions et ton journal sur la route, note tes dépenses hors connexion et planifie tes road trips avec l'IA. Gratuit pendant la bêta.",
     "guestTitle": "Invité d'honneur",
     "guestDesc": "Ton Premium est offert, sans date de fin. Merci de faire partie des personnes qui font ToBeATraveller.",
     "guestNote": "Ce n'est pas un abonnement payant, il n'y a donc rien à gérer ici.",
@@ -2053,7 +2053,8 @@
       "restartList": "Recommencer"
     },
     "actionUnconfirmed": "Impossible de confirmer l'enregistrement : la connexion a pris trop de temps. Vérifie la liste avant de réessayer.",
-    "editingIsPremium": "Tu es hors ligne. Enregistrer des modifications hors ligne est une fonctionnalité Premium ; réessaie une fois de retour en ligne."
+    "editingIsPremium": "Tu es hors ligne. Enregistrer des modifications hors ligne est une fonctionnalité Premium ; réessaie une fois de retour en ligne.",
+    "savedOffline": "Enregistré hors connexion. Ce sera envoyé tout seul au retour du réseau."
   },
   "badges": {
     "explorer": {
@@ -2431,5 +2432,14 @@
     "submit": "Envoyer",
     "sent": "Merci ! L'équipe va le lire.",
     "sendError": "Nous n'avons pas pu envoyer ton message. Réessaie."
+  },
+  "installApp": {
+    "title": "Installer sur le téléphone",
+    "desc": "Ouvre-la depuis ton écran d'accueil, en plein écran, comme n'importe quelle app.",
+    "appleTitle": "Ajoute-la à ton écran d'accueil",
+    "appleStepShare": "Touche le bouton Partager du navigateur",
+    "appleStepAdd": "Fais défiler et choisis « Sur l'écran d'accueil ».",
+    "appleStepConfirm": "Touche « Ajouter ». Elle apparaîtra avec tes autres apps.",
+    "appleDone": "Compris"
   }
 }

@@ -9,16 +9,15 @@ import { Link } from "react-router-dom";
 import {
   initialVanLogTripId, isVanLogCapReachedError, localCalendarDay, translateValidationMessage, tripsToLinkTo,
   vanLogCategories, vanLogCategoryEmoji, vanLogEntryToFormValues, vanLogFormValuesToPayload, userFacingError,
-  decimalPlaceholder,
+  decimalPlaceholder, CHANGE_KINDS, COLLECTIONS,
 } from "@tobeatraveller/shared";
 import { InputForm, TextAreaForm } from "../../components/form/InputForm";
 import AutocompleteObjectInput from "../../components/form/AutocompleteObjectInput";
 import SelectMenu from "../../components/form/SelectMenu";
 import SubmitButton from "../../components/form/SubmitButton";
 import { selectMyItineraries } from "../../store/user/userInfoSelectors";
-import {
-  createVanLogEntry, removeVanLogReceiptPhoto, updateVanLogEntry, uploadVanLogReceiptPhoto,
-} from "../../services/vanLogs";
+import { removeVanLogReceiptPhoto, uploadVanLogReceiptPhoto } from "../../services/vanLogs";
+import { newEntityId, runOrQueue } from "../../offline/outbox";
 import { vanLogEntrySchema } from "../../utils/schemasValidation";
 import CurrencyField from "./CurrencyField";
 import ReceiptPhotoInput from "./ReceiptPhotoInput";
@@ -66,8 +65,15 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
 
   // The photo is its own request, made after the expense is saved: a new
   // file uploads, and clearing a stored one removes it. Its failure must not
-  // undo the save, so it only warns.
-  const syncReceiptPhoto = async (entryId) => {
+  // undo the save, so it only warns. It cannot wait in the offline queue, which
+  // keeps text only, so an expense saved without a connection goes without it.
+  const syncReceiptPhoto = async (entryId, entryQueued) => {
+    const photoChanged = receiptPhoto instanceof File || (receiptPhoto == null && initialReceiptPhotoUrl);
+    if (!photoChanged) return;
+    if (entryQueued) {
+      toast.error(t("vanLog.receiptPhotoNeedsConnection"));
+      return;
+    }
     try {
       if (receiptPhoto instanceof File) await uploadVanLogReceiptPhoto(entryId, receiptPhoto);
       else if (receiptPhoto == null && initialReceiptPhotoUrl) await removeVanLogReceiptPhoto(entryId);
@@ -78,10 +84,17 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
 
   const onSubmit = async (data) => {
     const payload = vanLogFormValuesToPayload(data, itineraryId, { isEditing });
+    const entityId = isEditing ? entry.id : newEntityId();
     try {
-      const saved = isEditing ? await updateVanLogEntry(entry.id, payload) : await createVanLogEntry(payload);
-      await syncReceiptPhoto(saved?.id ?? entry?.id);
-      toast.success(t(isEditing ? "vanLog.updated" : "vanLog.created"));
+      const { queued } = await runOrQueue({
+        collection: COLLECTIONS.VAN_LOG,
+        kind: isEditing ? CHANGE_KINDS.UPDATE : CHANGE_KINDS.CREATE,
+        entityId,
+        payload: isEditing ? payload : { ...payload, id: entityId },
+        label: payload.title || categoryLabel(payload.category),
+      });
+      await syncReceiptPhoto(entityId, queued);
+      toast.success(t(queued ? "offline.savedOffline" : isEditing ? "vanLog.updated" : "vanLog.created"));
       onSaved();
     } catch (error) {
       if (isVanLogCapReachedError(error)) {

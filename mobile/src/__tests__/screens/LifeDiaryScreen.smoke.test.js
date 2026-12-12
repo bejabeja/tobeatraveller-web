@@ -14,6 +14,9 @@ jest.mock('../../components/PendingChangesNotice', () => ({ PendingChangesNotice
 jest.mock('../../components/PendingSyncBadge', () => ({ PendingSyncBadge: () => null }));
 jest.mock('../../components/FeatureLoadState', () => () => null);
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
+  createOutbox: jest.requireActual('../../../../shared/src/offline/outbox.js').createOutbox,
+  executeChange: jest.fn(),
   getLifeDiaryEntries: jest.fn(),
   LIFE_DIARY_PAGE_SIZE: 30,
   isNetworkError: (error) => error?.isNetwork === true,

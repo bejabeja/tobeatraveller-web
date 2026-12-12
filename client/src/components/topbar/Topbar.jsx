@@ -4,6 +4,7 @@ import {
   IoCardOutline,
   IoChatbubbleEllipsesOutline,
   IoChevronDownOutline,
+  IoDownloadOutline,
   IoGiftOutline,
   IoMailOutline,
   IoNotificationsOutline,
@@ -19,6 +20,8 @@ import { generateAvatar } from "../../utils/constants/constants";
 import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl.js";
 import { useLogout } from "../../hooks/useLogout";
 import FeedbackDialog from "../feedback/FeedbackDialog";
+import AddToHomeScreenSteps from "../installApp/AddToHomeScreenSteps";
+import { useInstallApp } from "../../hooks/useInstallApp";
 import NotificationsPanel from "./NotificationsPanel";
 import "./Topbar.scss";
 
@@ -35,7 +38,8 @@ const Topbar = ({ onOpenSearch }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const logout = useLogout();
+  const { canInstall, install, appleStepsOpen, closeAppleSteps } = useInstallApp();
+  const { logout, logoutConfirmation } = useLogout();
   const userMe = useSelector(selectMe);
   const userMeLoading = useSelector(selectMeLoading);
   const unreadCount = useSelector(selectUnreadCount);
@@ -125,6 +129,12 @@ const Topbar = ({ onOpenSearch }) => {
               <IoChatbubbleEllipsesOutline className="topbar__menu-icon" />
               <span>{t("feedback.entry")}</span>
             </button>
+            {canInstall && (
+              <button type="button" className="topbar__menu-item" onClick={() => { setMenuOpen(false); install(); }}>
+                <IoDownloadOutline className="topbar__menu-icon" />
+                <span>{t("installApp.title")}</span>
+              </button>
+            )}
             <Link to="/contact" className="topbar__menu-item" onClick={() => setMenuOpen(false)}>
               <IoMailOutline className="topbar__menu-icon" />
               <span>{t("settings.contactUs")}</span>
@@ -138,6 +148,8 @@ const Topbar = ({ onOpenSearch }) => {
         </div>
       </div>
       <FeedbackDialog isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
+      <AddToHomeScreenSteps isOpen={appleStepsOpen} onClose={closeAppleSteps} />
+      {logoutConfirmation}
     </section>
   );
 };

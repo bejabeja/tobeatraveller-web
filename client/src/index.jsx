@@ -8,6 +8,8 @@ import App from "./App";
 import { store } from "./store";
 import { setApiUrl, enableCookieSession, COLORS, CSS_VAR_MAP } from "@tobeatraveller/shared";
 import { forgetStoredTokens } from "./services/auth";
+import { listenForInstallPrompt } from "./utils/installPrompt";
+import { registerServiceWorker } from "./utils/serviceWorker";
 
 // Sync CSS custom properties from shared COLORS, single source of truth
 Object.entries(CSS_VAR_MAP).forEach(([cssVar, key]) =>
@@ -18,6 +20,8 @@ setApiUrl(import.meta.env.VITE_API_URL || "http://localhost:3000");
 
 enableCookieSession();
 forgetStoredTokens();
+listenForInstallPrompt();
+registerServiceWorker();
 
 i18nReady.then(() => createRoot(document.getElementById("root")).render(
   <Provider store={store}>

@@ -5,7 +5,9 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { IoLockClosedOutline } from "react-icons/io5";
 import { Link } from "react-router-dom";
-import { hasSomethingOnThePage, isLifeDiaryCapReachedError, localCalendarDay, userFacingError } from "@tobeatraveller/shared";
+import {
+  CHANGE_KINDS, COLLECTIONS, hasSomethingOnThePage, isLifeDiaryCapReachedError, isNetworkError, localCalendarDay, userFacingError,
+} from "@tobeatraveller/shared";
 import { InputForm, TextAreaForm } from "../../components/form/InputForm";
 import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
 import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
@@ -13,6 +15,7 @@ import AutocompleteObjectInput from "../../components/form/AutocompleteObjectInp
 import SubmitButton from "../../components/form/SubmitButton";
 import GalleryUpload from "../itinerary/sectionsForm/GalleryUpload";
 import { createLifeDiaryEntry, updateLifeDiaryEntry } from "../../services/lifeDiary";
+import { newEntityId, runOrQueue } from "../../offline/outbox";
 import { lifeDiaryEntrySchema } from "../../utils/schemasValidation";
 import Dialog from "../../components/dialog/Dialog";
 import "./LifeDiaryFormModal.scss";
@@ -71,6 +74,17 @@ const LifeDiaryFormModal = ({ entry, onClose, onSaved, initialCapReached = false
 
   const { requestClose, confirmingDiscard, keepEditing } = useDiscardConfirmation(hasUnsavedChanges, onClose);
 
+  // New photos cannot wait in the offline queue, which keeps text only, so an entry with
+  // them goes straight to the server. Not for one still waiting to be sent: it would jump
+  // ahead of its own queued changes, or reach a server that does not have it yet.
+  const saveWithNewPhotos = async (payload, newPhotos) => {
+    const formData = new FormData();
+    formData.append("entry", JSON.stringify(payload));
+    newPhotos.forEach((file) => formData.append("images", file));
+    if (isEditing) await updateLifeDiaryEntry(entry.id, formData);
+    else await createLifeDiaryEntry(formData);
+  };
+
   const onSubmit = async (data) => {
     if (!isEditing && !hasSomethingOnThePage(data, photos.length)) {
       toast.error(t("validation.diaryEntryEmpty"));
@@ -96,25 +110,36 @@ const LifeDiaryFormModal = ({ entry, onClose, onSaved, initialCapReached = false
       keepImageIds: photos.filter((photo) => !(photo instanceof File)).map((photo) => photo.id),
     };
 
-    const formData = new FormData();
-    formData.append("entry", JSON.stringify(payload));
-    photos.filter((photo) => photo instanceof File).forEach((file) => formData.append("images", file));
+    const newPhotos = photos.filter((photo) => photo instanceof File);
+    if (newPhotos.length > 0 && entry?._pending) {
+      toast.error(d("photosAfterSync"));
+      return;
+    }
+    const entityId = isEditing ? entry.id : newEntityId();
 
     try {
-      if (isEditing) {
-        await updateLifeDiaryEntry(entry.id, formData);
-        toast.success(d("updated"));
-      } else {
-        await createLifeDiaryEntry(formData);
-        toast.success(d("created"));
+      if (newPhotos.length > 0) {
+        await saveWithNewPhotos(isEditing ? payload : { ...payload, id: entityId }, newPhotos);
+        toast.success(d(isEditing ? "updated" : "created"));
+        onSaved({ queued: false });
+        return;
       }
-      onSaved();
+      const { queued } = await runOrQueue({
+        collection: COLLECTIONS.LIFE_DIARY,
+        kind: isEditing ? CHANGE_KINDS.UPDATE : CHANGE_KINDS.CREATE,
+        entityId,
+        payload: isEditing ? payload : { ...payload, id: entityId },
+        label: payload.location?.name || payload.entryDate,
+      });
+      toast.success(queued ? t("offline.savedOffline") : d(isEditing ? "updated" : "created"));
+      onSaved({ queued });
     } catch (error) {
       if (!isEditing && isLifeDiaryCapReachedError(error)) {
         setCapReached(true);
         return;
       }
-      toast.error(userFacingError(t, error, d("saveError")));
+      // New photos are the one thing that cannot be kept to send later (see saveWithNewPhotos).
+      toast.error(isNetworkError(error) && newPhotos.length > 0 ? d("photosNeedConnection") : userFacingError(t, error, d("saveError")));
     }
   };
 

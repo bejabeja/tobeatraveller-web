@@ -28,6 +28,9 @@ jest.mock('@tobeatraveller/shared', () => {
   const constants = jest.requireActual('../../../../shared/src/utils/constants/constants.js');
   const parseError = jest.requireActual('../../../../shared/src/utils/parseError.js');
   return {
+    ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
+    createOutbox: jest.requireActual('../../../../shared/src/offline/outbox.js').createOutbox,
+    executeChange: jest.fn(),
     ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
     ...jest.requireActual('../../../../shared/src/utils/locationLine.js'),
     groupVanLogEntriesByMonth: vanLogStats.groupVanLogEntriesByMonth,
@@ -58,7 +61,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { cacheSet } from '../../utils/offlineCache';
 import { clearOutbox, loadOutbox, runOrQueue, setOfflineEditingEnabled, setOutboxOnline } from '../../offline/outbox';
-import { CHANGE_KINDS, COLLECTIONS } from '../../offline/pendingChanges';
+import { CHANGE_KINDS, COLLECTIONS } from '@tobeatraveller/shared';
 import VanLogScreen from '../../screens/vanLog/VanLogScreen';
 
 // This test renders VanLogScreen in isolation, so it needs its own

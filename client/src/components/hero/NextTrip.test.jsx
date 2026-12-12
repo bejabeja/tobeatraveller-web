@@ -9,6 +9,7 @@ let mockError = null;
 jest.mock("react-redux", () => ({ useSelector: (selector) => selector() }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
 jest.mock("../../services/packingChecklist", () => ({ getPackingLists: jest.fn(() => Promise.resolve({ lists: [] })) }));
+jest.mock("../../hooks/usePackingListProgress", () => ({ usePackingListProgress: () => (list) => list }));
 jest.mock("../../hooks/useUnfinishedDraft", () => ({ useUnfinishedDraft: () => mockDraft }));
 jest.mock("../../store/auth/authSelectors", () => ({ selectAuthUser: () => ({ id: "u1" }) }));
 jest.mock("../../store/user/userInfoSelectors", () => ({

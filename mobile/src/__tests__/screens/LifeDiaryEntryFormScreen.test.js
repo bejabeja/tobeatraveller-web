@@ -3,6 +3,9 @@ jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }) }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
+  createOutbox: jest.requireActual('../../../../shared/src/offline/outbox.js').createOutbox,
+  executeChange: jest.fn(),
   lifeDiaryEntrySchema: jest.requireActual('../../../../shared/src/utils/schemasValidation.js').lifeDiaryEntrySchema,
   hasSomethingOnThePage: jest.requireActual('../../../../shared/src/utils/lifeDiaryPage.js').hasSomethingOnThePage,
   localCalendarDay: () => '2026-12-10',

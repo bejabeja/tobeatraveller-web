@@ -102,3 +102,42 @@ describe("Account", () => {
     expect(screen.getByRole("heading", { name: "feedback.title" })).toBeInTheDocument();
   });
 });
+
+describe("installing the site on the phone", () => {
+  const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1";
+  const originalUserAgent = navigator.userAgent;
+  const useUserAgent = (userAgent) => Object.defineProperty(window.navigator, "userAgent", { value: userAgent, configurable: true });
+
+  beforeEach(() => {
+    window.matchMedia = jest.fn(() => ({ matches: false, addEventListener: jest.fn(), removeEventListener: jest.fn() }));
+  });
+  afterEach(() => useUserAgent(originalUserAgent));
+
+  // Regression: the site could be installed but nothing offered it, and Safari has no notice of its own.
+  it("offers it on an iPhone and shows how to add it to the home screen", () => {
+    useUserAgent(IPHONE);
+    mockState = stateWith({ billingEnabled: false });
+    renderAccount();
+
+    fireEvent.click(screen.getByRole("button", { name: /installApp.title/ }));
+
+    expect(screen.getByText("installApp.appleTitle")).toBeInTheDocument();
+    expect(screen.getByText("installApp.appleStepAdd")).toBeInTheDocument();
+  });
+
+  it("does not offer it where it is already open as an installed app", () => {
+    useUserAgent(IPHONE);
+    window.matchMedia = jest.fn((query) => ({ matches: query === "(display-mode: standalone)", addEventListener: jest.fn(), removeEventListener: jest.fn() }));
+    mockState = stateWith({ billingEnabled: false });
+    renderAccount();
+
+    expect(screen.queryByRole("button", { name: /installApp.title/ })).not.toBeInTheDocument();
+  });
+
+  it("does not offer it on a computer", () => {
+    mockState = stateWith({ billingEnabled: false });
+    renderAccount();
+
+    expect(screen.queryByRole("button", { name: /installApp.title/ })).not.toBeInTheDocument();
+  });
+});

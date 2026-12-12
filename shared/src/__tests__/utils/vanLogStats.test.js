@@ -3,6 +3,7 @@ import {
     getTripBudgetProgress, getVanLogBreakdownByCurrency, getVanLogDateRangePresets, getVanLogFuelPriceTrend,
     getVanLogCombinedTotal, getVanLogFuelEconomy, getVanLogSpendingByCurrency, groupVanLogEntriesByMonth, groupVanLogEntriesByTrip,
 } from '../../utils/vanLogStats.js';
+import { getVanLogStatsFromEntries } from '../../utils/vanLogStats.js';
 
 describe('groupVanLogEntriesByMonth', () => {
     it('sums entries in the same month and currency into one total', () => {
@@ -400,5 +401,57 @@ describe('getVanLogCombinedTotal', () => {
     it('gives nothing for a single currency, or without the rates', () => {
         expect(getVanLogCombinedTotal([summaries[0]], rates)).toBeNull();
         expect(getVanLogCombinedTotal(summaries, null)).toBeNull();
+    });
+});
+
+describe('getVanLogStatsFromEntries', () => {
+    const fuel = { id: 'e1', category: 'fuel', amount: 60, currency: 'EUR', entryDate: '2026-12-01', location: { country: 'Spain' }, itinerary: { id: 't1', title: 'Algarve' } };
+    const food = { id: 'e2', category: 'food', amount: 20, currency: 'EUR', entryDate: '2026-12-03', location: { country: 'Portugal' }, itinerary: null };
+    const ferry = { id: 'e3', category: 'transport', amount: 50, currency: 'GBP', entryDate: '2026-11-20', location: { country: 'Spain' }, itinerary: { id: 't1', title: 'Algarve' } };
+    const water = { id: 'e4', category: 'water', amount: null, currency: null, entryDate: '2026-12-02', location: null, itinerary: null };
+    const entries = [fuel, food, ferry, water];
+
+    it('adds up one total per currency, never mixing euros and pounds', () => {
+        const stats = getVanLogStatsFromEntries(entries, {});
+
+        expect(stats.totalsByCurrency).toEqual(expect.arrayContaining([
+            { currency: 'EUR', total: 80 },
+            { currency: 'GBP', total: 50 },
+        ]));
+        expect(stats.totalsByCurrency).toHaveLength(2);
+    });
+
+    it('counts only the expenses in the chosen dates, as the server does', () => {
+        const stats = getVanLogStatsFromEntries(entries, { dateFrom: '2026-12-01', dateTo: '2026-12-31' });
+
+        expect(stats.totalsByCurrency).toEqual([{ currency: 'EUR', total: 80 }]);
+    });
+
+    it('breaks the spending down by category and currency, with how many and the last day', () => {
+        const stats = getVanLogStatsFromEntries([fuel, { ...fuel, id: 'e5', amount: 40, entryDate: '2026-12-05' }], {});
+
+        expect(stats.byCategory).toEqual([{ category: 'fuel', currency: 'EUR', total: 100, count: 2, lastDate: '2026-12-05' }]);
+    });
+
+    it('keeps listing every country while one is chosen, so its picker keeps its options', () => {
+        const stats = getVanLogStatsFromEntries(entries, { country: 'Portugal' });
+
+        expect(stats.byCountry.map(row => row.country)).toEqual(expect.arrayContaining(['Spain', 'Portugal']));
+        expect(stats.totalsByCurrency).toEqual([{ currency: 'EUR', total: 20 }]);
+    });
+
+    it('totals each trip by currency, biggest first, leaving out expenses with no trip', () => {
+        const stats = getVanLogStatsFromEntries(entries, {});
+
+        expect(stats.byTrip).toEqual([
+            { tripId: 't1', tripTitle: 'Algarve', currency: 'EUR', total: 60, count: 1 },
+            { tripId: 't1', tripTitle: 'Algarve', currency: 'GBP', total: 50, count: 1 },
+        ]);
+    });
+
+    it('lists the currencies in use, in order, whatever currency is chosen', () => {
+        const stats = getVanLogStatsFromEntries(entries, { currency: 'GBP' });
+
+        expect(stats.availableCurrencies).toEqual(['EUR', 'GBP']);
     });
 });

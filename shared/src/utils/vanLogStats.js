@@ -1,5 +1,6 @@
 import { formatCalendarDay } from './formatLocale.js';
 import { localCalendarDay } from './nextTrip.js';
+import { filterVanLogEntries } from '../offline/pendingChanges.js';
 
 // Entries come back newest-first from the API, so grouping preserves that
 // order both across months and within a month. Month names are in `language`.
@@ -305,4 +306,61 @@ export const getVanLogDateRangePresets = (now = new Date()) => {
         { key: 'last30', labelKey: 'vanLog.filterPresetLast30Days', dateFrom: daysBefore(LAST_30_DAYS - 1), dateTo: today },
         { key: 'thisMonth', labelKey: 'vanLog.filterPresetThisMonth', dateFrom: localCalendarDay(new Date(now.getFullYear(), now.getMonth(), 1)), dateTo: today },
     ];
+};
+
+const byTotalDescending = (a, b) => b.total - a.total;
+
+// Adds each entry to the row its key names, the way a SQL GROUP BY with SUM and COUNT would.
+const groupTotals = (entries, keyOf, rowOf) => {
+    const rows = new Map();
+    for (const entry of entries) {
+        const key = keyOf(entry);
+        const row = rows.get(key) ?? { ...rowOf(entry), total: 0, count: 0 };
+        row.total += Number(entry.amount ?? 0);
+        row.count += 1;
+        rows.set(key, row);
+    }
+    return [...rows.values()];
+};
+
+const entryTripId = (entry) => ('itineraryId' in entry ? entry.itineraryId : entry.itinerary?.id) ?? null;
+
+// The same figures GET /van-logs/stats gives (see vanLogService.getStats), from a list kept on
+// the device: offline, the totals still show. Like the server, the countries ignore the country
+// filter, the trips the trip filter and the currencies the currency filter, so each picker keeps
+// all its options. The free plan's usage needs the server, so it is left out.
+export const getVanLogStatsFromEntries = (entries, filters = {}) => {
+    const matching = filterVanLogEntries(entries, filters);
+    const byCategory = groupTotals(
+        matching,
+        (entry) => `${entry.category}|${entry.currency}`,
+        (entry) => ({ category: entry.category, currency: entry.currency ?? null, lastDate: null }),
+    ).map((row) => ({
+        ...row,
+        lastDate: matching
+            .filter((entry) => entry.category === row.category && (entry.currency ?? null) === row.currency)
+            .map((entry) => (entry.entryDate ?? '').slice(0, 10))
+            .sort()
+            .at(-1) ?? null,
+    }));
+    const byCountry = groupTotals(
+        filterVanLogEntries(entries, { ...filters, country: '' }).filter((entry) => entry.location?.country),
+        (entry) => `${entry.location.country}|${entry.currency}`,
+        (entry) => ({ country: entry.location.country, currency: entry.currency ?? null }),
+    ).sort(byTotalDescending);
+    const byTrip = groupTotals(
+        filterVanLogEntries(entries, { ...filters, itineraryId: '' }).filter((entry) => entryTripId(entry)),
+        (entry) => `${entryTripId(entry)}|${entry.currency}`,
+        (entry) => ({ tripId: entryTripId(entry), tripTitle: entry.itinerary?.title ?? '', currency: entry.currency ?? null }),
+    ).sort(byTotalDescending);
+    const availableCurrencies = [...new Set(
+        filterVanLogEntries(entries, { ...filters, currency: '' }).map((entry) => entry.currency).filter(Boolean)
+    )].sort();
+    const totalsByCurrency = groupTotals(
+        byCategory.filter((row) => row.currency != null).map((row) => ({ currency: row.currency, amount: row.total })),
+        (row) => row.currency,
+        (row) => ({ currency: row.currency }),
+    ).map(({ currency, total }) => ({ currency, total }));
+
+    return { totalsByCurrency, byCategory, byCountry, byTrip, availableCurrencies, freeTierUsage: null };
 };

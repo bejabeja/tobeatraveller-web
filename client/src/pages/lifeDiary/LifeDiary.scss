@@ -47,6 +47,22 @@
     flex-shrink: 0;
   }
 
+  &__cached {
+    margin: 0 0 1rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary-color);
+  }
+
+  &__entry-pending {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-color-dark);
+
+    &--failed {
+      color: var(--error-color);
+    }
+  }
+
   &__entry-date {
     font-family: "Caveat", "DM Sans", system-ui, sans-serif;
     font-size: 1.15rem;

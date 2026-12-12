@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -10,12 +10,18 @@ import {
 import {
   formatAmount, formatBudgetAmount, formatCalendarDay, formatNumber, getTripBudgetProgress, getVanLogDateRangePresets,
   groupVanLogEntriesByMonth, groupVanLogEntriesByTrip, isPremiumRequiredError, localCalendarDay, normalizeSearchText, vanLogCategories, vanLogCategoryEmoji,
-  locationLine, refreshUnreadCountSoon,
+  locationLine, refreshUnreadCountSoon, applyPendingChanges, CHANGE_KINDS, COLLECTIONS, filterVanLogEntries,
+  isNetworkError, sortByEntryDateDesc, withLinkedTrip, getVanLogStatsFromEntries,
 } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import SelectMenu from "../../components/form/SelectMenu";
 import { selectMyItineraries } from "../../store/user/userInfoSelectors";
-import { deleteVanLogEntry, getVanLogEntries, getVanLogStats } from "../../services/vanLogs";
+import { selectAuthUser } from "../../store/auth/authSelectors";
+import { runOrQueue } from "../../offline/outbox";
+import { useOutbox, useRefetchAfterSync } from "../../offline/useOutbox";
+import PendingChangesNotice from "../../components/pendingChanges/PendingChangesNotice";
+import { cacheGet, cacheSet, vanLogEntriesCacheKey } from "../../utils/offlineCache";
+import { getVanLogEntries, getVanLogStats } from "../../services/vanLogs";
 import VanLogEntryModal from "./VanLogEntryModal";
 import VanLogEntryNotes from "./VanLogEntryNotes";
 import VanLogStatsView from "./VanLogStatsView";
@@ -64,8 +70,13 @@ const VanLog = () => {
   usePageMeta({ title: t("nav.vanLog") });
   const language = i18n.language;
   const myItineraries = useSelector(selectMyItineraries);
-  const [entries, setEntries] = useState([]);
-  const [stats, setStats] = useState(null);
+  // The session user, not the full profile: it is there even when the page opens offline,
+  // so what was kept from the last visit can still be found.
+  const authUser = useSelector(selectAuthUser);
+  const cacheKey = vanLogEntriesCacheKey(authUser?.id);
+  const [serverEntries, setServerEntries] = useState([]);
+  const [showingCached, setShowingCached] = useState(false);
+  const [serverStats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -80,6 +91,31 @@ const VanLog = () => {
   const [openMenuId, setOpenMenuId] = useState(null);
   const [expandedEntryId, setExpandedEntryId] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const { changes } = useOutbox();
+  const hasActiveFilters = Boolean(
+    filters.category || filters.country || filters.currency || filters.dateFrom || filters.dateTo || filters.itineraryId
+  );
+
+  // The cache holds the unfiltered list, so offline the filters (and what is still waiting
+  // to be sent) are applied here the same way the server would.
+  const allEntriesWithPending = useMemo(() => {
+    const tripTitleById = new Map((myItineraries ?? []).map((trip) => [trip.id, trip.title]));
+    return applyPendingChanges(serverEntries, changes, COLLECTIONS.VAN_LOG)
+      .map((entry) => withLinkedTrip(entry, tripTitleById));
+  }, [serverEntries, changes, myItineraries]);
+  const entriesWithPending = useMemo(
+    () => sortByEntryDateDesc(filterVanLogEntries(allEntriesWithPending, filters)),
+    [allEntriesWithPending, filters]
+  );
+  // Offline the server cannot add anything up: the kept list (all of it, since the cache is
+  // the unfiltered one) does, with what waits to be sent on top.
+  const stats = useMemo(
+    () => (showingCached ? getVanLogStatsFromEntries(allEntriesWithPending, filters) : serverStats),
+    [showingCached, allEntriesWithPending, filters, serverStats]
+  );
+  // What waits out its undo window is hidden here too: one never sent lives only in the queue,
+  // so taking it off the loaded list would leave it on screen.
+  const entries = entriesWithPending.filter((entry) => !isPendingDelete(entry.id));
   const menuRef = useRef(null);
   const filtersRef = useRef(null);
 
@@ -111,8 +147,9 @@ const VanLog = () => {
   const loadStats = (requestId) => {
     getVanLogStats(filters)
       .then((res) => { if (requestId === requestIdRef.current) setStats(res); })
-      .catch(() => {
-        if (requestId === requestIdRef.current) toast.error(t("vanLog.statsLoadError"));
+      .catch((err) => {
+        // Without a connection the list below already says it shows what was kept.
+        if (requestId === requestIdRef.current && !isNetworkError(err)) toast.error(t("vanLog.statsLoadError"));
       });
   };
 
@@ -121,11 +158,21 @@ const VanLog = () => {
     getVanLogEntries(filters)
       .then((res) => {
         if (requestId !== requestIdRef.current) return;
-        setEntries(res.filter((entry) => !isPendingDelete(entry.id)));
+        setServerEntries(res.filter((entry) => !isPendingDelete(entry.id)));
         setError(null);
+        setShowingCached(false);
+        if (!hasActiveFilters) cacheSet(cacheKey, res);
       })
       .catch((err) => {
-        if (requestId === requestIdRef.current) setError(isPremiumRequiredError(err) ? "premium" : "error");
+        if (requestId !== requestIdRef.current) return;
+        const cached = isNetworkError(err) ? cacheGet(cacheKey) : null;
+        if (cached) {
+          setServerEntries(cached.filter((entry) => !isPendingDelete(entry.id)));
+          setError(null);
+          setShowingCached(true);
+          return;
+        }
+        setError(isPremiumRequiredError(err) ? "premium" : "error");
       })
       .finally(() => { if (requestId === requestIdRef.current) setLoading(false); });
   };
@@ -141,6 +188,7 @@ const VanLog = () => {
   latestRefresh.current = refresh;
 
   useEffect(() => { refresh(); }, [filters]); // eslint-disable-line react-hooks/exhaustive-deps -- asked again only when the filters change
+  useRefetchAfterSync(refresh);
 
   const toggleExpanded = (entryId) => setExpandedEntryId((prev) => (prev === entryId ? null : entryId));
   // The row itself toggles too, but not when the press was on the menu, the
@@ -168,12 +216,17 @@ const VanLog = () => {
 
   // The totals come from the server: asked again once the expense is really gone, or back.
   const removeEntry = (entry) => {
-    setEntries((prev) => prev.filter((item) => item.id !== entry.id));
+    setServerEntries((prev) => prev.filter((item) => item.id !== entry.id));
     scheduleDelete({
       id: entry.id,
       message: t("vanLog.deleted"),
       errorMessage: t("vanLog.deleteError"),
-      deleteOnServer: () => deleteVanLogEntry(entry.id),
+      deleteOnServer: () => runOrQueue({
+        collection: COLLECTIONS.VAN_LOG,
+        kind: CHANGE_KINDS.DELETE,
+        entityId: entry.id,
+        label: entry.title || categoryLabel(entry.category),
+      }),
       restore: () => latestRefresh.current(),
       onDeleted: () => latestRefresh.current(),
     });
@@ -181,9 +234,6 @@ const VanLog = () => {
 
   const updateFilter = (key, value) => setFilters((prev) => ({ ...prev, [key]: value }));
   const clearFilters = () => setFilters(EMPTY_FILTERS);
-  const hasActiveFilters = Boolean(
-    filters.category || filters.country || filters.currency || filters.dateFrom || filters.dateTo || filters.itineraryId
-  );
 
   const dateRangePresets = getVanLogDateRangePresets();
   const applyDateRangePreset = (preset) => setFilters((prev) => ({ ...prev, dateFrom: preset.dateFrom, dateTo: preset.dateTo }));
@@ -313,6 +363,9 @@ const VanLog = () => {
         ActionIcon={IoFlashOutline}
         onAction={() => openQuickAdd()}
       />
+
+      {showingCached && <p className="van-log__cached" role="status">{t("common.showingCachedData")}</p>}
+      <PendingChangesNotice />
 
       {stats && (showSummaryTotal || tripBudgetProgress) && (
         <div className="van-log__summary">
@@ -610,6 +663,11 @@ const VanLog = () => {
                           </span>
                           <div className="van-log__entry-body">
                             <p className="van-log__entry-title">{entry.title || categoryLabel(entry.category)}</p>
+                            {entry._pending && (
+                              <span className={`van-log__entry-pending${entry._syncFailed ? " van-log__entry-pending--failed" : ""}`}>
+                                {t(entry._syncFailed ? "offline.notSynced" : "offline.pendingSync")}
+                              </span>
+                            )}
                             <p className="van-log__entry-details">{detailParts.join(" · ")}</p>
                             {entry.notes && (
                               <VanLogEntryNotes

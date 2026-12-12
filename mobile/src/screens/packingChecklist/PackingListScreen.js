@@ -19,7 +19,7 @@ import PackingListFormModal from '../../components/PackingListFormModal';
 import PackingListTripModal from '../../components/PackingListTripModal';
 import { PendingChangesNotice } from '../../components/PendingChangesNotice';
 import { newEntityId, runOrQueue } from '../../offline/outbox';
-import { applyPendingChanges, applyPendingSupplyChanges, CHANGE_KINDS, COLLECTIONS } from '../../offline/pendingChanges';
+import { applyPendingChanges, applyPendingSupplyChanges, CHANGE_KINDS, COLLECTIONS } from '@tobeatraveller/shared';
 import { useOutbox, useRefetchAfterSync } from '../../offline/useOutbox';
 import { trackEvent } from '../../utils/analytics';
 import { cacheGet, cacheSet, packingListItemsCacheKey, suppliesCacheKey } from '../../utils/offlineCache';

@@ -51,6 +51,8 @@ export const translateApiError = (t, message, fallback = message) => {
 // said something they can act on; that there is no connection; or else the screen's own message.
 // Never the English a request falls back to when the API said nothing (a failure on its side).
 export const userFacingError = (t, error, fallback) => {
+    // Already in the user's words: the offline queue says why it could not keep the change.
+    if (error?.offlineEditingLocked) return error.message;
     if (isNetworkError(error)) return t('errors.networkError');
     return translateApiError(t, error?.apiMessage, fallback);
 };

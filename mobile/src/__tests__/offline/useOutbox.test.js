@@ -12,20 +12,21 @@ jest.mock('expo-crypto', () => {
   return { randomUUID: () => `uuid-${++counter}` };
 });
 
-jest.mock('../../offline/changeExecutors', () => ({ executeChange: jest.fn() }));
-
-jest.mock('@tobeatraveller/shared', () => {
-  const { isNetworkError } = jest.requireActual('../../../../shared/src/utils/parseError.js');
-  return { isNetworkError };
-});
+jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/parseError.js'),
+  ...jest.requireActual('../../../../shared/src/utils/apiConfig.js'),
+  ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
+  ...jest.requireActual('../../../../shared/src/offline/outbox.js'),
+  executeChange: jest.fn(),
+}));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook } from '@testing-library/react-native';
-import { executeChange } from '../../offline/changeExecutors';
+import { executeChange } from '@tobeatraveller/shared';
 import {
   clearOutbox, getOutboxState, loadOutbox, runOrQueue, setOfflineEditingEnabled, setOutboxOnline,
 } from '../../offline/outbox';
-import { CHANGE_KINDS, COLLECTIONS } from '../../offline/pendingChanges';
+import { CHANGE_KINDS, COLLECTIONS } from '@tobeatraveller/shared';
 import { useOutboxSync, useRefetchAfterSync } from '../../offline/useOutbox';
 
 const vanLogCreate = (entityId) => ({

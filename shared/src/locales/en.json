@@ -360,7 +360,7 @@
     "featureLifeDiaryTitle": "Life diary",
     "featureLifeDiaryDesc": "Save memories, photos, and highlights from every stop.",
     "featureOfflineEditingTitle": "Save while offline",
-    "featureOfflineEditingDesc": "Coming soon to the mobile app: add and edit expenses, supplies and your diary with no signal. It syncs on its own once you're back online.",
+    "featureOfflineEditingDesc": "Log expenses, supplies, your diary and your lists with no signal, also from the site installed on your phone. It syncs on its own once you're back online.",
     "featureAiItineraries": "AI-generated itineraries",
     "featureAiItinerariesDesc": "Generate a full day-by-day plan for your destination in seconds.",
     "featureNoAdsTitle": "No ads",
@@ -431,7 +431,7 @@
     "paymentFailedTitle": "There's a problem with your last payment",
     "paymentFailedDesc": "We couldn't charge your card. Update your payment method to keep your Premium access.",
     "metaTitle": "Premium plans",
-    "metaDescription": "Track expenses, supplies and your diary on the road, work offline in the app and plan road trips with AI. Free during the beta.",
+    "metaDescription": "Track expenses, supplies and your diary on the road, log expenses offline and plan road trips with AI. Free during the beta.",
     "guestTitle": "Guest of honour",
     "guestDesc": "Premium is on us, with no end date. Thank you for being one of the people who make ToBeATraveller what it is.",
     "guestNote": "This is not a paid subscription, so there is nothing to manage here.",
@@ -2024,7 +2024,8 @@
       "restartList": "Start again"
     },
     "actionUnconfirmed": "We couldn't confirm it was saved: the connection took too long. Check the list before trying again.",
-    "editingIsPremium": "You're offline. Saving changes offline is a Premium feature; try again once you're back online."
+    "editingIsPremium": "You're offline. Saving changes offline is a Premium feature; try again once you're back online.",
+    "savedOffline": "Saved offline. It will be sent on its own once you're back online."
   },
   "badges": {
     "explorer": {
@@ -2372,5 +2373,14 @@
     "submit": "Send",
     "sent": "Thank you! The team will read it.",
     "sendError": "We could not send your message. Please try again."
+  },
+  "installApp": {
+    "title": "Install on your phone",
+    "desc": "Open it from your home screen, full screen, like any other app.",
+    "appleTitle": "Add it to your home screen",
+    "appleStepShare": "Tap the browser's Share button",
+    "appleStepAdd": "Scroll down and choose “Add to Home Screen”.",
+    "appleStepConfirm": "Tap “Add”. It will sit with the rest of your apps.",
+    "appleDone": "Got it"
   }
 }

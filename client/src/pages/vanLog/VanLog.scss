@@ -576,6 +576,24 @@
     gap: 0.1rem;
   }
 
+  &__cached {
+    margin: 0 0 1rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary-color);
+  }
+
+  &__entry-pending {
+    display: inline-block;
+    margin-bottom: 0.15rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-color-dark);
+
+    &--failed {
+      color: var(--error-color);
+    }
+  }
+
   &__entry-title {
     font-size: 0.95rem;
     font-weight: 600;

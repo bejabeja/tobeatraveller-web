@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import {
@@ -7,13 +8,16 @@ import {
 import {
   findSupplyByName, formatNumber, groupSuppliesByCategory, isInventoryCapReachedError, isPremiumRequiredError, isShoppingListCapReachedError, normalizeSearchText,
   resolveQuickAddSupply, suggestSupplies, supplyCategories, supplyUnits, userFacingError,
+  applyPendingSupplyChanges, CHANGE_KINDS, COLLECTIONS, isDerivedItem, isNetworkError,
 } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import TripActionsMenu from "../../components/itineraries/TripActionsMenu";
-import {
-  addInventoryItem, addShoppingListItem, deleteInventoryItem, deleteShoppingListItem, getInventory, getShoppingList,
-  getSuppliesUsage, markInventoryItemUsedUp, markShoppingListItemPurchased, updateInventoryItem, updateShoppingListItem,
-} from "../../services/supplies";
+import { getInventory, getShoppingList, getSuppliesUsage } from "../../services/supplies";
+import PendingChangesNotice from "../../components/pendingChanges/PendingChangesNotice";
+import { newEntityId, runOrQueue } from "../../offline/outbox";
+import { useOutbox, useRefetchAfterSync } from "../../offline/useOutbox";
+import { selectAuthUser } from "../../store/auth/authSelectors";
+import { cacheGet, cacheSet, suppliesCacheKey } from "../../utils/offlineCache";
 import SupplyFormModal from "./SupplyFormModal";
 import ToolHeader from "../../components/toolPage/ToolHeader";
 import ToolEmptyState from "../../components/toolPage/ToolEmptyState";
@@ -30,6 +34,7 @@ const SEARCH_FROM_ITEMS = 15;
 const PURCHASE_UNDO_TOAST_ID = "purchase-undo";
 const DEFAULT_QUICK_ADD_CATEGORY = "food";
 const SKELETON_ROWS = 4;
+const LIST_COLLECTION = { shopping: COLLECTIONS.SHOPPING_LIST, inventory: COLLECTIONS.INVENTORY };
 
 const Supplies = () => {
   const { t, i18n } = useTranslation();
@@ -41,12 +46,29 @@ const Supplies = () => {
 
   const [tab, setTab] = useState("shopping");
   const [search, setSearch] = useState("");
-  const [shoppingList, setShoppingList] = useState([]);
-  const [inventory, setInventory] = useState([]);
+  // The session user, not the full profile: it is there even when the page opens offline,
+  // so the lists kept from the last visit can still be found.
+  const authUser = useSelector(selectAuthUser);
+  const cacheKey = suppliesCacheKey(authUser?.id);
+  const [serverSupplies, setServerSupplies] = useState({ shoppingList: [], inventory: [] });
+  const [showingCached, setShowingCached] = useState(false);
+  const { changes } = useOutbox();
+  const suppliesWithPending = useMemo(
+    () => applyPendingSupplyChanges(serverSupplies, changes),
+    [serverSupplies, changes]
+  );
+  const updateServerList = (listKey) => (update) =>
+    setServerSupplies((prev) => ({ ...prev, [listKey]: update(prev[listKey]) }));
+  const setShoppingList = updateServerList("shoppingList");
+  const setInventory = updateServerList("inventory");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [formTarget, setFormTarget] = useState(null); // { mode: 'add-shopping' | 'add-inventory' | 'edit-shopping' | 'edit-inventory', item?, capReached? }
   const { scheduleDelete, isPendingDelete } = useUndoableDelete();
+  // What waits out its undo window is hidden here too: one never sent lives only in the queue,
+  // so taking it off the loaded list would leave it on screen.
+  const shoppingList = suppliesWithPending.shoppingList.filter((item) => !isPendingDelete(item.id));
+  const inventory = suppliesWithPending.inventory.filter((item) => !isPendingDelete(item.id));
   const [quantityPrompt, setQuantityPrompt] = useState(null); // { type: 'purchase' | 'consume', item }
   const [quantityValue, setQuantityValue] = useState("");
   const [confirmingQuantity, setConfirmingQuantity] = useState(false);
@@ -58,15 +80,39 @@ const Supplies = () => {
   const pendingPurchases = useRef({});
   const addInputRef = useRef(null);
 
+  const showSupplies = (supplies) => {
+    setServerSupplies({
+      shoppingList: supplies.shoppingList.filter((item) => !isPendingDelete(item.id)),
+      inventory: supplies.inventory.filter((item) => !isPendingDelete(item.id)),
+    });
+    setError(null);
+  };
+
+  const purchaseItem = (item, amount = item.amount) => runOrQueue({
+    collection: COLLECTIONS.SHOPPING_LIST,
+    kind: CHANGE_KINDS.PURCHASE,
+    entityId: item.id,
+    payload: { amount },
+    label: item.name,
+  });
+
   const loadData = ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
     Promise.all([getShoppingList(), getInventory()])
       .then(([shoppingRes, inventoryRes]) => {
-        setShoppingList(shoppingRes.filter((item) => !isPendingDelete(item.id)));
-        setInventory(inventoryRes.filter((item) => !isPendingDelete(item.id)));
-        setError(null);
+        showSupplies({ shoppingList: shoppingRes, inventory: inventoryRes });
+        setShowingCached(false);
+        cacheSet(cacheKey, { shoppingList: shoppingRes, inventory: inventoryRes });
       })
-      .catch((err) => setError(isPremiumRequiredError(err) ? "premium" : "error"))
+      .catch((err) => {
+        const cached = isNetworkError(err) ? cacheGet(cacheKey) : null;
+        if (cached) {
+          showSupplies({ shoppingList: cached.shoppingList ?? [], inventory: cached.inventory ?? [] });
+          setShowingCached(true);
+          return;
+        }
+        setError(isPremiumRequiredError(err) ? "premium" : "error");
+      })
       .finally(() => setLoading(false));
   };
 
@@ -75,6 +121,7 @@ const Supplies = () => {
   };
 
   useEffect(() => { loadData(); loadUsage(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- loaded once on opening the page
+  useRefetchAfterSync(() => loadData({ silent: true }));
 
   // A pending purchase's timer is not cancelled by React on unmount, so it
   // would finish against a page nobody sees. Leaving the page finalizes the
@@ -82,7 +129,7 @@ const Supplies = () => {
   useEffect(() => () => {
     Object.values(pendingPurchases.current).forEach(({ item, timeoutId }) => {
       clearTimeout(timeoutId);
-      markShoppingListItemPurchased(item.id).catch(() => toast.error(s("saveError")));
+      purchaseItem(item).catch(() => toast.error(s("saveError")));
     });
     toast.dismiss(PURCHASE_UNDO_TOAST_ID);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- only on leaving the page, not when the language changes
@@ -101,20 +148,18 @@ const Supplies = () => {
   const closeForm = () => setFormTarget(null);
 
   const handleSave = async (data) => {
-    if (formTarget.mode === "add-shopping") {
-      await addShoppingListItem(data);
-      toast.success(s("added"));
-    } else if (formTarget.mode === "add-inventory") {
-      await addInventoryItem(data);
-      toast.success(s("added"));
-    } else if (formTarget.mode === "edit-shopping") {
-      await updateShoppingListItem(formTarget.item.id, data);
-      toast.success(s("updated"));
-    } else {
-      await updateInventoryItem(formTarget.item.id, data);
-      toast.success(s("updated"));
-    }
+    const isEditing = formTarget.mode.startsWith("edit");
+    const entityId = isEditing ? formTarget.item.id : newEntityId();
+    const { queued } = await runOrQueue({
+      collection: LIST_COLLECTION[formTarget.mode.includes("shopping") ? "shopping" : "inventory"],
+      kind: isEditing ? CHANGE_KINDS.UPDATE : CHANGE_KINDS.CREATE,
+      entityId,
+      payload: isEditing ? data : { ...data, id: entityId },
+      label: data.name,
+    });
+    toast.success(queued ? t("offline.savedOffline") : s(isEditing ? "updated" : "added"));
     closeForm();
+    if (queued) return;
     loadData();
     loadUsage();
   };
@@ -154,15 +199,16 @@ const Supplies = () => {
     const { type, item } = quantityPrompt;
     setConfirmingQuantity(true);
     try {
-      if (type === "purchase") {
-        await markShoppingListItemPurchased(item.id, amount);
-        toast.success(s("movedToInventory", { name: item.name }));
-      } else {
-        await markInventoryItemUsedUp(item.id, amount);
-        if (amount < item.amount) toast.success(s("amountUpdated", { name: item.name }));
-        else showRestockedToast(item);
-      }
+      const { queued } = type === "purchase"
+        ? await purchaseItem(item, amount)
+        : await runOrQueue({
+          collection: COLLECTIONS.INVENTORY, kind: CHANGE_KINDS.USE_UP, entityId: item.id, payload: { amount }, label: item.name,
+        });
+      if (type === "purchase") toast.success(s("movedToInventory", { name: item.name }));
+      else if (amount < item.amount) toast.success(s("amountUpdated", { name: item.name }));
+      else showRestockedToast(item);
       setQuantityPrompt(null);
+      if (queued) return;
       loadData();
       loadUsage();
     } catch (err) {
@@ -178,10 +224,13 @@ const Supplies = () => {
   const quantityStep = quantityUnitAllowsDecimals ? "0.01" : "1";
 
   const removeItem = (listType, item) => {
-    const [list, setList, deleteOnServer] = listType === "shopping"
-      ? [shoppingList, setShoppingList, deleteShoppingListItem]
-      : [inventory, setInventory, deleteInventoryItem];
-    const index = list.indexOf(item);
+    const [loadedList, setList] = listType === "shopping"
+      ? [serverSupplies.shoppingList, setShoppingList]
+      : [serverSupplies.inventory, setInventory];
+    // Undo puts back the loaded copy, not the one with waiting changes on top: those are
+    // still in the queue and would show twice.
+    const index = loadedList.findIndex((loaded) => loaded.id === item.id);
+    const loadedItem = loadedList[index];
     // A purchase still waiting would move it to the inventory before the delete reaches the server.
     undoPurchase(item);
     setList((prev) => prev.filter((other) => other.id !== item.id));
@@ -189,8 +238,10 @@ const Supplies = () => {
       id: item.id,
       message: s("deleted"),
       errorMessage: s("deleteError"),
-      deleteOnServer: () => deleteOnServer(item.id),
-      restore: () => setList((prev) => putBack(prev, item, index)),
+      deleteOnServer: () => runOrQueue({
+        collection: LIST_COLLECTION[listType], kind: CHANGE_KINDS.DELETE, entityId: item.id, label: item.name,
+      }),
+      restore: () => setList((prev) => (loadedItem ? putBack(prev, loadedItem, index) : [...prev])),
       onDeleted: loadUsage,
     });
   };
@@ -231,10 +282,12 @@ const Supplies = () => {
     delete pendingPurchases.current[item.id];
     syncPurchaseToast();
     try {
-      await markShoppingListItemPurchased(item.id);
-      setShoppingList((prev) => prev.filter((candidate) => candidate.id !== item.id));
-      loadData({ silent: true });
-      loadUsage();
+      const { queued } = await purchaseItem(item);
+      if (!queued) {
+        setShoppingList((prev) => prev.filter((candidate) => candidate.id !== item.id));
+        loadData({ silent: true });
+        loadUsage();
+      }
     } catch (err) {
       toast.error(userFacingError(t, err, s("saveError")));
     } finally {
@@ -285,11 +338,18 @@ const Supplies = () => {
       return;
     }
     setAddingItem(true);
+    const entityId = newEntityId();
     try {
-      const item = resolveQuickAddSupply(name, newItemCategory, knownItems);
-      const created = isShopping ? await addShoppingListItem(item) : await addInventoryItem(item);
-      (isShopping ? setShoppingList : setInventory)((prev) => [...prev, created]);
+      const { queued, result } = await runOrQueue({
+        collection: LIST_COLLECTION[tab],
+        kind: CHANGE_KINDS.CREATE,
+        entityId,
+        payload: { ...resolveQuickAddSupply(name, newItemCategory, knownItems), id: entityId },
+        label: name,
+      });
       setNewItemName("");
+      if (queued) return;
+      (isShopping ? setShoppingList : setInventory)((prev) => [...prev, result]);
       loadUsage();
     } catch (err) {
       const isCapReached = isShopping ? isShoppingListCapReachedError(err) : isInventoryCapReachedError(err);
@@ -343,6 +403,9 @@ const Supplies = () => {
         ActionIcon={IoAddOutline}
         onAction={openAddItem}
       />
+
+      {showingCached && <p className="supplies__cached" role="status">{t("common.showingCachedData")}</p>}
+      <PendingChangesNotice />
 
       <div className="supplies__tabs">
         <button
@@ -472,11 +535,19 @@ const Supplies = () => {
               <div className="supplies__rows">
                 {groupItems.map((item) => {
                   const isPending = pendingPurchaseIds.has(item.id);
+                  // What a purchase or use still waiting to be sent will create has no id
+                  // on the server to act on until that change is sent.
+                  const canAct = !isDerivedItem(item);
                   const amountLabel = `${formatNumber(item.amount, i18n.language)} ${unitLabel(item.unit, item.amount)}`;
                   const text = (
                     <span className="supplies__row-text">
                       <span className="supplies__row-name">{item.name}</span>
                       {item.notes && <small className="supplies__row-notes">{item.notes}</small>}
+                      {item._pending && (
+                        <small className={`supplies__row-pending${item._syncFailed ? " supplies__row-pending--failed" : ""}`}>
+                          {t(item._syncFailed ? "offline.notSynced" : "offline.pendingSync")}
+                        </small>
+                      )}
                     </span>
                   );
                   return (
@@ -486,6 +557,7 @@ const Supplies = () => {
                           <input
                             type="checkbox"
                             checked={isPending}
+                            disabled={!canAct}
                             onChange={() => (isPending ? undoPurchase(item) : startPurchase(item))}
                             aria-label={s("markPurchased")}
                           />
@@ -495,7 +567,7 @@ const Supplies = () => {
                         <div className="supplies__row-label">{text}</div>
                       )}
                       <span className="supplies__row-amount">{amountLabel}</span>
-                      {tab === "inventory" && (
+                      {tab === "inventory" && canAct && (
                         <button
                           type="button"
                           className="supplies__use-btn"
@@ -505,7 +577,7 @@ const Supplies = () => {
                           <IoRefreshOutline aria-hidden="true" /> {s("useItem")}
                         </button>
                       )}
-                      {!isPending && renderMenu(item)}
+                      {!isPending && canAct && renderMenu(item)}
                     </div>
                   );
                 })}

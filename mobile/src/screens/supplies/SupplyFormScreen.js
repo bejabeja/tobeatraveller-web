@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { decimalPlaceholder, supplyCategories, supplyItemSchema, supplyUnits, translateValidationMessage } from '@tobeatraveller/shared';
 import { newEntityId, runOrQueue } from '../../offline/outbox';
-import { CHANGE_KINDS, COLLECTIONS } from '../../offline/pendingChanges';
+import { CHANGE_KINDS, COLLECTIONS } from '@tobeatraveller/shared';
 import { shadow } from '../../utils/styles';
 
 const AMOUNT_DECIMALS = 2;

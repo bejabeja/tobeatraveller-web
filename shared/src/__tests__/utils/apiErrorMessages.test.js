@@ -36,6 +36,13 @@ describe('translateApiError', () => {
 // always has a message: the API's English, or the request's own English when the API said
 // nothing. So a failure on the server, or an "Only image files are allowed", came out in English.
 describe('userFacingError', () => {
+    // Regression: saving without a connection where it is not allowed showed only "could not save".
+    it('says why a change could not be kept without a connection, instead of a generic failure', () => {
+        const error = Object.assign(new Error('Guardar sin conexión es una función Premium'), { offlineEditingLocked: true });
+
+        expect(userFacingError((key) => key, error, 'supplies.saveError')).toBe('Guardar sin conexión es una función Premium');
+    });
+
     it('says what the API said, in the person\'s language, when it is something they can act on', async () => {
         const error = await failedRequest({ error: 'Only image files are allowed' });
 

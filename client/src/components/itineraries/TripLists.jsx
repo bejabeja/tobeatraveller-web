@@ -3,7 +3,12 @@ import { useTranslation } from "react-i18next";
 import { IoAddOutline, IoChevronForward } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import { listsForTrip } from "@tobeatraveller/shared";
+import { useSelector } from "react-redux";
 import { getPackingLists } from "../../services/packingChecklist";
+import { usePackingListProgress } from "../../hooks/usePackingListProgress";
+import { loadKeepingCopy } from "../../offline/keptCopy";
+import { selectAuthUser } from "../../store/auth/authSelectors";
+import { packingListsCacheKey } from "../../utils/offlineCache";
 import "./TripLists.scss";
 
 // The owner's packing lists for this trip, and a way to start one for it.
@@ -12,12 +17,14 @@ const TripLists = ({ itineraryId }) => {
   const { t } = useTranslation();
   const p = (key, vars) => t(`packingChecklist.${key}`, vars);
   const [lists, setLists] = useState(null);
+  const userId = useSelector(selectAuthUser)?.id;
+  const progressOf = usePackingListProgress();
 
   useEffect(() => {
-    getPackingLists()
+    loadKeepingCopy(packingListsCacheKey(userId), getPackingLists)
       .then(({ lists: all }) => setLists(listsForTrip(all, itineraryId)))
       .catch(() => setLists([]));
-  }, [itineraryId]);
+  }, [itineraryId, userId]);
 
   if (lists === null) return null;
 
@@ -26,7 +33,7 @@ const TripLists = ({ itineraryId }) => {
       <h2 id="trip-lists-title" className="itinerary__section-title">{p("tripLists")}</h2>
       {lists.length > 0 && (
         <ul className="trip-lists__items">
-          {lists.map((list) => (
+          {lists.map(progressOf).map((list) => (
             <li key={list.id}>
               <Link to={`/packing-checklist/${list.id}`} className="trip-lists__item">
                 <span className="trip-lists__item-emoji" aria-hidden="true">🎒</span>

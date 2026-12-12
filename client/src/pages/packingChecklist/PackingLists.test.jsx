@@ -15,8 +15,16 @@ jest.mock("react-i18next", () => ({
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
 jest.mock("../../utils/analytics", () => ({ trackEvent: jest.fn() }));
 jest.mock("../../services/packingChecklist", () => ({ getPackingLists: jest.fn(), createPackingList: jest.fn() }));
+jest.mock("../../store/auth/authSelectors", () => ({ selectAuthUser: () => ({ id: "user-1" }) }));
+let mockChanges = [];
+jest.mock("../../offline/useOutbox", () => ({
+  useOutbox: () => ({ changes: mockChanges, pendingCount: mockChanges.length, failedCount: 0, syncing: false }),
+  useRefetchAfterSync: jest.fn(),
+}));
 
 import { createPackingList, getPackingLists } from "../../services/packingChecklist";
+import { CHANGE_KINDS, CHANGE_STATUS, COLLECTIONS } from "@tobeatraveller/shared";
+import { cacheSet, packingListItemsCacheKey, packingListsCacheKey } from "../../utils/offlineCache";
 import PackingLists from "./PackingLists";
 
 const pageAt = (path) => (
@@ -165,3 +173,40 @@ it("says on each card which trip it is for", async () => {
   expect(await screen.findByText("packingChecklist.forTrip:Costa Vicentina")).toBeInTheDocument();
 });
 
+describe("PackingLists without a connection", () => {
+  const LIST = { id: "l1", name: "Antes de arrancar", itemCount: 2, checkedCount: 0 };
+  const networkError = () => Object.assign(new Error("Failed to fetch"), { isNetworkError: true });
+
+  beforeEach(() => {
+    localStorage.clear();
+    mockChanges = [];
+    getPackingLists.mockRejectedValue(networkError());
+  });
+  afterEach(() => { mockChanges = []; });
+
+  it("shows the lists kept from the last visit, and says so", async () => {
+    cacheSet(packingListsCacheKey("user-1"), { lists: [LIST], freeTierUsage: null });
+
+    renderPage();
+
+    expect(await screen.findByText("Antes de arrancar")).toBeInTheDocument();
+    expect(screen.getByText("common.showingCachedData")).toBeInTheDocument();
+  });
+
+  // What was ticked offline is not in the counts the server gave.
+  it("counts what was ticked without a connection in a list's progress", async () => {
+    cacheSet(packingListsCacheKey("user-1"), { lists: [LIST], freeTierUsage: null });
+    cacheSet(packingListItemsCacheKey("user-1", "l1"), [
+      { id: "i1", listId: "l1", name: "Gas cerrado", checked: false },
+      { id: "i2", listId: "l1", name: "Toldo recogido", checked: false },
+    ]);
+    mockChanges = [{
+      id: "change-1", collection: COLLECTIONS.PACKING_CHECKLIST, kind: CHANGE_KINDS.UPDATE, entityId: "i1",
+      payload: { checked: true }, status: CHANGE_STATUS.PENDING,
+    }];
+
+    renderPage();
+
+    expect(await screen.findByText("packingChecklist.listProgress:1/2")).toBeInTheDocument();
+  });
+});

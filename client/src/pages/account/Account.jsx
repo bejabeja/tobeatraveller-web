@@ -3,6 +3,7 @@ import {
   IoChatbubbleEllipsesOutline,
   IoChevronForward,
   IoCreateOutline,
+  IoDownloadOutline,
   IoGiftOutline,
   IoMailOutline,
   IoSettingsOutline,
@@ -14,6 +15,8 @@ import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import FeedbackDialog from "../../components/feedback/FeedbackDialog";
+import AddToHomeScreenSteps from "../../components/installApp/AddToHomeScreenSteps";
+import { useInstallApp } from "../../hooks/useInstallApp";
 import { useLogout } from "../../hooks/useLogout";
 import { selectBillingConfirmedOff, selectBillingEnabled } from "@tobeatraveller/shared";
 import { selectMe } from "../../store/user/userInfoSelectors";
@@ -26,8 +29,9 @@ const Account = () => {
   const userMe = useSelector(selectMe);
   const billingEnabled = useSelector(selectBillingEnabled);
   const betaWording = useSelector(selectBillingConfirmedOff);
-  const logout = useLogout();
+  const { logout, logoutConfirmation } = useLogout();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const { canInstall, install, appleStepsOpen, closeAppleSteps } = useInstallApp();
 
   const isPremium = billingEnabled && !!userMe?.isPremium;
 
@@ -100,6 +104,19 @@ const Account = () => {
           <IoChevronForward className="account__upsell-arrow" aria-hidden="true" />
         </Link>
       )}
+
+      {canInstall && (
+        <button type="button" className="account__upsell" onClick={install}>
+          <IoDownloadOutline className="account__upsell-icon" aria-hidden="true" />
+          <div>
+            <p className="account__upsell-title">{t("installApp.title")}</p>
+            <p className="account__upsell-desc">{t("installApp.desc")}</p>
+          </div>
+          <IoChevronForward className="account__upsell-arrow" aria-hidden="true" />
+        </button>
+      )}
+      <AddToHomeScreenSteps isOpen={appleStepsOpen} onClose={closeAppleSteps} />
+      {logoutConfirmation}
 
       <Link to="/invite" className="account__upsell">
         <IoGiftOutline className="account__upsell-icon" aria-hidden="true" />

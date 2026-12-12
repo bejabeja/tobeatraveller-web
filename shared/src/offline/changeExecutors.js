@@ -1,10 +1,13 @@
+import { createLifeDiaryEntry, deleteLifeDiaryEntry, updateLifeDiaryEntry } from '../services/lifeDiary.js';
 import {
-  addInventoryItem, addPackingListItem, addShoppingListItem, createLifeDiaryEntry, createVanLogEntry,
-  deleteInventoryItem, deleteLifeDiaryEntry, deletePackingChecklistItem, deleteShoppingListItem, deleteVanLogEntry,
-  markInventoryItemUsedUp, markShoppingListItemPurchased, restartPackingList, updateInventoryItem,
-  updateLifeDiaryEntry, updatePackingChecklistItem, updateShoppingListItem, updateVanLogEntry,
-} from '@tobeatraveller/shared';
-import { CHANGE_KINDS, COLLECTIONS } from './pendingChanges';
+  addPackingListItem, deletePackingChecklistItem, restartPackingList, updatePackingChecklistItem,
+} from '../services/packingChecklist.js';
+import {
+  addInventoryItem, addShoppingListItem, deleteInventoryItem, deleteShoppingListItem, markInventoryItemUsedUp,
+  markShoppingListItemPurchased, updateInventoryItem, updateShoppingListItem,
+} from '../services/supplies.js';
+import { createVanLogEntry, deleteVanLogEntry, updateVanLogEntry } from '../services/vanLogs.js';
+import { CHANGE_KINDS, COLLECTIONS } from './pendingChanges.js';
 
 // Life Diary goes as multipart (for photos); queued entries never carry new
 // photos, so only the JSON part is rebuilt here.

@@ -19,7 +19,7 @@ import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import DateField from '../../components/DateField';
 import { UseCurrentLocationButton } from '../../components/UseCurrentLocationButton';
 import { newEntityId, runOrQueue } from '../../offline/outbox';
-import { CHANGE_KINDS, COLLECTIONS } from '../../offline/pendingChanges';
+import { CHANGE_KINDS, COLLECTIONS } from '@tobeatraveller/shared';
 
 const AMOUNT_DECIMALS = 2;
 const PRICE_PER_LITER_DECIMALS = 3;

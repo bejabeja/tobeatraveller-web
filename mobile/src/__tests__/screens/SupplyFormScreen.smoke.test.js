@@ -5,6 +5,9 @@ jest.mock('react-i18next', () => ({
 jest.mock('@tobeatraveller/shared', () => {
   const constants = jest.requireActual('../../../../shared/src/utils/constants/constants.js');
   return {
+    ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
+    createOutbox: jest.requireActual('../../../../shared/src/offline/outbox.js').createOutbox,
+    executeChange: jest.fn(),
     supplyCategories: constants.supplyCategories,
     supplyUnits: constants.supplyUnits,
     supplyItemSchema: { safeParse: jest.fn() },

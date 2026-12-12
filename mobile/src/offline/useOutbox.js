@@ -2,7 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { isOnlineNetState } from '../hooks/useNetworkStatus';
-import { CHANGE_STATUS } from './pendingChanges';
+import { CHANGE_STATUS } from '@tobeatraveller/shared';
 import {
   getOutboxState, loadOutbox, setOfflineEditingEnabled, setOutboxOnline, subscribeOutbox, syncOutbox,
 } from './outbox';

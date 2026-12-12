@@ -360,7 +360,7 @@
     "featureLifeDiaryTitle": "Tagebuch",
     "featureLifeDiaryDesc": "Halte Erinnerungen, Fotos und Highlights von jedem Stopp fest.",
     "featureOfflineEditingTitle": "Offline speichern",
-    "featureOfflineEditingDesc": "Bald in der mobilen App: Ausgaben, Vorräte und dein Tagebuch ohne Empfang hinzufügen und bearbeiten. Alles synchronisiert sich von selbst, sobald du wieder Netz hast.",
+    "featureOfflineEditingDesc": "Erfasse Ausgaben, Vorräte, dein Tagebuch und deine Listen ohne Empfang, auch auf der Website, die du auf deinem Handy installiert hast. Alles synchronisiert sich von selbst, sobald du wieder Netz hast.",
     "featureAiItineraries": "KI-Reisepläne",
     "featureAiItinerariesDesc": "Erstelle in Sekunden einen kompletten Tagesplan für dein Reiseziel.",
     "featureNoAdsTitle": "Keine Werbung",
@@ -431,7 +431,7 @@
     "paymentFailedTitle": "Es gibt ein Problem mit deiner letzten Zahlung",
     "paymentFailedDesc": "Wir konnten deine Karte nicht belasten. Aktualisiere deine Zahlungsmethode, um deinen Premium-Zugang zu behalten.",
     "metaTitle": "Premium-Tarife",
-    "metaDescription": "Behalte Ausgaben, Vorräte und dein Tagebuch unterwegs im Blick, arbeite offline in der App und plane Roadtrips mit KI. Kostenlos während der Beta.",
+    "metaDescription": "Behalte Ausgaben, Vorräte und dein Tagebuch unterwegs im Blick, erfasse Ausgaben offline und plane Roadtrips mit KI. Kostenlos während der Beta.",
     "guestTitle": "Ehrengast",
     "guestDesc": "Dein Premium geht auf uns, ohne Enddatum. Danke, dass du zu denen gehörst, die ToBeATraveller ausmachen.",
     "guestNote": "Das ist kein bezahltes Abo, daher gibt es hier nichts zu verwalten.",
@@ -2024,7 +2024,8 @@
       "restartList": "Neu beginnen"
     },
     "actionUnconfirmed": "Wir konnten nicht bestätigen, dass es gespeichert wurde: Die Verbindung hat zu lange gedauert. Prüfe die Liste, bevor du es erneut versuchst.",
-    "editingIsPremium": "Du bist offline. Änderungen offline zu speichern ist eine Premium-Funktion; versuche es erneut, sobald du wieder online bist."
+    "editingIsPremium": "Du bist offline. Änderungen offline zu speichern ist eine Premium-Funktion; versuche es erneut, sobald du wieder online bist.",
+    "savedOffline": "Offline gespeichert. Wird von selbst gesendet, sobald du wieder Netz hast."
   },
   "badges": {
     "explorer": {
@@ -2372,5 +2373,14 @@
     "submit": "Senden",
     "sent": "Danke! Das Team wird es lesen.",
     "sendError": "Wir konnten deine Nachricht nicht senden. Bitte versuche es erneut."
+  },
+  "installApp": {
+    "title": "Auf dem Handy installieren",
+    "desc": "Öffne sie vom Startbildschirm aus, im Vollbild, wie jede andere App.",
+    "appleTitle": "Zum Home-Bildschirm hinzufügen",
+    "appleStepShare": "Tippe auf die Teilen-Taste des Browsers",
+    "appleStepAdd": "Scrolle nach unten und wähle „Zum Home-Bildschirm“.",
+    "appleStepConfirm": "Tippe auf „Hinzufügen“. Sie erscheint bei deinen anderen Apps.",
+    "appleDone": "Verstanden"
   }
 }

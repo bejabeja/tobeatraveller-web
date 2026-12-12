@@ -3,19 +3,25 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }) }));
-jest.mock("react-redux", () => ({ useDispatch: () => jest.fn() }));
+jest.mock("react-redux", () => ({ useDispatch: () => jest.fn(), useSelector: () => ({ id: "user-1" }) }));
+jest.mock("../../offline/outbox", () => ({ runOrQueue: jest.fn(() => Promise.resolve({ queued: false })) }));
+jest.mock("../../offline/useOutbox", () => ({
+  useOutbox: () => ({ changes: [], pendingCount: 0, failedCount: 0, syncing: false }),
+  useRefetchAfterSync: jest.fn(),
+}));
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn(), custom: jest.fn(), dismiss: jest.fn() } }));
 jest.mock("../../services/lifeDiary", () => ({
   getLifeDiaryEntries: jest.fn(),
   getLifeDiaryUsage: jest.fn(() => Promise.resolve({ limited: false })),
-  deleteLifeDiaryEntry: jest.fn(),
 }));
 jest.mock("../../components/LoadingButton", () => ({ children, onClick }) => <button onClick={onClick}>{children}</button>);
 jest.mock("./LifeDiaryFormModal", () => () => null);
 jest.mock("../../components/toolPage/ToolHeader", () => () => null);
 
-import { deleteLifeDiaryEntry, getLifeDiaryEntries } from "../../services/lifeDiary";
+import { getLifeDiaryEntries } from "../../services/lifeDiary";
+import { runOrQueue } from "../../offline/outbox";
 import toast from "react-hot-toast";
+import { cacheSet, lifeDiaryCacheKey } from "../../utils/offlineCache";
 import LifeDiary from "./LifeDiary";
 
 const entry = (id, entryDate) => ({ id, entryDate, location: { name: "Sagres" }, bestMoment: `moment ${id}`, images: [] });
@@ -103,6 +109,18 @@ describe("deleting an entry", () => {
     await userEvent.click(screen.getByRole("button", { name: "common.undo" }));
 
     expect(screen.getAllByText(/"moment l\d"/).map((node) => node.textContent)).toEqual(['"moment l1"', '"moment l2"']);
-    expect(deleteLifeDiaryEntry).not.toHaveBeenCalled();
+    expect(runOrQueue).not.toHaveBeenCalled();
   });
+});
+
+it("shows the entries kept from the last visit when there is no connection, without offering more", async () => {
+  localStorage.clear();
+  cacheSet(lifeDiaryCacheKey("user-1"), [entry("l1", "2026-09-21")]);
+  getLifeDiaryEntries.mockRejectedValue(Object.assign(new Error("Failed to fetch"), { isNetworkError: true }));
+
+  render(<MemoryRouter><LifeDiary /></MemoryRouter>);
+
+  expect(await screen.findByText("\"moment l1\"")).toBeInTheDocument();
+  expect(screen.getByText("common.showingCachedData")).toBeInTheDocument();
+  expect(screen.queryByText("common.loadMore")).not.toBeInTheDocument();
 });
