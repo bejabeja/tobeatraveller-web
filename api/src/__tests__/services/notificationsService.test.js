@@ -88,6 +88,22 @@ describe('NotificationsService.createNotification()', () => {
         expect(notificationsRepository.create).not.toHaveBeenCalled();
     });
 
+    it('tells the owner about their own van maintenance', async () => {
+        notificationsRepository.getPreferences.mockResolvedValue({ notifyOnMaintenance: true });
+
+        await service.createNotification({ userId: 'u1', actorId: 'u1', type: 'maintenance_due', remainingCount: 2 });
+
+        expect(notificationsRepository.create).toHaveBeenCalledWith(expect.objectContaining({ userId: 'u1', type: 'maintenance_due' }));
+    });
+
+    it('skips a maintenance reminder for someone who turned them off', async () => {
+        notificationsRepository.getPreferences.mockResolvedValue({ notifyOnMaintenance: false });
+
+        await service.createNotification({ userId: 'u1', actorId: 'u1', type: 'maintenance_due', remainingCount: 2 });
+
+        expect(notificationsRepository.create).not.toHaveBeenCalled();
+    });
+
     it('does not create a notification when the actor is the recipient', async () => {
         await service.createNotification({ userId: 'u1', actorId: 'u1', type: 'like' });
 
@@ -138,6 +154,17 @@ describe('NotificationsService.createNotification() push delivery', () => {
         expect(pushNotificationsService.sendNotificationPush).toHaveBeenCalledWith(
             { userId: 'u1', actorId: 'u2', type: 'like', itineraryId: 'i1', commentId: undefined }
         );
+    });
+
+    // Regression: Vercel runs the daily job anywhere within its hour, so two runs can fall within
+    // the 24h grouping window; the second, about something new, folded in silently with no push.
+    it('pushes a maintenance reminder even when it folds into the one of the day before', async () => {
+        notificationsRepository.getPreferences.mockResolvedValue(preferences({ notifyOnMaintenance: true }));
+        notificationsRepository.create.mockResolvedValue({ grouped: true });
+
+        await service.createNotification({ userId: 'u1', actorId: 'u1', type: 'maintenance_due', remainingCount: 1 });
+
+        expect(pushNotificationsService.sendNotificationPush).toHaveBeenCalledWith(expect.objectContaining({ userId: 'u1', type: 'maintenance_due' }));
     });
 
     it('tells a trip reminder\'s push how much is left to pack', async () => {

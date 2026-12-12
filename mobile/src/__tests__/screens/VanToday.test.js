@@ -15,6 +15,8 @@ jest.mock('@tobeatraveller/shared', () => ({
   getShoppingList: jest.fn(),
 }));
 
+jest.mock('../../components/MaintenanceDueNotice', () => () => null);
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { currentMonthRange, getShoppingList, getVanLogStats } from '@tobeatraveller/shared';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';

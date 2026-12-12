@@ -1,0 +1,50 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../db/clientPostgres.js', () => ({
+    default: { query: vi.fn() },
+}));
+
+import db from '../../db/clientPostgres.js';
+import { VehicleRepository } from '../../repositories/vehicleRepository.js';
+
+describe('VehicleRepository', () => {
+    const repo = new VehicleRepository();
+
+    beforeEach(() => db.query.mockReset());
+
+    it('only touches the reminders of the person asking', async () => {
+        db.query.mockResolvedValueOnce({ rowCount: 0 });
+
+        const deleted = await repo.deleteReminder('u1', 'r1');
+
+        expect(db.query.mock.calls[0][1]).toEqual(['r1', 'u1']);
+        expect(deleted).toBe(false);
+    });
+
+    it('reads the dates as calendar days and the odometer as a number', async () => {
+        db.query.mockResolvedValueOnce({ rows: [{
+            id: 'r1', user_id: 'u1', kind: 'itv', label: null, due_on: new Date(2027, 2, 1), due_km: null,
+            interval_months: 12, interval_km: null, last_done_on: null, last_done_km: null, notified_for: null, current_km: '149500',
+        }] });
+
+        const [reminder] = await repo.findRemindersToCheck('2027-01-11');
+
+        expect(reminder.dueOn).toBe('2027-03-01');
+        expect(reminder.currentKm).toBe(149500);
+    });
+
+    it('remembers what each reminder was told about, in one statement', async () => {
+        db.query.mockResolvedValueOnce({});
+
+        await repo.markNotified([{ id: 'a', notifiedFor: 'soon:2026-12-20:' }, { id: 'b', notifiedFor: 'overdue::150000' }]);
+
+        expect(db.query).toHaveBeenCalledTimes(1);
+        expect(db.query.mock.calls[0][1]).toEqual([['a', 'b'], ['soon:2026-12-20:', 'overdue::150000']]);
+    });
+
+    it('does not reach the database when there is nothing to remember', async () => {
+        await repo.markNotified([]);
+
+        expect(db.query).not.toHaveBeenCalled();
+    });
+});

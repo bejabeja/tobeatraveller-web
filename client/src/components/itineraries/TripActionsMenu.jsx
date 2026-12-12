@@ -7,8 +7,9 @@ import "./TripActionsMenu.scss";
 // The trip's less frequent actions (edit, clone, delete) behind "⋯", so the
 // header keeps what people tap most and delete isn't one slip from "like".
 // Also used for a packing list's and for report and block on a profile;
-// `toggleClassName` fits the button to where it sits (the trip's dark header by default).
-const TripActionsMenu = ({ items, toggleClassName = "action-icon-btn" }) => {
+// `toggleClassName` fits the button to where it sits (the trip's dark header by default);
+// `label` names what it is for when there are several on a page, one per row.
+const TripActionsMenu = ({ items, toggleClassName = "action-icon-btn", label }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
@@ -49,7 +50,7 @@ const TripActionsMenu = ({ items, toggleClassName = "action-icon-btn" }) => {
         onClick={() => setOpen((isOpen) => !isOpen)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={t("common.moreOptions")}
+        aria-label={label ?? t("common.moreOptions")}
         title={t("common.moreOptions")}
       >
         <IoEllipsisHorizontal />

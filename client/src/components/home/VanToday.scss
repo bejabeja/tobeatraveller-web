@@ -66,12 +66,21 @@
 
   &__tools {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 0.5rem;
 
     @media (max-width: 540px) {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
     }
+  }
+
+  &__maintenance {
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    background: #fef0c7;
+    color: #93370d;
+    font-weight: 600;
+    text-decoration: none;
   }
 
   &__tool {

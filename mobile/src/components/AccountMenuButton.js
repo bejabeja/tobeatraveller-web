@@ -13,6 +13,7 @@ const TOOLS = [
   { screen: 'Supplies', icon: 'cart-outline', labelKey: 'nav.supplies' },
   { screen: 'PackingChecklist', icon: 'briefcase-outline', labelKey: 'nav.packingChecklist' },
   { screen: 'LifeDiary', icon: 'journal-outline', labelKey: 'nav.lifeDiary' },
+  { screen: 'Vehicle', icon: 'car-outline', labelKey: 'nav.vehicle' },
 ];
 
 const ACCOUNT_ITEMS = [

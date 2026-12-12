@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { VAN_LOG_CATEGORIES } from "../models/vanLogEntry.js";
 import { SUPPLY_CATEGORIES, SUPPLY_UNITS, SUPPLY_WHOLE_UNITS } from "./supplyConstants.js";
+import { MAINTENANCE_KINDS, VEHICLE_FUEL_TYPES } from "./vehicleConstants.js";
 import { PACKING_CATEGORIES } from "./packingConstants.js";
 import { ROLES } from "./roles.js";
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "./languages.js";
@@ -435,6 +436,47 @@ export const vanLevelsSchema = z.object({ water: levelPercent, gas: levelPercent
     .strict()
     .refine((levels) => Object.values(levels).some((level) => level !== undefined), "validation.levelsEmpty");
 
+// The van and what it needs done. Text fields are short labels; km are whole numbers, as on the dashboard.
+const VEHICLE_TEXT_MAX = 60;
+const VEHICLE_YEAR_MIN = 1950;
+const VEHICLE_YEAR_MAX = 2100;
+const ODOMETER_MAX_KM = 2000000;
+const MAINTENANCE_LABEL_MAX = 80;
+const MAINTENANCE_INTERVAL_MONTHS_MAX = 120;
+const MAINTENANCE_INTERVAL_KM_MIN = 100;
+const MAINTENANCE_INTERVAL_KM_MAX = 500000;
+const vehicleText = z.string().trim().max(VEHICLE_TEXT_MAX, "validation.tooLong").transform((value) => value || null).nullable().optional();
+const kilometres = z.number().int("validation.odometerWholeKm").min(0, "validation.odometerNotNegative").max(ODOMETER_MAX_KM, "validation.tooLong");
+const calendarDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "validation.dateInvalid").refine(isRealDate, "validation.dateInvalid");
+
+export const vehicleProfileSchema = z.object({
+    name: vehicleText,
+    make: vehicleText,
+    model: vehicleText,
+    year: z.number().int("validation.invalid").min(VEHICLE_YEAR_MIN, "validation.invalid").max(VEHICLE_YEAR_MAX, "validation.invalid").nullable().optional(),
+    fuelType: z.enum(VEHICLE_FUEL_TYPES, { errorMap: () => ({ message: "validation.invalid" }) }).nullable().optional(),
+    odometerKm: kilometres.nullable().optional(),
+}).strict();
+
+// Due on a date, at some km, or both (whichever comes first); repeated every so many months or km.
+export const maintenanceReminderSchema = z.object({
+    kind: z.enum(MAINTENANCE_KINDS, { errorMap: () => ({ message: "validation.invalid" }) }),
+    label: z.string().trim().max(MAINTENANCE_LABEL_MAX, "validation.tooLong").transform((value) => value || null).nullable().optional(),
+    dueOn: calendarDay.nullable().optional(),
+    dueKm: kilometres.nullable().optional(),
+    intervalMonths: z.number().int("validation.invalid").min(1, "validation.invalid").max(MAINTENANCE_INTERVAL_MONTHS_MAX, "validation.invalid").nullable().optional(),
+    intervalKm: z.number().int("validation.invalid").min(MAINTENANCE_INTERVAL_KM_MIN, "validation.invalid").max(MAINTENANCE_INTERVAL_KM_MAX, "validation.invalid").nullable().optional(),
+}).strict().refine((reminder) => reminder.dueOn != null || reminder.dueKm != null, "validation.maintenanceDueRequired");
+
+export const completeMaintenanceSchema = z.object({
+    doneOn: calendarDay.optional(),
+    doneKm: kilometres.optional(),
+}).strict();
+
+export const maintenanceReminderIdSchema = z.string().uuid();
+
+export const viewerDaySchema = calendarDay.optional();
+
 // How many of one thing a list can ask for; more is a typo, not a plan.
 const PACKING_ITEM_MAX_QUANTITY = 99;
 // Far above any real list, and well under what an INTEGER column holds.
@@ -526,6 +568,7 @@ export const updateNotificationPreferencesSchema = z.object({
     notifyOnFollow: z.boolean().optional(),
     notifyOnFriendStamps: z.boolean().optional(),
     notifyOnTripReminders: z.boolean().optional(),
+    notifyOnMaintenance: z.boolean().optional(),
     pushEnabled: z.boolean().optional(),
 }).refine((data) => Object.keys(data).length > 0, {
     message: "At least one preference must be provided",

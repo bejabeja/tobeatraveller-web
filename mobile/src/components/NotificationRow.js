@@ -4,7 +4,7 @@ import {
   BADGE_EMOJI, PASSPORT_SHARE_MOMENT, RECAP_SOURCES, countryFlag, countryName, formatTimeAgo,
 } from '@tobeatraveller/shared';
 
-const TYPE_ICON = { follow: '👤', like: '❤️', comment: '💬', referral_reward: '🎁', badge_earned: '🏅', country_stamp: '🛂', recap_ready: '🎉', friend_stamp: '🛂', trip_packing: '🎒' };
+const TYPE_ICON = { follow: '👤', like: '❤️', comment: '💬', referral_reward: '🎁', badge_earned: '🏅', country_stamp: '🛂', recap_ready: '🎉', friend_stamp: '🛂', trip_packing: '🎒', maintenance_due: '🔧' };
 
 // One notification as a row, shared by the notifications screen and the news
 // on the Home, so what each type says and where it leads stay in one place.
@@ -19,6 +19,7 @@ const NotificationRow = ({ notification: n, navigation }) => {
     else if (n.type === 'friend_stamp') navigation.navigate('Passport', { userId: n.actor?.id });
     else if (n.type === 'recap_ready') navigation.navigate('Recap', { from: RECAP_SOURCES.NOTIFICATION });
     else if (n.type === 'referral_reward') navigation.navigate('Referral');
+    else if (n.type === 'maintenance_due') navigation.navigate('Vehicle');
     else if (n.itinerary?.id) {
       navigation.navigate('Itinerary', {
         id: n.itinerary.id,
@@ -50,6 +51,8 @@ const NotificationRow = ({ notification: n, navigation }) => {
                     <Text>{BADGE_EMOJI[n.badgeId]} {t('notifications.badgeEarned')}<Text style={styles.bold}>{t(`badges.${n.badgeId}.name`)}</Text></Text>
                   ) : n.type === 'recap_ready' ? (
                     <Text>{t('notifications.recapReady')}<Text style={styles.bold}>{t('notifications.recapReadyCta')}</Text></Text>
+                  ) : n.type === 'maintenance_due' ? (
+                    <Text>{t('notifications.maintenanceDue')}</Text>
                   ) : n.type === 'trip_packing' ? (
                     <Text><Text style={styles.bold}>{n.itinerary?.title}</Text>{t('notifications.tripPacking')}</Text>
                   ) : n.type === 'country_stamp' ? (

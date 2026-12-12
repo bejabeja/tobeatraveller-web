@@ -148,7 +148,8 @@
     "createSheetCancel": "Cancel",
     "settings": "Settings",
     "menu": "Menu",
-    "subscriptionBeta": "Free beta"
+    "subscriptionBeta": "Free beta",
+    "vehicle": "My van"
   },
   "globalSearch": {
     "trigger": "Search",
@@ -705,7 +706,7 @@
     "changingPassword": "Updating…",
     "passwordChanged": "Your password has been updated. We signed you out on your other devices.",
     "yourData": "Your data",
-    "yourDataDesc": "Download a copy of all your data as JSON: profile, trips, comments, likes, saved trips, followers, expenses, lists, life diary and passport.",
+    "yourDataDesc": "Download a copy of all your data in JSON format: profile, trips, comments, likes, saved trips, followers, expenses, lists, road diary, passport and your van.",
     "downloadData": "Download my data",
     "downloadDataPasswordDesc": "For your security, enter your password to download a copy of all your data.",
     "dangerZoneDesc": "Deleting your account permanently erases all your data: profile, trips, comments (including those on other people's trips), likes, saved trips, followers, expenses, lists, life diary and passport. This can't be undone. If you have a Premium subscription, it will be cancelled immediately.",
@@ -1218,7 +1219,8 @@
     "friendAddedCountryPlural": " added to their passports ",
     "friendEarnedBadge": " earned the stamp ",
     "friendEarnedBadgePlural": " earned the stamp ",
-    "tripPacking": " is about to start: check what's left to pack"
+    "tripPacking": " is about to start: check what's left to pack",
+    "maintenanceDue": "You have van maintenance due"
   },
   "comments": {
     "title": "Comments",
@@ -1467,7 +1469,8 @@
     "notifyOnTripReminders": "Packing reminder before a trip",
     "blockedPeople": "Blocked people",
     "blockedPeopleEmpty": "You have not blocked anyone.",
-    "editProfileHint": "Name, photo, bio and location others see."
+    "editProfileHint": "Name, photo, bio and location others see.",
+    "notifyOnMaintenance": "Van maintenance"
   },
   "report": {
     "button": "Report",
@@ -1575,7 +1578,10 @@
     "odometerFuelOnly": "The odometer only goes on a fill-up",
     "numberInvalid": "Type a number only, for example 12.50",
     "levelPercent": "A level goes from 0 to 100.",
-    "levelsEmpty": "Give at least one level."
+    "levelsEmpty": "Give at least one level.",
+    "maintenanceRemindersMax": "You have reached the most maintenance reminders.",
+    "maintenanceDoneKmRequired": "Add your van's current km to work out when the next one is due.",
+    "maintenanceDueRequired": "Give a date or some km."
   },
   "errors": {
     "title": "Something went wrong",
@@ -2414,5 +2420,88 @@
     "updatedOn": "Updated on {{date}}",
     "saveError": "The level could not be saved.",
     "needsConnection": "Levels are saved when you are online."
+  },
+  "vehicle": {
+    "title": "My van",
+    "purpose": "Your van's details and what it needs: oil, MOT, insurance, tyres… We remind you before it is due.",
+    "profileTitle": "The van",
+    "editProfile": "Edit details",
+    "addProfile": "Add your van's details",
+    "profileEmpty": "Add the make, the model and the km to have it all at hand.",
+    "name": "Name",
+    "namePlaceholder": "The Van",
+    "make": "Make",
+    "model": "Model",
+    "year": "Year",
+    "fuelType": "Fuel",
+    "odometer": "Odometer (km)",
+    "noFuel": "Not set",
+    "currentKm": "{{km}} km",
+    "currentKmLabel": "Km",
+    "currentKmHint": "The higher of the one you type here and your last fill-up in Expenses.",
+    "noKm": "No km yet",
+    "remindersTitle": "Maintenance",
+    "addReminder": "Add reminder",
+    "emptyReminders": "No reminders yet. Add the oil change, the MOT or the insurance and we will remind you before they are due.",
+    "dueDateToday": "{{date}}, today",
+    "dueKmAt": "at {{km}} km",
+    "dueKmLeft": "at {{km}} km, {{left}} to go",
+    "dueKmOver": "at {{km}} km, {{over}} over",
+    "dueOr": " · or ",
+    "everyKm": "every {{km}} km",
+    "lastDone": "Last time: {{date}}",
+    "markDone": "Done",
+    "doneSaved": "Noted. We will remind you of the next one.",
+    "doneOneOff": "Done. It is off the list.",
+    "reminderFormTitleNew": "New reminder",
+    "reminderFormTitleEdit": "Edit reminder",
+    "kindLabel": "What",
+    "labelLabel": "Name (optional)",
+    "dueOnLabel": "Next time (date)",
+    "dueKmLabel": "Next time (km)",
+    "dueHint": "Give a date, some km or both: we remind you of whichever comes first.",
+    "repeatTitle": "Repeats",
+    "intervalMonthsLabel": "Every (months)",
+    "intervalKmLabel": "Every (km)",
+    "repeatHint": "Leave it empty if it is a one-off.",
+    "deleted": "Reminder deleted.",
+    "profileSaved": "Details saved.",
+    "saveError": "It could not be saved.",
+    "loadError": "Your van could not be loaded.",
+    "needsConnection": "You need a connection to save changes to your van.",
+    "kind": {
+      "oil": "Oil change",
+      "itv": "MOT / inspection",
+      "insurance": "Insurance",
+      "tyres": "Tyres",
+      "service": "Service",
+      "timing_belt": "Timing belt",
+      "gas": "Gas check",
+      "other": "Other"
+    },
+    "fuel": {
+      "diesel": "Diesel",
+      "petrol": "Petrol",
+      "lpg": "LPG",
+      "electric": "Electric",
+      "hybrid": "Hybrid",
+      "other": "Other"
+    },
+    "status": {
+      "overdue": "Overdue",
+      "soon": "Soon",
+      "ok": "Up to date"
+    },
+    "dueDateIn_one": "{{date}}, in {{count}} day",
+    "dueDateIn_other": "{{date}}, in {{count}} days",
+    "dueDateAgo_one": "{{date}}, {{count}} day ago",
+    "dueDateAgo_other": "{{date}}, {{count}} days ago",
+    "everyMonths_one": "Every month",
+    "everyMonths_other": "Every {{count}} months",
+    "dueSummary_one": "{{count}} maintenance item due",
+    "dueSummary_other": "{{count}} maintenance items due",
+    "deleteConfirm": "Delete this reminder?",
+    "deleteConfirmDesc": "You will stop getting alerts for \"{{title}}\".",
+    "clearDate": "Remove date"
   }
 }

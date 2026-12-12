@@ -172,7 +172,7 @@ describe('NotificationsRepository.getPreferences()', () => {
 
         const preferences = await repo.getPreferences('u1');
 
-        expect(preferences).toEqual({ notifyOnComment: true, notifyOnLike: true, notifyOnFollow: true, notifyOnFriendStamps: true, notifyOnTripReminders: true, pushEnabled: true });
+        expect(preferences).toEqual({ notifyOnComment: true, notifyOnLike: true, notifyOnFollow: true, notifyOnFriendStamps: true, notifyOnTripReminders: true, notifyOnMaintenance: true, pushEnabled: true });
     });
 
     it('maps the stored row to camelCase', async () => {
@@ -202,7 +202,7 @@ describe('NotificationsRepository.upsertPreferences()', () => {
 
         const [query, params] = client.query.mock.calls[0];
         expect(query).toMatch(/ON CONFLICT \(user_id\) DO UPDATE/);
-        expect(params).toEqual(['u1', false, null, null, null, null, null]);
+        expect(params).toEqual(['u1', false, null, null, null, null, null, null]);
     });
 
     it('returns the resulting preferences mapped to camelCase', async () => {

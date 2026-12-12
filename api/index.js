@@ -28,6 +28,7 @@ import { createLimitPressureRouter } from './src/routes/limitPressureRouter.js';
 import { createVanLogsRouter } from './src/routes/vanLogsRouter.js';
 import { createSuppliesRouter } from './src/routes/suppliesRouter.js';
 import { createVanLevelsRouter } from './src/routes/vanLevelsRouter.js';
+import { createVehicleRouter } from './src/routes/vehicleRouter.js';
 import { createPackingChecklistRouter } from './src/routes/packingChecklistRouter.js';
 import { createLifeDiaryRouter } from './src/routes/lifeDiaryRouter.js';
 import { createSubscriptionRouter } from './src/routes/subscriptionRouter.js';
@@ -71,6 +72,8 @@ app.use('/notifications', authenticate, createNotificationsRouter());
 app.use('/van-logs', authenticate, createVanLogsRouter());
 app.use('/supplies', authenticate, createSuppliesRouter());
 app.use('/van-levels', authenticate, createVanLevelsRouter());
+// Auth lives inside the router: its scheduled maintenance reminders run on the cron secret.
+app.use('/vehicle', createVehicleRouter());
 // Auth lives inside the router: its scheduled reminders run on the cron secret.
 app.use('/packing-checklist', createPackingChecklistRouter());
 app.use('/life-diary', authenticate, createLifeDiaryRouter());

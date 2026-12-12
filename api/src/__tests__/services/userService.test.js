@@ -785,6 +785,24 @@ describe('UserService.exportUserData()', () => {
         }]);
     });
 
+    it('includes the van profile and its maintenance reminders', async () => {
+        const userRepository = { getUserById: async () => accountWithPassword(), findRetiredReferralCodes: async () => [], getSignupMetadata: async () => NO_SIGNUP_METADATA };
+        const profile = { name: 'La Furgo', make: 'Fiat', model: 'Ducato', year: 2019, fuelType: 'diesel', odometerKm: 120000, updatedAt: '2026-12-12T08:00:00Z' };
+        const reminder = { id: 'r1', kind: 'oil', label: null, dueOn: null, dueKm: 135000 };
+        const vehicleRepository = {
+            findByUserId: vi.fn(async () => ({ toDTO: () => profile })),
+            findReminders: vi.fn(async () => [{ toDTO: () => reminder }]),
+        };
+        const service = new UserService(
+            userRepository, { findByUserId: async () => [] }, { getFollowers: async () => [], getFollowing: async () => [] },
+            null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, vehicleRepository
+        );
+
+        const exported = await service.exportUserData('user-1', { id: 'user-1', username: 'jane' }, {}, 'correct-password');
+
+        expect(exported.vehicle).toEqual({ profile, maintenanceReminders: [reminder] });
+    });
+
     it('includes the van levels the person last gave, with the rest of the supplies', async () => {
         const userRepository = { getUserById: async () => accountWithPassword(), findRetiredReferralCodes: async () => [], getSignupMetadata: async () => NO_SIGNUP_METADATA };
         const levels = { water: 40, gas: null, battery: 90, updatedAt: '2026-12-12T08:00:00Z' };
@@ -890,6 +908,7 @@ describe('UserService.exportUserData()', () => {
 
         expect(result.vanLogEntries).toEqual([{ id: 'van-1' }]);
         expect(result.supplies).toEqual({ inventory: [{ id: 'inv-1' }], shoppingList: [{ id: 'shop-1' }], vanLevels: null });
+        expect(result.vehicle).toEqual({ profile: null, maintenanceReminders: [] });
         expect(result.packingLists).toEqual([{ id: 'list-1', name: 'Invierno', items: [{ id: 'pack-1' }] }]);
         expect(result.lifeDiaryEntries).toEqual([{
             id: 'entry-1', images: [{ id: 'img-1', entryId: 'entry-1', photoUrl: 'https://cloudinary/img.jpg' }],

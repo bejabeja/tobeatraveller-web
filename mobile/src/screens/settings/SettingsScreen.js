@@ -32,6 +32,7 @@ const NOTIFICATION_PREFERENCE_TOGGLES = [
   { key: 'notifyOnFollow', labelKey: 'settings.notifyOnFollow' },
   { key: 'notifyOnFriendStamps', labelKey: 'settings.notifyOnFriendStamps' },
   { key: 'notifyOnTripReminders', labelKey: 'settings.notifyOnTripReminders' },
+  { key: 'notifyOnMaintenance', labelKey: 'settings.notifyOnMaintenance' },
 ];
 
 // One row per setting, the same shape whatever it is: its name (and a line

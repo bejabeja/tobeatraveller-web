@@ -7,6 +7,7 @@ import {
   IoBriefcaseOutline,
   IoCartOutline,
   IoChatbubbleEllipsesOutline,
+  IoCarOutline,
   IoChevronBack,
   IoChevronDownOutline,
   IoChevronForward,
@@ -33,17 +34,17 @@ import FeedbackDialog from "../feedback/FeedbackDialog";
 import "./Navbar.scss";
 
 
-// The four tools the subscription page sells (see PREMIUM_FEATURES in
-// @tobeatraveller/shared), shown here too and not just inside Mi cuenta. All
-// of them are free up to a limit, so none carries a "Premium" badge.
+// The tools of the road: the four the subscription page sells (see PREMIUM_FEATURES in
+// @tobeatraveller/shared), free up to a limit so none carries a "Premium" badge, and the van.
 // One way to create a trip, by hand or with AI from its places step: no choice to make first.
 const CREATE_TRIP_PATH = "/create-itinerary";
 
-const PREMIUM_TOOLS = [
+const ROAD_TOOLS = [
   { to: "/van-log", Icon: IoBookOutline, labelKey: "nav.vanLog" },
   { to: "/supplies", Icon: IoCartOutline, labelKey: "nav.supplies" },
   { to: "/packing-checklist", Icon: IoBriefcaseOutline, labelKey: "nav.packingChecklist", iconClassName: "nav-icon--briefcase" },
   { to: "/life-diary", Icon: IoJournalOutline, labelKey: "nav.lifeDiary" },
+  { to: "/vehicle", Icon: IoCarOutline, labelKey: "nav.vehicle" },
 ];
 
 // Self-contained (not lifted into Navbar's own state) so it can be mounted
@@ -131,7 +132,7 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
   }, [location]);
 
   const toolsSheetTitleId = useId();
-  const isOnATool = PREMIUM_TOOLS.some(({ to }) => location.pathname.startsWith(to));
+  const isOnATool = ROAD_TOOLS.some(({ to }) => location.pathname.startsWith(to));
 
   // Home's hero photo runs full-bleed behind the marketing nav (see
   // .marketing-navbar--overlay); the nav starts transparent over it and
@@ -271,7 +272,7 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
 
           <div className="nav-section">
             <h3>{t("nav.yourTools")}</h3>
-            {PREMIUM_TOOLS.map((tool) => {
+            {ROAD_TOOLS.map((tool) => {
               const { to, Icon, labelKey, iconClassName } = tool;
               return (
                 <NavLink key={to} to={to} className="nav-item" title={t(labelKey)}>
@@ -394,7 +395,7 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
           <div className="create-sheet__handle" aria-hidden="true" />
           <h2 id={toolsSheetTitleId} className="create-sheet__title">{t("nav.yourTools")}</h2>
 
-          {PREMIUM_TOOLS.map(({ to, Icon, labelKey }, index) => (
+          {ROAD_TOOLS.map(({ to, Icon, labelKey }, index) => (
             <Link
               key={to}
               to={to}

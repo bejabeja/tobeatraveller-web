@@ -46,6 +46,10 @@ const PUSH_MESSAGES = {
             ? { title: 'New country', body: `${actorUsername} added ${countryFlag(countryCode)} ${countryNameIn('en', countryCode)} to their passport` }
             : { title: 'New stamp', body: `${actorUsername} earned a new stamp in their passport` }),
         // The body is the admin's own text verbatim, not a translated template.
+        maintenance_due: ({ remainingCount }) => ({
+            title: 'Van maintenance',
+            body: remainingCount === 1 ? 'Something on your van is due soon or overdue.' : `${remainingCount} things on your van are due soon or overdue.`,
+        }),
         admin_notice: ({ message }) => ({ title: 'Notice from the team', body: message }),
     },
     es: {
@@ -84,6 +88,10 @@ const PUSH_MESSAGES = {
         friend_stamp: ({ actorUsername, countryCode }) => (countryCode
             ? { title: 'Nuevo país', body: `${actorUsername} ha añadido ${countryFlag(countryCode)} ${countryNameIn('es', countryCode)} a su pasaporte` }
             : { title: 'Nuevo sello', body: `${actorUsername} ha conseguido un sello nuevo en su pasaporte` }),
+        maintenance_due: ({ remainingCount }) => ({
+            title: 'Mantenimiento de la furgo',
+            body: remainingCount === 1 ? 'Tienes un mantenimiento de la furgo próximo o vencido.' : `Tienes ${remainingCount} mantenimientos de la furgo próximos o vencidos.`,
+        }),
         admin_notice: ({ message }) => ({ title: 'Aviso del equipo', body: message }),
     },
     fr: {
@@ -122,6 +130,10 @@ const PUSH_MESSAGES = {
         friend_stamp: ({ actorUsername, countryCode }) => (countryCode
             ? { title: 'Nouveau pays', body: `${actorUsername} a ajouté ${countryFlag(countryCode)} ${countryNameIn('fr', countryCode)} à son passeport` }
             : { title: 'Nouveau tampon', body: `${actorUsername} a obtenu un nouveau tampon dans son passeport` }),
+        maintenance_due: ({ remainingCount }) => ({
+            title: 'Entretien du van',
+            body: remainingCount === 1 ? 'Un entretien de ton van arrive bientôt ou est dépassé.' : `${remainingCount} entretiens de ton van arrivent bientôt ou sont dépassés.`,
+        }),
         admin_notice: ({ message }) => ({ title: "Message de l'équipe", body: message }),
     },
     it: {
@@ -160,6 +172,10 @@ const PUSH_MESSAGES = {
         friend_stamp: ({ actorUsername, countryCode }) => (countryCode
             ? { title: 'Nuovo paese', body: `${actorUsername} ha aggiunto ${countryFlag(countryCode)} ${countryNameIn('it', countryCode)} al suo passaporto` }
             : { title: 'Nuovo timbro', body: `${actorUsername} ha ottenuto un nuovo timbro nel suo passaporto` }),
+        maintenance_due: ({ remainingCount }) => ({
+            title: 'Manutenzione del van',
+            body: remainingCount === 1 ? 'Hai una manutenzione del van in scadenza o scaduta.' : `Hai ${remainingCount} manutenzioni del van in scadenza o scadute.`,
+        }),
         admin_notice: ({ message }) => ({ title: 'Avviso dal team', body: message }),
     },
     de: {
@@ -198,6 +214,10 @@ const PUSH_MESSAGES = {
         friend_stamp: ({ actorUsername, countryCode }) => (countryCode
             ? { title: 'Neues Land', body: `${actorUsername} hat jetzt ${countryFlag(countryCode)} ${countryNameIn('de', countryCode)} im Pass` }
             : { title: 'Neuer Stempel', body: `${actorUsername} hat einen neuen Stempel im Pass bekommen` }),
+        maintenance_due: ({ remainingCount }) => ({
+            title: 'Wartung am Van',
+            body: remainingCount === 1 ? 'Eine Wartung an deinem Van ist bald fällig oder überfällig.' : `${remainingCount} Wartungen an deinem Van sind bald fällig oder überfällig.`,
+        }),
         admin_notice: ({ message }) => ({ title: 'Mitteilung vom Team', body: message }),
     },
 };

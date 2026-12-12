@@ -43,6 +43,9 @@ import VanLogScreen from '../screens/vanLog/VanLogScreen';
 import VanLogEntryFormScreen from '../screens/vanLog/VanLogEntryFormScreen';
 import SuppliesScreen from '../screens/supplies/SuppliesScreen';
 import SupplyFormScreen from '../screens/supplies/SupplyFormScreen';
+import VehicleScreen from '../screens/vehicle/VehicleScreen';
+import VehicleProfileFormScreen from '../screens/vehicle/VehicleProfileFormScreen';
+import MaintenanceReminderFormScreen from '../screens/vehicle/MaintenanceReminderFormScreen';
 import PackingListsScreen from '../screens/packingChecklist/PackingListsScreen';
 import PackingListScreen from '../screens/packingChecklist/PackingListScreen';
 import LifeDiaryScreen from '../screens/lifeDiary/LifeDiaryScreen';
@@ -307,6 +310,9 @@ const Navigation = () => {
         <Stack.Screen name="VanLogEntryForm" component={VanLogEntryFormScreen} />
         <Stack.Screen name="Supplies" component={SuppliesScreen} />
         <Stack.Screen name="SupplyForm" component={SupplyFormScreen} />
+        <Stack.Screen name="Vehicle" component={VehicleScreen} />
+        <Stack.Screen name="VehicleProfileForm" component={VehicleProfileFormScreen} />
+        <Stack.Screen name="MaintenanceReminderForm" component={MaintenanceReminderFormScreen} />
         <Stack.Screen name="PackingChecklist" component={PackingListsScreen} />
         <Stack.Screen name="PackingList" component={PackingListScreen} />
         <Stack.Screen name="LifeDiary" component={LifeDiaryScreen} />

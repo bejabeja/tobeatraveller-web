@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { formatAmount } from '@tobeatraveller/shared';
 import { useVanToday } from '../hooks/useVanToday';
 import { shadow } from '../utils/styles';
+import MaintenanceDueNotice from './MaintenanceDueNotice';
 import ToolShortcuts from './ToolShortcuts';
 
 const LOADING_TEXT = '…';
@@ -49,6 +50,8 @@ const VanToday = ({ navigation, userId }) => {
           <Text style={styles.cardValue}>{shoppingText}</Text>
         </TouchableOpacity>
       </View>
+
+      <MaintenanceDueNotice navigation={navigation} userId={userId} />
 
       <ToolShortcuts navigation={navigation} />
     </View>

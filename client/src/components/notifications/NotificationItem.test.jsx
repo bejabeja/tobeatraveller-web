@@ -22,6 +22,13 @@ describe("NotificationItem", () => {
     expect(screen.getByRole("link")).toHaveAttribute("href", "/profile/user-1/passport?share=moment&country=IT");
   });
 
+  it("tells about van maintenance due and opens the van", () => {
+    renderItem(notification({ type: "maintenance_due" }));
+
+    expect(screen.getByText(/notifications.maintenanceDue/)).toBeInTheDocument();
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/vehicle");
+  });
+
   // Regression: the API wrote "19 hours ago" in English for everyone.
   it("says how long ago it was in the app's language, from the moment the API sends", () => {
     const threeHoursAgo = new Date(Date.now() - 3 * 3600 * 1000).toISOString();

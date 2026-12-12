@@ -148,7 +148,8 @@
     "createSheetCancel": "Cancelar",
     "settings": "Ajustes",
     "menu": "Menú",
-    "subscriptionBeta": "Beta gratis"
+    "subscriptionBeta": "Beta gratis",
+    "vehicle": "Mi furgo"
   },
   "globalSearch": {
     "trigger": "Buscar",
@@ -717,7 +718,7 @@
     "changingPassword": "Actualizando…",
     "passwordChanged": "Tu contraseña se ha actualizado. Hemos cerrado tus sesiones en otros dispositivos.",
     "yourData": "Tus datos",
-    "yourDataDesc": "Descarga una copia de todos tus datos en formato JSON: perfil, viajes, comentarios, me gusta, viajes guardados, seguidores, gastos, listas, diario de ruta y pasaporte.",
+    "yourDataDesc": "Descarga una copia de todos tus datos en formato JSON: perfil, viajes, comentarios, me gusta, viajes guardados, seguidores, gastos, listas, diario de ruta, pasaporte y tu furgo.",
     "downloadData": "Descargar mis datos",
     "downloadDataPasswordDesc": "Por seguridad, escribe tu contraseña para descargar una copia de todos tus datos.",
     "dangerZoneDesc": "Al eliminar tu cuenta se borran para siempre todos tus datos: perfil, viajes, comentarios (también los que dejaste en viajes de otras personas), me gusta, viajes guardados, seguidores, gastos, listas, diario de ruta y pasaporte. No se puede deshacer. Si tienes una suscripción Premium, se cancelará al instante.",
@@ -1220,7 +1221,8 @@
     "friendAddedCountryPlural": " han añadido a su pasaporte ",
     "friendEarnedBadge": " ha conseguido el sello ",
     "friendEarnedBadgePlural": " han conseguido el sello ",
-    "tripPacking": " está a punto de empezar: repasa lo que te queda por preparar"
+    "tripPacking": " está a punto de empezar: repasa lo que te queda por preparar",
+    "maintenanceDue": "Tienes mantenimiento de la furgo pendiente"
   },
   "comments": {
     "title": "Comentarios",
@@ -1490,7 +1492,8 @@
     "notifyOnTripReminders": "Recordatorio de la revisión antes de arrancar un viaje",
     "blockedPeople": "Personas bloqueadas",
     "blockedPeopleEmpty": "No has bloqueado a nadie.",
-    "editProfileHint": "Nombre, foto, bio y ubicación que ven los demás."
+    "editProfileHint": "Nombre, foto, bio y ubicación que ven los demás.",
+    "notifyOnMaintenance": "Mantenimiento de la furgo"
   },
   "report": {
     "button": "Denunciar",
@@ -1598,7 +1601,10 @@
     "odometerFuelOnly": "Los kilómetros solo se apuntan en un repostaje",
     "numberInvalid": "Escribe solo un número, por ejemplo 12,50",
     "levelPercent": "Un nivel va de 0 a 100.",
-    "levelsEmpty": "Di al menos un nivel."
+    "levelsEmpty": "Di al menos un nivel.",
+    "maintenanceRemindersMax": "Has llegado al máximo de recordatorios de mantenimiento.",
+    "maintenanceDoneKmRequired": "Apunta los km actuales de tu furgo para calcular cuándo toca el siguiente.",
+    "maintenanceDueRequired": "Pon una fecha o unos km."
   },
   "errors": {
     "title": "Algo no ha ido bien",
@@ -2474,5 +2480,92 @@
     "updatedOn": "Actualizado el {{date}}",
     "saveError": "No se pudo guardar el nivel.",
     "needsConnection": "Los niveles se guardan cuando hay conexión."
+  },
+  "vehicle": {
+    "title": "Mi furgo",
+    "purpose": "Los datos de tu furgo y lo que le toca: aceite, ITV, seguro, neumáticos… Te avisamos antes de que venza.",
+    "profileTitle": "La furgo",
+    "editProfile": "Editar datos",
+    "addProfile": "Añadir los datos de tu furgo",
+    "profileEmpty": "Pon la marca, el modelo y los kilómetros para tenerlo todo a mano.",
+    "name": "Nombre",
+    "namePlaceholder": "La Furgo",
+    "make": "Marca",
+    "model": "Modelo",
+    "year": "Año",
+    "fuelType": "Combustible",
+    "odometer": "Cuentakilómetros (km)",
+    "noFuel": "Sin indicar",
+    "currentKm": "{{km}} km",
+    "currentKmLabel": "Kilómetros",
+    "currentKmHint": "El mayor entre el que pones aquí y tu último repostaje en Gastos.",
+    "noKm": "Sin kilómetros todavía",
+    "remindersTitle": "Mantenimiento",
+    "addReminder": "Añadir recordatorio",
+    "emptyReminders": "Aún no hay recordatorios. Añade el cambio de aceite, la ITV o el seguro y te avisamos antes de que venzan.",
+    "dueDateToday": "{{date}}, hoy",
+    "dueKmAt": "a los {{km}} km",
+    "dueKmLeft": "a los {{km}} km, faltan {{left}}",
+    "dueKmOver": "a los {{km}} km, te has pasado {{over}}",
+    "dueOr": " · o ",
+    "everyKm": "cada {{km}} km",
+    "lastDone": "Última vez: {{date}}",
+    "markDone": "Hecho",
+    "doneSaved": "Apuntado. Te avisaremos de la próxima.",
+    "doneOneOff": "Hecho. Ya no está en la lista.",
+    "reminderFormTitleNew": "Nuevo recordatorio",
+    "reminderFormTitleEdit": "Editar recordatorio",
+    "kindLabel": "Qué toca",
+    "labelLabel": "Nombre (opcional)",
+    "dueOnLabel": "Próxima vez (fecha)",
+    "dueKmLabel": "Próxima vez (km)",
+    "dueHint": "Pon una fecha, unos km o las dos: te avisamos con lo que llegue antes.",
+    "repeatTitle": "Se repite",
+    "intervalMonthsLabel": "Cada (meses)",
+    "intervalKmLabel": "Cada (km)",
+    "repeatHint": "Déjalo vacío si es una sola vez.",
+    "deleted": "Recordatorio borrado.",
+    "profileSaved": "Datos guardados.",
+    "saveError": "No se pudo guardar.",
+    "loadError": "No se pudo cargar tu furgo.",
+    "needsConnection": "Necesitas conexión para guardar cambios en tu furgo.",
+    "kind": {
+      "oil": "Cambio de aceite",
+      "itv": "ITV",
+      "insurance": "Seguro",
+      "tyres": "Neumáticos",
+      "service": "Revisión",
+      "timing_belt": "Correa de distribución",
+      "gas": "Revisión del gas",
+      "other": "Otro"
+    },
+    "fuel": {
+      "diesel": "Diésel",
+      "petrol": "Gasolina",
+      "lpg": "GLP",
+      "electric": "Eléctrica",
+      "hybrid": "Híbrida",
+      "other": "Otro"
+    },
+    "status": {
+      "overdue": "Vencido",
+      "soon": "Pronto",
+      "ok": "Al día"
+    },
+    "dueDateIn_one": "{{date}}, en {{count}} día",
+    "dueDateIn_other": "{{date}}, en {{count}} días",
+    "dueDateIn_many": "{{date}}, en {{count}} días",
+    "dueDateAgo_one": "{{date}}, hace {{count}} día",
+    "dueDateAgo_other": "{{date}}, hace {{count}} días",
+    "dueDateAgo_many": "{{date}}, hace {{count}} días",
+    "everyMonths_one": "Cada mes",
+    "everyMonths_other": "Cada {{count}} meses",
+    "everyMonths_many": "Cada {{count}} meses",
+    "dueSummary_one": "{{count}} mantenimiento pendiente",
+    "dueSummary_other": "{{count}} mantenimientos pendientes",
+    "dueSummary_many": "{{count}} mantenimientos pendientes",
+    "deleteConfirm": "¿Borrar este recordatorio?",
+    "deleteConfirmDesc": "Dejarás de recibir avisos de «{{title}}».",
+    "clearDate": "Quitar fecha"
   }
 }

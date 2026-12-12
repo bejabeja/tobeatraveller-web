@@ -77,6 +77,7 @@ const Referral = lazyWithReload(() => import("./pages/referral/Referral"));
 const Account = lazyWithReload(() => import("./pages/account/Account"));
 const VanLog = lazyWithReload(() => import("./pages/vanLog/VanLog"));
 const Supplies = lazyWithReload(() => import("./pages/supplies/Supplies"));
+const Vehicle = lazyWithReload(() => import("./pages/vehicle/Vehicle"));
 const PackingLists = lazyWithReload(() => import("./pages/packingChecklist/PackingLists"));
 const PackingList = lazyWithReload(() => import("./pages/packingChecklist/PackingList"));
 const LifeDiary = lazyWithReload(() => import("./pages/lifeDiary/LifeDiary"));
@@ -253,6 +254,7 @@ const App = () => {
                   />
                   <Route path="/van-log" element={<VanLog />} />
                   <Route path="/supplies" element={<Supplies />} />
+                  <Route path="/vehicle" element={<Vehicle />} />
                   <Route path="/packing-checklist" element={<PackingLists />} />
                   <Route path="/packing-checklist/:listId" element={<PackingList />} />
                   <Route path="/life-diary" element={<LifeDiary />} />

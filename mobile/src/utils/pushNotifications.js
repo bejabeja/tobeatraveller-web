@@ -67,6 +67,7 @@ export const routeForPushData = (data) => {
   if (!data?.type) return null;
   if (data.type === 'follow' && data.actorId) return { name: 'UserProfile', params: { id: data.actorId } };
   if (data.type === 'referral_reward') return { name: 'Referral' };
+  if (data.type === 'maintenance_due') return { name: 'Vehicle' };
   if (data.type === 'recap_ready') return { name: 'Recap', params: { from: RECAP_SOURCES.NOTIFICATION } };
   // A badge or country's "actor" is the user who earned it; the card of that
   // badge or country opens ready to share, the moment they most want to show

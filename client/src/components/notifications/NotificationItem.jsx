@@ -22,6 +22,7 @@ const NotificationItem = ({ notification: n, onClick }) => {
     badge_earned: () => <>{BADGE_EMOJI[n.badgeId]} {t("notifications.badgeEarned")}<strong>{t(`badges.${n.badgeId}.name`)}</strong></>,
     recap_ready: () => <>{t("notifications.recapReady")}<strong>{t("notifications.recapReadyCta")}</strong></>,
     trip_packing: () => <>🎒 <strong>{n.itinerary?.title}</strong>{t("notifications.tripPacking")}</>,
+    maintenance_due: () => <>🔧 {t("notifications.maintenanceDue")}</>,
     country_stamp: () => <>{t("notifications.countryStamp")}<strong>{countryFlag(n.countryCode)} {countryName(n.countryCode, i18n.language)}</strong></>,
     friend_stamp: () => (n.countryCode
       ? <><strong>@{n.actor?.username}</strong>{others}{verb("friendAddedCountry")}<strong>{countryFlag(n.countryCode)} {countryName(n.countryCode, i18n.language)}</strong></>
@@ -48,11 +49,13 @@ const NotificationItem = ({ notification: n, onClick }) => {
           ? recapPath(RECAP_SOURCES.NOTIFICATION)
           : n.type === "referral_reward"
             ? "/invite"
-            : n.type === "admin_notice"
-              ? "#"
-              : n.itinerary?.id
-                ? `/itinerary/${n.itinerary.id}${n.type === "comment" && n.commentId ? `#comment-${n.commentId}` : ""}`
-                : "#";
+            : n.type === "maintenance_due"
+              ? "/vehicle"
+              : n.type === "admin_notice"
+                ? "#"
+                : n.itinerary?.id
+                  ? `/itinerary/${n.itinerary.id}${n.type === "comment" && n.commentId ? `#comment-${n.commentId}` : ""}`
+                  : "#";
 
   return (
     <Link to={href} className={`notif-item${n.isRead ? "" : " notif-item--unread"}`} onClick={onClick}>

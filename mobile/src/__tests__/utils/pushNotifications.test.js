@@ -150,6 +150,10 @@ describe('routeForPushData', () => {
     expect(routeForPushData({ type: 'referral_reward', itineraryId: 'i1' })).toEqual({ name: 'Referral' });
   });
 
+  it('opens the van for maintenance that is due', () => {
+    expect(routeForPushData({ type: 'maintenance_due' })).toEqual({ name: 'Vehicle' });
+  });
+
   it('opens the card of the badge they earned, ready to share', () => {
     expect(routeForPushData({ type: 'badge_earned', actorId: 'u1', badgeId: 'countries_5' }))
       .toEqual({ name: 'Passport', params: { userId: 'u1', share: 'moment', badge: 'countries_5' } });

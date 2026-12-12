@@ -1,16 +1,18 @@
-import { IoAddOutline, IoBookOutline, IoBriefcaseOutline, IoCartOutline, IoJournalOutline } from "react-icons/io5";
+import { IoAddOutline, IoBookOutline, IoBriefcaseOutline, IoCarOutline, IoCartOutline, IoJournalOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { formatAmount } from "@tobeatraveller/shared";
 import { useVanToday } from "../../hooks/useVanToday";
+import MaintenanceDueNotice from "./MaintenanceDueNotice";
 import "./VanToday.scss";
 
-// The four tools of the road, within reach of the first screen.
+// The tools of the road, within reach of the first screen.
 const TOOLS = [
   { to: "/van-log", Icon: IoBookOutline, labelKey: "nav.vanLog" },
   { to: "/supplies", Icon: IoCartOutline, labelKey: "nav.supplies" },
   { to: "/packing-checklist", Icon: IoBriefcaseOutline, labelKey: "nav.packingChecklist" },
   { to: "/life-diary", Icon: IoJournalOutline, labelKey: "nav.lifeDiary" },
+  { to: "/vehicle", Icon: IoCarOutline, labelKey: "nav.vehicle" },
 ];
 
 const LOADING_TEXT = "…";
@@ -58,6 +60,8 @@ const VanToday = () => {
           <strong className="van-today__card-value">{shoppingText}</strong>
         </Link>
       </div>
+
+      <MaintenanceDueNotice />
 
       <nav className="van-today__tools" aria-label={t("nav.yourTools")}>
         {TOOLS.map(({ to, Icon, labelKey }) => (

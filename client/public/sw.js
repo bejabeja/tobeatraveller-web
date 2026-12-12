@@ -1,11 +1,14 @@
 // Lets the site open without a connection once it has been visited. Only its own files are kept:
 // what the API answers, the photos and the map are never stored here, as they are personal or
 // change all the time. Raising the version drops every copy kept by the one before.
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGE_CACHE = `page-${VERSION}`;
 const FILES_CACHE = `files-${VERSION}`;
 const PAGE_URL = "/";
-const SITE_FILES = ["/manifest.json", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/logo.svg"];
+const SITE_FILES = [
+  "/manifest.json", "/icon-192.png", "/icon-512.png", "/icon-maskable-192.png", "/icon-maskable-512.png", "/apple-touch-icon.png",
+  "/logo.svg", "/logo-mark.svg", "/logo-white.svg", "/favicon-32x32.png",
+];
 // Each release brings new hashed files: the oldest are let go past this many.
 const MAX_KEPT_FILES = 150;
 const BUILT_FILE_PATTERN = /\/assets\/[^"')\s]+/g;

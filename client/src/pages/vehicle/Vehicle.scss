@@ -1,0 +1,231 @@
+.vehicle {
+  &__card {
+    background: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+  }
+
+  &__profile {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.75rem;
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__profile-main {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  &__profile-icon {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    font-size: 1.9rem;
+    color: var(--primary-color);
+  }
+
+  &__profile-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-color);
+  }
+
+  &__profile-detail {
+    margin: 0.15rem 0 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary-color);
+  }
+
+  &__facts {
+    display: flex;
+    gap: 1.5rem;
+    margin: 0;
+
+    dt {
+      font-size: 0.75rem;
+      color: var(--text-secondary-color);
+    }
+
+    dd {
+      margin: 0.1rem 0 0;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+  }
+
+  &__profile-edit {
+    width: fit-content;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  &__section-title {
+    margin-bottom: 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-color);
+  }
+
+  &__reminders {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  &__reminder {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    background: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--border-color);
+    border-radius: 12px;
+
+    &--overdue {
+      border-left-color: #b42318;
+    }
+
+    &--soon {
+      border-left-color: #b54708;
+    }
+
+    &--ok {
+      border-left-color: #067647;
+    }
+  }
+
+  &__reminder-emoji {
+    font-size: 1.4rem;
+  }
+
+  &__reminder-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__reminder-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-weight: 700;
+    color: var(--text-color);
+  }
+
+  &__reminder-due {
+    margin: 0.15rem 0 0;
+    font-size: 0.88rem;
+    color: var(--text-color);
+  }
+
+  &__reminder-meta {
+    margin: 0.15rem 0 0;
+    font-size: 0.78rem;
+    color: var(--text-secondary-color);
+  }
+
+  // Dark enough on their light backgrounds to read at small sizes.
+  &__status {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+
+    &--overdue {
+      background: #fee4e2;
+      color: #912018;
+    }
+
+    &--soon {
+      background: #fef0c7;
+      color: #93370d;
+    }
+
+    &--ok {
+      background: #dcfae6;
+      color: #05603a;
+    }
+  }
+
+  &__done {
+    width: fit-content;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--primary-color);
+    border-radius: 999px;
+    background: var(--white-color);
+    color: var(--primary-color);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--primary-color);
+      color: var(--white-color);
+    }
+  }
+
+  &__menu-btn {
+    width: fit-content;
+    padding: 0.35rem;
+    border: none;
+    background: none;
+    color: var(--text-secondary-color);
+    font-size: 1.15rem;
+    cursor: pointer;
+  }
+
+  &__copy-notice {
+    margin-bottom: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  &__error {
+    color: var(--text-color);
+  }
+
+  &__retry {
+    width: fit-content;
+    border: none;
+    background: none;
+    color: var(--primary-color);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  @media (max-width: 520px) {
+    &__reminder {
+      flex-wrap: wrap;
+    }
+
+    &__reminder-text {
+      flex-basis: calc(100% - 3rem);
+    }
+
+    &__done {
+      margin-left: 2.25rem;
+    }
+  }
+}

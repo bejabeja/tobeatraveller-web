@@ -13,6 +13,7 @@ export * from './services/users.js';
 export * from './services/vanLogs.js';
 export * from './services/supplies.js';
 export * from './services/vanLevels.js';
+export * from './services/vehicle.js';
 export * from './services/packingChecklist.js';
 export * from './services/lifeDiary.js';
 export * from './services/auditLog.js';
@@ -109,3 +110,7 @@ export * from './utils/preloadImg.js';
 export * from './offline/pendingChanges.js';
 export { executeChange } from './offline/changeExecutors.js';
 export { createOutbox, UNCONFIRMED_ERROR_CODE } from './offline/outbox.js';
+export {
+    MAINTENANCE_DEFAULT_INTERVALS, MAINTENANCE_KIND_EMOJI, MAINTENANCE_KINDS, MAINTENANCE_STATUSES, VEHICLE_FUEL_TYPES, VEHICLE_YEAR_RANGE,
+    countMaintenanceDue, describeMaintenanceDue, describeMaintenanceRepeat, maintenanceTitle,
+} from './utils/vehicle.js';

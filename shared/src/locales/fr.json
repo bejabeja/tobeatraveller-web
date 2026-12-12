@@ -148,7 +148,8 @@
     "createSheetCancel": "Annuler",
     "settings": "Paramètres",
     "menu": "Menu",
-    "subscriptionBeta": "Bêta gratuite"
+    "subscriptionBeta": "Bêta gratuite",
+    "vehicle": "Mon van"
   },
   "globalSearch": {
     "trigger": "Rechercher",
@@ -717,7 +718,7 @@
     "changingPassword": "Mise à jour…",
     "passwordChanged": "Ton mot de passe a été mis à jour. Nous avons fermé ta session sur tes autres appareils.",
     "yourData": "Tes données",
-    "yourDataDesc": "Télécharge une copie de toutes tes données au format JSON : profil, voyages, commentaires, j'aime, voyages enregistrés, abonnés, dépenses, listes, journal de vie et passeport.",
+    "yourDataDesc": "Télécharge une copie de toutes tes données au format JSON : profil, voyages, commentaires, j'aime, voyages enregistrés, abonnés, dépenses, listes, journal de vie, passeport et ton van.",
     "downloadData": "Télécharger mes données",
     "downloadDataPasswordDesc": "Par sécurité, saisis ton mot de passe pour télécharger une copie de toutes tes données.",
     "dangerZoneDesc": "Supprimer ton compte efface définitivement toutes tes données : profil, voyages, commentaires (y compris ceux laissés sur les voyages d'autres personnes), j'aime, voyages enregistrés, abonnés, dépenses, listes, journal de vie et passeport. C'est irréversible. Si tu as un abonnement Premium, il sera annulé immédiatement.",
@@ -1237,7 +1238,8 @@
     "friendAddedCountryPlural": " ont ajouté à leurs passeports ",
     "friendEarnedBadge": " a obtenu le tampon ",
     "friendEarnedBadgePlural": " ont obtenu le tampon ",
-    "tripPacking": " va bientôt commencer : vérifie ce qu'il te reste à préparer"
+    "tripPacking": " va bientôt commencer : vérifie ce qu'il te reste à préparer",
+    "maintenanceDue": "Tu as un entretien du van à faire"
   },
   "comments": {
     "title": "Commentaires",
@@ -1490,7 +1492,8 @@
     "notifyOnTripReminders": "Rappel des bagages avant un voyage",
     "blockedPeople": "Personnes bloquées",
     "blockedPeopleEmpty": "Tu n'as bloqué personne.",
-    "editProfileHint": "Nom, photo, bio et lieu que voient les autres."
+    "editProfileHint": "Nom, photo, bio et lieu que voient les autres.",
+    "notifyOnMaintenance": "Entretien du van"
   },
   "report": {
     "button": "Signaler",
@@ -1598,7 +1601,10 @@
     "odometerFuelOnly": "Le compteur ne se note que sur un plein",
     "numberInvalid": "Écris seulement un nombre, par exemple 12,50",
     "levelPercent": "Un niveau va de 0 à 100.",
-    "levelsEmpty": "Indiquez au moins un niveau."
+    "levelsEmpty": "Indiquez au moins un niveau.",
+    "maintenanceRemindersMax": "Tu as atteint le maximum de rappels d'entretien.",
+    "maintenanceDoneKmRequired": "Indique le kilométrage actuel de ton van pour calculer la prochaine échéance.",
+    "maintenanceDueRequired": "Indique une date ou des km."
   },
   "errors": {
     "title": "Un problème est survenu",
@@ -2474,5 +2480,92 @@
     "updatedOn": "Mis à jour le {{date}}",
     "saveError": "Le niveau n'a pas pu être enregistré.",
     "needsConnection": "Les niveaux sont enregistrés quand vous êtes connecté."
+  },
+  "vehicle": {
+    "title": "Mon van",
+    "purpose": "Les infos de ton van et ce qu'il lui faut : vidange, contrôle technique, assurance, pneus… On te prévient avant l'échéance.",
+    "profileTitle": "Le van",
+    "editProfile": "Modifier",
+    "addProfile": "Ajouter les infos de ton van",
+    "profileEmpty": "Indique la marque, le modèle et les km pour tout avoir sous la main.",
+    "name": "Nom",
+    "namePlaceholder": "Le Van",
+    "make": "Marque",
+    "model": "Modèle",
+    "year": "Année",
+    "fuelType": "Carburant",
+    "odometer": "Compteur (km)",
+    "noFuel": "Non indiqué",
+    "currentKm": "{{km}} km",
+    "currentKmLabel": "Kilomètres",
+    "currentKmHint": "Le plus élevé entre celui que tu indiques ici et ton dernier plein dans Dépenses.",
+    "noKm": "Pas encore de km",
+    "remindersTitle": "Entretien",
+    "addReminder": "Ajouter un rappel",
+    "emptyReminders": "Pas encore de rappel. Ajoute la vidange, le contrôle technique ou l'assurance et on te prévient avant l'échéance.",
+    "dueDateToday": "{{date}}, aujourd'hui",
+    "dueKmAt": "à {{km}} km",
+    "dueKmLeft": "à {{km}} km, encore {{left}}",
+    "dueKmOver": "à {{km}} km, dépassé de {{over}}",
+    "dueOr": " · ou ",
+    "everyKm": "tous les {{km}} km",
+    "lastDone": "Dernière fois : {{date}}",
+    "markDone": "Fait",
+    "doneSaved": "Noté. On te préviendra pour la prochaine.",
+    "doneOneOff": "Fait. Ce n'est plus dans la liste.",
+    "reminderFormTitleNew": "Nouveau rappel",
+    "reminderFormTitleEdit": "Modifier le rappel",
+    "kindLabel": "Quoi",
+    "labelLabel": "Nom (facultatif)",
+    "dueOnLabel": "Prochaine fois (date)",
+    "dueKmLabel": "Prochaine fois (km)",
+    "dueHint": "Indique une date, des km ou les deux : on te prévient selon ce qui arrive en premier.",
+    "repeatTitle": "Se répète",
+    "intervalMonthsLabel": "Tous les (mois)",
+    "intervalKmLabel": "Tous les (km)",
+    "repeatHint": "Laisse vide si c'est une seule fois.",
+    "deleted": "Rappel supprimé.",
+    "profileSaved": "Infos enregistrées.",
+    "saveError": "Impossible d'enregistrer.",
+    "loadError": "Impossible de charger ton van.",
+    "needsConnection": "Il te faut une connexion pour enregistrer les changements de ton van.",
+    "kind": {
+      "oil": "Vidange",
+      "itv": "Contrôle technique",
+      "insurance": "Assurance",
+      "tyres": "Pneus",
+      "service": "Révision",
+      "timing_belt": "Courroie de distribution",
+      "gas": "Contrôle du gaz",
+      "other": "Autre"
+    },
+    "fuel": {
+      "diesel": "Diesel",
+      "petrol": "Essence",
+      "lpg": "GPL",
+      "electric": "Électrique",
+      "hybrid": "Hybride",
+      "other": "Autre"
+    },
+    "status": {
+      "overdue": "Dépassé",
+      "soon": "Bientôt",
+      "ok": "À jour"
+    },
+    "dueDateIn_one": "{{date}}, dans {{count}} jour",
+    "dueDateIn_other": "{{date}}, dans {{count}} jours",
+    "dueDateIn_many": "{{date}}, dans {{count}} jours",
+    "dueDateAgo_one": "{{date}}, il y a {{count}} jour",
+    "dueDateAgo_other": "{{date}}, il y a {{count}} jours",
+    "dueDateAgo_many": "{{date}}, il y a {{count}} jours",
+    "everyMonths_one": "Tous les mois",
+    "everyMonths_other": "Tous les {{count}} mois",
+    "everyMonths_many": "Tous les {{count}} mois",
+    "dueSummary_one": "{{count}} entretien à faire",
+    "dueSummary_other": "{{count}} entretiens à faire",
+    "dueSummary_many": "{{count}} entretiens à faire",
+    "deleteConfirm": "Supprimer ce rappel ?",
+    "deleteConfirmDesc": "Tu ne recevras plus d'alertes pour « {{title}} ».",
+    "clearDate": "Retirer la date"
   }
 }

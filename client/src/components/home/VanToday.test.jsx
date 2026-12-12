@@ -12,6 +12,7 @@ jest.mock("../../services/vanLogs", () => ({ getVanLogStats: jest.fn(), getExcha
 jest.mock("../../services/supplies", () => ({ getShoppingList: jest.fn() }));
 jest.mock("react-redux", () => ({ useSelector: (selector) => selector() }));
 jest.mock("../../store/auth/authSelectors", () => ({ selectAuthUser: () => ({ id: "user-1" }) }));
+jest.mock("./MaintenanceDueNotice", () => () => null);
 jest.mock("../../offline/useOutbox", () => ({ useOutbox: () => ({ changes: [] }), useRefetchAfterSync: () => {} }));
 
 import { getShoppingList } from "../../services/supplies";
@@ -119,13 +120,13 @@ describe("VanToday", () => {
     expect(await screen.findByText('at /van-log {"quickAdd":true}')).toBeInTheDocument();
   });
 
-  it("puts the four tools within reach", async () => {
+  it("puts the tools of the road, the van included, within reach", async () => {
     renderToday();
     await waitFor(() => expect(getShoppingList).toHaveBeenCalled());
 
     const tools = screen.getByRole("navigation", { name: "nav.yourTools" });
     const hrefs = Array.from(tools.querySelectorAll("a")).map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/van-log", "/supplies", "/packing-checklist", "/life-diary"]);
+    expect(hrefs).toEqual(["/van-log", "/supplies", "/packing-checklist", "/life-diary", "/vehicle"]);
   });
 
   it("takes each card to its tool", async () => {

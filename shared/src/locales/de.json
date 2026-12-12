@@ -148,7 +148,8 @@
     "createSheetCancel": "Abbrechen",
     "settings": "Einstellungen",
     "menu": "Menü",
-    "subscriptionBeta": "Kostenlose Beta"
+    "subscriptionBeta": "Kostenlose Beta",
+    "vehicle": "Mein Van"
   },
   "globalSearch": {
     "trigger": "Suchen",
@@ -705,7 +706,7 @@
     "changingPassword": "Wird aktualisiert…",
     "passwordChanged": "Dein Passwort wurde aktualisiert. Wir haben dich auf deinen anderen Geräten abgemeldet.",
     "yourData": "Deine Daten",
-    "yourDataDesc": "Lade eine Kopie all deiner Daten als JSON herunter: Profil, Reisen, Kommentare, Likes, gespeicherte Reisen, Follower, Ausgaben, Listen, Tagebuch und Pass.",
+    "yourDataDesc": "Lade eine Kopie all deiner Daten als JSON herunter: Profil, Reisen, Kommentare, Likes, gespeicherte Reisen, Follower, Ausgaben, Listen, Tagebuch, Pass und dein Van.",
     "downloadData": "Meine Daten herunterladen",
     "downloadDataPasswordDesc": "Gib zur Sicherheit dein Passwort ein, um eine Kopie all deiner Daten herunterzuladen.",
     "dangerZoneDesc": "Wenn du dein Konto löschst, werden alle deine Daten endgültig gelöscht: Profil, Reisen, Kommentare (auch die zu Reisen anderer), Likes, gespeicherte Reisen, Follower, Ausgaben, Listen, Tagebuch und Pass. Das lässt sich nicht rückgängig machen. Wenn du ein Premium-Abo hast, wird es sofort gekündigt.",
@@ -1218,7 +1219,8 @@
     "friendAddedCountryPlural": " haben ein neues Land im Pass: ",
     "friendEarnedBadge": " hat einen neuen Stempel: ",
     "friendEarnedBadgePlural": " haben einen neuen Stempel: ",
-    "tripPacking": " geht bald los: schau, was du noch packen musst"
+    "tripPacking": " geht bald los: schau, was du noch packen musst",
+    "maintenanceDue": "Bei deinem Van steht eine Wartung an"
   },
   "comments": {
     "title": "Kommentare",
@@ -1467,7 +1469,8 @@
     "notifyOnTripReminders": "Packerinnerung vor einer Reise",
     "blockedPeople": "Blockierte Personen",
     "blockedPeopleEmpty": "Du hast niemanden blockiert.",
-    "editProfileHint": "Name, Foto, Bio und Ort, die andere sehen."
+    "editProfileHint": "Name, Foto, Bio und Ort, die andere sehen.",
+    "notifyOnMaintenance": "Wartung am Van"
   },
   "report": {
     "button": "Melden",
@@ -1575,7 +1578,10 @@
     "odometerFuelOnly": "Der Kilometerstand gehört nur zu einer Tankfüllung",
     "numberInvalid": "Gib nur eine Zahl ein, zum Beispiel 12,50",
     "levelPercent": "Ein Füllstand liegt zwischen 0 und 100.",
-    "levelsEmpty": "Gib mindestens einen Füllstand an."
+    "levelsEmpty": "Gib mindestens einen Füllstand an.",
+    "maintenanceRemindersMax": "Du hast die maximale Anzahl an Wartungserinnerungen erreicht.",
+    "maintenanceDoneKmRequired": "Trag den aktuellen Kilometerstand deines Vans ein, um die nächste Fälligkeit zu berechnen.",
+    "maintenanceDueRequired": "Gib ein Datum oder Kilometer an."
   },
   "errors": {
     "title": "Etwas ist schiefgelaufen",
@@ -2414,5 +2420,88 @@
     "updatedOn": "Aktualisiert am {{date}}",
     "saveError": "Der Füllstand konnte nicht gespeichert werden.",
     "needsConnection": "Füllstände werden gespeichert, wenn du online bist."
+  },
+  "vehicle": {
+    "title": "Mein Van",
+    "purpose": "Die Daten deines Vans und was ansteht: Ölwechsel, TÜV, Versicherung, Reifen… Wir erinnern dich, bevor es fällig ist.",
+    "profileTitle": "Der Van",
+    "editProfile": "Bearbeiten",
+    "addProfile": "Daten deines Vans hinzufügen",
+    "profileEmpty": "Trag Marke, Modell und Kilometer ein, damit du alles griffbereit hast.",
+    "name": "Name",
+    "namePlaceholder": "Der Van",
+    "make": "Marke",
+    "model": "Modell",
+    "year": "Baujahr",
+    "fuelType": "Kraftstoff",
+    "odometer": "Kilometerstand (km)",
+    "noFuel": "Keine Angabe",
+    "currentKm": "{{km}} km",
+    "currentKmLabel": "Kilometer",
+    "currentKmHint": "Der höhere Wert aus dem, den du hier einträgst, und deinem letzten Tanken in Ausgaben.",
+    "noKm": "Noch keine Kilometer",
+    "remindersTitle": "Wartung",
+    "addReminder": "Erinnerung hinzufügen",
+    "emptyReminders": "Noch keine Erinnerungen. Füge Ölwechsel, TÜV oder Versicherung hinzu und wir erinnern dich, bevor sie fällig sind.",
+    "dueDateToday": "{{date}}, heute",
+    "dueKmAt": "bei {{km}} km",
+    "dueKmLeft": "bei {{km}} km, noch {{left}}",
+    "dueKmOver": "bei {{km}} km, {{over}} drüber",
+    "dueOr": " · oder ",
+    "everyKm": "alle {{km}} km",
+    "lastDone": "Zuletzt: {{date}}",
+    "markDone": "Erledigt",
+    "doneSaved": "Notiert. Wir erinnern dich an das nächste Mal.",
+    "doneOneOff": "Erledigt. Es steht nicht mehr auf der Liste.",
+    "reminderFormTitleNew": "Neue Erinnerung",
+    "reminderFormTitleEdit": "Erinnerung bearbeiten",
+    "kindLabel": "Was",
+    "labelLabel": "Name (optional)",
+    "dueOnLabel": "Nächstes Mal (Datum)",
+    "dueKmLabel": "Nächstes Mal (km)",
+    "dueHint": "Gib ein Datum, Kilometer oder beides an: Wir erinnern dich an das, was zuerst kommt.",
+    "repeatTitle": "Wiederholt sich",
+    "intervalMonthsLabel": "Alle (Monate)",
+    "intervalKmLabel": "Alle (km)",
+    "repeatHint": "Leer lassen, wenn es einmalig ist.",
+    "deleted": "Erinnerung gelöscht.",
+    "profileSaved": "Daten gespeichert.",
+    "saveError": "Konnte nicht gespeichert werden.",
+    "loadError": "Dein Van konnte nicht geladen werden.",
+    "needsConnection": "Du brauchst eine Verbindung, um Änderungen an deinem Van zu speichern.",
+    "kind": {
+      "oil": "Ölwechsel",
+      "itv": "TÜV / HU",
+      "insurance": "Versicherung",
+      "tyres": "Reifen",
+      "service": "Inspektion",
+      "timing_belt": "Zahnriemen",
+      "gas": "Gasprüfung",
+      "other": "Sonstiges"
+    },
+    "fuel": {
+      "diesel": "Diesel",
+      "petrol": "Benzin",
+      "lpg": "Autogas",
+      "electric": "Elektro",
+      "hybrid": "Hybrid",
+      "other": "Sonstiges"
+    },
+    "status": {
+      "overdue": "Überfällig",
+      "soon": "Bald",
+      "ok": "Aktuell"
+    },
+    "dueDateIn_one": "{{date}}, in {{count}} Tag",
+    "dueDateIn_other": "{{date}}, in {{count}} Tagen",
+    "dueDateAgo_one": "{{date}}, vor {{count}} Tag",
+    "dueDateAgo_other": "{{date}}, vor {{count}} Tagen",
+    "everyMonths_one": "Jeden Monat",
+    "everyMonths_other": "Alle {{count}} Monate",
+    "dueSummary_one": "{{count}} Wartung fällig",
+    "dueSummary_other": "{{count}} Wartungen fällig",
+    "deleteConfirm": "Diese Erinnerung löschen?",
+    "deleteConfirmDesc": "Du bekommst keine Hinweise mehr zu „{{title}}“.",
+    "clearDate": "Datum entfernen"
   }
 }
