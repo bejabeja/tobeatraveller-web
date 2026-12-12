@@ -46,4 +46,7 @@ export const isOpenedAsInstalledApp = (win = window) =>
 export const isAppleMobileDevice = (nav = navigator) =>
   /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
 
-export const isMobileDevice = (nav = navigator) => isAppleMobileDevice(nav) || /Android/i.test(nav.userAgent);
+export const isAndroidDevice = (nav = navigator) => /Android/i.test(nav.userAgent);
+
+// Chrome, Edge and Samsung Internet can announce it; Firefox and Safari never do.
+export const browserCanOfferInstall = (win = window) => "onbeforeinstallprompt" in win;

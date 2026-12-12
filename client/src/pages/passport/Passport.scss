@@ -362,6 +362,10 @@ $stamp-min-width: 120px;
     color: $passport-ink-muted;
   }
 
+  &__leaderboard-note {
+    margin: 0.75rem 0 0;
+  }
+
   // Stamp families side by side while they fit, so a wide screen isn't
   // left with three stamps and an empty row.
   &__families {

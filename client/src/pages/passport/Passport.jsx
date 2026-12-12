@@ -174,8 +174,10 @@ const CountriesInCommon = ({ comparison, t }) => {
   );
 };
 
-// The owner among the people they follow, by countries from public trips.
-const PassportLeaderboard = ({ t }) => {
+// The owner among the people they follow, by countries from public trips. Their own
+// private ones (private trips, expenses, diary) never rank anyone, so the countries
+// above can be more than their row here: `privateCountries` says how many and why.
+const PassportLeaderboard = ({ privateCountries, t }) => {
   const { leaderboard, loading, error, reload } = usePassportLeaderboard(true);
   if (loading) return null;
 
@@ -229,6 +231,9 @@ const PassportLeaderboard = ({ t }) => {
             );
           })}
         </ol>
+      )}
+      {leaderboard?.followsAnyone && privateCountries > 0 && (
+        <p className="passport__section-hint passport__leaderboard-note">{t("passport.leaderboardPrivateNote", { count: privateCountries })}</p>
       )}
     </section>
   );
@@ -524,7 +529,7 @@ const Passport = () => {
         t={t}
       />
 
-      {isOwner && <PassportLeaderboard t={t} />}
+      {isOwner && <PassportLeaderboard privateCountries={passport.countries.filter((country) => country.isPrivate).length} t={t} />}
 
       <section className="passport__section" aria-labelledby="passport-achievements">
         <h2 id="passport-achievements" className="passport__section-title">{t("passport.achievements")}</h2>

@@ -37,14 +37,16 @@ beforeEach(() => {
   jest.spyOn(Share, 'share').mockResolvedValue({});
 });
 
-// Regression: a first visit showed "0" and "0" as the progress.
-it('offers the reward for both and nudges to a first invite instead of showing zeros', async () => {
-  getMyReferralInfo.mockResolvedValue({ referralCode: 'tbat', invited: 0, rewarded: 0, invites: [] });
+// Regression: before the first invite the months earned were not shown at all. Only they are:
+// "0 invited" beside them would only discourage.
+it('offers the reward for both and shows the months earned before the first invite, with a nudge', async () => {
+  getMyReferralInfo.mockResolvedValue({ referralCode: 'tbat', invited: 0, rewarded: 0, monthsEarned: 0, monthsWaiting: 0, ownReward: null, invites: [] });
 
   await renderScreen();
 
   expect(screen.getByText('referral.rewardForFriend')).toBeTruthy();
   expect(screen.getByText('referral.firstInviteHint')).toBeTruthy();
+  expect(screen.getByText('referral.statsRewarded')).toBeTruthy();
   expect(screen.queryByText('referral.statsInvited')).toBeNull();
 });
 

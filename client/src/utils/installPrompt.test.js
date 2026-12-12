@@ -1,5 +1,5 @@
 import {
-  getInstallPromptState, isAppleMobileDevice, isMobileDevice, listenForInstallPrompt, showInstallPrompt,
+  getInstallPromptState, isAndroidDevice, isAppleMobileDevice, listenForInstallPrompt, showInstallPrompt,
 } from "./installPrompt";
 
 const installNotice = (outcome) => {
@@ -48,8 +48,8 @@ describe("which devices are offered installing", () => {
     expect(isAppleMobileDevice(device("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "MacIntel", 0))).toBe(false);
   });
 
-  it("offers it on Android and not on a computer", () => {
-    expect(isMobileDevice(device("Mozilla/5.0 (Linux; Android 15; Pixel 9)"))).toBe(true);
-    expect(isMobileDevice(device("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Win32"))).toBe(false);
+  it("knows Android, and that a computer is not", () => {
+    expect(isAndroidDevice(device("Mozilla/5.0 (Linux; Android 15; Pixel 9)"))).toBe(true);
+    expect(isAndroidDevice(device("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Win32"))).toBe(false);
   });
 });

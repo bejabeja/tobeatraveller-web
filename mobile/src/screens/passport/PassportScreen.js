@@ -175,7 +175,9 @@ const CountriesInCommon = ({ comparison, t }) => {
 };
 
 // The owner among the people they follow, by countries from public trips.
-const PassportLeaderboard = ({ navigation, t }) => {
+// Their own private countries (private trips, expenses, diary) never rank anyone, so the
+// countries above can be more than their row here: `privateCountries` says how many and why.
+const PassportLeaderboard = ({ navigation, privateCountries, t }) => {
   const { leaderboard, loading, error, reload } = usePassportLeaderboard(true);
   if (loading) return null;
 
@@ -226,6 +228,9 @@ const PassportLeaderboard = ({ navigation, t }) => {
           <Text style={styles.leaderboardCount}>{t('passport.countriesCount', { count: countries })}</Text>
         </TouchableOpacity>
       ))}
+      {leaderboard?.followsAnyone && privateCountries > 0 && (
+        <Text style={styles.sectionHint}>{t('passport.leaderboardPrivateNote', { count: privateCountries })}</Text>
+      )}
     </View>
   );
 };
@@ -400,7 +405,7 @@ const PassportScreen = ({ navigation, route }) => {
             </View>
           )}
 
-          {isOwner && <PassportLeaderboard navigation={navigation} t={t} />}
+          {isOwner && <PassportLeaderboard navigation={navigation} privateCountries={passport.countries.filter((country) => country.isPrivate).length} t={t} />}
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{t('passport.achievements')}</Text>

@@ -46,7 +46,13 @@ jest.mock("@tobeatraveller/shared", () => ({
   updateNotificationPreferences: jest.fn(),
 }));
 
+jest.mock("../../hooks/useInstallApp", () => ({
+  ...jest.requireActual("../../hooks/useInstallApp"),
+  useInstallApp: jest.fn(() => ({ mode: "unavailable", canInstall: false, install: jest.fn(), installSteps: null, closeInstallSteps: jest.fn() })),
+}));
+
 import toast from "react-hot-toast";
+import { useInstallApp } from "../../hooks/useInstallApp";
 import { changeUnverifiedEmail, fetchNotificationPreferences } from "@tobeatraveller/shared";
 import { changePassword, deleteMyAccount, exportMyData } from "../../services/users";
 import Settings from "./Settings";
@@ -265,5 +271,49 @@ describe("Settings: confirming with the password", () => {
     await userEvent.type(screen.getByLabelText("editProfile.currentPasswordLabel"), "wrong{Enter}");
 
     expect(await screen.findByRole("alert")).toHaveTextContent("auth.tooManyAttempts");
+  });
+});
+
+describe("Settings: installing the app", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    fetchNotificationPreferences.mockResolvedValue({ pushEnabled: false });
+  });
+
+  it("offers it where this browser can install it", async () => {
+    const install = jest.fn();
+    useInstallApp.mockReturnValue({ mode: "prompt", canInstall: true, install, installSteps: null, closeInstallSteps: jest.fn() });
+    render(<MemoryRouter><Settings /></MemoryRouter>);
+
+    await userEvent.click(screen.getByRole("button", { name: /installApp.title/ }));
+
+    expect(install).toHaveBeenCalled();
+  });
+
+  it("says why it cannot be installed instead of hiding it", async () => {
+    useInstallApp.mockReturnValue({ mode: "unavailable", canInstall: false, install: jest.fn(), installSteps: null, closeInstallSteps: jest.fn() });
+
+    render(<MemoryRouter><Settings /></MemoryRouter>);
+
+    expect(await screen.findByText("installApp.unavailableHint")).toBeInTheDocument();
+    await waitFor(() => expect(fetchNotificationPreferences).toHaveBeenCalled());
+  });
+
+  it("does not call it impossible where the browser may still offer it", async () => {
+    useInstallApp.mockReturnValue({ mode: "not-offered", canInstall: false, install: jest.fn(), installSteps: null, closeInstallSteps: jest.fn() });
+
+    render(<MemoryRouter><Settings /></MemoryRouter>);
+
+    expect(await screen.findByText("installApp.notOfferedHint")).toBeInTheDocument();
+    await waitFor(() => expect(fetchNotificationPreferences).toHaveBeenCalled());
+  });
+
+  it("says it is already installed on this device", async () => {
+    useInstallApp.mockReturnValue({ mode: "installed", canInstall: false, install: jest.fn(), installSteps: null, closeInstallSteps: jest.fn() });
+
+    render(<MemoryRouter><Settings /></MemoryRouter>);
+
+    expect(await screen.findByText("installApp.installedHint")).toBeInTheDocument();
+    await waitFor(() => expect(fetchNotificationPreferences).toHaveBeenCalled());
   });
 });

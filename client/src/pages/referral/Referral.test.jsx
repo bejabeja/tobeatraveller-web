@@ -45,13 +45,15 @@ describe("Referral page", () => {
     expect(await screen.findByText("tbat")).toBeInTheDocument();
   });
 
-  // Regression: a first visit showed "0" and "0" as the progress.
-  it("nudges to a first invite instead of showing zeros", async () => {
-    getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
+  // Regression: before the first invite the months earned were not shown at all. Only they are:
+  // "0 invited" beside them would only discourage.
+  it("shows the months earned before the first invite, with a nudge to make one", async () => {
+    getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, monthsEarned: 0, monthsWaiting: 0, ownReward: null, invites: [] });
 
     render(<Referral />);
 
     expect(await screen.findByText("referral.firstInviteHint")).toBeInTheDocument();
+    expect(screen.getByText("referral.statsRewarded")).toBeInTheDocument();
     expect(screen.queryByText("referral.statsInvited")).not.toBeInTheDocument();
   });
 

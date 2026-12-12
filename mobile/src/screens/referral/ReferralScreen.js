@@ -160,6 +160,46 @@ const ReferralScreen = ({ navigation }) => {
           )}
         </View>
 
+        {/* Always, zero included: whoever comes back here wants to know how many months they have. */}
+        {!loading && info && (
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>{t('referral.progressTitle')}</Text>
+            <View style={styles.stats}>
+              {/* Before the first invite only the months: a second zero would only discourage. */}
+              {balance.visible && (
+                <View style={styles.stat}>
+                  <Text style={styles.statNumber}>{info.invited}</Text>
+                  <Text style={styles.statLabel}>{t('referral.statsInvited')}</Text>
+                </View>
+              )}
+              <View style={styles.stat}>
+                <Text style={styles.statNumber}>{balance.months}</Text>
+                <Text style={styles.statLabel}>{t(balance.labelKey)}</Text>
+              </View>
+            </View>
+            {balance.noteKey && <Text style={styles.limitNote}>{t(balance.noteKey)}</Text>}
+            {!balance.visible && <Text style={styles.firstHint}>{t('referral.firstInviteHint')}</Text>}
+            {info.invites?.map((invite) => {
+              const monthEarned = MONTH_EARNED_STATUSES.includes(invite.status);
+              return (
+                <View key={invite.id} style={styles.invite}>
+                  <Image
+                    source={{ uri: invite.referredUser.avatarUrl }}
+                    style={styles.inviteAvatar}
+                    onError={() => {}}
+                  />
+                  <Text style={styles.inviteUsername} numberOfLines={1}>@{invite.referredUser.username}</Text>
+                  <View style={[styles.inviteStatus, monthEarned && styles.inviteStatusRewarded]}>
+                    <Text style={[styles.inviteStatusText, monthEarned && styles.inviteStatusTextRewarded]}>
+                      {t(INVITE_STATUS_LABEL_KEYS[invite.status] ?? INVITE_STATUS_LABEL_KEYS.pending)}
+                    </Text>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        )}
+
         <View style={styles.how}>
           <Text style={styles.sectionTitle}>{t('referral.howItWorksTitle')}</Text>
           {STEPS.map(({ key, betaKey, icon }) => (
@@ -175,46 +215,6 @@ const ReferralScreen = ({ navigation }) => {
           )}
           {betaWording && <Text style={styles.limitNote}>{t('referral.betaNote')}</Text>}
         </View>
-
-        {!loading && info && (
-          balance.visible ? (
-            <View style={styles.card}>
-              <Text style={styles.sectionTitle}>{t('referral.progressTitle')}</Text>
-              <View style={styles.stats}>
-                <View style={styles.stat}>
-                  <Text style={styles.statNumber}>{info.invited}</Text>
-                  <Text style={styles.statLabel}>{t('referral.statsInvited')}</Text>
-                </View>
-                <View style={styles.stat}>
-                  <Text style={styles.statNumber}>{balance.months}</Text>
-                  <Text style={styles.statLabel}>{t(balance.labelKey)}</Text>
-                </View>
-              </View>
-              {balance.noteKey && <Text style={styles.limitNote}>{t(balance.noteKey)}</Text>}
-              {info.invites?.map((invite) => {
-                const monthEarned = MONTH_EARNED_STATUSES.includes(invite.status);
-                return (
-                  <View key={invite.id} style={styles.invite}>
-                    <Image
-                      source={{ uri: invite.referredUser.avatarUrl }}
-                      style={styles.inviteAvatar}
-                      onError={() => {}}
-                    />
-                    <Text style={styles.inviteUsername} numberOfLines={1}>@{invite.referredUser.username}</Text>
-                    <View style={[styles.inviteStatus, monthEarned && styles.inviteStatusRewarded]}>
-                      <Text style={[styles.inviteStatusText, monthEarned && styles.inviteStatusTextRewarded]}>
-                        {t(INVITE_STATUS_LABEL_KEYS[invite.status] ?? INVITE_STATUS_LABEL_KEYS.pending)}
-                      </Text>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
-          ) : (
-            // A row of zeros discourages: before the first invite, a nudge instead.
-            <Text style={styles.firstHint}>{t('referral.firstInviteHint')}</Text>
-          )
-        )}
       </ScrollView>
     </View>
   );
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
   inviteStatusTextRewarded: { color: '#15803d' },
 
   firstHint: {
-    padding: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: COLORS.primary, borderRadius: 12,
+    marginTop: 12, padding: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: COLORS.primary, borderRadius: 12,
     fontSize: 14, fontWeight: '600', color: '#111827', textAlign: 'center',
   },
 });

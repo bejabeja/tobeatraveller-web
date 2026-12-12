@@ -2153,6 +2153,8 @@
     "compareAllVisited": "Du warst schon in allen diesen Ländern",
     "leaderboardTitle": "Unter den Leuten, denen du folgst",
     "leaderboardHint": "Nach Ländern aus veröffentlichten Reisen.",
+    "leaderboardPrivateNote_one": "Dein anderes Land zählt hier nicht: Es stammt aus einer privaten Reise, deinen Ausgaben oder deinem Tagebuch, die nur du siehst. Hier zählen nur veröffentlichte Reisen.",
+    "leaderboardPrivateNote_other": "Deine anderen {{count}} Länder zählen hier nicht: Sie stammen aus privaten Reisen, deinen Ausgaben oder deinem Tagebuch, die nur du siehst. Hier zählen nur veröffentlichte Reisen.",
     "leaderboardEmpty": "Folge anderen Vanlifern, um zu sehen, wer in den meisten Ländern war.",
     "leaderboardExplore": "Vanlifer entdecken",
     "leaderboardYou": "Du",
@@ -2380,13 +2382,22 @@
     "sendError": "Wir konnten deine Nachricht nicht senden. Bitte versuche es erneut."
   },
   "installApp": {
-    "title": "Auf dem Handy installieren",
-    "desc": "Öffne sie vom Startbildschirm aus, im Vollbild, wie jede andere App.",
+    "title": "App installieren",
+    "desc": "Öffne sie mit einem Tipp, im Vollbild und auch offline.",
     "appleTitle": "Zum Home-Bildschirm hinzufügen",
     "appleStepShare": "Tippe auf die Teilen-Taste des Browsers",
     "appleStepAdd": "Scrolle nach unten und wähle „Zum Home-Bildschirm“.",
     "appleStepConfirm": "Tippe auf „Hinzufügen“. Sie erscheint bei deinen anderen Apps.",
-    "appleDone": "Verstanden"
+    "appleDone": "Verstanden",
+    "androidTitle": "Zum Startbildschirm hinzufügen",
+    "androidStepMenu": "Öffne das Browsermenü",
+    "androidStepAdd": "Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.",
+    "androidStepConfirm": "Bestätige. Sie erscheint bei deinen anderen Apps.",
+    "settingsSection": "App",
+    "installedHint": "Sie ist auf diesem Gerät bereits installiert.",
+    "unavailableHint": "Dieser Browser kann sie nicht installieren. Öffne sie in Chrome oder Edge oder auf dem Handy.",
+    "dismiss": "Nicht jetzt",
+    "notOfferedHint": "Wenn sie schon installiert ist, öffne sie über deine Apps. Sonst bietet der Browser sie dir bei einem anderen Besuch an."
   },
   "vanLevels": {
     "title": "Füllstände im Van",

@@ -2153,6 +2153,8 @@
     "compareAllVisited": "You've been to all of their countries",
     "leaderboardTitle": "Among the people you follow",
     "leaderboardHint": "By countries from published trips.",
+    "leaderboardPrivateNote_one": "Your other country does not count here: it comes from a private trip, your expenses or your diary, which only you can see. Only published trips count here.",
+    "leaderboardPrivateNote_other": "Your other {{count}} countries do not count here: they come from private trips, your expenses or your diary, which only you can see. Only published trips count here.",
     "leaderboardEmpty": "Follow other vanlifers to see who's been to the most countries.",
     "leaderboardExplore": "Discover vanlifers",
     "leaderboardYou": "You",
@@ -2380,13 +2382,22 @@
     "sendError": "We could not send your message. Please try again."
   },
   "installApp": {
-    "title": "Install on your phone",
-    "desc": "Open it from your home screen, full screen, like any other app.",
+    "title": "Install the app",
+    "desc": "Open it with one tap, full screen and offline too.",
     "appleTitle": "Add it to your home screen",
     "appleStepShare": "Tap the browser's Share button",
     "appleStepAdd": "Scroll down and choose “Add to Home Screen”.",
     "appleStepConfirm": "Tap “Add”. It will sit with the rest of your apps.",
-    "appleDone": "Got it"
+    "appleDone": "Got it",
+    "androidTitle": "Add it to your home screen",
+    "androidStepMenu": "Open the browser menu",
+    "androidStepAdd": "Choose “Install app” or “Add to Home screen”.",
+    "androidStepConfirm": "Confirm. It will sit with the rest of your apps.",
+    "settingsSection": "App",
+    "installedHint": "It is already installed on this device.",
+    "unavailableHint": "This browser cannot install it. Open it in Chrome or Edge, or on your phone.",
+    "dismiss": "Not now",
+    "notOfferedHint": "If it is already installed, open it from your apps. If not, the browser will offer it on another visit."
   },
   "vanLevels": {
     "title": "Van levels",

@@ -1,0 +1,74 @@
+.install-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  background: var(--white-color);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+
+  &__icon {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    font-size: 1.5rem;
+    color: var(--primary-color);
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text-color);
+  }
+
+  &__desc {
+    margin: 0.15rem 0 0;
+    font-size: 0.82rem;
+    color: var(--text-secondary-color);
+  }
+
+  &__install {
+    flex-shrink: 0;
+    padding: 0.5rem 0.9rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--primary-color);
+    color: var(--white-color);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  &__dismiss {
+    width: fit-content;
+    flex-shrink: 0;
+    display: inline-flex;
+    padding: 0.25rem;
+    border: none;
+    background: none;
+    color: var(--text-secondary-color);
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+
+  @media (max-width: 520px) {
+    flex-wrap: wrap;
+
+    &__text {
+      flex-basis: calc(100% - 4.5rem);
+    }
+
+    &__install {
+      order: 4;
+      width: 100%;
+    }
+  }
+}

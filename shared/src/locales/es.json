@@ -2190,6 +2190,9 @@
     "compareAllVisited": "Has estado en todos sus países",
     "leaderboardTitle": "Ranking entre quienes sigues",
     "leaderboardHint": "Por países de viajes publicados.",
+    "leaderboardPrivateNote_one": "Tu otro país no cuenta aquí: viene de un viaje privado, de tus gastos o de tu diario, y eso solo lo ves tú. Aquí solo suman los viajes publicados.",
+    "leaderboardPrivateNote_other": "Tus otros {{count}} países no cuentan aquí: vienen de viajes privados, de tus gastos o de tu diario, y eso solo lo ves tú. Aquí solo suman los viajes publicados.",
+    "leaderboardPrivateNote_many": "Tus otros {{count}} países no cuentan aquí: vienen de viajes privados, de tus gastos o de tu diario, y eso solo lo ves tú. Aquí solo suman los viajes publicados.",
     "leaderboardEmpty": "Sigue a otros vanlifers para ver quién ha estado en más países.",
     "leaderboardExplore": "Descubrir vanlifers",
     "leaderboardYou": "Tú",
@@ -2439,13 +2442,22 @@
     "sendError": "No hemos podido enviar tu mensaje. Inténtalo de nuevo."
   },
   "installApp": {
-    "title": "Instalar en el móvil",
-    "desc": "Ábrela desde tu pantalla de inicio, a pantalla completa, como cualquier otra app.",
+    "title": "Instalar la app",
+    "desc": "Ábrela con un toque, a pantalla completa y también sin conexión.",
     "appleTitle": "Añádela a tu pantalla de inicio",
     "appleStepShare": "Toca el botón Compartir del navegador",
     "appleStepAdd": "Desliza hacia abajo y elige «Añadir a pantalla de inicio».",
     "appleStepConfirm": "Toca «Añadir». Aparecerá con el resto de tus apps.",
-    "appleDone": "Entendido"
+    "appleDone": "Entendido",
+    "androidTitle": "Añádela a tu pantalla de inicio",
+    "androidStepMenu": "Abre el menú del navegador",
+    "androidStepAdd": "Elige «Instalar aplicación» o «Añadir a pantalla de inicio».",
+    "androidStepConfirm": "Confirma. Aparecerá con el resto de tus apps.",
+    "settingsSection": "App",
+    "installedHint": "Ya la tienes instalada en este dispositivo.",
+    "unavailableHint": "Este navegador no permite instalarla. Ábrela en Chrome o Edge, o desde el móvil.",
+    "dismiss": "Ahora no",
+    "notOfferedHint": "Si ya la tienes instalada, ábrela desde tus apps. Si no, el navegador te la ofrecerá en otra visita."
   },
   "vanLevels": {
     "title": "Niveles de la furgo",

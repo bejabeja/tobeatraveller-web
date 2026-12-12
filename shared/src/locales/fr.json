@@ -2190,6 +2190,9 @@
     "compareAllVisited": "Tu as visité tous ses pays",
     "leaderboardTitle": "Parmi les personnes que tu suis",
     "leaderboardHint": "Selon les pays des voyages publiés.",
+    "leaderboardPrivateNote_one": "Ton autre pays ne compte pas ici : il vient d'un voyage privé, de tes dépenses ou de ton journal, que toi seul vois. Ici, seuls les voyages publiés comptent.",
+    "leaderboardPrivateNote_other": "Tes {{count}} autres pays ne comptent pas ici : ils viennent de voyages privés, de tes dépenses ou de ton journal, que toi seul vois. Ici, seuls les voyages publiés comptent.",
+    "leaderboardPrivateNote_many": "Tes {{count}} autres pays ne comptent pas ici : ils viennent de voyages privés, de tes dépenses ou de ton journal, que toi seul vois. Ici, seuls les voyages publiés comptent.",
     "leaderboardEmpty": "Suis d'autres vanlifers pour voir qui a visité le plus de pays.",
     "leaderboardExplore": "Découvrir des vanlifers",
     "leaderboardYou": "Toi",
@@ -2439,13 +2442,22 @@
     "sendError": "Nous n'avons pas pu envoyer ton message. Réessaie."
   },
   "installApp": {
-    "title": "Installer sur le téléphone",
-    "desc": "Ouvre-la depuis ton écran d'accueil, en plein écran, comme n'importe quelle app.",
+    "title": "Installer l'app",
+    "desc": "Ouvre-la d'un geste, en plein écran et même hors connexion.",
     "appleTitle": "Ajoute-la à ton écran d'accueil",
     "appleStepShare": "Touche le bouton Partager du navigateur",
     "appleStepAdd": "Fais défiler et choisis « Sur l'écran d'accueil ».",
     "appleStepConfirm": "Touche « Ajouter ». Elle apparaîtra avec tes autres apps.",
-    "appleDone": "Compris"
+    "appleDone": "Compris",
+    "androidTitle": "Ajoute-la à ton écran d'accueil",
+    "androidStepMenu": "Ouvre le menu du navigateur",
+    "androidStepAdd": "Choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+    "androidStepConfirm": "Confirme. Elle apparaîtra avec tes autres apps.",
+    "settingsSection": "App",
+    "installedHint": "Elle est déjà installée sur cet appareil.",
+    "unavailableHint": "Ce navigateur ne permet pas de l'installer. Ouvre-la dans Chrome ou Edge, ou sur ton téléphone.",
+    "dismiss": "Pas maintenant",
+    "notOfferedHint": "Si elle est déjà installée, ouvre-la depuis tes apps. Sinon, le navigateur te la proposera lors d'une autre visite."
   },
   "vanLevels": {
     "title": "Niveaux du van",

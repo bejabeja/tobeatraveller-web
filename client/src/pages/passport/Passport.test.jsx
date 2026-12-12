@@ -395,6 +395,42 @@ describe("Passport page", () => {
     expect(screen.getByRole("link", { name: /@ana/ })).toHaveAttribute("href", "/profile/ana/passport");
   });
 
+  // The cover counts private countries too; the ranking only public trips, for everyone.
+  it("says why the owner's row counts fewer countries than their passport", async () => {
+    getUserPassport.mockResolvedValue({
+      ...PASSPORT,
+      countries: [
+        { code: "FR", firstVisitedOn: "2026-06-10", isPrivate: true },
+        { code: "PT", firstVisitedOn: "2026-07-01", isPrivate: true },
+        { code: "ES", firstVisitedOn: "2026-08-01", isPrivate: false },
+      ],
+    });
+    getMyPassportLeaderboard.mockResolvedValue({
+      followsAnyone: true,
+      entries: [
+        { user: { id: "ana", username: "ana", avatarUrl: null }, countries: 9, rank: 1, isMe: false },
+        { user: { id: "user-1", username: "jane", avatarUrl: null }, countries: 1, rank: 2, isMe: true },
+      ],
+    });
+
+    renderPassport();
+
+    expect(await screen.findByText("passport.leaderboardPrivateNote")).toBeInTheDocument();
+  });
+
+  it("adds no note when every country of the owner already counts in the ranking", async () => {
+    getUserPassport.mockResolvedValue({ ...PASSPORT, countries: [{ code: "ES", firstVisitedOn: "2026-08-01", isPrivate: false }] });
+    getMyPassportLeaderboard.mockResolvedValue({
+      followsAnyone: true,
+      entries: [{ user: { id: "user-1", username: "jane", avatarUrl: null }, countries: 1, rank: 1, isMe: true }, { user: { id: "ana", username: "ana", avatarUrl: null }, countries: 0, rank: 2, isMe: false }],
+    });
+
+    renderPassport();
+
+    expect(await screen.findByText("passport.leaderboardYou")).toBeInTheDocument();
+    expect(screen.queryByText("passport.leaderboardPrivateNote")).not.toBeInTheDocument();
+  });
+
   // It's the page they're already on.
   it("does not link the owner's own row", async () => {
     getUserPassport.mockResolvedValue(PASSPORT);

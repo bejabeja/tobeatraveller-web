@@ -31,7 +31,7 @@ const Account = () => {
   const betaWording = useSelector(selectBillingConfirmedOff);
   const { logout, logoutConfirmation } = useLogout();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const { canInstall, install, appleStepsOpen, closeAppleSteps } = useInstallApp();
+  const { canInstall, install, installSteps, closeInstallSteps } = useInstallApp();
 
   const isPremium = billingEnabled && !!userMe?.isPremium;
 
@@ -115,7 +115,7 @@ const Account = () => {
           <IoChevronForward className="account__upsell-arrow" aria-hidden="true" />
         </button>
       )}
-      <AddToHomeScreenSteps isOpen={appleStepsOpen} onClose={closeAppleSteps} />
+      <AddToHomeScreenSteps platform={installSteps} onClose={closeInstallSteps} />
       {logoutConfirmation}
 
       <Link to="/invite" className="account__upsell">

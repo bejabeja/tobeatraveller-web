@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { DELETION_TOAST_OPTIONS } from "../../utils/toastOptions";
 import {
-  IoArrowBackOutline, IoChevronForward, IoCloudDownloadOutline, IoDocumentTextOutline, IoMailOutline,
+  IoArrowBackOutline, IoChevronForward, IoCloudDownloadOutline, IoDownloadOutline, IoDocumentTextOutline, IoMailOutline,
   IoNotificationsOutline, IoPersonOutline, IoSparklesOutline, IoWarningOutline,
 } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
@@ -27,9 +27,15 @@ import { selectMe, selectMeLoading } from "../../store/user/userInfoSelectors";
 import "../../components/modal/Modal.scss";
 import "../profile/EditProfile.scss";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
+import AddToHomeScreenSteps from "../../components/installApp/AddToHomeScreenSteps";
+import { INSTALL_MODES, useInstallApp } from "../../hooks/useInstallApp";
 import "./Settings.scss";
 
 const HOME_PATH = "/";
+const INSTALL_HINT_KEYS = {
+  [INSTALL_MODES.INSTALLED]: "installApp.installedHint",
+  [INSTALL_MODES.NOT_OFFERED]: "installApp.notOfferedHint",
+};
 const NOTIFICATION_PREFERENCE_TOGGLES = [
   { key: "notifyOnComment", labelKey: "settings.notifyOnComment" },
   { key: "notifyOnLike", labelKey: "settings.notifyOnLike" },
@@ -57,6 +63,7 @@ const SettingsActionRow = ({ as: Component = "button", label, hint, danger = fal
 const Settings = () => {
   const { t } = useTranslation();
   usePageMeta({ title: t("settings.title") });
+  const { mode: installMode, canInstall, install, installSteps, closeInstallSteps } = useInstallApp();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const goBack = useGoBack(HOME_PATH);
@@ -265,6 +272,29 @@ const Settings = () => {
             </div>
             <SettingsActionRow label={t("editProfile.changePassword")} onClick={() => setShowPasswordModal(true)} />
           </div>
+        </section>
+
+        {/* Always here, so whoever looks for it learns why it cannot be installed on this browser. */}
+        <section className="ep__section settings__group">
+          <div className="ep__section-heading">
+            <IoDownloadOutline aria-hidden="true" />
+            <h2 className="ep__section-label">{t("installApp.settingsSection")}</h2>
+          </div>
+          <div className="settings__rows">
+            {canInstall ? (
+              <SettingsActionRow label={t("installApp.title")} hint={t("installApp.desc")} onClick={install} />
+            ) : (
+              <div className="settings__row">
+                <span className="settings__row-text">
+                  <span className="settings__row-label">{t("installApp.title")}</span>
+                  <span className="settings__row-hint">
+                    {t(INSTALL_HINT_KEYS[installMode] ?? "installApp.unavailableHint")}
+                  </span>
+                </span>
+              </div>
+            )}
+          </div>
+          <AddToHomeScreenSteps platform={installSteps} onClose={closeInstallSteps} />
         </section>
 
         <section className="ep__section settings__group">

@@ -1,27 +1,43 @@
 import { useTranslation } from "react-i18next";
-import { IoShareOutline } from "react-icons/io5";
+import { IoEllipsisVertical, IoShareOutline } from "react-icons/io5";
 import Modal from "../modal/Modal";
 import "./AddToHomeScreenSteps.scss";
 
-const AddToHomeScreenSteps = ({ isOpen, onClose }) => {
+// Where the browser cannot install it by itself: how to add it from its own menu.
+// `platform` is "apple" or "android"; nothing is shown without one.
+const AddToHomeScreenSteps = ({ platform, onClose }) => {
   const { t } = useTranslation();
+  const isApple = platform === "apple";
 
   return (
     <Modal
-      isOpen={isOpen}
+      isOpen={Boolean(platform)}
       onClose={onClose}
       onConfirm={onClose}
-      title={t("installApp.appleTitle")}
+      title={t(isApple ? "installApp.appleTitle" : "installApp.androidTitle")}
       confirmText={t("installApp.appleDone")}
       hideCancel
     >
       <ol className="add-to-home-steps">
-        <li>
-          {t("installApp.appleStepShare")}
-          <IoShareOutline className="add-to-home-steps__icon" aria-hidden="true" />
-        </li>
-        <li>{t("installApp.appleStepAdd")}</li>
-        <li>{t("installApp.appleStepConfirm")}</li>
+        {isApple ? (
+          <>
+            <li>
+              {t("installApp.appleStepShare")}
+              <IoShareOutline className="add-to-home-steps__icon" aria-hidden="true" />
+            </li>
+            <li>{t("installApp.appleStepAdd")}</li>
+            <li>{t("installApp.appleStepConfirm")}</li>
+          </>
+        ) : (
+          <>
+            <li>
+              {t("installApp.androidStepMenu")}
+              <IoEllipsisVertical className="add-to-home-steps__icon" aria-hidden="true" />
+            </li>
+            <li>{t("installApp.androidStepAdd")}</li>
+            <li>{t("installApp.androidStepConfirm")}</li>
+          </>
+        )}
       </ol>
     </Modal>
   );

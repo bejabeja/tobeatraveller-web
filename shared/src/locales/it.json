@@ -2190,6 +2190,9 @@
     "compareAllVisited": "Hai visitato tutti i suoi paesi",
     "leaderboardTitle": "Tra le persone che segui",
     "leaderboardHint": "Per paesi dei viaggi pubblicati.",
+    "leaderboardPrivateNote_one": "Il tuo altro paese non conta qui: viene da un viaggio privato, dalle tue spese o dal tuo diario, che vedi solo tu. Qui contano solo i viaggi pubblicati.",
+    "leaderboardPrivateNote_other": "I tuoi altri {{count}} paesi non contano qui: vengono da viaggi privati, dalle tue spese o dal tuo diario, che vedi solo tu. Qui contano solo i viaggi pubblicati.",
+    "leaderboardPrivateNote_many": "I tuoi altri {{count}} paesi non contano qui: vengono da viaggi privati, dalle tue spese o dal tuo diario, che vedi solo tu. Qui contano solo i viaggi pubblicati.",
     "leaderboardEmpty": "Segui altri vanlifer per vedere chi ha visitato più paesi.",
     "leaderboardExplore": "Scopri altri vanlifer",
     "leaderboardYou": "Tu",
@@ -2439,13 +2442,22 @@
     "sendError": "Non siamo riusciti a inviare il tuo messaggio. Riprova."
   },
   "installApp": {
-    "title": "Installa sul telefono",
-    "desc": "Aprila dalla schermata Home, a schermo intero, come qualsiasi altra app.",
+    "title": "Installa l'app",
+    "desc": "Aprila con un tocco, a schermo intero e anche offline.",
     "appleTitle": "Aggiungila alla schermata Home",
     "appleStepShare": "Tocca il pulsante Condividi del browser",
     "appleStepAdd": "Scorri e scegli «Aggiungi alla schermata Home».",
     "appleStepConfirm": "Tocca «Aggiungi». Comparirà insieme alle altre app.",
-    "appleDone": "Ho capito"
+    "appleDone": "Ho capito",
+    "androidTitle": "Aggiungila alla schermata Home",
+    "androidStepMenu": "Apri il menu del browser",
+    "androidStepAdd": "Scegli «Installa app» o «Aggiungi a schermata Home».",
+    "androidStepConfirm": "Conferma. Comparirà insieme alle altre app.",
+    "settingsSection": "App",
+    "installedHint": "È già installata su questo dispositivo.",
+    "unavailableHint": "Questo browser non permette di installarla. Aprila in Chrome o Edge, o dal telefono.",
+    "dismiss": "Non ora",
+    "notOfferedHint": "Se è già installata, aprila dalle tue app. Altrimenti il browser te la proporrà in un'altra visita."
   },
   "vanLevels": {
     "title": "Livelli del van",

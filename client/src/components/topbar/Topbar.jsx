@@ -38,7 +38,7 @@ const Topbar = ({ onOpenSearch }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const { canInstall, install, appleStepsOpen, closeAppleSteps } = useInstallApp();
+  const { canInstall, install, installSteps, closeInstallSteps } = useInstallApp();
   const { logout, logoutConfirmation } = useLogout();
   const userMe = useSelector(selectMe);
   const userMeLoading = useSelector(selectMeLoading);
@@ -148,7 +148,7 @@ const Topbar = ({ onOpenSearch }) => {
         </div>
       </div>
       <FeedbackDialog isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
-      <AddToHomeScreenSteps isOpen={appleStepsOpen} onClose={closeAppleSteps} />
+      <AddToHomeScreenSteps platform={installSteps} onClose={closeInstallSteps} />
       {logoutConfirmation}
     </section>
   );

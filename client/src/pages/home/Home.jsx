@@ -21,6 +21,7 @@ import {
   selectFeaturedUsersLoading,
 } from "@tobeatraveller/shared";
 import VanToday from "../../components/home/VanToday.jsx";
+import InstallAppCard from "../../components/installApp/InstallAppCard.jsx";
 import HomeNews from "../../components/home/HomeNews.jsx";
 import { lazyWithReload } from "../../utils/lazyWithReload";
 import { useVanTrips } from "../../hooks/useVanTrips.js";
@@ -113,6 +114,7 @@ const Home = () => {
       {isAuthenticated && (
         <div className="section__container">
           <VanToday />
+          <InstallAppCard />
         </div>
       )}
 

@@ -147,6 +147,46 @@ const Referral = () => {
         </section>
       </div>
 
+      {/* Always, zero included: whoever comes back here wants to know how many months they have. */}
+      {!loading && info && (
+        <section className="referral__card referral__progress" aria-labelledby="referral-progress">
+          <h2 id="referral-progress" className="referral__section-title">{t("referral.progressTitle")}</h2>
+          <div className="referral__stats">
+            {/* Before the first invite only the months: a second zero would only discourage. */}
+            {balance.visible && (
+              <div className="referral__stat">
+                <strong>{info.invited}</strong>
+                <span>{t("referral.statsInvited")}</span>
+              </div>
+            )}
+            <div className="referral__stat">
+              <strong>{balance.months}</strong>
+              <span>{t(balance.labelKey)}</span>
+            </div>
+          </div>
+          {balance.noteKey && <p className="referral__limit-note">{t(balance.noteKey)}</p>}
+          {!balance.visible && <p className="referral__first-hint">{t("referral.firstInviteHint")}</p>}
+          {info.invites?.length > 0 && (
+            <ul className="referral__invites" aria-label={t("referral.invitesTitle")}>
+              {info.invites.map((invite) => (
+                <li key={invite.id} className="referral__invite">
+                  <img
+                    className="referral__invite-avatar"
+                    src={invite.referredUser.avatarUrl || generateAvatar(invite.referredUser.username)}
+                    alt=""
+                    onError={(e) => { e.currentTarget.src = generateAvatar(invite.referredUser.username); }}
+                  />
+                  <span className="referral__invite-username">@{invite.referredUser.username}</span>
+                  <span className={`referral__invite-status referral__invite-status--${invite.status}`}>
+                    {t(INVITE_STATUS_LABEL_KEYS[invite.status] ?? INVITE_STATUS_LABEL_KEYS.pending)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          </section>
+      )}
+
       <section className="referral__how" aria-labelledby="referral-how">
         <h2 id="referral-how" className="referral__section-title">{t("referral.howItWorksTitle")}</h2>
         <ol className="referral__steps">
@@ -166,46 +206,6 @@ const Referral = () => {
         )}
         {betaWording && <p className="referral__limit-note">{t("referral.betaNote")}</p>}
       </section>
-
-      {!loading && info && (
-        balance.visible ? (
-          <section className="referral__card referral__progress" aria-labelledby="referral-progress">
-            <h2 id="referral-progress" className="referral__section-title">{t("referral.progressTitle")}</h2>
-            <div className="referral__stats">
-              <div className="referral__stat">
-                <strong>{info.invited}</strong>
-                <span>{t("referral.statsInvited")}</span>
-              </div>
-              <div className="referral__stat">
-                <strong>{balance.months}</strong>
-                <span>{t(balance.labelKey)}</span>
-              </div>
-            </div>
-            {balance.noteKey && <p className="referral__limit-note">{t(balance.noteKey)}</p>}
-            {info.invites?.length > 0 && (
-              <ul className="referral__invites" aria-label={t("referral.invitesTitle")}>
-                {info.invites.map((invite) => (
-                  <li key={invite.id} className="referral__invite">
-                    <img
-                      className="referral__invite-avatar"
-                      src={invite.referredUser.avatarUrl || generateAvatar(invite.referredUser.username)}
-                      alt=""
-                      onError={(e) => { e.currentTarget.src = generateAvatar(invite.referredUser.username); }}
-                    />
-                    <span className="referral__invite-username">@{invite.referredUser.username}</span>
-                    <span className={`referral__invite-status referral__invite-status--${invite.status}`}>
-                      {t(INVITE_STATUS_LABEL_KEYS[invite.status] ?? INVITE_STATUS_LABEL_KEYS.pending)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ) : (
-          // A row of zeros discourages: before the first invite, a nudge instead.
-          <p className="referral__first-hint">{t("referral.firstInviteHint")}</p>
-        )
-      )}
     </div>
   );
 };
