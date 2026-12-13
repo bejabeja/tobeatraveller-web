@@ -226,12 +226,6 @@
     "shoppingNothing": "Nothing to buy",
     "unavailable": "Not available right now"
   },
-  "tripByVan": {
-    "label": "By van",
-    "question": "Did you travel by van or camper?",
-    "hint": "This way anyone looking for van trips will find it in Explore.",
-    "hintPrivate": "Explore only lists public trips. Make it public and anyone looking for van trips will find it."
-  },
   "explore": {
     "loadMoreError": "Could not load more trips. Please try again.",
     "removeFilter": "Remove filter",
@@ -278,7 +272,10 @@
     "couple": "👫 Couple",
     "group": "👥 Group",
     "large": "🏕️ Large (6+)",
-    "all": "All"
+    "all": "All",
+    "vehicleTypeFilter": "Vehicle",
+    "withVehicle": "By van",
+    "withVehicleHint": "Routes done in a van or motorhome."
   },
   "guestPrompt": {
     "title": "Log in to continue",
@@ -1418,9 +1415,6 @@
     "placeName": "Place name",
     "addDescription": "+ Add description",
     "descriptionOptional": "Description (optional)",
-    "backpackerPreset": "Backpacker",
-    "midRangePreset": "Mid-range",
-    "luxuryPreset": "Luxury",
     "errorGenerate": "Could not generate itinerary. Please try again.",
     "generateTimeout": "This is taking too long. Try a shorter trip or fewer days.",
     "coverPhotoTitle": "Cover Photo",
@@ -1446,7 +1440,19 @@
     "daySummary": "{{places}} · {{days}}",
     "foldAllDays": "Collapse days",
     "unfoldAllDays": "Expand days",
-    "dayMorePlaces": "+{{count}} more"
+    "dayMorePlaces": "+{{count}} more",
+    "freeCampingPreset": "Wild camping",
+    "motorhomeAreasPreset": "Motorhome areas",
+    "campsitesPreset": "Campsites",
+    "budgetPresetsHint": "What a day usually costs, by where you sleep.",
+    "oneMonth": "1 month",
+    "threeMonths": "3 months",
+    "vehicleType": "Vehicle",
+    "vehicleTypeHint": "Which van did you do the route in? This way anyone looking for van trips will find it in Explore. If it wasn't by van, leave it empty.",
+    "vehicleTypeFromProfile": "Filled in from your My van profile.",
+    "saveVehicleToProfileHint": "Is it your van? Save it in My van and it will be filled in on your next trips.",
+    "saveVehicleToProfile": "Save in My van",
+    "vehicleSavedToProfile": "Saved in My van."
   },
   "settings": {
     "plan": "Subscription and plan",
@@ -1720,7 +1726,6 @@
       "relax": "Slow down, breathe, drift",
       "culture": "History, art, local life",
       "romantic": "Connection, beauty, intimacy",
-      "roadtrip": "Open road, no fixed plan",
       "family": "Moments for everyone",
       "backpacking": "Raw, cheap, spontaneous",
       "wellness": "Mind, body, present",
@@ -2303,7 +2308,6 @@
     "relax": "Relax",
     "culture": "Culture",
     "romantic": "Romantic",
-    "roadtrip": "Roadtrip",
     "family": "Family",
     "backpacking": "Backpacking",
     "wellness": "Wellness",
@@ -2502,6 +2506,14 @@
     "dueSummary_other": "{{count}} maintenance items due",
     "deleteConfirm": "Delete this reminder?",
     "deleteConfirmDesc": "You will stop getting alerts for \"{{title}}\".",
-    "clearDate": "Remove date"
+    "clearDate": "Remove date",
+    "typeLabel": "Type",
+    "types": {
+      "camper_van": "Camper van",
+      "converted_van": "Self-built van",
+      "motorhome": "Motorhome",
+      "car": "Car with a bed"
+    },
+    "noType": "Not set"
   }
 }

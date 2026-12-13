@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { DEFAULT_TRIP_CATEGORY, keptExperienceDescription, ownCoverPhotoUrl, splitStepNote, SUPPORTED_APP_LANGUAGES, tripSaveError } from "@tobeatraveller/shared";
+import { keptExperienceDescription, ownCoverPhotoUrl, pickableTripCategory, splitStepNote, SUPPORTED_APP_LANGUAGES, tripSaveError } from "@tobeatraveller/shared";
 import AiGenerationUpsell from "../../components/aiGenerationUpsell/AiGenerationUpsell";
 import { getItineraryById, updateItinerary } from "../../services/itinerary";
 import { setUserInfo, setUserInfoItineraries } from "../../store/user/userInfoActions";
@@ -63,12 +63,12 @@ const EditExperience = () => {
       form.setTitle(data.title ?? "");
       form.setDays(data.tripTotalDays ?? DEFAULT_EXPERIENCE_DAYS);
       form.setStartDate(data.startDate ?? null);
-      form.setCategory((data.category || DEFAULT_TRIP_CATEGORY).split(",")[0]);
+      form.setCategory(pickableTripCategory(data.category));
       form.setTravelers(data.numberOfPeople ?? MIN_TRAVELERS);
       form.setBudget(Number(data.budget) > 0 ? Number(data.budget) : null);
       form.setKeptDescription(keptExperienceDescription(data.description, { days: data.tripTotalDays, destination: data.location?.name }, t));
       form.setIsPublic(data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK);
-      form.setByVan(data.byVan ?? false);
+      form.setVehicleType(data.vehicleType ?? null);
 
       const destination = {
         name: data.location?.name ?? "",
@@ -117,7 +117,6 @@ const EditExperience = () => {
       canSave={isMyItinerary}
       saving={saving}
       onSave={handleSave}
-      onByVanChange={form.setByVan}
       generateNotice={aiPremiumRequired && <AiGenerationUpsell onDismiss={() => setAiPremiumRequired(false)} />}
     />
   );

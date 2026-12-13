@@ -9,19 +9,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
-  createItinerary, DEFAULT_TRIP_CATEGORY, hasItineraryDraftProgress, localCalendarDay, NEW_ITINERARY_DEFAULT_VISIBILITY, reverseGeocode, searchDestinations, selectAuthUser, selectMe,
+  createItinerary, DEFAULT_TRIP_VEHICLE_TYPE, hasItineraryDraftProgress, NO_TRIP_CATEGORY, pickableTripCategory, localCalendarDay, NEW_ITINERARY_DEFAULT_VISIBILITY, reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries, ANALYTICS_EVENTS, TRIP_KINDS, tripCreatedProperties,
   parseDecimalInput,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import {
-  BudgetSection, ByVanSection, Card, CategorySection, DatesSection,
+  BudgetSection, Card, CategorySection, DatesSection, VehicleTypeSection,
   Field, GallerySection, PlacesSection, TravellersSection, useGalleryPicker, VisibilitySection, s,
 } from './ItineraryFormShared';
 import { shadow } from '../../utils/styles';
 import { GEOAPIFY_KEY } from '../../utils/config';
 import { useCurrentLocation } from '../../hooks/useCurrentLocation';
 import { useItineraryDraft } from '../../hooks/useItineraryDraft';
+import { useProfileVehicle } from '../../hooks/useProfileVehicle';
 import { ItineraryDraftPrompt } from '../../components/ItineraryDraftPrompt';
 import { UseCurrentLocationButton } from '../../components/UseCurrentLocationButton';
 
@@ -48,7 +49,12 @@ const CreateItineraryScreen = ({ navigation }) => {
   const [destResults, setDestResults] = useState([]);
   const [destSearching, setDestSearching] = useState(false);
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState(DEFAULT_TRIP_CATEGORY);
+  const [category, setCategory] = useState(NO_TRIP_CATEGORY);
+  const [vehicleType, setVehicleType] = useState(DEFAULT_TRIP_VEHICLE_TYPE);
+  const { vehicleType: profileVehicleType, canSaveToProfile, saveToProfile } = useProfileVehicle();
+  // Once the person or a draft chooses, the profile's van no longer replaces the starting one.
+  const vehicleTypeChosen = useRef(false);
+  const chooseVehicleType = (type) => { vehicleTypeChosen.current = true; setVehicleType(type); };
   const [startDate, setStartDate] = useState(today);
   const [endDate, setEndDate] = useState(today);
   const [budget, setBudget] = useState('');
@@ -56,7 +62,6 @@ const CreateItineraryScreen = ({ navigation }) => {
   const [travellers, setTravellers] = useState(1);
   const [isPublic, setIsPublic] = useState(NEW_ITINERARY_DEFAULT_VISIBILITY);
   // The app is for van life: a trip is by van unless the person says it was not.
-  const [byVan, setByVan] = useState(true);
   const [places, setPlaces] = useState([]);
   const [days, setDays] = useState([1]);
   const [errors, setErrors] = useState({});
@@ -147,14 +152,19 @@ const CreateItineraryScreen = ({ navigation }) => {
 
   useEffect(() => {
     if (!draftLoaded || pendingDraft) return undefined;
-    const values = { title, destination, description, category, startDate, endDate, budget, currency, travellers, isPublic, byVan, places };
+    const values = { title, destination, description, category, startDate, endDate, budget, currency, travellers, isPublic, vehicleType, places };
     if (!hasItineraryDraftProgress(values)) {
       clearDraft();
       return undefined;
     }
     const timer = setTimeout(() => saveDraft({ values, days, step: 0 }), DRAFT_SAVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [draftLoaded, pendingDraft, title, destination, description, category, startDate, endDate, budget, currency, travellers, isPublic, byVan, places, days, saveDraft, clearDraft]);
+  }, [draftLoaded, pendingDraft, title, destination, description, category, startDate, endDate, budget, currency, travellers, isPublic, vehicleType, places, days, saveDraft, clearDraft]);
+
+  // Starts as the van on the profile, unless one was already chosen (or a draft brought one).
+  useEffect(() => {
+    if (profileVehicleType && !vehicleTypeChosen.current) setVehicleType(profileVehicleType);
+  }, [profileVehicleType]);
 
   const restoreDraft = () => {
     const saved = pendingDraft.values;
@@ -162,14 +172,15 @@ const CreateItineraryScreen = ({ navigation }) => {
     setDestination(saved.destination ?? null);
     setDestQuery(saved.destination?.name ?? '');
     setDescription(saved.description ?? '');
-    setCategory(saved.category ?? DEFAULT_TRIP_CATEGORY);
+    setCategory(pickableTripCategory(saved.category));
+    vehicleTypeChosen.current = true;
+    setVehicleType(saved.vehicleType ?? null);
     setStartDate(saved.startDate ?? today);
     setEndDate(saved.endDate ?? today);
     setBudget(saved.budget ?? '');
     setCurrency(saved.currency ?? 'EUR');
     setTravellers(saved.travellers ?? 1);
     setIsPublic(saved.isPublic ?? NEW_ITINERARY_DEFAULT_VISIBILITY);
-    setByVan(saved.byVan ?? true);
     setPlaces(saved.places ?? []);
     setDays(pendingDraft.days);
     resolvePending();
@@ -208,7 +219,7 @@ const CreateItineraryScreen = ({ navigation }) => {
         numberOfPeople: travellers,
         category,
         isPublic,
-        byVan,
+        vehicleType,
         places: places.map((p, i) => ({
           description: p.description,
           category: p.category || 'other',
@@ -394,6 +405,12 @@ const CreateItineraryScreen = ({ navigation }) => {
           </Card>
 
           <CategorySection value={category} onChange={setCategory} />
+          <VehicleTypeSection
+            value={vehicleType}
+            onChange={chooseVehicleType}
+            fromProfile={Boolean(profileVehicleType) && vehicleType === profileVehicleType}
+            onSaveToProfile={canSaveToProfile ? saveToProfile : undefined}
+          />
 
           <DatesSection
             startDate={startDate}
@@ -434,7 +451,6 @@ const CreateItineraryScreen = ({ navigation }) => {
 
           <VisibilitySection value={isPublic} onChange={setIsPublic} />
 
-          <ByVanSection value={byVan} onChange={setByVan} isPublic={isPublic} />
 
           {/* Submit hint */}
           {missingItems.length > 0 && (

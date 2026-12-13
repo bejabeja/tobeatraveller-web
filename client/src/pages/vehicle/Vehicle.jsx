@@ -121,7 +121,9 @@ const Vehicle = () => {
 
   const vehicle = data?.vehicle;
   const reminders = data?.reminders ?? [];
-  const vehicleSummary = [vehicle?.make, vehicle?.model, vehicle?.year].filter(Boolean).join(" · ");
+  const vehicleSummary = [
+    vehicle?.vehicleType && t(`vehicle.types.${vehicle.vehicleType}`), vehicle?.make, vehicle?.model, vehicle?.year,
+  ].filter(Boolean).join(" · ");
 
   return (
     <section className="vehicle section__container" aria-busy={!data}>

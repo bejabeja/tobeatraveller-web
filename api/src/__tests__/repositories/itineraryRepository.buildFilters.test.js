@@ -188,16 +188,30 @@ describe('ItineraryRepository.buildFilters()', () => {
         expect(nextIndex).toBe(6);
     });
 
-    it('keeps only the trips made by van when asked for them', () => {
-        const { conditions, values } = repo.buildFilters({ byVan: true });
+    // Regression: a trip with no category was in no filter, not even "other".
+    it('counts the trips with no category as other', () => {
+        const { conditions, values } = repo.buildFilters({ category: 'other' });
 
-        expect(conditions).toContain('itineraries.by_van = true');
+        expect(conditions).toContain('(category = $1 OR category IS NULL)');
+        expect(values).toEqual(['other']);
+    });
+
+    it('finds only the trips with a category when that one is asked for', () => {
+        const { conditions } = repo.buildFilters({ category: 'family' });
+
+        expect(conditions).toContain('(category = $1)');
+    });
+
+    it('keeps only the trips slept in a vehicle, of any kind, when asked for them', () => {
+        const { conditions, values } = repo.buildFilters({ withVehicle: true });
+
+        expect(conditions).toContain('itineraries.vehicle_type IS NOT NULL');
         expect(values).toHaveLength(0);
     });
 
-    it('does not narrow anything down when the trips by van are not asked for', () => {
-        expect(repo.buildFilters({}).conditions.some(c => c.includes('by_van'))).toBe(false);
-        expect(repo.buildFilters({ byVan: false }).conditions.some(c => c.includes('by_van'))).toBe(false);
+    it('does not narrow anything down when those trips are not asked for', () => {
+        expect(repo.buildFilters({}).conditions.some(c => c.includes('vehicle_type'))).toBe(false);
+        expect(repo.buildFilters({ withVehicle: false }).conditions.some(c => c.includes('vehicle_type'))).toBe(false);
     });
 });
 
@@ -212,14 +226,14 @@ describe('ItineraryRepository.findByFilters() order', () => {
         expect(client.query.mock.calls[0][0]).toContain('ORDER BY created_at DESC');
     });
 
-    it('puts the routes by van first, then the official accounts, the most liked and the newest, in the featured order', async () => {
+    it('puts the routes in a vehicle first, then the official accounts, the most liked and the newest, in the featured order', async () => {
         client.query.mockReset();
         client.query.mockResolvedValue({ rows: [] });
 
         await new ItineraryRepository().findByFilters({ category: 'all', sortBy: 'featured', page: 1, limit: 10 });
 
         expect(client.query.mock.calls[0][0]).toMatch(
-            /ORDER BY itineraries\.by_van DESC, \(users\.role = 'official'\) DESC, likes_count DESC, created_at DESC/
+            /ORDER BY \(itineraries\.vehicle_type IS NOT NULL\) DESC, \(users\.role = 'official'\) DESC, likes_count DESC, created_at DESC/
         );
     });
 

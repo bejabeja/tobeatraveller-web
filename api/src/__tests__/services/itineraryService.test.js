@@ -206,15 +206,15 @@ describe('ItineraryService', () => {
       );
     });
 
-    it('keeps the clone as a trip by van when the source was one', async () => {
-      const source = makeItinerary({ id: 'itin-1', userId: 'owner-1', isPublic: true, byVan: true });
+    it('keeps the kind of vehicle of the trip it clones', async () => {
+      const source = makeItinerary({ id: 'itin-1', userId: 'owner-1', isPublic: true, vehicleType: 'car' });
       itinerariesRepository.findById.mockResolvedValue(source);
       placesRepository.getPlacesByItineraryId.mockResolvedValue([]);
       itinerariesRepository.create.mockResolvedValue(makeItinerary({ id: 'itin-2', userId: 'cloner-1' }));
 
       await service.cloneItinerary('itin-1', 'cloner-1');
 
-      expect(itinerariesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ byVan: true }));
+      expect(itinerariesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ vehicleType: 'car' }));
     });
 
     // Its dates and country are someone else's trip, not a place the cloner

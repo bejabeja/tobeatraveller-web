@@ -26,7 +26,7 @@ import {
   deleteItinerary, getCommentsPage, COMMENTS_PAGE_SIZE,
   getItineraryById, getUserById, isNotFoundError, removeFavorite, toggleLike,
   selectIsAuthenticated, selectMe, MAX_COMMENT_LENGTH, updateCommentsCount, setUserInfo, setUserInfoItineraries,
-  COMMENT_HIGHLIGHT_DURATION_MS, formatBudgetAmount, formatTimeAgo, formatTripDates, placeDirectionsUrl, tripCategoryLabelKey, ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES,
+  COMMENT_HIGHLIGHT_DURATION_MS, formatBudgetAmount, formatTimeAgo, formatTripDates, placeDirectionsUrl, tripCategoryLabelKey, ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES, VEHICLE_TYPE_EMOJI,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 
@@ -394,9 +394,9 @@ const ItineraryScreen = ({ route, navigation }) => {
         </View>
 
         <View style={styles.heroContent}>
-          {itinerary.byVan && (
+          {itinerary.vehicleType && (
             <View style={styles.badge}>
-              <Text style={styles.badgeText}>🚐 {t('tripByVan.label')}</Text>
+              <Text style={styles.badgeText}>{VEHICLE_TYPE_EMOJI[itinerary.vehicleType]} {t(`vehicle.types.${itinerary.vehicleType}`)}</Text>
             </View>
           )}
           {categoryKey && categoryKey !== OTHER_CATEGORY_KEY && (

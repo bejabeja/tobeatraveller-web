@@ -1,10 +1,8 @@
-import { Controller, useWatch } from "react-hook-form";
+import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import ByVanToggle from "../../../components/form/ByVanToggle";
 
 const VisibilityForm = ({ control, publishNotice }) => {
   const { t } = useTranslation();
-  const isPublic = useWatch({ control, name: "isPublic" });
   const f = (key) => t(`itineraryForm.${key}`);
 
   return (
@@ -37,11 +35,6 @@ const VisibilityForm = ({ control, publishNotice }) => {
         )}
       />
       {publishNotice}
-      <Controller
-        name="byVan"
-        control={control}
-        render={({ field }) => <ByVanToggle checked={field.value} onChange={field.onChange} isPublic={isPublic} />}
-      />
     </div>
   );
 };

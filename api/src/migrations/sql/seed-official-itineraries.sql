@@ -496,7 +496,7 @@ VALUES (
   'Iceland', 'Iceland', 64.963051, -19.020836,
   '2026-02-08', '2026-02-13',
   'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=800&auto=format&fit=crop',
-  3200.00, 'EUR', 2, 'roadtrip', true, 6
+  3200.00, 'EUR', 2, NULL, true, 6
 );
 
 INSERT INTO places (id, title, label, latitude, longitude, category) VALUES

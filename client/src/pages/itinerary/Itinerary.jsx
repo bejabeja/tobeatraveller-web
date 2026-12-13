@@ -48,7 +48,7 @@ import { selectMe } from "../../store/user/userInfoSelectors.js";
 import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl.js";
 import { getCurrencySymbol } from "../../utils/constants/currencies.js";
 import { buildItineraryJsonLd } from "../../utils/jsonLd.js";
-import { formatBudgetAmount, formatTripDates, isNotFoundError, ownCoverPhotoUrl, placeDirectionsUrl, tripCategoryLabelKey } from "@tobeatraveller/shared";
+import { formatBudgetAmount, formatTripDates, isNotFoundError, ownCoverPhotoUrl, placeDirectionsUrl, tripCategoryLabelKey, VEHICLE_TYPE_EMOJI } from "@tobeatraveller/shared";
 import { returnToState } from "../../utils/returnTo";
 import { shareTrip } from "../../utils/shareTrip";
 import { trackEvent } from "../../utils/analytics";
@@ -345,8 +345,8 @@ const Hero = ({
         {categoryKey && categoryKey !== OTHER_CATEGORY_KEY && (
           <span className="itinerary__badge">{t(categoryKey)}</span>
         )}
-        {itinerary.byVan && (
-          <span className="itinerary__badge">🚐 {t("tripByVan.label")}</span>
+        {itinerary.vehicleType && (
+          <span className="itinerary__badge">{VEHICLE_TYPE_EMOJI[itinerary.vehicleType]} {t(`vehicle.types.${itinerary.vehicleType}`)}</span>
         )}
         {isMyItinerary && itinerary.isPublic === false && (
           <span className="itinerary__badge itinerary__badge--private">🔒 {t("itinerary.privateOwnerBadge")}</span>

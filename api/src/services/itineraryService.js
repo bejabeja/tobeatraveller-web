@@ -229,7 +229,7 @@ export class ItineraryService {
             photoUrl: cover.photoUrl,
             photoPublicId: cover.photoPublicId,
             isPublic: false,
-            byVan: source.byVan,
+            vehicleType: source.vehicleType,
             source: source.source,
             clonedFromItineraryId: source.id,
         }).catch(async (error) => {

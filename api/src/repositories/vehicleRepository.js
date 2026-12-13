@@ -16,15 +16,17 @@ export class VehicleRepository {
         return result.rows[0] ? Vehicle.fromDb(result.rows[0]) : null;
     }
 
-    async saveProfile(userId, { name, make, model, year, fuelType, odometerKm }) {
+    async saveProfile(userId, { name, vehicleType, make, model, year, fuelType, odometerKm }) {
         const result = await client.query(
-            `INSERT INTO vehicles (user_id, name, make, model, year, fuel_type, odometer_km, updated_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
+            `INSERT INTO vehicles (user_id, name, make, model, year, fuel_type, odometer_km, vehicle_type, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
              ON CONFLICT (user_id) DO UPDATE SET
                  name = EXCLUDED.name, make = EXCLUDED.make, model = EXCLUDED.model, year = EXCLUDED.year,
-                 fuel_type = EXCLUDED.fuel_type, odometer_km = EXCLUDED.odometer_km, updated_at = NOW()
+                 fuel_type = EXCLUDED.fuel_type, odometer_km = EXCLUDED.odometer_km,
+                 vehicle_type = EXCLUDED.vehicle_type,
+                 updated_at = NOW()
              RETURNING *`,
-            [userId, name ?? null, make ?? null, model ?? null, year ?? null, fuelType ?? null, odometerKm ?? null]
+            [userId, name ?? null, make ?? null, model ?? null, year ?? null, fuelType ?? null, odometerKm ?? null, vehicleType ?? null]
         );
         return Vehicle.fromDb(result.rows[0]);
     }

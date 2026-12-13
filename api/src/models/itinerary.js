@@ -29,7 +29,7 @@ const PLACEHOLDER_IMAGE = `data:image/svg+xml;base64,${Buffer.from(PLACEHOLDER_S
 export const storedPhotoUrl = (photoUrl) => (photoUrl === PLACEHOLDER_IMAGE ? '' : photoUrl);
 
 export class Itinerary {
-    constructor({ id, userId, title, description, location, startDate, endDate, totalDays, createdAt, updatedAt, photoUrl, photoPublicId, budget, numberOfPeople, likesCount, commentsCount, category, currency, isPublic, byVan, source, clonedFromItineraryId, moderationHiddenAt }) {
+    constructor({ id, userId, title, description, location, startDate, endDate, totalDays, createdAt, updatedAt, photoUrl, photoPublicId, budget, numberOfPeople, likesCount, commentsCount, category, currency, isPublic, vehicleType, source, clonedFromItineraryId, moderationHiddenAt }) {
         this.id = id;
         this.userId = userId;
         this.title = title;
@@ -49,7 +49,7 @@ export class Itinerary {
         this.category = category?.toLowerCase();
         this.currency = currency;
         this.isPublic = isPublic ?? true;
-        this.byVan = byVan ?? false;
+        this.vehicleType = vehicleType ?? null;
         this.source = source ?? 'itinerary';
         this.clonedFromItineraryId = clonedFromItineraryId ?? null;
         this.moderationHiddenAt = moderationHiddenAt ?? null;
@@ -84,7 +84,7 @@ export class Itinerary {
             category: row.category,
             currency: row.currency,
             isPublic: row.is_public,
-            byVan: row.by_van,
+            vehicleType: row.vehicle_type,
             source: row.source ?? 'itinerary',
             clonedFromItineraryId: row.cloned_from_itinerary_id,
             moderationHiddenAt: row.moderation_hidden_at,
@@ -123,7 +123,7 @@ export class Itinerary {
             category: this.category,
             currency: this.currency,
             isPublic: this.isPublic,
-            byVan: this.byVan,
+            vehicleType: this.vehicleType,
             source: this.source,
             tripDates: this.startDate ? formatDateRange(this.startDate, this.endDate) : null,
             startDate: toCalendarDay(this.startDate),
@@ -140,7 +140,7 @@ export class Itinerary {
             tripTotalDays: this.totalDays,
             photoUrl: this.photoUrl,
             category: this.category,
-            byVan: this.byVan,
+            vehicleType: this.vehicleType,
             likesCount: this.likesCount,
             commentsCount: this.commentsCount,
             user: this.user

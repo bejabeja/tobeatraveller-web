@@ -2,6 +2,24 @@ import { formatCalendarDay, formatNumber } from './formatLocale.js';
 
 // The years the API accepts for a van, so a typo is caught before it is sent.
 export const VEHICLE_YEAR_RANGE = Object.freeze({ min: 1950, max: 2100 });
+// Keep in sync with api/src/utils/vehicleConstants.js#VEHICLE_TYPES.
+export const VEHICLE_TYPES = ['camper_van', 'converted_van', 'motorhome', 'car'];
+export const VEHICLE_TYPE_EMOJI = { camper_van: '🚐', converted_van: '🛠️', motorhome: '🚌', car: '🚗' };
+// The platform is for vans: a new trip starts as done in one unless the profile says another kind.
+export const DEFAULT_TRIP_VEHICLE_TYPE = 'camper_van';
+
+// What saving the profile sends with only the kind changed: the API saves every field it is sent,
+// so the rest of the van (name, make, km...) goes along as it was instead of being cleared.
+export const vehicleProfileWithType = (vehicle, vehicleType) => ({
+    name: vehicle?.name ?? null,
+    make: vehicle?.make ?? null,
+    model: vehicle?.model ?? null,
+    year: vehicle?.year ?? null,
+    fuelType: vehicle?.fuelType ?? null,
+    odometerKm: vehicle?.odometerKm ?? null,
+    vehicleType,
+});
+
 export const VEHICLE_FUEL_TYPES = ['diesel', 'petrol', 'lpg', 'electric', 'hybrid', 'other'];
 export const MAINTENANCE_KINDS = ['oil', 'itv', 'insurance', 'tyres', 'service', 'timing_belt', 'gas', 'other'];
 export const MAINTENANCE_STATUSES = Object.freeze({ OVERDUE: 'overdue', SOON: 'soon', OK: 'ok' });

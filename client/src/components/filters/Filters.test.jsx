@@ -21,6 +21,14 @@ describe("Filters", () => {
     expect(screen.getByRole("button", { name: /tripCategories.adventure/ })).toBeInTheDocument();
   });
 
+  it("offers no party or romantic filter, which too few van trips have", () => {
+    render(<Filters onChange={jest.fn()} />);
+
+    expect(screen.queryByRole("button", { name: /tripCategories.party/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /tripCategories.romantic/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /tripCategories.family/ })).toBeInTheDocument();
+  });
+
   // Regression: the panel handed back the values it opened with, so Explore searched twice on every visit.
   it("does not report the values it opens with", () => {
     jest.useFakeTimers();
@@ -33,7 +41,7 @@ describe("Filters", () => {
     jest.useRealTimers();
   });
 
-  describe("trips by van", () => {
+  describe("trips in a vehicle", () => {
     beforeEach(() => jest.useFakeTimers());
     afterEach(() => jest.useRealTimers());
 
@@ -43,31 +51,59 @@ describe("Filters", () => {
       const onChange = jest.fn();
       render(<Filters onChange={onChange} />);
 
-      fireEvent.click(screen.getByRole("button", { name: /tripByVan.label/ }));
+      fireEvent.click(screen.getByRole("button", { name: /explore.withVehicle/ }));
       act(() => { jest.advanceTimersByTime(400); });
 
-      expect(lastFilters(onChange).byVan).toBe("true");
-      expect(screen.getByRole("button", { name: /tripByVan.label/ })).toHaveAttribute("aria-pressed", "true");
+      expect(lastFilters(onChange).withVehicle).toBe("true");
+      expect(screen.getByRole("button", { name: /explore.withVehicle/ })).toHaveAttribute("aria-pressed", "true");
     });
 
     it("goes back to every trip when pressed again", () => {
       const onChange = jest.fn();
-      render(<Filters onChange={onChange} defaultValues={{ byVan: "true" }} />);
+      render(<Filters onChange={onChange} defaultValues={{ withVehicle: "true" }} />);
 
-      fireEvent.click(screen.getByRole("button", { name: /tripByVan.label/ }));
+      fireEvent.click(screen.getByRole("button", { name: /explore.withVehicle/ }));
       act(() => { jest.advanceTimersByTime(400); });
 
-      expect(lastFilters(onChange).byVan).toBe("");
+      expect(lastFilters(onChange).withVehicle).toBe("");
     });
 
     it("keeps the category it was combined with", () => {
       const onChange = jest.fn();
       render(<Filters onChange={onChange} defaultValues={{ category: "adventure" }} />);
 
-      fireEvent.click(screen.getByRole("button", { name: /tripByVan.label/ }));
+      fireEvent.click(screen.getByRole("button", { name: /explore.withVehicle/ }));
       act(() => { jest.advanceTimersByTime(400); });
 
-      expect(lastFilters(onChange)).toMatchObject({ byVan: "true", category: "adventure" });
+      expect(lastFilters(onChange)).toMatchObject({ withVehicle: "true", category: "adventure" });
+    });
+  });
+
+  describe("every trip", () => {
+    // Regression: Explore opens on the trips in a vehicle, and "All" was lit beside them as if nothing narrowed the list.
+    it("is not lit while the trips in a vehicle are what is shown", () => {
+      render(<Filters onChange={jest.fn()} defaultValues={{ withVehicle: "true" }} />);
+
+      expect(screen.getByRole("button", { name: "explore.all" })).toHaveAttribute("aria-pressed", "false");
+      expect(screen.getByRole("button", { name: /explore.withVehicle/ })).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("is lit when nothing narrows the list", () => {
+      render(<Filters onChange={jest.fn()} />);
+
+      expect(screen.getByRole("button", { name: "explore.all" })).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("drops the van filter and the category when pressed", () => {
+      jest.useFakeTimers();
+      const onChange = jest.fn();
+      render(<Filters onChange={onChange} defaultValues={{ withVehicle: "true", category: "family" }} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "explore.all" }));
+      act(() => { jest.advanceTimersByTime(400); });
+
+      expect(onChange.mock.calls.at(-1)[0]).toMatchObject({ withVehicle: "", category: "" });
+      jest.useRealTimers();
     });
   });
 });

@@ -1,14 +1,8 @@
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { formatBudgetAmount, parseDecimalInput } from "@tobeatraveller/shared";
+import { formatBudgetAmount, parseDecimalInput, TRIP_BUDGET_PRESETS } from "@tobeatraveller/shared";
 import { DropdownForm, InputForm } from "../../../components/form/InputForm";
 import { currencyOptions, getCurrencySymbol } from "../../../utils/constants/currencies";
-
-const PRESETS = [
-  { key: "backpackerPreset", dailyRate: 50  },
-  { key: "midRangePreset",   dailyRate: 150 },
-  { key: "luxuryPreset",     dailyRate: 400 },
-];
 
 const BudgetForm = ({ control, errors, isComplete, tripDays, setValue }) => {
   const { t, i18n } = useTranslation();
@@ -41,8 +35,10 @@ const BudgetForm = ({ control, errors, isComplete, tripDays, setValue }) => {
       </h2>
 
       {setValue && (
+        <>
+        <p className="form__field-note">{f("budgetPresetsHint")}</p>
         <div className="form__budget-presets">
-          {PRESETS.map(({ key, dailyRate }) => (
+          {TRIP_BUDGET_PRESETS.map(({ key, dailyRate }) => (
             <button
               key={key}
               type="button"
@@ -53,6 +49,7 @@ const BudgetForm = ({ control, errors, isComplete, tripDays, setValue }) => {
             </button>
           ))}
         </div>
+        </>
       )}
 
       <div className="form__row-group">

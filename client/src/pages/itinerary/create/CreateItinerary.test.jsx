@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { ITINERARY_DRAFT_KINDS, itineraryDraftKey, serializeItineraryDraft } from "@tobeatraveller/shared";
 
@@ -18,8 +18,14 @@ jest.mock("react-i18next", () => ({
     i18n: { resolvedLanguage: "en" },
   }),
 }));
-jest.mock("react-hot-toast", () => ({ __esModule: true, default: Object.assign(jest.fn(), { error: jest.fn(), promise: jest.fn() }) }));
+jest.mock("react-hot-toast", () => ({ __esModule: true, default: Object.assign(jest.fn(), { error: jest.fn(), success: jest.fn(), promise: jest.fn() }) }));
 jest.mock("../../../services/itinerary", () => ({ createItinerary: jest.fn() }));
+let mockProfileVehicleType = null;
+let mockCanSaveToProfile = false;
+const mockSaveToProfile = jest.fn();
+jest.mock("../../../hooks/useProfileVehicle", () => ({
+  useProfileVehicle: () => ({ vehicleType: mockProfileVehicleType, canSaveToProfile: mockCanSaveToProfile, saveToProfile: mockSaveToProfile }),
+}));
 jest.mock("../../../utils/analytics", () => ({ trackEvent: jest.fn() }));
 
 // The sections are other tests' business: only the title is needed here, wired to the form like the real one.
@@ -28,9 +34,15 @@ jest.mock("../sectionsForm/BasicInfoForm", () => {
   const { useController } = require("react-hook-form");
   return {
     __esModule: true,
-    default: function MockBasicInfoForm({ control }) {
+    default: function MockBasicInfoForm({ control, onSaveVehicleToProfile }) {
       const { field } = useController({ control, name: "title" });
-      return React.createElement("input", { "aria-label": "title", ...field });
+      const { field: vehicleType } = useController({ control, name: "vehicleType" });
+      return React.createElement(React.Fragment, null,
+        React.createElement("input", { "aria-label": "title", ...field }),
+        onSaveVehicleToProfile && React.createElement("button", { type: "button", onClick: () => onSaveVehicleToProfile(vehicleType.value) }, "save to profile"),
+        React.createElement("button", { type: "button", onClick: () => vehicleType.onChange(null) }, "no vehicle"),
+        React.createElement("button", { type: "button", onClick: () => vehicleType.onChange("camper_van") }, "camper van"),
+      );
     },
   };
 });
@@ -48,22 +60,7 @@ jest.mock("../sectionsForm/PlacesForm", () => ({
   default: ({ onEstimatedBudget }) => <button type="button" onClick={() => onEstimatedBudget(640)}>AI estimate</button>,
 }));
 jest.mock("../sectionsForm/TravellersForm", () => ({ __esModule: true, default: () => null }));
-jest.mock("../sectionsForm/VisibilityForm", () => {
-  const React = require("react");
-  const { useController } = require("react-hook-form");
-  return {
-    __esModule: true,
-    default: function MockVisibilityForm({ control, publishNotice }) {
-      const { field } = useController({ control, name: "byVan" });
-      return React.createElement(
-        React.Fragment,
-        null,
-        publishNotice,
-        React.createElement("input", { type: "checkbox", "aria-label": "by van", checked: Boolean(field.value), onChange: (event) => field.onChange(event.target.checked) }),
-      );
-    },
-  };
-});
+jest.mock("../sectionsForm/VisibilityForm", () => ({ __esModule: true, default: ({ publishNotice }) => publishNotice }));
 
 import toast from "react-hot-toast";
 import { createItinerary } from "../../../services/itinerary";
@@ -73,13 +70,14 @@ import CreateItinerary from "./CreateItinerary";
 const SAVED_AT = new Date("2026-09-20T10:00:00Z");
 const SAVE_PAUSE_MS = 700;
 
-const storeDraft = (userId, { title = "Ruta por Portugal", step = 0, isPublic, byVan, budget, currency } = {}) => localStorage.setItem(
+const storeDraft = (userId, { title = "Ruta por Portugal", step = 0, isPublic, vehicleType, budget, currency } = {}) => localStorage.setItem(
   itineraryDraftKey(userId),
-  serializeItineraryDraft({ values: { title, destination: { name: "Lisboa" }, places: [], isPublic, byVan, budget, currency }, days: [1, 2], step, pace: "relaxed" }, SAVED_AT),
+  serializeItineraryDraft({ values: { title, destination: { name: "Lisboa" }, places: [], isPublic, vehicleType, budget, currency }, days: [1, 2], step, pace: "relaxed" }, SAVED_AT),
 );
 const storedDraftOf = (userId) => JSON.parse(localStorage.getItem(itineraryDraftKey(userId)));
 
 const renderPage = () => render(<MemoryRouter><CreateItinerary /></MemoryRouter>);
+const rerenderPage = (rerender) => rerender(<MemoryRouter><CreateItinerary /></MemoryRouter>);
 
 describe("CreateItinerary draft", () => {
   beforeEach(() => {
@@ -155,14 +153,52 @@ describe("CreateItinerary draft", () => {
     expect(storedDraftOf("user-1").values.title).toBe("Ruta por Galicia");
   });
 
-  // The app is for van life: a new trip used to start as "adventure".
-  it("starts a new trip as a road trip", () => {
+  // A new trip used to start as "adventure", then as "road trip", which only repeated "by van":
+  // nothing is picked for the person now.
+  it("starts a new trip with no category picked for the person", () => {
     renderPage();
 
     fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
     act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
 
-    expect(storedDraftOf("user-1").values.category).toBe("roadtrip");
+    expect(storedDraftOf("user-1").values.category).toBeNull();
+  });
+
+  // Regression-in-waiting: a new trip had no vehicle unless the profile had one, so it missed the van filter.
+  it("starts a new trip as done in a van when the profile has no vehicle", () => {
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
+
+    expect(storedDraftOf("user-1").values.vehicleType).toBe("camper_van");
+  });
+
+  it("starts a new trip with the kind of van on the profile", () => {
+    mockProfileVehicleType = "motorhome";
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
+
+    expect(storedDraftOf("user-1").values.vehicleType).toBe("motorhome");
+    mockProfileVehicleType = null;
+  });
+
+  // Regression: picking again the van the form started with left it looking untouched, so a profile
+  // arriving later replaced the person's choice.
+  it("keeps the van the person picked again over the profile's that arrives later", () => {
+    const { rerender } = renderPage();
+    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    fireEvent.click(screen.getByRole("button", { name: "no vehicle" }));
+    fireEvent.click(screen.getByRole("button", { name: "camper van" }));
+
+    mockProfileVehicleType = "motorhome";
+    rerenderPage(rerender);
+    act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
+
+    expect(storedDraftOf("user-1").values.vehicleType).toBe("camper_van");
+    mockProfileVehicleType = null;
   });
 
   it("saves nothing for a form nobody touched", () => {
@@ -223,42 +259,75 @@ describe("CreateItinerary: days without places", () => {
   });
 });
 
-describe("CreateItinerary: trips by van", () => {
-  const openLastStep = (draft = {}) => {
-    storeDraft("user-1", { step: 4, ...draft });
-    renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
-  };
-
+describe("CreateItinerary: kind of vehicle in a draft", () => {
   beforeEach(() => {
     jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
     localStorage.clear();
   });
   afterEach(() => {
     jest.useRealTimers();
-    mockMe = { id: "user-1" };
+    mockProfileVehicleType = null;
   });
 
-  // Regression-in-waiting: almost nobody would tick it, and the van filter in Explore would be empty.
-  it("starts marked as by van for everyone, since the app is for van life", () => {
-    openLastStep();
+  // Regression: a draft brought back before the profile arrived lost its van to the profile's.
+  it("keeps the van of a draft brought back before the profile arrived", () => {
+    storeDraft("user-1", { vehicleType: "camper_van" });
+    const { rerender } = renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
 
-    expect(screen.getByRole("checkbox", { name: "by van" })).toBeChecked();
+    mockProfileVehicleType = "motorhome";
+    rerenderPage(rerender);
+    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
+
+    expect(storedDraftOf("user-1").values.vehicleType).toBe("camper_van");
   });
 
-  it("respects the answer of someone who says this trip was not by van", () => {
-    openLastStep();
+  // Regression-in-waiting: the profile's vehicle would be put back over the one taken off in the draft.
+  it("brings back a draft with no vehicle as it was, not with the profile's", () => {
+    mockProfileVehicleType = "motorhome";
+    storeDraft("user-1", { vehicleType: null });
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
 
-    fireEvent.click(screen.getByRole("checkbox", { name: "by van" }));
+    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
 
-    expect(screen.getByRole("checkbox", { name: "by van" })).not.toBeChecked();
+    expect(storedDraftOf("user-1").values.vehicleType).toBeNull();
+  });
+});
+
+describe("CreateItinerary: saving the vehicle in Mi furgo", () => {
+  afterEach(() => {
+    mockCanSaveToProfile = false;
+    mockSaveToProfile.mockReset();
   });
 
-  // Regression: bringing a draft back applied the van default again over the answer saved in it.
-  it("brings back the answer saved in the draft instead of marking it again", () => {
-    openLastStep({ byVan: false });
+  it("saves the vehicle of the trip in the profile when the person asks", async () => {
+    mockCanSaveToProfile = true;
+    mockSaveToProfile.mockResolvedValue(undefined);
+    renderPage();
 
-    expect(screen.getByRole("checkbox", { name: "by van" })).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "save to profile" }));
+
+    await waitFor(() => expect(mockSaveToProfile).toHaveBeenCalledWith("camper_van"));
+  });
+
+  it("asks for a connection when saving it fails offline", async () => {
+    mockCanSaveToProfile = true;
+    mockSaveToProfile.mockRejectedValue(new Error("Failed to fetch"));
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "save to profile" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("vehicle.needsConnection"));
+  });
+
+  it("does not offer it when the profile already has a vehicle", () => {
+    mockCanSaveToProfile = false;
+    renderPage();
+
+    expect(screen.queryByRole("button", { name: "save to profile" })).toBeNull();
   });
 });
 

@@ -7,12 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
-  EXISTING_ITINERARY_VISIBILITY_FALLBACK, getItineraryById, selectAuthUser, selectMe,
+  EXISTING_ITINERARY_VISIBILITY_FALLBACK, getItineraryById, pickableTripCategory, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries, updateItinerary,
   parseDecimalInput,
 } from '@tobeatraveller/shared';
 import {
-  BudgetSection, ByVanSection, Card, CategorySection, DatesSection,
+  BudgetSection, Card, CategorySection, DatesSection, VehicleTypeSection,
   Field, GallerySection, PlacesSection, TravellersSection, useGalleryPicker, VisibilitySection, s,
 } from './ItineraryFormShared';
 import { shadow } from '../../utils/styles';
@@ -39,22 +39,22 @@ const EditItineraryScreen = ({ route, navigation }) => {
   const [newPhotos, setNewPhotos] = useState([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState('other');
+  const [category, setCategory] = useState(null);
+  const [vehicleType, setVehicleType] = useState(null);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [budget, setBudget] = useState('');
   const [currency, setCurrency] = useState('EUR');
   const [travellers, setTravellers] = useState(1);
   const [isPublic, setIsPublic] = useState(EXISTING_ITINERARY_VISIBILITY_FALLBACK);
-  const [byVan, setByVan] = useState(false);
   const [places, setPlaces] = useState([]);
   const [days, setDays] = useState([1]);
   const [errors, setErrors] = useState({});
   const [loadedSnapshot, setLoadedSnapshot] = useState(null);
   const currentSnapshot = useMemo(() => formSnapshot({
-    title, description, category, startDate, endDate, budget, currency, travellers, isPublic, byVan, places, days,
+    title, description, category, startDate, endDate, budget, currency, travellers, isPublic, vehicleType, places, days,
     keptImageIds: existingImages.map((image) => image.id),
-  }), [title, description, category, startDate, endDate, budget, currency, travellers, isPublic, byVan, places, days, existingImages]);
+  }), [title, description, category, startDate, endDate, budget, currency, travellers, isPublic, vehicleType, places, days, existingImages]);
   const hasUnsavedChanges = loadedSnapshot !== null
     && (currentSnapshot !== loadedSnapshot || Boolean(photoUri) || newPhotos.length > 0);
   const leaveWithoutAsking = useDiscardGuard(navigation, hasUnsavedChanges);
@@ -66,14 +66,14 @@ const EditItineraryScreen = ({ route, navigation }) => {
         setItinerary(data);
         setTitle(data.title ?? '');
         setDescription(data.description ?? '');
-        setCategory(data.category ?? 'other');
+        setCategory(pickableTripCategory(data.category));
+        setVehicleType(data.vehicleType ?? null);
         setStartDate(data.startDate?.split('T')[0] ?? '');
         setEndDate(data.endDate?.split('T')[0] ?? '');
         setBudget(data.budget?.toString() ?? '');
         setCurrency(data.currency ?? 'EUR');
         setTravellers(data.numberOfPeople ?? 1);
         setIsPublic(data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK);
-        setByVan(data.byVan ?? false);
         setExistingImages(data.images ?? []);
         const loaded = (data.places ?? []).map((p, i) => ({
           _key: String(i), id: p.id,
@@ -88,10 +88,10 @@ const EditItineraryScreen = ({ route, navigation }) => {
           : [1];
         setDays(uniqueDays);
         setLoadedSnapshot(formSnapshot({
-          title: data.title ?? '', description: data.description ?? '', category: data.category ?? 'other',
+          title: data.title ?? '', description: data.description ?? '', category: pickableTripCategory(data.category),
           startDate: data.startDate?.split('T')[0] ?? '', endDate: data.endDate?.split('T')[0] ?? '',
           budget: data.budget?.toString() ?? '', currency: data.currency ?? 'EUR', travellers: data.numberOfPeople ?? 1,
-          isPublic: data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK, byVan: data.byVan ?? false,
+          isPublic: data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK, vehicleType: data.vehicleType ?? null,
           places: loaded, days: uniqueDays, keptImageIds: (data.images ?? []).map((image) => image.id),
         }));
       } catch {
@@ -144,7 +144,7 @@ const EditItineraryScreen = ({ route, navigation }) => {
         },
         startDate, endDate,
         budget: parseDecimalInput(budget), currency,
-        numberOfPeople: travellers, category, isPublic, byVan,
+        numberOfPeople: travellers, category, isPublic, vehicleType,
         places: places.map((p, i) => ({
           id: p.id, description: p.description,
           category: p.category || 'other', orderIndex: i, dayNumber: p.dayNumber,
@@ -265,6 +265,7 @@ const EditItineraryScreen = ({ route, navigation }) => {
           </Card>
 
           <CategorySection value={category} onChange={setCategory} />
+          <VehicleTypeSection value={vehicleType} onChange={setVehicleType} />
 
           <DatesSection
             startDate={startDate} endDate={endDate}
@@ -295,7 +296,6 @@ const EditItineraryScreen = ({ route, navigation }) => {
           <TravellersSection value={travellers} onChange={setTravellers} />
           <VisibilitySection value={isPublic} onChange={setIsPublic} />
 
-          <ByVanSection value={byVan} onChange={setByVan} isPublic={isPublic} />
 
         </ScrollView>
       </KeyboardAvoidingView>

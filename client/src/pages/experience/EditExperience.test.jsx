@@ -46,44 +46,38 @@ const renderPage = async (trip) => {
   await screen.findByRole("button", { name: "createExperience.saveExperience" });
 };
 
-const byVanBox = () => screen.getByRole("checkbox", { name: /tripByVan.question/ });
+const vehicleButton = (type) => screen.getByRole("button", { name: new RegExp(`vehicle.types.${type}`) });
 const savedBody = () => JSON.parse(updateItinerary.mock.calls[0][1].get("itinerary"));
 const save = async () => {
   fireEvent.click(screen.getByRole("button", { name: "createExperience.saveExperience" }));
   await waitFor(() => expect(updateItinerary).toHaveBeenCalled());
 };
 
-describe("EditExperience: trips by van", () => {
+describe("EditExperience: kind of vehicle", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("shows the trip as it was saved: by van", async () => {
-    await renderPage({ ...TRIP, byVan: true });
+  it("shows the vehicle the trip was saved with", async () => {
+    await renderPage({ ...TRIP, vehicleType: "car" });
 
-    expect(byVanBox()).toBeChecked();
+    expect(vehicleButton("car")).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("shows a trip saved before the van answer existed as not by van", async () => {
-    await renderPage(TRIP);
-
-    expect(byVanBox()).not.toBeChecked();
-  });
-
-  // Regression-in-waiting: leaving it out of the body would turn a trip into not-by-van on every save.
-  it("sends the answer it was loaded with when the trip is saved without touching it", async () => {
-    await renderPage({ ...TRIP, byVan: true });
+  // Regression-in-waiting: the API saves what it is sent, so leaving it out would clear it on every save.
+  it("sends the vehicle it was loaded with when the trip is saved without touching it", async () => {
+    await renderPage({ ...TRIP, vehicleType: "car" });
 
     await save();
 
-    expect(savedBody().byVan).toBe(true);
+    expect(savedBody().vehicleType).toBe("car");
   });
 
-  it("sends the new answer when it is changed", async () => {
-    await renderPage({ ...TRIP, byVan: true });
+  it("sends the new vehicle when it is changed", async () => {
+    await renderPage({ ...TRIP, vehicleType: "car" });
 
-    fireEvent.click(byVanBox());
+    fireEvent.click(vehicleButton("motorhome"));
     await save();
 
-    expect(savedBody().byVan).toBe(false);
+    expect(savedBody().vehicleType).toBe("motorhome");
   });
 });
 

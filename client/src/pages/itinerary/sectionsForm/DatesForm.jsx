@@ -1,17 +1,11 @@
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { localCalendarDay } from "@tobeatraveller/shared";
+import { localCalendarDay, TRIP_QUICK_DURATIONS } from "@tobeatraveller/shared";
 import { InputForm } from "../../../components/form/InputForm";
 
 const DatesForm = ({ control, errors, watch, setValue, isComplete }) => {
   const { t } = useTranslation();
   const f = (key, vars) => t(`itineraryForm.${key}`, vars);
-
-  const QUICK_DURATIONS = [
-    { key: "weekend",  days: 2  },
-    { key: "oneWeek",  days: 7  },
-    { key: "twoWeeks", days: 14 },
-  ];
 
   const startDateWatch = watch("startDate");
   const endDateWatch   = watch("endDate");
@@ -43,7 +37,7 @@ const DatesForm = ({ control, errors, watch, setValue, isComplete }) => {
         {isComplete && <span className="form__section-check">✓</span>}
       </h2>
       <div className="form__date-presets">
-        {QUICK_DURATIONS.map(({ key, days }) => (
+        {TRIP_QUICK_DURATIONS.map(({ key, days }) => (
           <button
             key={key}
             type="button"

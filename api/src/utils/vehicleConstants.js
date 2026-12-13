@@ -1,3 +1,6 @@
+// The only list of allowed kinds the API checks; the database takes any. Keep in sync with
+// shared/src/utils/vehicle.js#VEHICLE_TYPES, and give a new kind its name in vehicle.types in every locale.
+export const VEHICLE_TYPES = ['camper_van', 'converted_van', 'motorhome', 'car'];
 export const VEHICLE_FUEL_TYPES = ['diesel', 'petrol', 'lpg', 'electric', 'hybrid', 'other'];
 export const MAINTENANCE_KINDS = ['oil', 'itv', 'insurance', 'tyres', 'service', 'timing_belt', 'gas', 'other'];
 

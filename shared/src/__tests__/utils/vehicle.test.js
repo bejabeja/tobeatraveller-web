@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countMaintenanceDue, describeMaintenanceDue, describeMaintenanceRepeat, maintenanceTitle } from '../../utils/vehicle.js';
+import { countMaintenanceDue, describeMaintenanceDue, describeMaintenanceRepeat, maintenanceTitle, vehicleProfileWithType } from '../../utils/vehicle.js';
 
 const t = (key, vars) => (vars ? `${key}(${Object.entries(vars).map(([k, v]) => `${k}=${v}`).join(',')})` : key);
 
@@ -37,5 +37,22 @@ describe('maintenanceTitle', () => {
 describe('countMaintenanceDue', () => {
     it('counts what is near or past', () => {
         expect(countMaintenanceDue([{ status: 'overdue' }, { status: 'soon' }, { status: 'ok' }])).toBe(2);
+    });
+});
+
+describe('vehicleProfileWithType', () => {
+    // The API saves every field it is sent: leaving the rest out would clear the van's details.
+    it('keeps the rest of the van as it was and changes only the kind', () => {
+        const vehicle = { name: 'La Furgo', make: 'Fiat', model: 'Ducato', year: 2019, fuelType: 'diesel', odometerKm: 120000, vehicleType: null, updatedAt: '2026-12-01' };
+
+        expect(vehicleProfileWithType(vehicle, 'motorhome')).toEqual({
+            name: 'La Furgo', make: 'Fiat', model: 'Ducato', year: 2019, fuelType: 'diesel', odometerKm: 120000, vehicleType: 'motorhome',
+        });
+    });
+
+    it('starts a profile with only the kind when there is no van yet', () => {
+        expect(vehicleProfileWithType(null, 'car')).toEqual({
+            name: null, make: null, model: null, year: null, fuelType: null, odometerKm: null, vehicleType: 'car',
+        });
     });
 });

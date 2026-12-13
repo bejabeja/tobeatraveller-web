@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeMaintenanceSchema, maintenanceReminderSchema, vehicleProfileSchema } from '../../utils/schemasValidation.js';
+import { completeMaintenanceSchema, createItineraryDataSchema, itineraryFiltersQuerySchema, maintenanceReminderSchema, vehicleProfileSchema } from '../../utils/schemasValidation.js';
 import { buildPushMessage } from '../../utils/pushMessages.js';
 
 describe('maintenanceReminderSchema', () => {
@@ -42,5 +42,31 @@ describe('the maintenance push', () => {
             title: 'Mantenimiento de la furgo',
             body: 'Tienes 2 mantenimientos de la furgo próximos o vencidos.',
         });
+    });
+});
+
+describe('vehicle type and optional category', () => {
+    const trip = {
+        title: 'Fiordos', location: { name: 'Bergen', lat: 60.39, lon: 5.32 },
+        startDate: '2027-06-01', endDate: '2027-06-14', numberOfPeople: 2, budget: 900, currency: 'EUR',
+    };
+
+    it('takes a trip without a category', () => {
+        expect(createItineraryDataSchema.safeParse(trip).success).toBe(true);
+    });
+
+    it('takes the kind of van a trip is done in, and refuses one it does not know', () => {
+        expect(createItineraryDataSchema.safeParse({ ...trip, vehicleType: 'motorhome' }).success).toBe(true);
+        expect(createItineraryDataSchema.safeParse({ ...trip, vehicleType: 'yacht' }).success).toBe(false);
+        expect(createItineraryDataSchema.safeParse({ ...trip, vehicleType: 'car' }).success).toBe(true);
+    });
+
+    it('takes the kind of van on the profile', () => {
+        expect(vehicleProfileSchema.safeParse({ vehicleType: 'converted_van' }).success).toBe(true);
+    });
+
+    it('ignores a kind of van it does not know in the Explore filters', () => {
+        expect(itineraryFiltersQuerySchema.parse({ vehicleType: 'yacht' }).vehicleType).toBeUndefined();
+        expect(itineraryFiltersQuerySchema.parse({ vehicleType: 'camper_van' }).vehicleType).toBe('camper_van');
     });
 });

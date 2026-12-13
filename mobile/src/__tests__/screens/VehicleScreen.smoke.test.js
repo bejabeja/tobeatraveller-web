@@ -163,7 +163,7 @@ describe('VehicleProfileFormScreen', () => {
     fireEvent.changeText(screen.getByLabelText('vehicle.odometer'), '120000');
     await act(async () => fireEvent.press(screen.getByText('common.save')));
 
-    expect(saveVehicleProfile).toHaveBeenCalledWith({ name: null, make: 'Fiat', model: null, year: null, fuelType: null, odometerKm: 120000 });
+    expect(saveVehicleProfile).toHaveBeenCalledWith({ name: null, vehicleType: null, make: 'Fiat', model: null, year: null, fuelType: null, odometerKm: 120000 });
   });
 
   it('says the year is wrong instead of sending one that cannot be', async () => {

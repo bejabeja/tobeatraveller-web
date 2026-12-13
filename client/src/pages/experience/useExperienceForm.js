@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { DEFAULT_AI_PACE, DEFAULT_TRIP_CATEGORY, experienceDates, isPremiumRequiredError, joinStepNote, userFacingError } from "@tobeatraveller/shared";
+import { DEFAULT_AI_PACE, experienceDates, NO_TRIP_CATEGORY, isPremiumRequiredError, joinStepNote, userFacingError } from "@tobeatraveller/shared";
 import { GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary } from "../../services/itineraries";
 import { useGeocodeSearch } from "../../hooks/useGeocodeSearch";
 import { useCurrentLocation } from "../../hooks/useCurrentLocation";
@@ -23,7 +23,6 @@ export const MAX_TRAVELERS = 20;
 export const useExperienceForm = ({
   initialPhase,
   initialIsPublic,
-  initialByVan = false,
   onGenerateStart = () => {},
   onPremiumRequired,
 }) => {
@@ -39,7 +38,7 @@ export const useExperienceForm = ({
   const [destSearching, setDestSearching] = useState(false);
   const [days, setDays]                 = useState(DEFAULT_EXPERIENCE_DAYS);
   const [startDate, setStartDate]       = useState(null);
-  const [category, setCategory]         = useState(DEFAULT_TRIP_CATEGORY);
+  const [category, setCategory]         = useState(NO_TRIP_CATEGORY);
   const [travelers, setTravelers]       = useState(MIN_TRAVELERS);
   const [budget, setBudget]             = useState(null);
   const [keptDescription, setKeptDescription] = useState(null);
@@ -47,7 +46,7 @@ export const useExperienceForm = ({
   const [intention, setIntention]       = useState("");
   const [generating, setGenerating]     = useState(false);
   const [isPublic, setIsPublic]         = useState(initialIsPublic);
-  const [byVan, setByVan]               = useState(initialByVan);
+  const [vehicleType, setVehicleType]   = useState(null);
   const [title, setTitle]               = useState("");
   const [steps, setSteps]               = useState([]);
   const [editingKey, setEditingKey]     = useState(null);
@@ -205,7 +204,7 @@ export const useExperienceForm = ({
       lon: destination.coordinates?.lon ?? 0,
     },
     ...experienceDates(startDate, days),
-    budget: budget ?? 0, currency: "EUR", numberOfPeople: travelers, category, isPublic, byVan,
+    budget: budget ?? 0, currency: "EUR", numberOfPeople: travelers, category, isPublic, vehicleType,
     places: steps.filter(s => s.name.trim()).map((s, i) => ({
       id: s._id,
       description: joinStepNote(s.description, s.personalNote),
@@ -232,7 +231,7 @@ export const useExperienceForm = ({
     destQuery, setDestQuery, destination, setDestination, destResults, destSearching,
     handleDestInput, selectDest, fillDestFromCurrentLocation, locating,
     days, setDays, startDate, setStartDate, category, setCategory, travelers, setTravelers, budget, setBudget, setKeptDescription,
-    pace, setPace, intention, setIntention, isPublic, setIsPublic, byVan, setByVan,
+    pace, setPace, intention, setIntention, isPublic, setIsPublic, vehicleType, setVehicleType,
     title, setTitle, steps, setSteps, chooseCoverPhoto, coverRemoved,
     generating, handleGenerate, runGenerate, showRegenConfirm, setShowRegenConfirm,
     editingKey, editDraft, setEditDraft, openEdit, closeEdit, saveEdit, removeStep, addStep,

@@ -9,19 +9,23 @@ jest.mock("../../../store/user/userInfoSelectors", () => ({ selectMe: () => ({ i
 jest.mock("../../../store/user/userInfoActions", () => ({ setUserInfo: jest.fn(), loadMyUserInfo: jest.fn() }));
 jest.mock("../../../services/itinerary", () => ({ getItineraryById: jest.fn(), updateItinerary: jest.fn() }));
 
-// The sections are other tests' business: only the van answer is needed here, wired to the form like the real one.
-jest.mock("../sectionsForm/VisibilityForm", () => {
+// The sections are other tests' business: only the kind of vehicle is needed here, wired to the form like the real one.
+jest.mock("../sectionsForm/VisibilityForm", () => ({ __esModule: true, default: () => require("react").createElement("p", null, "visibility section") }));
+jest.mock("../sectionsForm/BasicInfoForm", () => {
   const React = require("react");
   const { useController } = require("react-hook-form");
   return {
     __esModule: true,
-    default: function MockVisibilityForm({ control }) {
-      const { field } = useController({ control, name: "byVan" });
-      return React.createElement("input", { type: "checkbox", "aria-label": "by van", checked: Boolean(field.value), onChange: (event) => field.onChange(event.target.checked) });
+    default: function MockBasicInfoForm({ control }) {
+      const { field } = useController({ control, name: "vehicleType" });
+      return React.createElement(
+        "select",
+        { "aria-label": "vehicle", value: field.value ?? "", onChange: (event) => field.onChange(event.target.value || null) },
+        ["", "camper_van", "car"].map((type) => React.createElement("option", { key: type, value: type }, type || "none")),
+      );
     },
   };
 });
-jest.mock("../sectionsForm/BasicInfoForm", () => ({ __esModule: true, default: () => null }));
 jest.mock("../sectionsForm/BudgetForm", () => ({ __esModule: true, default: () => null }));
 jest.mock("../sectionsForm/DatesForm", () => ({ __esModule: true, default: () => null }));
 jest.mock("../sectionsForm/GalleryUpload", () => ({ __esModule: true, default: () => null }));
@@ -64,37 +68,33 @@ const save = async () => {
   await waitFor(() => expect(updateItinerary).toHaveBeenCalled());
 };
 
-describe("EditItinerary: trips by van", () => {
+describe("EditItinerary: kind of vehicle", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("shows the trip as it was saved: by van", async () => {
-    renderPage({ ...TRIP, byVan: true });
+  it("shows the vehicle the trip was saved with", async () => {
+    renderPage({ ...TRIP, vehicleType: "car" });
 
-    expect(await screen.findByRole("checkbox", { name: "by van" })).toBeChecked();
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "vehicle" })).toHaveValue("car"));
   });
 
-  it("shows a trip saved before the van answer existed as not by van", async () => {
-    renderPage(TRIP);
-
-    expect(await screen.findByRole("checkbox", { name: "by van" })).not.toBeChecked();
-  });
-
-  // Regression-in-waiting: leaving it out of the body would turn a trip into not-by-van on every save.
-  it("sends the answer it was loaded with when the trip is saved without touching it", async () => {
-    renderPage({ ...TRIP, byVan: true });
+  // Regression-in-waiting: the API saves what it is sent, so leaving it out would clear it on every save.
+  it("sends the vehicle it was loaded with when the trip is saved without touching it", async () => {
+    renderPage({ ...TRIP, vehicleType: "car" });
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "vehicle" })).toHaveValue("car"));
 
     await save();
 
-    expect(savedBody().byVan).toBe(true);
+    expect(savedBody().vehicleType).toBe("car");
   });
 
-  it("sends the new answer when it is changed", async () => {
-    renderPage({ ...TRIP, byVan: true });
+  it("sends no vehicle once it is taken off", async () => {
+    renderPage({ ...TRIP, vehicleType: "camper_van" });
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "vehicle" })).toHaveValue("camper_van"));
 
-    fireEvent.click(await screen.findByRole("checkbox", { name: "by van" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "vehicle" }), { target: { value: "" } });
     await save();
 
-    expect(savedBody().byVan).toBe(false);
+    expect(savedBody().vehicleType).toBeNull();
   });
 });
 
@@ -163,7 +163,7 @@ describe("EditItinerary: the way to each part", () => {
     fireEvent.click(within(index).getByRole("button", { name: "itinerary.editSections.visibility" }));
 
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
-    expect(scrollIntoView.mock.contexts[0]).toContainElement(screen.getByRole("checkbox", { name: "by van" }));
+    expect(scrollIntoView.mock.contexts[0]).toContainElement(screen.getByText("visibility section"));
     expect(document.activeElement).toBe(scrollIntoView.mock.contexts[0]);
     delete window.HTMLElement.prototype.scrollIntoView;
   });

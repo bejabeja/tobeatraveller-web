@@ -6,6 +6,7 @@ jest.mock('../../utils/analytics', () => ({ trackEvent: jest.fn() }));
 jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
   COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
+  VEHICLE_TYPE_EMOJI: jest.requireActual('../../../../shared/src/utils/vehicle.js').VEHICLE_TYPE_EMOJI,
   ANALYTICS_EVENTS: {},
   checkIsLiked: jest.fn(() => Promise.resolve({ isLiked: false, likesCount: 2 })),
   toggleLike: jest.fn(),
@@ -50,16 +51,16 @@ it('lets a screen reader like the trip from the card', async () => {
   expect(toggleLike).toHaveBeenCalledWith('t1');
 });
 
-it('marks a trip made by van, so it is told apart in the list', async () => {
-  await renderCard({ ...TRIP, byVan: true });
+it('marks the vehicle the trip was slept in, so it is told apart in the list', async () => {
+  await renderCard({ ...TRIP, vehicleType: 'car' });
 
-  expect(screen.getByLabelText('tripByVan.label')).toBeTruthy();
+  expect(screen.getByLabelText('vehicle.types.car')).toBeTruthy();
 });
 
 it('marks nothing on a trip that was not', async () => {
-  await renderCard({ ...TRIP, byVan: false });
+  await renderCard({ ...TRIP, vehicleType: null });
 
-  expect(screen.queryByLabelText('tripByVan.label')).toBeNull();
+  expect(screen.queryByLabelText(/vehicle.types/)).toBeNull();
 });
 
 // Regression-in-waiting: the heart and the speech bubble were read out as just a number.

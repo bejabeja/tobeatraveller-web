@@ -35,7 +35,7 @@ import Itinerary from "./Itinerary";
 const TRIP = {
   id: "t1", userId: "u2", title: "Algarve", description: "Ruta por la costa", location: { name: "Portugal" },
   places: [], images: [], startDate: "2026-10-02", endDate: "2026-10-04", tripTotalDays: 3,
-  budget: 500, currency: "EUR", numberOfPeople: 2, category: "roadtrip", likesCount: 0,
+  budget: 500, currency: "EUR", numberOfPeople: 2, category: "family", likesCount: 0,
 };
 
 // Regression: the header crashed ("i18n is not defined") once the dates
@@ -155,8 +155,8 @@ it("shows a trip without a photo of its own with the van photo, not the placehol
   expect(usePageMeta).toHaveBeenLastCalledWith(expect.objectContaining({ image: null }));
 });
 
-it("says on the trip when it was made by van", async () => {
-  getItineraryById.mockResolvedValue({ ...TRIP, byVan: true });
+it("says on the trip the vehicle it was slept in", async () => {
+  getItineraryById.mockResolvedValue({ ...TRIP, vehicleType: "car" });
 
   render(
     <MemoryRouter initialEntries={["/itinerary/t1"]}>
@@ -164,7 +164,7 @@ it("says on the trip when it was made by van", async () => {
     </MemoryRouter>
   );
 
-  expect(await screen.findByText(/tripByVan.label/)).toBeInTheDocument();
+  expect(await screen.findByText(/vehicle.types.car/)).toBeInTheDocument();
 });
 
 // Regression: an icon with its name only in a tooltip, which a phone never shows.

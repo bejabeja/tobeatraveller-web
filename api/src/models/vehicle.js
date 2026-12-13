@@ -1,8 +1,9 @@
 import { toCalendarDay } from '../utils/date.js';
 
 export class Vehicle {
-    constructor({ name, make, model, year, fuelType, odometerKm, updatedAt }) {
+    constructor({ name, vehicleType, make, model, year, fuelType, odometerKm, updatedAt }) {
         this.name = name;
+        this.vehicleType = vehicleType ?? null;
         this.make = make;
         this.model = model;
         this.year = year;
@@ -14,6 +15,7 @@ export class Vehicle {
     static fromDb(row) {
         return new Vehicle({
             name: row.name,
+            vehicleType: row.vehicle_type,
             make: row.make,
             model: row.model,
             year: row.year,
@@ -25,7 +27,7 @@ export class Vehicle {
 
     toDTO() {
         return {
-            name: this.name, make: this.make, model: this.model, year: this.year,
+            name: this.name, vehicleType: this.vehicleType, make: this.make, model: this.model, year: this.year,
             fuelType: this.fuelType, odometerKm: this.odometerKm, updatedAt: this.updatedAt,
         };
     }

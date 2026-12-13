@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { VAN_LOG_CATEGORIES } from "../models/vanLogEntry.js";
 import { SUPPLY_CATEGORIES, SUPPLY_UNITS, SUPPLY_WHOLE_UNITS } from "./supplyConstants.js";
-import { MAINTENANCE_KINDS, VEHICLE_FUEL_TYPES } from "./vehicleConstants.js";
+import { MAINTENANCE_KINDS, VEHICLE_FUEL_TYPES, VEHICLE_TYPES } from "./vehicleConstants.js";
 import { PACKING_CATEGORIES } from "./packingConstants.js";
 import { ROLES } from "./roles.js";
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "./languages.js";
@@ -150,7 +150,7 @@ export const resetPasswordSchema = z.object({
 // #placeCategories (api/ has no dependency on shared/, so these are duplicated by
 // necessity, not oversight).
 const ITINERARY_CATEGORIES = [
-    "adventure", "relax", "culture", "romantic", "roadtrip", "family",
+    "adventure", "relax", "culture", "romantic", "family",
     "backpacking", "wellness", "gastronomic", "party", "sport", "other",
 ];
 export const PLACE_CATEGORIES = [
@@ -222,6 +222,9 @@ const itineraryBudgetSchema = z.union([z.number(), z.string()])
 // Each place costs two queries; a trip with more is abuse, not a plan.
 const MAX_ITINERARY_PLACES = 100;
 
+// Left out or null, the trip or the van has none.
+const vehicleTypeSchema = z.enum(VEHICLE_TYPES, { errorMap: () => ({ message: "validation.invalid" }) }).nullable().optional();
+
 const itineraryDataFields = {
     title: z.string().min(2, "validation.titleRequired").max(255, "validation.tooLong"),
     description: z.string().max(500, "validation.tooLong").nullable().optional(),
@@ -233,9 +236,10 @@ const itineraryDataFields = {
     numberOfPeople: z.number().int().positive("validation.travellersMin"),
     budget: itineraryBudgetSchema,
     currency: z.string().max(3, "validation.currencyInvalid").nullable().optional(),
-    category: z.enum(ITINERARY_CATEGORIES, { errorMap: () => ({ message: "validation.chooseCategory" }) }),
+    // Optional: nothing is picked for the person.
+    category: z.enum(ITINERARY_CATEGORIES, { errorMap: () => ({ message: "validation.chooseCategory" }) }).nullable().optional(),
     isPublic: z.boolean().optional(),
-    byVan: z.boolean().optional(),
+    vehicleType: vehicleTypeSchema,
     places: z.array(itineraryPlaceSchema).max(MAX_ITINERARY_PLACES, "validation.tooLong").optional().default([]),
 };
 
@@ -454,6 +458,7 @@ export const vehicleProfileSchema = z.object({
     make: vehicleText,
     model: vehicleText,
     year: z.number().int("validation.invalid").min(VEHICLE_YEAR_MIN, "validation.invalid").max(VEHICLE_YEAR_MAX, "validation.invalid").nullable().optional(),
+    vehicleType: vehicleTypeSchema,
     fuelType: z.enum(VEHICLE_FUEL_TYPES, { errorMap: () => ({ message: "validation.invalid" }) }).nullable().optional(),
     odometerKm: kilometres.nullable().optional(),
 }).strict();
@@ -538,7 +543,8 @@ export const itineraryFiltersQuerySchema = z.object({
     query: optionalQueryValue(z.string().max(FILTER_TEXT_MAX_LENGTH)),
     currency: optionalQueryValue(z.string().max(FILTER_SHORT_MAX_LENGTH)),
     sortBy: z.enum(SORT_OPTIONS).catch("recent"),
-    byVan: z.string().optional().transform((value) => value === "true"),
+    withVehicle: z.string().optional().transform((value) => value === "true"),
+    vehicleType: optionalQueryValue(z.enum(VEHICLE_TYPES).catch(undefined)),
     travelersCount: optionalQueryValue(z.enum(TRAVELERS_COUNT_FILTERS)),
     budgetMin: optionalQueryValue(z.coerce.number().finite()),
     budgetMax: optionalQueryValue(z.coerce.number().finite()),

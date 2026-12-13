@@ -10,13 +10,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  aiPaceOptions, createItinerary, DEFAULT_AI_PACE, DEFAULT_TRIP_CATEGORY, GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary,
-  isPremiumRequiredError, ITINERARY_DRAFT_KINDS, itineraryCategories, NEW_ITINERARY_DEFAULT_VISIBILITY, placeCategoriesToPick,
+  aiPaceOptions, createItinerary, DEFAULT_TRIP_VEHICLE_TYPE, DEFAULT_AI_PACE, GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary, NO_TRIP_CATEGORY, pickableTripCategory,
+  isPremiumRequiredError, ITINERARY_DRAFT_KINDS, NEW_ITINERARY_DEFAULT_VISIBILITY, placeCategoriesToPick, itineraryCategories,
   reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries,
   stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, experienceDates, isCalendarDay, joinStepNote, tripCreatedProperties, userFacingError,
 } from '@tobeatraveller/shared';
-import { ByVanSection } from './ItineraryFormShared';
+import { VehicleTypeSection } from './ItineraryFormShared';
+import { useProfileVehicle } from '../../hooks/useProfileVehicle';
 import { trackEvent } from '../../utils/analytics';
 import { COLORS, shadow } from '../../utils/styles';
 import { getStepConfig } from '../../utils/stepConfig';
@@ -30,7 +31,7 @@ import { UseCurrentLocationButton } from '../../components/UseCurrentLocationBut
 
 const CATEGORY_EMOJI = {
   adventure:'🧗', relax:'🧘', culture:'🏛', romantic:'💕',
-  roadtrip:'🚗', family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
+  family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
   gastronomic:'🍽', party:'🎉', sport:'⚽', other:'📍',
 };
 
@@ -67,14 +68,18 @@ const PlanExperienceScreen = ({ navigation }) => {
   const [destSearching, setDestSearching] = useState(false);
   const [days, setDays]                   = useState(7);
   const [startDateText, setStartDateText] = useState('');
-  const [category, setCategory]           = useState(DEFAULT_TRIP_CATEGORY);
+  const [category, setCategory]           = useState(NO_TRIP_CATEGORY);
+  const [vehicleType, setVehicleType]     = useState(DEFAULT_TRIP_VEHICLE_TYPE);
+  const { vehicleType: profileVehicleType, canSaveToProfile, saveToProfile } = useProfileVehicle();
+  // Once the person or a draft chooses, the profile's van no longer replaces the starting one.
+  const vehicleTypeChosen = useRef(false);
+  const chooseVehicleType = (type) => { vehicleTypeChosen.current = true; setVehicleType(type); };
   const [travelers, setTravelers]         = useState(1);
   const [pace, setPace]                   = useState(DEFAULT_AI_PACE);
   const [intention, setIntention]         = useState('');
   const [generating, setGenerating]       = useState(false);
   const [isPublic, setIsPublic]           = useState(NEW_ITINERARY_DEFAULT_VISIBILITY);
   // The app is for van life: a trip is by van unless the person says it was not.
-  const [byVan, setByVan]                 = useState(true);
 
   // Review state
   const [title, setTitle]         = useState('');
@@ -104,13 +109,18 @@ const PlanExperienceScreen = ({ navigation }) => {
       clearDraft();
       return undefined;
     }
-    const values = { title, destination, destQuery, days, startDateText, category, travelers, intention, isPublic, byVan, places: steps, estimatedBudget };
+    const values = { title, destination, destQuery, days, startDateText, category, travelers, intention, isPublic, vehicleType, places: steps, estimatedBudget };
     const timer = setTimeout(
       () => saveDraft({ values, step: phase === 'review' ? REVIEW_STEP : 0, pace }),
       DRAFT_SAVE_DELAY_MS,
     );
     return () => clearTimeout(timer);
-  }, [draftLoaded, pendingDraft, hasProgress, title, destination, destQuery, days, startDateText, category, travelers, intention, isPublic, byVan, steps, estimatedBudget, phase, pace, saveDraft, clearDraft]);
+  }, [draftLoaded, pendingDraft, hasProgress, title, destination, destQuery, days, startDateText, category, travelers, intention, isPublic, vehicleType, steps, estimatedBudget, phase, pace, saveDraft, clearDraft]);
+
+  // Starts as the van on the profile, unless one was already chosen (or a draft brought one).
+  useEffect(() => {
+    if (profileVehicleType && !vehicleTypeChosen.current) setVehicleType(profileVehicleType);
+  }, [profileVehicleType]);
 
   const restoreDraft = () => {
     const saved = pendingDraft.values;
@@ -119,11 +129,12 @@ const PlanExperienceScreen = ({ navigation }) => {
     setDestQuery(saved.destQuery ?? saved.destination?.name ?? '');
     setDays(saved.days ?? 7);
     setStartDateText(saved.startDateText ?? '');
-    setCategory(saved.category ?? DEFAULT_TRIP_CATEGORY);
+    setCategory(pickableTripCategory(saved.category));
+    vehicleTypeChosen.current = true;
+    setVehicleType(saved.vehicleType ?? null);
     setTravelers(saved.travelers ?? 1);
     setIntention(saved.intention ?? '');
     setIsPublic(saved.isPublic ?? NEW_ITINERARY_DEFAULT_VISIBILITY);
-    setByVan(saved.byVan ?? true);
     setSteps(saved.places ?? []);
     setEstimatedBudget(saved.estimatedBudget ?? null);
     if (pendingDraft.pace) setPace(pendingDraft.pace);
@@ -316,7 +327,7 @@ const PlanExperienceScreen = ({ navigation }) => {
         ...experienceDates(startDateText || null, days),
         budget: estimatedBudget ?? 0, currency: 'EUR',
         numberOfPeople: travelers,
-        category, isPublic, byVan, source: 'experience',
+        category, isPublic, vehicleType, source: 'experience',
         places: steps.filter(s => s.name.trim()).map((s, i) => ({
           description: joinStepNote(s.description, s.personalNote),
           category: s.category || 'other',
@@ -503,7 +514,8 @@ const PlanExperienceScreen = ({ navigation }) => {
                   <TouchableOpacity
                     key={cat.value}
                     style={[ls.catCard, category === cat.value && ls.catCardOn]}
-                    onPress={() => setCategory(cat.value)}
+                    onPress={() => setCategory(category === cat.value ? NO_TRIP_CATEGORY : cat.value)}
+                    accessibilityState={{ selected: category === cat.value }}
                     activeOpacity={0.75}
                   >
                     <Text style={ls.catCardEmoji}>{CATEGORY_EMOJI[cat.value]}</Text>
@@ -580,7 +592,12 @@ const PlanExperienceScreen = ({ navigation }) => {
               </View>
             </View>
 
-            <ByVanSection value={byVan} onChange={setByVan} />
+            <VehicleTypeSection
+              value={vehicleType}
+              onChange={chooseVehicleType}
+              fromProfile={Boolean(profileVehicleType) && vehicleType === profileVehicleType}
+              onSaveToProfile={canSaveToProfile ? saveToProfile : undefined}
+            />
 
             {/* Generate CTA */}
             <TouchableOpacity

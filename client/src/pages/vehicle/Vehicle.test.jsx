@@ -107,7 +107,7 @@ it("saves the van's details", async () => {
   fireEvent.change(screen.getByLabelText("vehicle.odometer"), { target: { value: "120000" } });
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "common.save" })));
 
-  expect(saveVehicleProfile).toHaveBeenCalledWith({ name: null, make: "Fiat", model: null, year: null, fuelType: null, odometerKm: 120000 });
+  expect(saveVehicleProfile).toHaveBeenCalledWith({ name: null, vehicleType: null, make: "Fiat", model: null, year: null, fuelType: null, odometerKm: 120000 });
 });
 
 it("shows the van of the last visit without a connection, and says changes need one", async () => {

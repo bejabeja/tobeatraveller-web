@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
-import { ownCoverPhotoUrl, tripSaveError } from "@tobeatraveller/shared";
+import { ownCoverPhotoUrl, pickableTripCategory, tripSaveError } from "@tobeatraveller/shared";
 import FormSkeleton from "../../../components/pageSkeleton/FormSkeleton";
 import "../create/CreateItinerary.scss";
 import EditSectionIndex from "./EditSectionIndex";
@@ -87,9 +87,9 @@ const EditItinerary = () => {
       budget: "",
       currency: "",
       numberOfTravellers: "",
-      category: "",
+      category: null,
       isPublic: EXISTING_ITINERARY_VISIBILITY_FALLBACK,
-      byVan: false,
+      vehicleType: null,
     },
   });
 
@@ -133,9 +133,9 @@ const EditItinerary = () => {
         budget: response.budget?.toString() ?? "",
         currency: response.currency,
         numberOfTravellers: response.numberOfPeople.toString(),
-        category: response.category,
+        category: pickableTripCategory(response.category),
         isPublic: response.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK,
-        byVan: response.byVan ?? false,
+        vehicleType: response.vehicleType ?? null,
         places: response.places.map((place) => ({
           id: place.id,
           description: place.description,
@@ -204,9 +204,9 @@ const EditItinerary = () => {
           lon: place.infoPlace.coordinates?.lon ?? 0,
         },
       })),
-      category: data.category,
+      category: data.category || null,
       isPublic: data.isPublic,
-      byVan: data.byVan,
+      vehicleType: data.vehicleType ?? null,
       keepImageIds: galleryImages.filter((image) => !(image instanceof File)).map((image) => image.id),
       ...(coverRemoved && !imageFile && watch("imageUrl") && { removePhoto: true }),
     };

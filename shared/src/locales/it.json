@@ -231,12 +231,6 @@
     "shoppingNothing": "Niente da comprare",
     "unavailable": "Non disponibile ora"
   },
-  "tripByVan": {
-    "label": "In van",
-    "question": "Hai viaggiato in van o camper?",
-    "hint": "Così chi cerca viaggi in van lo troverà in Esplora.",
-    "hintPrivate": "Esplora mostra solo viaggi pubblici. Rendilo pubblico e chi cerca viaggi in van lo troverà."
-  },
   "explore": {
     "loadMoreError": "Impossibile caricare altri viaggi. Riprova.",
     "removeFilter": "Rimuovi filtro",
@@ -283,7 +277,10 @@
     "couple": "👫 In coppia",
     "group": "👥 In gruppo",
     "large": "🏕️ Gruppo numeroso (6+)",
-    "all": "Tutti"
+    "all": "Tutti",
+    "vehicleTypeFilter": "Veicolo",
+    "withVehicle": "In van",
+    "withVehicleHint": "Percorsi fatti in van o in camper."
   },
   "guestPrompt": {
     "title": "Accedi per continuare",
@@ -1441,9 +1438,6 @@
     "placeName": "Nome del luogo",
     "addDescription": "+ Aggiungi descrizione",
     "descriptionOptional": "Descrizione (facoltativa)",
-    "backpackerPreset": "Zaino in spalla",
-    "midRangePreset": "Fascia media",
-    "luxuryPreset": "Lusso",
     "errorGenerate": "Impossibile generare l'itinerario. Riprova.",
     "generateTimeout": "Ci sta mettendo troppo. Prova con un viaggio più breve o con meno giorni.",
     "coverPhotoTitle": "Foto di copertina",
@@ -1469,7 +1463,19 @@
     "daySummary": "{{places}} · {{days}}",
     "foldAllDays": "Comprimi i giorni",
     "unfoldAllDays": "Espandi i giorni",
-    "dayMorePlaces": "+{{count}} in più"
+    "dayMorePlaces": "+{{count}} in più",
+    "freeCampingPreset": "Sosta libera",
+    "motorhomeAreasPreset": "Aree camper",
+    "campsitesPreset": "Campeggi",
+    "budgetPresetsHint": "Quanto costa di solito un giorno, in base a dove dormi.",
+    "oneMonth": "1 mese",
+    "threeMonths": "3 mesi",
+    "vehicleType": "Veicolo",
+    "vehicleTypeHint": "Con quale van hai fatto il percorso? Così chi cerca viaggi in van lo troverà in Esplora. Se non era in van, lascialo vuoto.",
+    "vehicleTypeFromProfile": "Compilato dal tuo profilo Il mio van.",
+    "saveVehicleToProfileHint": "È il tuo van? Salvalo in Il mio van e verrà compilato da solo nei tuoi prossimi viaggi.",
+    "saveVehicleToProfile": "Salva in Il mio van",
+    "vehicleSavedToProfile": "Salvato in Il mio van."
   },
   "settings": {
     "plan": "Abbonamento e piano",
@@ -1744,7 +1750,6 @@
       "relax": "Rallenta, respira, lasciati andare",
       "culture": "Storia, arte, vita locale",
       "romantic": "Complicità, bellezza, intimità",
-      "roadtrip": "Strada aperta, nessun piano fisso",
       "family": "Momenti per tutti",
       "backpacking": "Essenziale, economico, spontaneo",
       "wellness": "Mente, corpo, presente",
@@ -2360,7 +2365,6 @@
     "relax": "Relax",
     "culture": "Cultura",
     "romantic": "Romantico",
-    "roadtrip": "Road trip",
     "family": "Famiglia",
     "backpacking": "Zaino in spalla",
     "wellness": "Benessere",
@@ -2566,6 +2570,14 @@
     "dueSummary_many": "{{count}} manutenzioni da fare",
     "deleteConfirm": "Eliminare questo promemoria?",
     "deleteConfirmDesc": "Non riceverai più avvisi per «{{title}}».",
-    "clearDate": "Togli la data"
+    "clearDate": "Togli la data",
+    "typeLabel": "Tipo",
+    "types": {
+      "camper_van": "Van camper",
+      "converted_van": "Van autocostruito",
+      "motorhome": "Camper",
+      "car": "Auto attrezzata"
+    },
+    "noType": "Non indicato"
   }
 }

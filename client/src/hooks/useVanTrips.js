@@ -12,7 +12,7 @@ export const useVanTrips = () => {
 
   useEffect(() => {
     let cancelled = false;
-    getItinerariesByFilters({ byVan: "true", sortBy: OFFICIAL_FIRST, limit: VAN_TRIPS_LIMIT })
+    getItinerariesByFilters({ withVehicle: "true", sortBy: OFFICIAL_FIRST, limit: VAN_TRIPS_LIMIT })
       .then(({ itineraries }) => { if (!cancelled) setVanTrips(itineraries ?? []); })
       .catch(() => {});
     return () => { cancelled = true; };

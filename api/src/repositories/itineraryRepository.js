@@ -5,6 +5,7 @@ import { countryCodeFromLabel } from '../utils/countryCodes.js';
 import { notBlockedWithViewer } from '../utils/blockFilter.js';
 
 const DEFAULT_ORDER_BY = 'ORDER BY created_at DESC';
+const OTHER_CATEGORY = 'other';
 // Looked up with Object.hasOwn: a sortBy of "constructor" must not find something on the prototype.
 const ORDER_BY_SORT_OPTION = {
   liked:     'ORDER BY likes_count DESC',
@@ -12,7 +13,7 @@ const ORDER_BY_SORT_OPTION = {
   cheapest:  'ORDER BY budget ASC',
   recent:    DEFAULT_ORDER_BY,
   official:  "ORDER BY (users.role = 'official') DESC, created_at DESC",
-  featured:  "ORDER BY itineraries.by_van DESC, (users.role = 'official') DESC, likes_count DESC, created_at DESC",
+  featured:  "ORDER BY (itineraries.vehicle_type IS NOT NULL) DESC, (users.role = 'official') DESC, likes_count DESC, created_at DESC",
 };
 
 // An official route shown in Spanish is found by the Spanish title the visitor read.
@@ -89,7 +90,7 @@ export class ItineraryRepository {
   async create(itineraryData) {
     const {
       userId, title, description, location, startDate, endDate, totalDays,
-      numberOfPeople, category, budget, currency, photoUrl, photoPublicId, isPublic, byVan,
+      numberOfPeople, category, budget, currency, photoUrl, photoPublicId, isPublic, vehicleType,
       source, clonedFromItineraryId
     } = itineraryData;
     const id = uuidv4();
@@ -100,7 +101,7 @@ export class ItineraryRepository {
                 location_name, location_label, latitude, longitude,
                 start_date, end_date, number_of_people,
                 category, budget, currency, photo_url, photo_public_id, is_public, source,
-                cloned_from_itinerary_id, location_country_code, total_days, by_van
+                cloned_from_itinerary_id, location_country_code, total_days, vehicle_type
             )
             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
             RETURNING *;
@@ -109,8 +110,9 @@ export class ItineraryRepository {
     const result = await client.query(query, [
       id, userId, title, description,
       location.name, location.label, location.lat, location.lon,
-      startDate, endDate, numberOfPeople, category, budget, currency, photoUrl, photoPublicId,
-      isPublic ?? true, source ?? 'itinerary', clonedFromItineraryId ?? null, countryCodeFromLabel(location.label), totalDays, byVan ?? false
+      startDate, endDate, numberOfPeople, category ?? null, budget, currency, photoUrl, photoPublicId,
+      isPublic ?? true, source ?? 'itinerary', clonedFromItineraryId ?? null, countryCodeFromLabel(location.label), totalDays,
+      vehicleType ?? null
     ]);
 
     return Itinerary.fromDb(result.rows[0]);
@@ -119,7 +121,7 @@ export class ItineraryRepository {
   async update(itineraryId, itineraryData) {
     const {
       title, description, location, startDate, endDate, totalDays,
-      numberOfPeople, budget, currency, category, photoUrl, photoPublicId, isPublic, byVan, clonedFromItineraryId
+      numberOfPeople, budget, currency, category, photoUrl, photoPublicId, isPublic, vehicleType, clonedFromItineraryId
     } = itineraryData;
 
     const query = `
@@ -135,7 +137,7 @@ export class ItineraryRepository {
                 location_country_code = $17,
                 cloned_from_itinerary_id = $18,
                 total_days = $19,
-                by_van = COALESCE($20, by_van),
+                vehicle_type = CASE WHEN $21::boolean THEN $20::varchar ELSE vehicle_type END,
                 updated_at = NOW()
             WHERE id = $1 RETURNING *;
         `;
@@ -144,10 +146,10 @@ export class ItineraryRepository {
       itineraryId, title, description,
       location.name, location.label, location.lat, location.lon,
       startDate, endDate, numberOfPeople,
-      budget, currency, category, photoUrl, photoPublicId,
+      budget, currency, category ?? null, photoUrl, photoPublicId,
       isPublic ?? true, countryCodeFromLabel(location.label), clonedFromItineraryId ?? null, totalDays,
-      // Left as it was when the caller does not say.
-      byVan ?? null
+      // Null clears it; a caller that does not send it (a bundle from before the field) leaves it as it was.
+      vehicleType ?? null, vehicleType !== undefined
     ]);
     return Itinerary.fromDb(result.rows[0]);
   }
@@ -287,12 +289,20 @@ export class ItineraryRepository {
     let i = indexStart;
 
     if (filters.category && filters.category !== 'all') {
-      conditions.push(`category = $${i++}`);
+      // A trip with no category counts as "other", the one filter that would otherwise miss it.
+      const orNoCategory = filters.category === OTHER_CATEGORY ? ' OR category IS NULL' : '';
+      conditions.push(`(category = $${i++}${orNoCategory})`);
       values.push(filters.category);
     }
 
-    if (filters.byVan) {
-      conditions.push('itineraries.by_van = true');
+    // Slept in a van, a motorhome or a car: any trip with a kind of vehicle.
+    if (filters.withVehicle) {
+      conditions.push('itineraries.vehicle_type IS NOT NULL');
+    }
+
+    if (filters.vehicleType) {
+      conditions.push(`itineraries.vehicle_type = $${i++}`);
+      values.push(filters.vehicleType);
     }
 
     if (filters.destination) {

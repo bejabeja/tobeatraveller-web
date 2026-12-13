@@ -6,7 +6,7 @@ import {
     MdOutlinePark
 } from "react-icons/md";
 
-import { FaBirthdayCake, FaCar, FaGlassCheers, FaUsers, FaWineBottle } from "react-icons/fa";
+import { FaBirthdayCake, FaGlassCheers, FaUsers, FaWineBottle } from "react-icons/fa";
 import { MdOutlineFastfood, MdOutlineSelfImprovement } from "react-icons/md";
 
 export const categoryIcons = {
@@ -35,7 +35,6 @@ export const categoryIcons = {
     relax: FaSpa,
     culture: FaLandmark,
     romantic: FaGlassCheers,
-    roadtrip: FaCar,
     family: FaUsers,
     backpacking: BsBackpack4,
     wellness: MdOutlineSelfImprovement,

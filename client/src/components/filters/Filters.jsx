@@ -1,23 +1,25 @@
 import { useEffect, useState } from "react";
 import { IoChevronDown, IoChevronUp, IoFilterOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
-import { itineraryCategories } from "../../utils/constants/constants";
-import { BY_VAN_ON } from "../../utils/exploreUrlState";
+import { exploreTripCategories, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES } from "@tobeatraveller/shared";
+import { WITH_VEHICLE_ON } from "../../utils/exploreUrlState";
 import SearchInput from "../searchInput/SearchInput";
 import "./Filters.scss";
 
 const categoryEmojis = {
-  adventure: "⛰️", relax: "🏖️", culture: "🏛️", romantic: "❤️",
-  roadtrip: "🚗", family: "👨‍👩‍👧", backpacking: "🎒", wellness: "🧘",
-  gastronomic: "🍽️", party: "🎉", sport: "⚽", other: "🗺️",
+  adventure: "⛰️", relax: "🏖️", culture: "🏛️",
+  family: "👨‍👩‍👧", backpacking: "🎒", wellness: "🧘",
+  gastronomic: "🍽️", sport: "⚽", other: "🗺️",
 };
 
 const TRAVELERS_OPTIONS = ["solo", "couple", "group", "large"];
 
 const initialState = {
-  query: "", category: "", byVan: "",
-  budgetMin: "", budgetMax: "", durationMin: "", durationMax: "", travelersCount: "",
+  query: "", category: "", withVehicle: "",
+  budgetMin: "", budgetMax: "", durationMin: "", durationMax: "", travelersCount: "", vehicleType: "",
 };
+
+const ADVANCED_FILTERS = ["budgetMin", "budgetMax", "durationMin", "durationMax", "travelersCount", "vehicleType"];
 
 const Filters = ({ onChange, defaultValues = {} }) => {
   const { t } = useTranslation();
@@ -41,16 +43,20 @@ const Filters = ({ onChange, defaultValues = {} }) => {
   const setQuery = setField("query");
   const toggleCategory = (v) =>
     setFilters((p) => ({ ...p, category: p.category === v ? "" : v }));
-  const toggleByVan = () =>
-    setFilters((p) => ({ ...p, byVan: p.byVan ? "" : BY_VAN_ON }));
+  // "All" is every trip: lit only when neither the vehicle filter nor a category narrows the list.
+  const showEveryTrip = () => setFilters((p) => ({ ...p, category: "", withVehicle: "" }));
+  const isShowingEveryTrip = !filters.withVehicle && !filters.category;
+  const toggleWithVehicle = () =>
+    setFilters((p) => ({ ...p, withVehicle: p.withVehicle ? "" : WITH_VEHICLE_ON }));
   const toggleTravelers = (v) =>
     setFilters((p) => ({ ...p, travelersCount: p.travelersCount === v ? "" : v }));
+  const toggleVehicleType = (v) =>
+    setFilters((p) => ({ ...p, vehicleType: p.vehicleType === v ? "" : v }));
 
-  const advancedCount = ["budgetMin", "budgetMax", "durationMin", "durationMax", "travelersCount"]
-    .filter((key) => filters[key]).length;
+  const advancedCount = ADVANCED_FILTERS.filter((key) => filters[key]).length;
 
   const clearAdvanced = () => setFilters((p) => ({
-    ...p, budgetMin: "", budgetMax: "", durationMin: "", durationMax: "", travelersCount: "",
+    ...p, ...Object.fromEntries(ADVANCED_FILTERS.map((key) => [key, ""])),
   }));
 
   return (
@@ -84,20 +90,22 @@ const Filters = ({ onChange, defaultValues = {} }) => {
       <div className="filters__categories">
         <button
           type="button"
-          className={`filter-chip filter-chip--van${filters.byVan ? " filter-chip--active" : ""}`}
-          onClick={toggleByVan}
-          aria-pressed={Boolean(filters.byVan)}
+          className={`filter-chip filter-chip--van${filters.withVehicle ? " filter-chip--active" : ""}`}
+          onClick={toggleWithVehicle}
+          aria-pressed={Boolean(filters.withVehicle)}
+          title={t("explore.withVehicleHint")}
         >
-          🚐 {t("tripByVan.label")}
+          🚐 {t("explore.withVehicle")}
         </button>
         <button
           type="button"
-          className={`filter-chip${filters.category === "" ? " filter-chip--active" : ""}`}
-          onClick={() => toggleCategory("")}
+          className={`filter-chip${isShowingEveryTrip ? " filter-chip--active" : ""}`}
+          onClick={showEveryTrip}
+          aria-pressed={isShowingEveryTrip}
         >
-          {t("explore.all") || "All"}
+          {t("explore.all")}
         </button>
-        {itineraryCategories.map((cat) => (
+        {exploreTripCategories.map((cat) => (
           <button
             type="button"
             key={cat.value}
@@ -165,6 +173,23 @@ const Filters = ({ onChange, defaultValues = {} }) => {
                   onClick={() => toggleTravelers(opt)}
                 >
                   {t(`explore.${opt}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="filter-group filter-group--full">
+            <label>{t("explore.vehicleTypeFilter")}</label>
+            <div className="filter-chips-row">
+              {VEHICLE_TYPES.map((type) => (
+                <button
+                  type="button"
+                  key={type}
+                  className={`filter-chip${filters.vehicleType === type ? " filter-chip--active" : ""}`}
+                  onClick={() => toggleVehicleType(type)}
+                  aria-pressed={filters.vehicleType === type}
+                >
+                  {VEHICLE_TYPE_EMOJI[type]} {t(`vehicle.types.${type}`)}
                 </button>
               ))}
             </div>

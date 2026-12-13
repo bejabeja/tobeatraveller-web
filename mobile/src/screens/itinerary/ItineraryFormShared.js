@@ -2,13 +2,14 @@ import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert, ActivityIndicator, FlatList, Image, Modal, ScrollView, StyleSheet,
-  Switch, Text, TextInput, TouchableOpacity, View,
+  Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import {
   aiPaceOptions, currencyOptions, dayPlacesPreview, daysToFold, DEFAULT_AI_PACE, GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary,
-  getCurrencySymbol, isPremiumRequiredError, itineraryCategories, placeCategoriesToPick, formatBudgetAmount,
+  getCurrencySymbol, isNetworkError, isPremiumRequiredError, NO_TRIP_CATEGORY, placeCategoriesToPick, formatBudgetAmount,
+  TRIP_BUDGET_PRESETS, TRIP_QUICK_DURATIONS, itineraryCategories, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES,
   localCalendarDay, stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, tripEndDate, userFacingError,
   parseDecimalInput,
 } from '@tobeatraveller/shared';
@@ -19,14 +20,9 @@ import { getStepConfig } from '../../utils/stepConfig';
 
 export const CATEGORY_EMOJI = {
   adventure:'🧗', relax:'🧘', culture:'🏛', romantic:'💕',
-  roadtrip:'🚗', family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
+  family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
   gastronomic:'🍽', party:'🎉', sport:'⚽', other:'📍',
 };
-export const BUDGET_PRESET_RATES = [
-  { key: 'backpacker', rate: 50 },
-  { key: 'midRange',   rate: 150 },
-  { key: 'luxury',     rate: 400 },
-];
 
 // ─── Card ────────────────────────────────────────────────────────────────────
 export const Card = ({ title, badge, children }) => (
@@ -219,7 +215,9 @@ export const CategorySection = ({ value, onChange, complete }) => {
           <TouchableOpacity
             key={cat.value}
             style={[s.chip, value === cat.value && s.chipSelected]}
-            onPress={() => onChange(cat.value)}
+            onPress={() => onChange(value === cat.value ? NO_TRIP_CATEGORY : cat.value)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: value === cat.value }}
           >
             <Text style={s.chipEmoji}>{CATEGORY_EMOJI[cat.value] || '📍'}</Text>
             <Text style={[s.chipLabel, value === cat.value && s.chipLabelSelected]}>{t(`tripCategories.${cat.value}`)}</Text>
@@ -247,13 +245,9 @@ export const DatesSection = ({ startDate, endDate, onStartChange, onEndChange, e
   return (
     <Card title={t('itineraryForm.dates')} badge={complete}>
       <View style={s.presetsRow}>
-        {[
-          { labelKey: 'itineraryForm.weekend', days: 2 },
-          { labelKey: 'itineraryForm.oneWeek', days: 7 },
-          { labelKey: 'itineraryForm.twoWeeks', days: 14 },
-        ].map(p => (
-          <TouchableOpacity key={p.labelKey} style={s.presetChip} onPress={() => applyPreset(p.days)}>
-            <Text style={s.presetChipText}>{t(p.labelKey)}</Text>
+        {TRIP_QUICK_DURATIONS.map(({ key, days }) => (
+          <TouchableOpacity key={key} style={s.presetChip} onPress={() => applyPreset(days)} accessibilityRole="button">
+            <Text style={s.presetChipText}>{t(`itineraryForm.${key}`)}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -294,22 +288,18 @@ export const BudgetSection = ({ budget, setBudget, currency, setCurrency, travel
     return formatBudgetAmount(b / travellers, currency, i18n.language);
   })();
 
-  const BUDGET_PRESETS = [
-    { labelKey: 'itineraryForm.backpackerPreset', rate: 50 },
-    { labelKey: 'itineraryForm.midRangePreset',   rate: 150 },
-    { labelKey: 'itineraryForm.luxuryPreset',      rate: 400 },
-  ];
-
   return (
     <Card title={t('itineraryForm.budget')} badge={complete}>
+      <Text style={s.presetsHint}>{t('itineraryForm.budgetPresetsHint')}</Text>
       <View style={s.presetsRow}>
-        {BUDGET_PRESETS.map(p => (
+        {TRIP_BUDGET_PRESETS.map(({ key, dailyRate }) => (
           <TouchableOpacity
-            key={p.labelKey}
+            key={key}
             style={s.presetChip}
-            onPress={() => { setBudget(String(p.rate * (tripDays || 1))); if (!currency) setCurrency('EUR'); }}
+            onPress={() => { setBudget(String(dailyRate * (tripDays || 1))); if (!currency) setCurrency('EUR'); }}
+            accessibilityRole="button"
           >
-            <Text style={s.presetChipText}>{t(p.labelKey)}</Text>
+            <Text style={s.presetChipText}>{t(`itineraryForm.${key}`)}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -415,20 +405,54 @@ export const VisibilitySection = ({ value, onChange }) => {
   );
 };
 
-// ─── ByVanSection ────────────────────────────────────────────────────────────
-export const ByVanSection = ({ value, onChange, isPublic = true }) => {
+// ─── VehicleTypeSection ──────────────────────────────────────────────────────
+// What the trip was done in, from "Mi furgo" on a new trip; tapping the chosen one again clears it.
+// With onSaveToProfile, a person whose "Mi furgo" has no kind yet can save the chosen one there.
+export const VehicleTypeSection = ({ value, onChange, fromProfile = false, onSaveToProfile }) => {
   const { t } = useTranslation();
+  const [saving, setSaving] = useState(false);
+  // The kind saved, so "saved" is said only while that one is still the trip's.
+  const [savedType, setSavedType] = useState(null);
+  const [saveError, setSaveError] = useState(null);
+  const saveToProfile = async () => {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await onSaveToProfile(value);
+      setSavedType(value);
+    } catch (err) {
+      setSaveError(isNetworkError(err) ? 'vehicle.needsConnection' : 'vehicle.saveError');
+    } finally {
+      setSaving(false);
+    }
+  };
   return (
-    <Card title={`🚐 ${t('tripByVan.question')}`}>
-      <View style={s.byVanRow}>
-        <Text style={s.byVanHint}>{t(isPublic ? 'tripByVan.hint' : 'tripByVan.hintPrivate')}</Text>
-        <Switch
-          value={Boolean(value)}
-          onValueChange={onChange}
-          accessibilityLabel={t('tripByVan.question')}
-          trackColor={{ true: COLORS.primary }}
-        />
+    <Card title={t('itineraryForm.vehicleType')}>
+      <Text style={s.presetsHint}>{t(fromProfile ? 'itineraryForm.vehicleTypeFromProfile' : 'itineraryForm.vehicleTypeHint')}</Text>
+      <View style={s.presetsRow}>
+        {VEHICLE_TYPES.map(type => (
+          <TouchableOpacity
+            key={type}
+            style={[s.chip, s.chipInWrappedRow, value === type && s.chipSelected]}
+            onPress={() => onChange(value === type ? null : type)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: value === type }}
+          >
+            <Text style={s.chipEmoji}>{VEHICLE_TYPE_EMOJI[type]}</Text>
+            <Text style={[s.chipLabel, value === type && s.chipLabelSelected]}>{t(`vehicle.types.${type}`)}</Text>
+          </TouchableOpacity>
+        ))}
       </View>
+      {onSaveToProfile && value && (
+        <View style={s.saveToProfile}>
+          <Text style={s.presetsHint}>{t('itineraryForm.saveVehicleToProfileHint')}</Text>
+          <TouchableOpacity onPress={saveToProfile} disabled={saving} accessibilityRole="button" accessibilityState={{ disabled: saving }}>
+            <Text style={s.inlineLink}>{t('itineraryForm.saveVehicleToProfile')}</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+      {savedType && savedType === value && <Text style={s.presetsHint}>{t('itineraryForm.vehicleSavedToProfile')}</Text>}
+      {saveError && <Text style={s.fieldError}>{t(saveError)}</Text>}
     </Card>
   );
 };
@@ -772,7 +796,12 @@ export const s = StyleSheet.create({
   chipLabel: { fontSize: 13, color: '#6b7280', fontWeight: '500' },
   chipLabelSelected: { color: COLORS.primary, fontWeight: '600' },
 
-  presetsRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
+  presetsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
+  presetsHint: { fontSize: 12, color: '#6b7280', marginBottom: 8 },
+  saveToProfile: { marginTop: 8 },
+  inlineLink: { color: COLORS.primary, fontWeight: '600', textDecorationLine: 'underline', paddingVertical: 6 },
+  // The row's gap already spaces it; the chip's own margin is for the scrolling rows.
+  chipInWrappedRow: { marginRight: 0 },
   presetChip: {
     paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999,
     backgroundColor: '#f1f5f9', borderWidth: 1, borderColor: '#e5e7eb',
@@ -802,8 +831,6 @@ export const s = StyleSheet.create({
   stepperValue: { fontSize: 20, fontWeight: '700', color: '#111827', minWidth: 28, textAlign: 'center' },
   stepperLabel: { fontSize: 14, color: '#6b7280', flex: 1 },
 
-  byVanRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  byVanHint: { flex: 1, fontSize: 13, color: '#6b7280' },
   visibilityRow: { flexDirection: 'row', gap: 10 },
   visibilityOption: {
     flex: 1, borderRadius: 12, padding: 14, borderWidth: 1.5,

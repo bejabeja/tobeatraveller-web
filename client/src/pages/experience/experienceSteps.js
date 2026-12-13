@@ -35,7 +35,7 @@ const STEP_CONFIG = {
 
 export const CATEGORY_EMOJI = {
   adventure:"🧗", relax:"🧘", culture:"🏛", romantic:"💕",
-  roadtrip:"🚗", family:"👨‍👩‍👧", backpacking:"🎒", wellness:"🌿",
+  family:"👨‍👩‍👧", backpacking:"🎒", wellness:"🌿",
   gastronomic:"🍽", party:"🎉", sport:"⚽",
 };
 

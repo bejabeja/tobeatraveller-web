@@ -231,12 +231,6 @@
     "shoppingNothing": "Rien à acheter",
     "unavailable": "Indisponible pour l'instant"
   },
-  "tripByVan": {
-    "label": "En van",
-    "question": "As-tu voyagé en van ou en camping-car ?",
-    "hint": "Ainsi, ceux qui cherchent des voyages en van le trouveront dans Explorer.",
-    "hintPrivate": "Explorer n'affiche que les voyages publics. Rends-le public et ceux qui cherchent des voyages en van le trouveront."
-  },
   "explore": {
     "loadMoreError": "Impossible de charger plus de voyages. Réessaie.",
     "removeFilter": "Retirer le filtre",
@@ -283,7 +277,10 @@
     "couple": "👫 Couple",
     "group": "👥 Groupe",
     "large": "🏕️ Grand groupe (6+)",
-    "all": "Tous"
+    "all": "Tous",
+    "vehicleTypeFilter": "Véhicule",
+    "withVehicle": "En van",
+    "withVehicleHint": "Itinéraires faits en van ou en camping-car."
   },
   "guestPrompt": {
     "title": "Connecte-toi pour continuer",
@@ -1441,9 +1438,6 @@
     "placeName": "Nom du lieu",
     "addDescription": "+ Ajouter une description",
     "descriptionOptional": "Description (facultative)",
-    "backpackerPreset": "Routard",
-    "midRangePreset": "Intermédiaire",
-    "luxuryPreset": "Luxe",
     "errorGenerate": "Impossible de générer l'itinéraire. Réessaie.",
     "generateTimeout": "Ça prend trop de temps. Essaie un voyage plus court ou moins de jours.",
     "coverPhotoTitle": "Photo de couverture",
@@ -1469,7 +1463,19 @@
     "daySummary": "{{places}} · {{days}}",
     "foldAllDays": "Replier les jours",
     "unfoldAllDays": "Déplier les jours",
-    "dayMorePlaces": "+{{count}} de plus"
+    "dayMorePlaces": "+{{count}} de plus",
+    "freeCampingPreset": "Bivouac",
+    "motorhomeAreasPreset": "Aires de camping-car",
+    "campsitesPreset": "Campings",
+    "budgetPresetsHint": "Ce que coûte en général une journée, selon l'endroit où tu dors.",
+    "oneMonth": "1 mois",
+    "threeMonths": "3 mois",
+    "vehicleType": "Véhicule",
+    "vehicleTypeHint": "Dans quel van as-tu fait l'itinéraire ? Ainsi, ceux qui cherchent des voyages en van le trouveront dans Explorer. Si ce n'était pas en van, laisse vide.",
+    "vehicleTypeFromProfile": "Rempli à partir de ton profil Mon van.",
+    "saveVehicleToProfileHint": "C'est ton van ? Enregistre-le dans Mon van et il sera rempli tout seul pour tes prochains voyages.",
+    "saveVehicleToProfile": "Enregistrer dans Mon van",
+    "vehicleSavedToProfile": "Enregistré dans Mon van."
   },
   "settings": {
     "plan": "Abonnement et formule",
@@ -1744,7 +1750,6 @@
       "relax": "Ralentir, respirer, se laisser porter",
       "culture": "Histoire, art, vie locale",
       "romantic": "Complicité, beauté, intimité",
-      "roadtrip": "La route, sans plan fixe",
       "family": "Des moments pour tout le monde",
       "backpacking": "Brut, pas cher, spontané",
       "wellness": "Corps, esprit, instant présent",
@@ -2360,7 +2365,6 @@
     "relax": "Détente",
     "culture": "Culture",
     "romantic": "Romantique",
-    "roadtrip": "Road trip",
     "family": "Famille",
     "backpacking": "Sac à dos",
     "wellness": "Bien-être",
@@ -2566,6 +2570,14 @@
     "dueSummary_many": "{{count}} entretiens à faire",
     "deleteConfirm": "Supprimer ce rappel ?",
     "deleteConfirmDesc": "Tu ne recevras plus d'alertes pour « {{title}} ».",
-    "clearDate": "Retirer la date"
+    "clearDate": "Retirer la date",
+    "typeLabel": "Type",
+    "types": {
+      "camper_van": "Fourgon aménagé",
+      "converted_van": "Van aménagé maison",
+      "motorhome": "Camping-car",
+      "car": "Voiture aménagée"
+    },
+    "noType": "Non indiqué"
   }
 }

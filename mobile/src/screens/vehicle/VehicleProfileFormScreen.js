@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { VEHICLE_FUEL_TYPES, VEHICLE_YEAR_RANGE, isNetworkError, saveVehicleProfile, userFacingError } from '@tobeatraveller/shared';
+import { VEHICLE_FUEL_TYPES, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES, VEHICLE_YEAR_RANGE, isNetworkError, saveVehicleProfile, userFacingError } from '@tobeatraveller/shared';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { Field, FormHeader, formStyles as styles, textOf, wholeNumberOrNull } from './vehicleFormParts';
 
@@ -12,7 +12,7 @@ const VehicleProfileFormScreen = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
   const vehicle = route.params?.vehicle ?? null;
   const [fields, setFields] = useState({
-    name: textOf(vehicle?.name), make: textOf(vehicle?.make), model: textOf(vehicle?.model),
+    name: textOf(vehicle?.name), vehicleType: vehicle?.vehicleType ?? null, make: textOf(vehicle?.make), model: textOf(vehicle?.model),
     year: textOf(vehicle?.year), fuelType: vehicle?.fuelType ?? null, odometerKm: textOf(vehicle?.odometerKm),
   });
   const [invalid, setInvalid] = useState(null);
@@ -32,7 +32,7 @@ const VehicleProfileFormScreen = ({ navigation, route }) => {
     setSubmitError(null);
     try {
       await saveVehicleProfile({
-        name: fields.name.trim() || null, make: fields.make.trim() || null, model: fields.model.trim() || null,
+        name: fields.name.trim() || null, vehicleType: fields.vehicleType, make: fields.make.trim() || null, model: fields.model.trim() || null,
         year, fuelType: fields.fuelType, odometerKm,
       });
       leaveWithoutAsking();
@@ -66,6 +66,24 @@ const VehicleProfileFormScreen = ({ navigation, route }) => {
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]} keyboardShouldPersistTaps="handled">
           <View style={styles.card}>
             <Field label={v('name')}>{input('name', { placeholder: v('namePlaceholder') })}</Field>
+            <Field label={v('typeLabel')}>
+              <View style={styles.chips}>
+                {VEHICLE_TYPES.map((type) => {
+                  const selected = fields.vehicleType === type;
+                  return (
+                    <TouchableOpacity
+                      key={type}
+                      style={[styles.chip, selected && styles.chipActive]}
+                      onPress={() => set('vehicleType')(selected ? null : type)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected }}
+                    >
+                      <Text style={[styles.chipLabel, selected && styles.chipLabelActive]}>{VEHICLE_TYPE_EMOJI[type]} {t(`vehicle.types.${type}`)}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </Field>
             <View style={styles.row}>
               <Field label={v('make')} style={{ flex: 1 }}>{input('make')}</Field>
               <Field label={v('model')} style={{ flex: 1 }}>{input('model')}</Field>

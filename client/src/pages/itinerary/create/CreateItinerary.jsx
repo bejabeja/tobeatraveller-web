@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
-import { DEFAULT_AI_PACE, DEFAULT_TRIP_CATEGORY, ITINERARY_DRAFT_KINDS, localCalendarDay, translateApiError, tripSaveError } from "@tobeatraveller/shared";
+import { DEFAULT_AI_PACE, DEFAULT_TRIP_VEHICLE_TYPE, isNetworkError, ITINERARY_DRAFT_KINDS, localCalendarDay, NO_TRIP_CATEGORY, pickableTripCategory, translateApiError, tripSaveError } from "@tobeatraveller/shared";
 import Modal from "../../../components/modal/Modal";
 import ItineraryDraftPrompt from "../../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../../hooks/useItineraryDraft";
@@ -27,6 +27,7 @@ import VisibilityForm from "../sectionsForm/VisibilityForm";
 import { trackEvent } from "../../../utils/analytics";
 import { ANALYTICS_EVENTS, TRIP_KINDS, tripCreatedProperties } from "../../../utils/analyticsEvents";
 import { usePageMeta } from "../../../hooks/usePageMeta.js";
+import { useProfileVehicle } from "../../../hooks/useProfileVehicle";
 import "./CreateItinerary.scss";
 
 const TOTAL_STEPS = 5;
@@ -99,12 +100,34 @@ const CreateItinerary = () => {
       budget: "",
       currency: "",
       numberOfTravellers: "1",
-      category: DEFAULT_TRIP_CATEGORY,
+      category: NO_TRIP_CATEGORY,
       isPublic: NEW_ITINERARY_DEFAULT_VISIBILITY,
-      // The app is for van life: a trip is by van unless the person says it was not.
-      byVan: true,
+      vehicleType: DEFAULT_TRIP_VEHICLE_TYPE,
     },
   });
+
+  // Starts as a van; the van on the profile replaces that, unless the person (or a draft) already chose.
+  const { vehicleType: profileVehicleType, canSaveToProfile, saveToProfile } = useProfileVehicle();
+  // Not isDirty: picking again the van the form started with would look untouched. A restored draft counts as chosen.
+  const vehicleTypeChosen = useRef(false);
+  useEffect(() => {
+    const subscription = watch((_, { name, type }) => {
+      if (name === "vehicleType" && type === "change") vehicleTypeChosen.current = true;
+    });
+    return () => subscription.unsubscribe();
+  }, [watch]);
+  useEffect(() => {
+    if (profileVehicleType && !vehicleTypeChosen.current) setValue("vehicleType", profileVehicleType);
+  }, [profileVehicleType, setValue]);
+
+  const saveVehicleToProfile = async (vehicleType) => {
+    try {
+      await saveToProfile(vehicleType);
+      toast.success(t("itineraryForm.vehicleSavedToProfile"));
+    } catch (err) {
+      toast.error(t(isNetworkError(err) ? "vehicle.needsConnection" : "vehicle.saveError"));
+    }
+  };
 
   const {
     pendingDraft, resolvePending, save: saveDraft, savePhotos: saveDraftPhotos, readPhotos: readDraftPhotos,
@@ -178,7 +201,8 @@ const CreateItinerary = () => {
   }, [pendingDraft, hasProgress, formValues, days, step, pace, intention, imageFile, galleryImages, getValues, saveDraft, saveDraftPhotos, clearDraft]);
 
   const restoreDraft = () => {
-    reset({ ...getValues(), ...pendingDraft.values });
+    vehicleTypeChosen.current = true;
+    reset({ ...getValues(), ...pendingDraft.values, category: pickableTripCategory(pendingDraft.values.category) });
     setDays(pendingDraft.days);
     if (pendingDraft.pace) setPace(pendingDraft.pace);
     if (pendingDraft.intention) setIntention(pendingDraft.intention);
@@ -260,9 +284,9 @@ const CreateItinerary = () => {
           lon: place.infoPlace.coordinates?.lon ?? 0,
         },
       })),
-      category: data.category,
+      category: data.category || NO_TRIP_CATEGORY,
       isPublic: data.isPublic,
-      byVan: data.byVan,
+      vehicleType: data.vehicleType ?? null,
     };
 
     const formData = new FormData();
@@ -343,7 +367,11 @@ const CreateItinerary = () => {
       <form className="form__container" onSubmit={handleSubmit(addItinerary, onError)}>
 
         {step === 0 && (
-          <BasicInfoForm control={control} errors={errors} isComplete={isBasicInfoComplete} />
+          <BasicInfoForm
+            control={control} errors={errors} isComplete={isBasicInfoComplete}
+            vehicleTypeFromProfile={Boolean(profileVehicleType) && watch("vehicleType") === profileVehicleType}
+            onSaveVehicleToProfile={canSaveToProfile ? saveVehicleToProfile : undefined}
+          />
         )}
         {step === 1 && (
           <DatesForm control={control} errors={errors} watch={watch} setValue={setValue} isComplete={isDatesComplete} />

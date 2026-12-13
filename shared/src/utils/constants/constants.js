@@ -38,9 +38,8 @@ export const placeCategoriesToPick = (currentCategory) => placeCategories.filter
   !RETIRED_PLACE_CATEGORIES.includes(value) || value === currentCategory
 ));
 
-// Named in the apps through tripCategories.* in the locales.
-// A new trip starts as a road trip: the app is for van life.
-export const DEFAULT_TRIP_CATEGORY = "roadtrip";
+// What a person tells the trip is about, if anything: nothing is picked for them.
+export const NO_TRIP_CATEGORY = null;
 
 // What a person can tell the AI they want from a route; the API allows a little more.
 export const AI_INTENTION_MAX_LENGTH = 400;
@@ -50,7 +49,6 @@ export const itineraryCategories = [
   { value: "relax" },
   { value: "culture" },
   { value: "romantic" },
-  { value: "roadtrip" },
   { value: "family" },
   { value: "backpacking" },
   { value: "wellness" },
@@ -60,13 +58,46 @@ export const itineraryCategories = [
   { value: "other" },
 ];
 
-// A trip's category as the apps name it (tripCategories.* in the locales).
-// Older trips may hold another case or several categories ("Adventure,relax"):
-// the first one counts. Null for one the apps don't know.
-export const tripCategoryLabelKey = (category) => {
+// Older trips may hold another case or several categories ("Adventure,relax"): the first one
+// counts. Null for one the apps don't know.
+const firstKnownTripCategory = (category) => {
   const value = category?.split(",")[0].trim().toLowerCase();
-  return itineraryCategories.some(option => option.value === value) ? `tripCategories.${value}` : null;
+  return itineraryCategories.some(option => option.value === value) ? value : null;
 };
+
+// A trip's category as the apps name it (tripCategories.* in the locales).
+export const tripCategoryLabelKey = (category) => {
+  const value = firstKnownTripCategory(category);
+  return value ? `tripCategories.${value}` : null;
+};
+
+// The category a trip counts as when filtering: one with none, or one the apps don't know, is "other".
+export const OTHER_TRIP_CATEGORY = "other";
+export const tripCategoryForFilter = (category) => firstKnownTripCategory(category) ?? OTHER_TRIP_CATEGORY;
+
+// The category a form opens with, one of its chips or none: one the apps don't know could not be
+// seen there nor taken back, so the form opens with none and saving drops it.
+export const pickableTripCategory = (category) => firstKnownTripCategory(category) ?? NO_TRIP_CATEGORY;
+
+// Still given to trips, but too few van trips have them to be worth a filter in Explore.
+export const EXPLORE_HIDDEN_TRIP_CATEGORIES = ["party", "romantic"];
+export const exploreTripCategories = itineraryCategories.filter(({ value }) => !EXPLORE_HIDDEN_TRIP_CATEGORIES.includes(value));
+
+// What a van trip costs a day, by where the night is spent; times the trip's days it gives a budget.
+export const TRIP_BUDGET_PRESETS = [
+  { key: "freeCampingPreset", dailyRate: 35 },
+  { key: "motorhomeAreasPreset", dailyRate: 60 },
+  { key: "campsitesPreset", dailyRate: 100 },
+];
+
+// Quick lengths for a trip's dates: life in a van runs to months, not only holidays.
+export const TRIP_QUICK_DURATIONS = [
+  { key: "weekend", days: 2 },
+  { key: "oneWeek", days: 7 },
+  { key: "twoWeeks", days: 14 },
+  { key: "oneMonth", days: 30 },
+  { key: "threeMonths", days: 90 },
+];
 
 // Keep values in sync with api/src/models/vanLogEntry.js#VAN_LOG_CATEGORIES
 // (api/ doesn't depend on shared/, so this list is duplicated by necessity).

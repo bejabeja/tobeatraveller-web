@@ -9,7 +9,7 @@ jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) 
 const VALID_TRIP = {
   imageUrl: "", title: "Ruta por Asturias", description: "", startDate: "2026-12-20", endDate: "2026-12-22",
   destination: { name: "Asturias", label: "Asturias", coordinates: { lat: 43.3, lon: -5.8 } },
-  places: [], budget: "", currency: "", numberOfTravellers: "1", category: "adventure", isPublic: false, byVan: true,
+  places: [], budget: "", currency: "", numberOfTravellers: "1", category: "adventure", isPublic: false,
 };
 
 const Form = ({ onValid, onInvalid }) => {

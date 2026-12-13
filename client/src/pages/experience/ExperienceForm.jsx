@@ -9,12 +9,11 @@ import {
   IoRefreshOutline,
 } from "react-icons/io5";
 import { PiVan } from "react-icons/pi";
-import { AI_INTENTION_MAX_LENGTH, aiPaceOptions } from "@tobeatraveller/shared";
-import ByVanToggle from "../../components/form/ByVanToggle";
+import { AI_INTENTION_MAX_LENGTH, aiPaceOptions, NO_TRIP_CATEGORY, itineraryCategories } from "@tobeatraveller/shared";
 import UseCurrentLocationButton from "../../components/form/UseCurrentLocationButton";
+import VehicleTypePicker from "../../components/vehicleTypePicker/VehicleTypePicker";
 import Modal from "../../components/modal/Modal";
 import ImageUpload from "../itinerary/sectionsForm/ImageUpload";
-import { itineraryCategories } from "../../utils/constants/constants";
 import ExperienceStartDate from "./ExperienceStartDate";
 import EditableStep from "./EditableStep";
 import StepEditSheet from "./StepEditSheet";
@@ -30,7 +29,7 @@ const TITLE_MAX_LENGTH = 50;
 
 // The two phases of editing an experience (what to ask the AI, then the plan it
 // wrote). `form` is what useExperienceForm returns.
-const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, onByVanChange, generateNotice }) => {
+const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, generateNotice }) => {
   const { t } = useTranslation();
   const ce = (key, vars) => t(`createExperience.${key}`, vars);
   const { phase, setPhase, destination, steps, days, travelers, title, intention } = form;
@@ -137,7 +136,8 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, o
                   key={cat.value}
                   type="button"
                   className={`cexp__cat-card ${form.category === cat.value ? "cexp__cat-card--active" : ""}`}
-                  onClick={() => form.setCategory(cat.value)}
+                  aria-pressed={form.category === cat.value}
+                  onClick={() => form.setCategory(form.category === cat.value ? NO_TRIP_CATEGORY : cat.value)}
                 >
                   <span className="cexp__cat-card-emoji">{CATEGORY_EMOJI[cat.value]}</span>
                   <span className="cexp__cat-card-name">{t(`tripCategories.${cat.value}`)}</span>
@@ -183,8 +183,6 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, o
           </div>
 
           <VisibilityPicker isPublic={form.isPublic} onChange={form.setIsPublic} />
-
-          <ByVanToggle checked={form.byVan} onChange={onByVanChange} />
 
           <button
             className={`cexp__generate ${form.generating ? "cexp__generate--loading" : ""}`}
@@ -277,7 +275,13 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, o
 
           <VisibilityPicker isPublic={form.isPublic} onChange={form.setIsPublic} />
 
-          <ByVanToggle checked={form.byVan} onChange={onByVanChange} />
+          <VehicleTypePicker
+            value={form.vehicleType}
+            onChange={form.setVehicleType}
+            className="cexp__section"
+            titleClassName="cexp__label"
+            buttonClassName="cexp__pace-opt"
+          />
 
           {canSave && (
             <button type="button" className="cexp__save" onClick={onSave} disabled={saving}>

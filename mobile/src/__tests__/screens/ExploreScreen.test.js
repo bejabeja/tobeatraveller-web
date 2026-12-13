@@ -13,7 +13,9 @@ jest.mock('../../components/WorldMapSection', () => {
 jest.mock('@tobeatraveller/shared', () => ({
   getDestinations: jest.fn(),
   initExploreItineraries: jest.fn((params) => ({ type: 'init-explore', params })),
-  itineraryCategories: [],
+  exploreTripCategories: [],
+  VEHICLE_TYPES: [],
+  VEHICLE_TYPE_EMOJI: {},
   loadMoreExploreItineraries: jest.fn(),
   selectExploreItineraries: () => [],
   selectExploreItinerariesLoading: () => false,
@@ -106,7 +108,7 @@ describe('Explore: order', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
-  it('opens with the featured order, routes by van first', async () => {
+  it('opens with the featured order, routes in a vehicle first', async () => {
     await renderExplore();
 
     act(() => { jest.advanceTimersByTime(500); });
@@ -119,7 +121,7 @@ describe('Explore: order', () => {
   it('goes back to the featured order when the filters are cleared', async () => {
     await renderExplore();
     fireEvent.press(screen.getByText('explore.liked'));
-    fireEvent.press(screen.getByText('tripByVan.label'));
+    fireEvent.press(screen.getByText('explore.withVehicle'));
 
     fireEvent.press(screen.getByText('explore.clearFilters'));
     act(() => { jest.advanceTimersByTime(500); });
@@ -128,7 +130,7 @@ describe('Explore: order', () => {
   });
 });
 
-describe('Explore: trips by van', () => {
+describe('Explore: trips in a vehicle', () => {
   const lastSearch = () => mockDispatch.mock.calls.at(-1)[0].params;
   // The search goes out on a timer, even without text.
   const press = (label) => {
@@ -143,23 +145,23 @@ describe('Explore: trips by van', () => {
     await renderExplore();
     act(() => { jest.advanceTimersByTime(500); });
 
-    expect(lastSearch().byVan).toBe('');
+    expect(lastSearch().withVehicle).toBe('');
   });
 
-  it('asks for the trips made by van, and for every trip again when pressed a second time', async () => {
+  it('asks for the trips slept in a vehicle, and for every trip again when pressed a second time', async () => {
     await renderExplore();
 
-    press('tripByVan.label');
-    expect(lastSearch().byVan).toBe('true');
+    press('explore.withVehicle');
+    expect(lastSearch().withVehicle).toBe('true');
 
-    press('tripByVan.label');
-    expect(lastSearch().byVan).toBe('');
+    press('explore.withVehicle');
+    expect(lastSearch().withVehicle).toBe('');
   });
 
   it('counts as a search, so the map steps aside and the filters can be cleared', async () => {
     await renderExplore();
 
-    press('tripByVan.label');
+    press('explore.withVehicle');
 
     expect(screen.queryByText('world-map')).toBeNull();
     expect(screen.getByText('explore.clearFilters')).toBeTruthy();

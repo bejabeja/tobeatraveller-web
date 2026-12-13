@@ -99,7 +99,9 @@ const VehicleScreen = ({ navigation }) => {
 
   const vehicle = data?.vehicle;
   const reminders = data?.reminders ?? [];
-  const summary = [vehicle?.make, vehicle?.model, vehicle?.year].filter(Boolean).join(' · ');
+  const summary = [
+    vehicle?.vehicleType && t(`vehicle.types.${vehicle.vehicleType}`), vehicle?.make, vehicle?.model, vehicle?.year,
+  ].filter(Boolean).join(' · ');
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>

@@ -15,14 +15,25 @@ jest.mock('../../hooks/useCurrentLocation', () => ({
 }));
 jest.mock('../../components/UseCurrentLocationButton', () => ({ UseCurrentLocationButton: () => null }));
 // The sections are other tests' business; the screen only needs them to exist.
+let mockProfileVehicleType = null;
+let mockCanSaveToProfile = false;
+const mockSaveToProfile = jest.fn();
+jest.mock('../../hooks/useProfileVehicle', () => ({
+  useProfileVehicle: () => ({ vehicleType: mockProfileVehicleType, canSaveToProfile: mockCanSaveToProfile, saveToProfile: mockSaveToProfile }),
+}));
 jest.mock('../../screens/itinerary/ItineraryFormShared', () => {
   const none = () => null;
   return {
-    ByVanSection: ({ value, onChange }) => {
-      const { Switch } = require('react-native');
-      return <Switch testID="by-van" value={value} onValueChange={onChange} />;
-    },
     BudgetSection: none, Card: ({ children }) => children, CategorySection: none, DatesSection: none,
+    VehicleTypeSection: ({ value, fromProfile, onSaveToProfile }) => {
+      const { Text } = require('react-native');
+      return (
+        <>
+          <Text testID="vehicle-type">{`${value}|${fromProfile}`}</Text>
+          {onSaveToProfile && <Text onPress={() => onSaveToProfile(value)}>save to profile</Text>}
+        </>
+      );
+    },
     Field: ({ children }) => children, GallerySection: none, PlacesSection: none, TravellersSection: none,
     VisibilitySection: none, useGalleryPicker: () => jest.fn(), s: {},
   };
@@ -32,6 +43,8 @@ jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
   ...jest.requireActual('../../../../shared/src/utils/analyticsEvents.js'),
   ...jest.requireActual('../../../../shared/src/utils/nextTrip.js'),
+  ...jest.requireActual('../../../../shared/src/utils/constants/constants.js'),
+  ...jest.requireActual('../../../../shared/src/utils/vehicle.js'),
   NEW_ITINERARY_DEFAULT_VISIBILITY: false,
   createItinerary: jest.fn(),
   reverseGeocode: jest.fn(),
@@ -54,9 +67,9 @@ const SAVED_AT = new Date('2026-09-20T10:00:00Z');
 const SAVE_PAUSE_MS = 700;
 const TITLE_PLACEHOLDER = 'createItinerary.titlePlaceholder';
 
-const storeDraft = (userId, title = 'Ruta por Portugal') => AsyncStorage.setItem(
+const storeDraft = (userId, title = 'Ruta por Portugal', moreValues = {}) => AsyncStorage.setItem(
   itineraryDraftKey(userId),
-  serializeItineraryDraft({ values: { title, destination: { name: 'Lisboa' }, places: [] }, days: [1, 2], step: 0 }, SAVED_AT),
+  serializeItineraryDraft({ values: { title, destination: { name: 'Lisboa' }, places: [], ...moreValues }, days: [1, 2], step: 0 }, SAVED_AT),
 );
 const storedDraftOf = async (userId) => {
   const raw = await AsyncStorage.getItem(itineraryDraftKey(userId));
@@ -170,28 +183,61 @@ it('forgets the draft when the person goes back and confirms discarding what the
   expect(navigation.goBack).toHaveBeenCalled();
 });
 
-describe('trips by van', () => {
-  // Regression-in-waiting: almost nobody would tick it, and the van filter in Explore would be empty.
-  it('starts marked as by van for everyone, since the app is for van life', async () => {
-    await renderScreen();
-
-    expect(screen.getByTestId('by-van').props.value).toBe(true);
+describe('kind of van', () => {
+  afterEach(() => {
+    mockProfileVehicleType = null;
+    mockCanSaveToProfile = false;
+    mockSaveToProfile.mockReset();
   });
 
-  it('respects the answer of someone who says this trip was not by van', async () => {
+  it('starts with the van on the "Mi furgo" profile, saying where it came from', async () => {
+    mockProfileVehicleType = 'motorhome';
     await renderScreen();
 
-    fireEvent(screen.getByTestId('by-van'), 'valueChange', false);
-
-    expect(screen.getByTestId('by-van').props.value).toBe(false);
+    expect(screen.getByTestId('vehicle-type').props.children).toBe('motorhome|true');
   });
 
-  it('keeps the answer in the draft', async () => {
+  // Regression: a draft where the person had taken the type off came back with the profile's.
+  it('keeps a kind of van taken off on purpose when the draft comes back', async () => {
+    mockProfileVehicleType = 'motorhome';
+    await storeDraft('user-1', 'Ruta por Portugal', { vehicleType: null });
+    await renderScreen();
+
+    fireEvent.press(screen.getByText('createItinerary.draftContinue'));
+
+    expect(screen.getByTestId('vehicle-type').props.children).toBe('null|false');
+  });
+
+  // Regression-in-waiting: a new trip had no vehicle unless the profile had one, so it missed the van filter.
+  it('starts as done in a van when the profile has none', async () => {
+    await renderScreen();
+
+    expect(screen.getByTestId('vehicle-type').props.children).toBe('camper_van|false');
+  });
+
+  it('saves the vehicle of the trip in "Mi furgo" when the person asks, if the profile has none', async () => {
+    mockCanSaveToProfile = true;
+    mockSaveToProfile.mockResolvedValue(undefined);
+    await renderScreen();
+
+    fireEvent.press(screen.getByText('save to profile'));
+
+    expect(mockSaveToProfile).toHaveBeenCalledWith('camper_van');
+  });
+
+  it('does not offer to save it when the profile already has a vehicle', async () => {
+    await renderScreen();
+
+    expect(screen.queryByText('save to profile')).toBeNull();
+  });
+
+  // A new trip used to start as "adventure", then as "road trip", which only repeated "by van".
+  it('keeps no category picked for the person in the draft', async () => {
     await renderScreen();
 
     fireEvent.changeText(screen.getByPlaceholderText(TITLE_PLACEHOLDER), 'Ruta por Galicia');
     await act(async () => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
 
-    expect((await storedDraftOf('user-1')).values.byVan).toBe(true);
+    expect((await storedDraftOf('user-1')).values.category).toBeNull();
   });
 });

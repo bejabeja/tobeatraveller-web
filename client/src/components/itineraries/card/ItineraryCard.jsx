@@ -2,7 +2,7 @@ import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { FaRegComment } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { tripCategoryLabelKey } from "@tobeatraveller/shared";
+import { tripCategoryLabelKey, VEHICLE_TYPE_EMOJI } from "@tobeatraveller/shared";
 import { useLike } from "../../../hooks/useLike";
 import { useScrollReveal } from "../../../hooks/useScrollReveal";
 import { optimizedCloudinaryUrl } from "../../../utils/cloudinaryUrl";
@@ -20,7 +20,7 @@ const ItineraryCard = ({ itinerary, user: userProp }) => {
     commentsCount,
     likesCount: initialLikesCount,
     isPublic,
-    byVan,
+    vehicleType,
     user: userFromItinerary,
   } = itinerary;
 
@@ -38,9 +38,9 @@ const ItineraryCard = ({ itinerary, user: userProp }) => {
           {isPublic === false && (
             <span className="itinerary-card__visibility">🔒 {t("myItineraries.privateBadge")}</span>
           )}
-          {(categoryKey || byVan) && (
+          {(categoryKey || vehicleType) && (
             <span className="itinerary-card__category">
-              {byVan && <span title={t("tripByVan.label")}>🚐 </span>}
+              {vehicleType && <span title={t(`vehicle.types.${vehicleType}`)}>{VEHICLE_TYPE_EMOJI[vehicleType]} </span>}
               {categoryKey && t(categoryKey)}
             </span>
           )}
@@ -85,11 +85,11 @@ const ItineraryCard = ({ itinerary, user: userProp }) => {
           aria-pressed={isLiked}
         >
           {isLiked ? <FaHeart className="icon" /> : <FaRegHeart className="icon" />}
-          <span>{likesCount}</span>
+          {likesCount > 0 && <span>{likesCount}</span>}
         </button>
         <Link to={`/itinerary/${id}#comments`} className="btn__itinerary-card" aria-label={`${t("comments.title")}: ${commentsCount}`}>
           <FaRegComment className="icon" />
-          <span>{commentsCount}</span>
+          {commentsCount > 0 && <span>{commentsCount}</span>}
         </Link>
       </div>
     </div>

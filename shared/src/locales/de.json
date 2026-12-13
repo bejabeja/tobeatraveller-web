@@ -226,12 +226,6 @@
     "shoppingNothing": "Nichts zu kaufen",
     "unavailable": "Gerade nicht verfügbar"
   },
-  "tripByVan": {
-    "label": "Im Van",
-    "question": "Warst du mit Van oder Camper unterwegs?",
-    "hint": "So finden alle, die Van-Reisen suchen, ihn in Entdecken.",
-    "hintPrivate": "Entdecken zeigt nur öffentliche Reisen. Mach sie öffentlich, und alle, die Van-Reisen suchen, finden sie."
-  },
   "explore": {
     "loadMoreError": "Weitere Reisen konnten nicht geladen werden. Versuche es erneut.",
     "removeFilter": "Filter entfernen",
@@ -278,7 +272,10 @@
     "couple": "👫 Zu zweit",
     "group": "👥 Gruppe",
     "large": "🏕️ Groß (6+)",
-    "all": "Alle"
+    "all": "Alle",
+    "vehicleTypeFilter": "Fahrzeug",
+    "withVehicle": "Im Van",
+    "withVehicleHint": "Routen, die im Van oder Wohnmobil gefahren wurden."
   },
   "guestPrompt": {
     "title": "Melde dich an, um fortzufahren",
@@ -1418,9 +1415,6 @@
     "placeName": "Name des Orts",
     "addDescription": "+ Beschreibung hinzufügen",
     "descriptionOptional": "Beschreibung (optional)",
-    "backpackerPreset": "Low Budget",
-    "midRangePreset": "Mittelklasse",
-    "luxuryPreset": "Luxus",
     "errorGenerate": "Der Reiseplan konnte nicht erstellt werden. Bitte versuche es erneut.",
     "generateTimeout": "Das dauert zu lange. Versuche es mit einer kürzeren Reise oder weniger Tagen.",
     "coverPhotoTitle": "Titelbild",
@@ -1446,7 +1440,19 @@
     "daySummary": "{{places}} · {{days}}",
     "foldAllDays": "Tage einklappen",
     "unfoldAllDays": "Tage ausklappen",
-    "dayMorePlaces": "+{{count}} weitere"
+    "dayMorePlaces": "+{{count}} weitere",
+    "freeCampingPreset": "Freistehen",
+    "motorhomeAreasPreset": "Wohnmobilstellplätze",
+    "campsitesPreset": "Campingplätze",
+    "budgetPresetsHint": "Was ein Tag meist kostet, je nachdem, wo du übernachtest.",
+    "oneMonth": "1 Monat",
+    "threeMonths": "3 Monate",
+    "vehicleType": "Fahrzeug",
+    "vehicleTypeHint": "In welchem Van bist du die Route gefahren? So finden alle, die Van-Reisen suchen, sie in Entdecken. War es nicht im Van, lass es leer.",
+    "vehicleTypeFromProfile": "Aus deinem Profil Mein Van übernommen.",
+    "saveVehicleToProfileHint": "Ist das dein Van? Speichere ihn in Mein Van, dann wird er bei deinen nächsten Reisen automatisch ausgefüllt.",
+    "saveVehicleToProfile": "In Mein Van speichern",
+    "vehicleSavedToProfile": "In Mein Van gespeichert."
   },
   "settings": {
     "plan": "Abo und Tarif",
@@ -1720,7 +1726,6 @@
       "relax": "Runterkommen, durchatmen, treiben lassen",
       "culture": "Geschichte, Kunst, Alltag vor Ort",
       "romantic": "Nähe, Schönheit, Zweisamkeit",
-      "roadtrip": "Offene Straße, kein fester Plan",
       "family": "Momente für alle",
       "backpacking": "Einfach, günstig, spontan",
       "wellness": "Geist, Körper, im Moment",
@@ -2303,7 +2308,6 @@
     "relax": "Entspannung",
     "culture": "Kultur",
     "romantic": "Romantik",
-    "roadtrip": "Roadtrip",
     "family": "Familie",
     "backpacking": "Backpacking",
     "wellness": "Wellness",
@@ -2502,6 +2506,14 @@
     "dueSummary_other": "{{count}} Wartungen fällig",
     "deleteConfirm": "Diese Erinnerung löschen?",
     "deleteConfirmDesc": "Du bekommst keine Hinweise mehr zu „{{title}}“.",
-    "clearDate": "Datum entfernen"
+    "clearDate": "Datum entfernen",
+    "typeLabel": "Typ",
+    "types": {
+      "camper_van": "Campervan",
+      "converted_van": "Selbstausbau",
+      "motorhome": "Wohnmobil",
+      "car": "Auto mit Schlafplatz"
+    },
+    "noType": "Nicht angegeben"
   }
 }

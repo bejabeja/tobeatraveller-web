@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  getDestinations, initExploreItineraries, itineraryCategories,
+  getDestinations, initExploreItineraries, exploreTripCategories, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES,
   loadMoreExploreItineraries, selectExploreItineraries,
   selectExploreItinerariesLoading, selectExploreItinerariesLoadingMore,
   selectExplorePage, selectExploreTotalItems, selectExploreTotalPages,
@@ -20,9 +20,9 @@ import { buildSkeletonItems, FILLER_ITEM_ID, padForTwoColumns } from '../../util
 import { COLORS, shadow } from '../../utils/styles';
 
 const CATEGORY_EMOJI = {
-  adventure:'🧗', relax:'🧘', culture:'🏛', romantic:'💕',
-  roadtrip:'🚗', family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
-  gastronomic:'🍽', party:'🎉', sport:'⚽', other:'📍',
+  adventure:'🧗', relax:'🧘', culture:'🏛',
+  family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
+  gastronomic:'🍽', sport:'⚽', other:'📍',
 };
 const DEFAULT_SORT = 'featured';
 
@@ -55,7 +55,7 @@ const ExploreScreen = ({ navigation, route }) => {
 
   const [search, setSearch]           = useState(route?.params?.destination ?? '');
   const [category, setCategory]       = useState('');
-  const [byVan, setByVan]               = useState(false);
+  const [withVehicle, setWithVehicle]   = useState(false);
   const [sortBy, setSortBy]           = useState(DEFAULT_SORT);
   const [showFilters, setShowFilters] = useState(false);
   // Advanced filters
@@ -64,6 +64,7 @@ const ExploreScreen = ({ navigation, route }) => {
   const [durationMin, setDurationMin]     = useState('');
   const [durationMax, setDurationMax]     = useState('');
   const [travelersCount, setTravelersCount] = useState('');
+  const [vehicleType, setVehicleType] = useState('');
   // Draft state (edited inside modal, applied on "Apply")
   const [draft, setDraft] = useState({});
 
@@ -83,12 +84,12 @@ const ExploreScreen = ({ navigation, route }) => {
     if (destinationParam) setSearch(destinationParam);
   }, [destinationParam, requestedAt]);
   const hasMore = currentPage < totalPages;
-  const advancedCount = [budgetMin, budgetMax, durationMin, durationMax, travelersCount].filter(Boolean).length;
-  const activeFilters = !!(search || category || byVan || advancedCount);
+  const advancedCount = [budgetMin, budgetMax, durationMin, durationMax, travelersCount, vehicleType].filter(Boolean).length;
+  const activeFilters = !!(search || category || withVehicle || advancedCount);
 
   const buildFilters = () => ({
-    destination: search, category, sortBy, byVan: byVan ? 'true' : '',
-    budgetMin, budgetMax, durationMin, durationMax, travelersCount,
+    destination: search, category, sortBy, withVehicle: withVehicle ? 'true' : '',
+    budgetMin, budgetMax, durationMin, durationMax, travelersCount, vehicleType,
   });
 
   // Debounced fetch on filter changes
@@ -98,7 +99,7 @@ const ExploreScreen = ({ navigation, route }) => {
       dispatch(initExploreItineraries({ page: 1, ...buildFilters() }));
     }, search ? 400 : 0);
     return () => clearTimeout(searchTimer.current);
-  }, [search, category, byVan, sortBy, budgetMin, budgetMax, durationMin, durationMax, travelersCount]);
+  }, [search, category, withVehicle, sortBy, budgetMin, budgetMax, durationMin, durationMax, travelersCount, vehicleType]);
 
   const handleLoadMore = () => {
     if (hasMore && !loadingMore) {
@@ -113,14 +114,15 @@ const ExploreScreen = ({ navigation, route }) => {
   };
 
   const clearFilters = () => {
-    setSearch(''); setCategory(''); setByVan(false); setSortBy(DEFAULT_SORT);
+    setSearch(''); setCategory(''); setWithVehicle(false); setSortBy(DEFAULT_SORT);
     setBudgetMin(''); setBudgetMax('');
     setDurationMin(''); setDurationMax('');
     setTravelersCount('');
+    setVehicleType('');
   };
 
   const openFilters = () => {
-    setDraft({ budgetMin, budgetMax, durationMin, durationMax, travelersCount });
+    setDraft({ budgetMin, budgetMax, durationMin, durationMax, travelersCount, vehicleType });
     setShowFilters(true);
   };
 
@@ -130,11 +132,12 @@ const ExploreScreen = ({ navigation, route }) => {
     setDurationMin(draft.durationMin ?? '');
     setDurationMax(draft.durationMax ?? '');
     setTravelersCount(draft.travelersCount ?? '');
+    setVehicleType(draft.vehicleType ?? '');
     setShowFilters(false);
   };
 
   const clearAdvanced = () => {
-    setDraft({ budgetMin: '', budgetMax: '', durationMin: '', durationMax: '', travelersCount: '' });
+    setDraft({ budgetMin: '', budgetMax: '', durationMin: '', durationMax: '', travelersCount: '', vehicleType: '' });
   };
 
   return (
@@ -179,13 +182,15 @@ const ExploreScreen = ({ navigation, route }) => {
             )}
           </View>
           <TouchableOpacity
-            style={[styles.catChip, styles.vanChip, byVan && styles.catChipSelected]}
-            onPress={() => setByVan(prev => !prev)}
+            style={[styles.catChip, styles.vanChip, withVehicle && styles.catChipSelected]}
+            onPress={() => setWithVehicle(prev => !prev)}
+            onLongPress={() => Alert.alert(t('explore.withVehicle'), t('explore.withVehicleHint'))}
             accessibilityRole="button"
-            accessibilityState={{ selected: byVan }}
+            accessibilityState={{ selected: withVehicle }}
+            accessibilityHint={t('explore.withVehicleHint')}
           >
             <Text style={styles.catEmoji}>🚐</Text>
-            <Text style={[styles.catLabel, byVan && styles.catLabelSelected]}>{t('tripByVan.label')}</Text>
+            <Text style={[styles.catLabel, withVehicle && styles.catLabelSelected]}>{t('explore.withVehicle')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -195,7 +200,7 @@ const ExploreScreen = ({ navigation, route }) => {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.categoriesRow}
         >
-          {itineraryCategories.filter(c => c.value !== 'other').map(cat => (
+          {exploreTripCategories.filter(c => c.value !== 'other').map(cat => (
             <TouchableOpacity
               key={cat.value}
               style={[styles.catChip, category === cat.value && styles.catChipSelected]}
@@ -368,6 +373,23 @@ const ExploreScreen = ({ navigation, route }) => {
                   >
                     <Text style={[styles.travelerChipText, draft.travelersCount === opt.value && styles.travelerChipTextActive]}>
                       {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <Text style={styles.filterLabel}>{t('explore.vehicleTypeFilter')}</Text>
+              <View style={styles.travelersRow}>
+                {VEHICLE_TYPES.map(type => (
+                  <TouchableOpacity
+                    key={type}
+                    style={[styles.travelerChip, draft.vehicleType === type && styles.travelerChipActive]}
+                    onPress={() => setDraft(d => ({ ...d, vehicleType: d.vehicleType === type ? '' : type }))}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: draft.vehicleType === type }}
+                  >
+                    <Text style={[styles.travelerChipText, draft.vehicleType === type && styles.travelerChipTextActive]}>
+                      {VEHICLE_TYPE_EMOJI[type]} {t(`vehicle.types.${type}`)}
                     </Text>
                   </TouchableOpacity>
                 ))}

@@ -12,12 +12,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   aiPaceOptions, DEFAULT_AI_PACE, EXISTING_ITINERARY_VISIBILITY_FALLBACK,
   GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary, getItineraryById, isPremiumRequiredError, updateItinerary,
-  itineraryCategories, placeCategoriesToPick,
+  NO_TRIP_CATEGORY, pickableTripCategory, placeCategoriesToPick, itineraryCategories,
   reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries,
   stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, experienceDates, isCalendarDay, joinStepNote, keptExperienceDescription, splitStepNote, userFacingError,
 } from '@tobeatraveller/shared';
-import { ByVanSection } from './ItineraryFormShared';
+import { VehicleTypeSection } from './ItineraryFormShared';
 import { trackEvent } from '../../utils/analytics';
 import { COLORS, shadow } from '../../utils/styles';
 import { getStepConfig } from '../../utils/stepConfig';
@@ -31,7 +31,7 @@ import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 
 const CATEGORY_EMOJI = {
   adventure:'🧗', relax:'🧘', culture:'🏛', romantic:'💕',
-  roadtrip:'🚗', family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
+  family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
   gastronomic:'🍽', party:'🎉', sport:'⚽', other:'📍',
 };
 
@@ -62,13 +62,13 @@ const EditExperienceScreen = ({ navigation, route }) => {
   const [destSearching, setDestSearching] = useState(false);
   const [days, setDays]                 = useState(7);
   const [startDateText, setStartDateText] = useState('');
-  const [category, setCategory]         = useState('adventure');
+  const [category, setCategory]         = useState(NO_TRIP_CATEGORY);
+  const [vehicleType, setVehicleType]   = useState(null);
   const [travelers, setTravelers]       = useState(1);
   const [pace, setPace]                 = useState(DEFAULT_AI_PACE);
   const [intention, setIntention]       = useState('');
   const [generating, setGenerating]     = useState(false);
   const [isPublic, setIsPublic]         = useState(EXISTING_ITINERARY_VISIBILITY_FALLBACK);
-  const [byVan, setByVan]               = useState(false);
   const [budget, setBudget]             = useState({ amount: 0, currency: 'EUR' });
   const [keptDescription, setKeptDescription] = useState(null);
   const [title, setTitle]               = useState('');
@@ -80,8 +80,8 @@ const EditExperienceScreen = ({ navigation, route }) => {
   // What gets saved, as one string to compare with what was loaded: edited (or generated again) means different.
   const [loadedSnapshot, setLoadedSnapshot] = useState(null);
   const currentSnapshot = useMemo(
-    () => JSON.stringify({ title, photoUri, days, startDateText, category, travelers, isPublic, byVan, destination, steps }),
-    [title, photoUri, days, startDateText, category, travelers, isPublic, byVan, destination, steps],
+    () => JSON.stringify({ title, photoUri, days, startDateText, category, travelers, isPublic, vehicleType, destination, steps }),
+    [title, photoUri, days, startDateText, category, travelers, isPublic, vehicleType, destination, steps],
   );
   const leaveWithoutAsking = useDiscardGuard(navigation, loadedSnapshot !== null && currentSnapshot !== loadedSnapshot);
 
@@ -96,10 +96,10 @@ const EditExperienceScreen = ({ navigation, route }) => {
         setPhotoUri(data.photoUrl || null);
         setDays(data.tripTotalDays ?? 7);
         setStartDateText(data.startDate ?? '');
-        setCategory((data.category || 'adventure').split(',')[0]);
+        setCategory(pickableTripCategory(data.category));
+        setVehicleType(data.vehicleType ?? null);
         setTravelers(data.numberOfPeople ?? 1);
         setIsPublic(data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK);
-        setByVan(data.byVan ?? false);
         // Not edited on this screen, but written back on save: kept as it was.
         setBudget({ amount: Number(data.budget) || 0, currency: data.currency || 'EUR' });
         setKeptDescription(keptExperienceDescription(data.description, { days: data.tripTotalDays, destination: data.location?.name }, t));
@@ -132,9 +132,9 @@ const EditExperienceScreen = ({ navigation, route }) => {
         setSteps(loadedSteps);
         setLoadedSnapshot(JSON.stringify({
           title: data.title ?? '', photoUri: data.photoUrl || null, days: data.tripTotalDays ?? 7,
-          startDateText: data.startDate ?? '', category: (data.category || 'adventure').split(',')[0],
+          startDateText: data.startDate ?? '', category: pickableTripCategory(data.category),
           travelers: data.numberOfPeople ?? 1, isPublic: data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK,
-          byVan: data.byVan ?? false, destination: dest, steps: loadedSteps,
+          vehicleType: data.vehicleType ?? null, destination: dest, steps: loadedSteps,
         }));
         setLoading(false);
       })
@@ -251,7 +251,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
         description: keptDescription ?? ce('autoDescription', { count: days, destination: destination.name }),
         location: { name: destination.name, label: destination.label ?? destination.name, lat: destination.coordinates?.lat ?? 0, lon: destination.coordinates?.lon ?? 0 },
         ...experienceDates(startDateText || null, days),
-        budget: budget.amount, currency: budget.currency, numberOfPeople: travelers, category, isPublic, byVan,
+        budget: budget.amount, currency: budget.currency, numberOfPeople: travelers, category, isPublic, vehicleType,
         places: steps.filter(s => s.name.trim()).map((s, i) => ({
           id: s._id,
           description: joinStepNote(s.description, s.personalNote),
@@ -391,7 +391,8 @@ const EditExperienceScreen = ({ navigation, route }) => {
                   <TouchableOpacity
                     key={cat.value}
                     style={[ls.catCard, category === cat.value && ls.catCardOn]}
-                    onPress={() => setCategory(cat.value)}
+                    onPress={() => setCategory(category === cat.value ? NO_TRIP_CATEGORY : cat.value)}
+                    accessibilityState={{ selected: category === cat.value }}
                     activeOpacity={0.75}
                   >
                     <Text style={ls.catCardEmoji}>{CATEGORY_EMOJI[cat.value]}</Text>
@@ -500,7 +501,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
             </View>
           </View>
 
-          <ByVanSection value={byVan} onChange={setByVan} isPublic={isPublic} />
+          <VehicleTypeSection value={vehicleType} onChange={setVehicleType} />
 
           <TouchableOpacity style={[ls.saveFullBtn, saving && ls.disabled]} onPress={handleSave} disabled={saving}>
             <Text style={ls.saveFullBtnText}>{saving ? ce('saving') : ce('saveExperience')}</Text>

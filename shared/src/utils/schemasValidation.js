@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { vanLogCategories, supplyCategories, supplyUnits } from "./constants/constants.js";
 import { parseDecimalInput } from "./decimalInput.js";
+import { VEHICLE_TYPES } from "./vehicle.js";
 
 // Messages here are translation keys (see validationMessages.js). Fields
 // without one of their own get these instead of Zod's English defaults.
@@ -162,11 +163,13 @@ export const createItinerarySchema = z
             .transform(val => (val && !isNaN(Number(val)) ? parseInt(val, 10) : 1)),
 
         category: z
-            .string(),
+            .string()
+            .nullable()
+            .optional(),
 
         isPublic: z.boolean().default(EXISTING_ITINERARY_VISIBILITY_FALLBACK),
 
-        byVan: z.boolean().default(false),
+        vehicleType: z.enum(VEHICLE_TYPES).nullable().optional(),
     })
     .refine((data) => data.endDate >= data.startDate, {
         message: "validation.endBeforeStart",

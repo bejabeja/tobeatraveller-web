@@ -26,6 +26,7 @@ import {
   selectExploreTotalItems,
   selectExploreTotalPages,
   formatNumber,
+  VEHICLE_TYPE_EMOJI,
 } from "@tobeatraveller/shared";
 
 import "./Explore.scss";
@@ -142,7 +143,7 @@ const Explore = () => {
   // The van filter is where Explore opens, not a search someone made: it keeps the map and the empty state for the trips by van.
   const hasActiveFilters =
     filters.query || filters.category || filters.budgetMin || filters.budgetMax ||
-    filters.durationMin || filters.durationMax || filters.travelersCount || filters.currency;
+    filters.durationMin || filters.durationMax || filters.travelersCount || filters.currency || filters.vehicleType;
 
   return (
     <div className="explore">
@@ -200,8 +201,8 @@ const Explore = () => {
               {filters.query && (
                 <FilterTag onRemove={() => removeFilters("query")} removeLabel={t("explore.removeFilter")}>🔎 {filters.query}</FilterTag>
               )}
-              {filters.byVan && (
-                <FilterTag onRemove={() => removeFilters("byVan")} removeLabel={t("explore.removeFilter")}>🚐 {t("tripByVan.label")}</FilterTag>
+              {filters.withVehicle && (
+                <FilterTag onRemove={() => removeFilters("withVehicle")} removeLabel={t("explore.removeFilter")}>🚐 {t("explore.withVehicle")}</FilterTag>
               )}
               {filters.category && (
                 <FilterTag modifier="category" onRemove={() => removeFilters("category")} removeLabel={t("explore.removeFilter")}>
@@ -228,6 +229,11 @@ const Explore = () => {
               )}
               {filters.travelersCount && (
                 <FilterTag onRemove={() => removeFilters("travelersCount")} removeLabel={t("explore.removeFilter")}>{t(`explore.${filters.travelersCount}`)}</FilterTag>
+              )}
+              {filters.vehicleType && (
+                <FilterTag onRemove={() => removeFilters("vehicleType")} removeLabel={t("explore.removeFilter")}>
+                  {VEHICLE_TYPE_EMOJI[filters.vehicleType]} {t(`vehicle.types.${filters.vehicleType}`)}
+                </FilterTag>
               )}
               <button type="button" className="explore__clear-all" onClick={clearAllFilters}>
                 {t("explore.clearAll")}

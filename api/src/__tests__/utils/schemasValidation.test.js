@@ -130,9 +130,16 @@ describe('createItineraryDataSchema', () => {
         startDate: '2026-01-01',
         endDate: '2026-01-05',
         numberOfPeople: 2,
-        category: 'roadtrip',
+        category: 'family',
         currency: 'EUR',
     };
+
+    // Every trip is in a van: "road trip" repeated "by van" and is no longer a category.
+    it('refuses road trip as a category', () => {
+        const result = createItineraryDataSchema.safeParse({ ...baseItinerary, category: 'roadtrip' });
+
+        expect(result.success).toBe(false);
+    });
 
     it('accepts an experience without dates when it says how many days it lasts', () => {
         const result = createItineraryDataSchema.safeParse({ ...baseItinerary, source: 'experience', startDate: null, endDate: null, totalDays: 5 });
@@ -241,7 +248,7 @@ describe('updateItineraryDataSchema', () => {
         startDate: '2026-01-01',
         endDate: '2026-01-05',
         numberOfPeople: 2,
-        category: 'roadtrip',
+        category: 'family',
         currency: 'EUR',
     };
 
@@ -648,13 +655,13 @@ describe('generateSmartItinerarySchema', () => {
 
 describe('itineraryFiltersQuerySchema', () => {
     it('gives the defaults for an empty query', () => {
-        expect(itineraryFiltersQuerySchema.parse({})).toMatchObject({ category: 'all', destination: '', sortBy: 'recent', byVan: false });
+        expect(itineraryFiltersQuerySchema.parse({})).toMatchObject({ category: 'all', destination: '', sortBy: 'recent', withVehicle: false });
     });
 
     it('turns the numbers, dates and flag into the types the query needs', () => {
-        const filters = itineraryFiltersQuerySchema.parse({ budgetMin: '100', durationMax: '7', startDateMin: '2026-05-01', byVan: 'true' });
+        const filters = itineraryFiltersQuerySchema.parse({ budgetMin: '100', durationMax: '7', startDateMin: '2026-05-01', withVehicle: 'true' });
 
-        expect(filters).toMatchObject({ budgetMin: 100, durationMax: 7, byVan: true });
+        expect(filters).toMatchObject({ budgetMin: 100, durationMax: 7, withVehicle: true });
         expect(filters.startDateMin).toBeInstanceOf(Date);
     });
 

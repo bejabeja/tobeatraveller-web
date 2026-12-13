@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { checkIsLiked, formatBudgetAmount, toggleLike, selectIsAuthenticated, ANALYTICS_EVENTS } from '@tobeatraveller/shared';
+import { checkIsLiked, formatBudgetAmount, toggleLike, selectIsAuthenticated, ANALYTICS_EVENTS, VEHICLE_TYPE_EMOJI } from '@tobeatraveller/shared';
 import { cardInnerActions } from '../utils/accessibility';
 import { trackEvent } from '../utils/analytics';
 import TripPhoto from './TripPhoto';
@@ -80,9 +80,11 @@ const ItineraryCard = ({ itinerary, onPress, compact = false }) => {
           size={compact ? 12 : 15}
           color={isLiked ? COLORS.primary : '#fff'}
         />
-        <Text style={[styles.likeCount, compact && styles.likeCountCompact, isLiked && styles.likeCountActive]}>
-          {likesCount}
-        </Text>
+        {likesCount > 0 && (
+          <Text style={[styles.likeCount, compact && styles.likeCountCompact, isLiked && styles.likeCountActive]}>
+            {likesCount}
+          </Text>
+        )}
       </TouchableOpacity>
 
       {/* Content overlay: bottom */}
@@ -99,8 +101,10 @@ const ItineraryCard = ({ itinerary, onPress, compact = false }) => {
             >
               {itinerary.location.name}
             </Text>
-            {itinerary.byVan && (
-              <Text style={[styles.vanBadge, compact && styles.vanBadgeCompact]} accessibilityLabel={t('tripByVan.label')}>🚐</Text>
+            {itinerary.vehicleType && (
+              <Text style={[styles.vanBadge, compact && styles.vanBadgeCompact]} accessibilityLabel={t(`vehicle.types.${itinerary.vehicleType}`)}>
+                {VEHICLE_TYPE_EMOJI[itinerary.vehicleType]}
+              </Text>
             )}
           </View>
         )}

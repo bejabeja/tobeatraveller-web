@@ -148,17 +148,17 @@ describe('Itinerary model', () => {
     });
   });
 
-  describe('by van', () => {
-    it('says it was a trip by van when the row says so, and by default it was not', () => {
-      expect(Itinerary.fromDb({ ...baseRow, by_van: true }).byVan).toBe(true);
-      expect(Itinerary.fromDb(baseRow).byVan).toBe(false);
+  describe('kind of vehicle', () => {
+    it('reads the kind of vehicle the trip was slept in, and none by default', () => {
+      expect(Itinerary.fromDb({ ...baseRow, vehicle_type: 'car' }).vehicleType).toBe('car');
+      expect(Itinerary.fromDb(baseRow).vehicleType).toBeNull();
     });
 
     it('shows it on the full trip and on the card of the list', () => {
-      const itinerary = Itinerary.fromDb({ ...baseRow, by_van: true });
+      const itinerary = Itinerary.fromDb({ ...baseRow, vehicle_type: 'motorhome' });
 
-      expect(itinerary.toDTO().byVan).toBe(true);
-      expect(itinerary.toSimpleDTO().byVan).toBe(true);
+      expect(itinerary.toDTO().vehicleType).toBe('motorhome');
+      expect(itinerary.toSimpleDTO().vehicleType).toBe('motorhome');
     });
   });
 });

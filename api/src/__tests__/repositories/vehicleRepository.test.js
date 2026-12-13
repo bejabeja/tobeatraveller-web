@@ -12,6 +12,17 @@ describe('VehicleRepository', () => {
 
     beforeEach(() => db.query.mockReset());
 
+    it('saves the kind of van and reads it back', async () => {
+        db.query.mockResolvedValueOnce({ rows: [{ user_id: 'u1', vehicle_type: 'motorhome' }] });
+
+        const vehicle = await repo.saveProfile('u1', { name: 'La Furgo', vehicleType: 'motorhome' });
+
+        const [query, params] = db.query.mock.calls[0];
+        expect(query).toMatch(/vehicle_type = EXCLUDED.vehicle_type/);
+        expect(params[7]).toBe('motorhome');
+        expect(vehicle.vehicleType).toBe('motorhome');
+    });
+
     it('only touches the reminders of the person asking', async () => {
         db.query.mockResolvedValueOnce({ rowCount: 0 });
 

@@ -17,7 +17,7 @@ import { shadow } from '../../utils/styles';
 
 const CATEGORY_EMOJI = {
   adventure:'🧗', relax:'🧘', culture:'🏛', romantic:'💕',
-  roadtrip:'🚗', family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
+  family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
   gastronomic:'🍽', party:'🎉', sport:'⚽', other:'📍',
 };
 

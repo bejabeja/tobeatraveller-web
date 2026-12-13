@@ -16,6 +16,7 @@ jest.mock('../../hooks/useCurrentLocation', () => ({
 jest.mock('../../components/UseCurrentLocationButton', () => ({ UseCurrentLocationButton: () => null }));
 jest.mock('../../components/ExperienceStartDate', () => () => null);
 jest.mock('../../components/PhotoPickerCard', () => ({ PhotoPickerCard: () => null }));
+jest.mock('../../hooks/useProfileVehicle', () => ({ useProfileVehicle: () => ({ vehicleType: null, canSaveToProfile: false, saveToProfile: jest.fn() }) }));
 jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/itineraryDraft.js'),
   ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
@@ -25,6 +26,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/schemasValidation.js'),
   ...jest.requireActual('../../../../shared/src/utils/constants/constants.js'),
   ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
+  ...jest.requireActual('../../../../shared/src/utils/vehicle.js'),
   GENERATE_TIMEOUT_MESSAGE: 'AI generation timed out',
   generateSmartItinerary: jest.fn(),
   createItinerary: jest.fn(),
@@ -179,42 +181,26 @@ it('keeps the unfinished plan untouched while the person decides', async () => {
   expect((await storedDraftOf('user-1', AI_PLAN)).values.title).toBe('Ruta por Portugal');
 });
 
-describe('trips by van', () => {
-  const byVanSwitch = () => screen.getByLabelText('tripByVan.question');
-
-  // Regression-in-waiting: almost nobody would tick it, and the van filter in Explore would be empty.
-  it('starts marked as by van for everyone, since the app is for van life', async () => {
-    await renderScreen();
-
-    expect(byVanSwitch().props.value).toBe(true);
-  });
-
-  it('respects the answer of someone who says this trip was not by van', async () => {
-    await renderScreen();
-
-    fireEvent(byVanSwitch(), 'valueChange', false);
-
-    expect(byVanSwitch().props.value).toBe(false);
-  });
-
-  it('keeps the answer in the draft', async () => {
+describe('kind of vehicle', () => {
+  it('brings back a draft with no vehicle as none', async () => {
     await storeDraft('user-1', AI_PLAN, { step: 0, places: [] });
     await renderScreen();
     fireEvent.press(screen.getByText('createItinerary.draftContinue'));
 
-    fireEvent(byVanSwitch(), 'valueChange', false);
     await act(async () => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
 
-    expect((await storedDraftOf('user-1', AI_PLAN)).values.byVan).toBe(false);
+    expect((await storedDraftOf('user-1', AI_PLAN)).values.vehicleType).toBeNull();
   });
 
-  it('brings back as by van a draft saved before it had the answer, as a new trip starts', async () => {
+  it('keeps the vehicle chosen in the draft', async () => {
     await storeDraft('user-1', AI_PLAN, { step: 0, places: [] });
     await renderScreen();
-
     fireEvent.press(screen.getByText('createItinerary.draftContinue'));
 
-    expect(byVanSwitch().props.value).toBe(true);
+    fireEvent.press(screen.getByText('vehicle.types.car'));
+    await act(async () => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
+
+    expect((await storedDraftOf('user-1', AI_PLAN)).values.vehicleType).toBe('car');
   });
 });
 

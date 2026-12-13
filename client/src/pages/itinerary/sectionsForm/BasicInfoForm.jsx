@@ -3,9 +3,10 @@ import { useTranslation } from "react-i18next";
 import { getCategoryIcon } from "../../../assets/icons";
 import AutocompleteObjectInput from "../../../components/form/AutocompleteObjectInput";
 import { InputForm, TextAreaForm } from "../../../components/form/InputForm";
-import { itineraryCategories } from "../../../utils/constants/constants";
+import { NO_TRIP_CATEGORY, itineraryCategories } from "@tobeatraveller/shared";
+import VehicleTypePicker from "../../../components/vehicleTypePicker/VehicleTypePicker";
 
-const BasicInfoForm = ({ control, errors, disabled = false, isComplete }) => {
+const BasicInfoForm = ({ control, errors, disabled = false, isComplete, vehicleTypeFromProfile = false, onSaveVehicleToProfile }) => {
   const { t } = useTranslation();
   const f = (key, vars) => t(`itineraryForm.${key}`, vars);
 
@@ -51,6 +52,7 @@ const BasicInfoForm = ({ control, errors, disabled = false, isComplete }) => {
         placeholder={t("createItinerary.descriptionPlaceholder")}
       />
       <TripCategoryForm control={control} />
+      <VehicleTypeForm control={control} fromProfile={vehicleTypeFromProfile} onSaveToProfile={onSaveVehicleToProfile} />
     </div>
   );
 };
@@ -74,7 +76,8 @@ const TripCategoryForm = ({ control }) => {
                     type="button"
                     key={type.value}
                     className={`form__icon-group-button ${field.value === type.value ? "selected" : ""}`}
-                    onClick={() => field.onChange(type.value)}
+                    aria-pressed={field.value === type.value}
+                    onClick={() => field.onChange(field.value === type.value ? NO_TRIP_CATEGORY : type.value)}
                   >
                     <Icon />
                     <span>{t(`tripCategories.${type.value}`)}</span>
@@ -88,5 +91,16 @@ const TripCategoryForm = ({ control }) => {
     </div>
   );
 };
+
+// From "Mi furgo" on a new trip.
+const VehicleTypeForm = ({ control, fromProfile, onSaveToProfile }) => (
+  <Controller
+    name="vehicleType"
+    control={control}
+    render={({ field }) => (
+      <VehicleTypePicker value={field.value} onChange={field.onChange} fromProfile={fromProfile} onSaveToProfile={onSaveToProfile} />
+    )}
+  />
+);
 
 export default BasicInfoForm;

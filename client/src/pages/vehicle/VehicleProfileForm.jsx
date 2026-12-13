@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { VEHICLE_FUEL_TYPES, VEHICLE_YEAR_RANGE } from "@tobeatraveller/shared";
+import { VEHICLE_FUEL_TYPES, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES, VEHICLE_YEAR_RANGE } from "@tobeatraveller/shared";
 import Dialog from "../../components/dialog/Dialog";
 import SelectMenu from "../../components/form/SelectMenu";
 import SubmitButton from "../../components/form/SubmitButton";
@@ -11,12 +11,13 @@ import "../../components/form/InputForm.scss";
 import "./VehicleForms.scss";
 
 const NO_FUEL = "";
+const NO_TYPE = "";
 
 const VehicleProfileForm = ({ vehicle, onClose, onSubmit }) => {
   const { t } = useTranslation();
   const v = (key) => t(`vehicle.${key}`);
   const initial = {
-    name: textOf(vehicle?.name), make: textOf(vehicle?.make), model: textOf(vehicle?.model),
+    name: textOf(vehicle?.name), vehicleType: vehicle?.vehicleType ?? NO_TYPE, make: textOf(vehicle?.make), model: textOf(vehicle?.model),
     year: textOf(vehicle?.year), fuelType: vehicle?.fuelType ?? NO_FUEL, odometerKm: textOf(vehicle?.odometerKm),
   };
   const [fields, setFields] = useState(initial);
@@ -35,7 +36,7 @@ const VehicleProfileForm = ({ vehicle, onClose, onSubmit }) => {
     setSaving(true);
     try {
       await onSubmit({
-        name: fields.name.trim() || null, make: fields.make.trim() || null, model: fields.model.trim() || null,
+        name: fields.name.trim() || null, vehicleType: fields.vehicleType || null, make: fields.make.trim() || null, model: fields.model.trim() || null,
         year, fuelType: fields.fuelType || null, odometerKm,
       });
     } finally {
@@ -70,6 +71,16 @@ const VehicleProfileForm = ({ vehicle, onClose, onSubmit }) => {
         </div>
         <form className="vehicle-form__body" onSubmit={submit} noValidate>
           {textField("name", { placeholder: v("namePlaceholder") })}
+          <div className="input">
+            <label htmlFor="vehicle-type" className="input__label">{v("typeLabel")}</label>
+            <SelectMenu
+              id="vehicle-type"
+              ariaLabel={v("typeLabel")}
+              options={[{ value: NO_TYPE, label: v("noType") }, ...VEHICLE_TYPES.map((type) => ({ value: type, label: `${VEHICLE_TYPE_EMOJI[type]} ${t(`vehicle.types.${type}`)}` }))]}
+              value={fields.vehicleType}
+              onChange={(vehicleType) => setFields({ ...fields, vehicleType })}
+            />
+          </div>
           <div className="vehicle-form__row">
             {textField("make")}
             {textField("model")}

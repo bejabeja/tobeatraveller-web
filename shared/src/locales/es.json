@@ -231,12 +231,6 @@
     "shoppingNothing": "Nada por comprar",
     "unavailable": "No disponible ahora"
   },
-  "tripByVan": {
-    "label": "En furgo",
-    "question": "¿Viajaste en furgo o camper?",
-    "hint": "Así quien busque viajes en furgo lo encontrará en Explorar.",
-    "hintPrivate": "Explorar solo muestra viajes públicos. Hazlo público y quien busque viajes en furgo lo encontrará."
-  },
   "explore": {
     "loadMoreError": "No se pudieron cargar más viajes. Inténtalo de nuevo.",
     "removeFilter": "Quitar filtro",
@@ -283,7 +277,10 @@
     "couple": "👫 Pareja",
     "group": "👥 Grupo",
     "large": "🏕️ Grande (6+)",
-    "all": "Todos"
+    "all": "Todos",
+    "vehicleTypeFilter": "Vehículo",
+    "withVehicle": "En furgo",
+    "withVehicleHint": "Rutas hechas en furgo o autocaravana."
   },
   "guestPrompt": {
     "title": "Entra para continuar",
@@ -1424,9 +1421,6 @@
     "placeName": "Nombre del lugar",
     "addDescription": "+ Añadir descripción",
     "descriptionOptional": "Descripción (opcional)",
-    "backpackerPreset": "Mochilero",
-    "midRangePreset": "Estándar",
-    "luxuryPreset": "Lujo",
     "errorGenerate": "No se pudo generar el viaje. Por favor, inténtalo de nuevo.",
     "generateTimeout": "Esto está tardando demasiado. Prueba con un viaje más corto o menos días.",
     "coverPhotoTitle": "Foto de portada",
@@ -1452,7 +1446,19 @@
     "daySummary": "{{places}} · {{days}}",
     "foldAllDays": "Plegar días",
     "unfoldAllDays": "Desplegar días",
-    "dayMorePlaces": "+{{count}} más"
+    "dayMorePlaces": "+{{count}} más",
+    "freeCampingPreset": "Pernocta libre",
+    "motorhomeAreasPreset": "Áreas de autocaravanas",
+    "campsitesPreset": "Campings",
+    "budgetPresetsHint": "Por lo que suele costar un día según dónde duermes.",
+    "oneMonth": "1 mes",
+    "threeMonths": "3 meses",
+    "vehicleType": "Vehículo",
+    "vehicleTypeHint": "¿En qué furgo hiciste la ruta? Así quien busque viajes en furgo la encontrará en Explorar. Si no fue en furgo, déjalo vacío.",
+    "vehicleTypeFromProfile": "Lo hemos rellenado con tu perfil de Mi furgo.",
+    "saveVehicleToProfileHint": "¿Es tu furgo? Guárdala en Mi furgo y se rellenará sola en tus próximos viajes.",
+    "saveVehicleToProfile": "Guardar en Mi furgo",
+    "vehicleSavedToProfile": "Guardada en Mi furgo."
   },
   "myItineraries": {
     "title": "Mis viajes",
@@ -1744,7 +1750,6 @@
       "relax": "Desconectar, respirar, fluir",
       "culture": "Historia, arte, vida local",
       "romantic": "Conexión, belleza, intimidad",
-      "roadtrip": "Carretera abierta, sin plan fijo",
       "family": "Momentos para todos",
       "backpacking": "Crudo, económico, espontáneo",
       "wellness": "Mente, cuerpo, presente",
@@ -2360,7 +2365,6 @@
     "relax": "Relax",
     "culture": "Cultura",
     "romantic": "Romántico",
-    "roadtrip": "Road trip",
     "family": "Familia",
     "backpacking": "Mochilero",
     "wellness": "Bienestar",
@@ -2566,6 +2570,14 @@
     "dueSummary_many": "{{count}} mantenimientos pendientes",
     "deleteConfirm": "¿Borrar este recordatorio?",
     "deleteConfirmDesc": "Dejarás de recibir avisos de «{{title}}».",
-    "clearDate": "Quitar fecha"
+    "clearDate": "Quitar fecha",
+    "typeLabel": "Tipo",
+    "types": {
+      "camper_van": "Furgo camper",
+      "converted_van": "Furgo camperizada",
+      "motorhome": "Autocaravana",
+      "car": "Coche camperizado"
+    },
+    "noType": "Sin indicar"
   }
 }

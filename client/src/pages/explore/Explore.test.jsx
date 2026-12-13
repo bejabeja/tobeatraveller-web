@@ -10,7 +10,7 @@ jest.mock("../../components/home/WorldMap.jsx", () => () => <div data-testid="wo
 jest.mock("../../components/filters/Filters.jsx", () => ({ onChange }) => (
   <>
     <button type="button" onClick={() => onChange({})}>reset filters</button>
-    <button type="button" onClick={() => onChange({ query: "Lisbon", category: "roadtrip" })}>search Lisbon</button>
+    <button type="button" onClick={() => onChange({ query: "Lisbon", category: "relax" })}>search Lisbon</button>
   </>
 ));
 jest.mock("../../components/itineraries/ItinerariesSection.jsx", () => () => null);
@@ -27,7 +27,9 @@ jest.mock("@tobeatraveller/shared", () => ({
   selectExploreTotalItems: () => 0,
   selectExploreTotalPages: () => 1,
   formatNumber: (value) => String(value),
-  itineraryCategories: [{ value: "roadtrip" }, { value: "relax" }],
+  exploreTripCategories: [{ value: "family" }, { value: "relax" }],
+  VEHICLE_TYPES: ["camper_van", "converted_van", "motorhome"],
+  VEHICLE_TYPE_EMOJI: {},
 }));
 
 import Explore from "./Explore";
@@ -40,7 +42,7 @@ const AddressProbe = () => {
 const renderExplore = (path = "/explore") => render(
   <MemoryRouter initialEntries={[path]}>
     <Link to="/explore?location=Lisboa">pick Lisboa on the map</Link>
-    <Link to="/explore?location=Porto&van=all">pick Porto on the map</Link>
+    <Link to="/explore?location=Porto&trips=all">pick Porto on the map</Link>
     <AddressProbe />
     <Explore />
   </MemoryRouter>,
@@ -109,32 +111,32 @@ describe("Explore: the map", () => {
   });
 });
 
-describe("Explore: trips by van", () => {
-  // Regression: Explore opened on "All", with trips of every kind before the routes by van.
+describe("Explore: trips in a vehicle", () => {
+  // Regression: Explore opened on "All", with trips of every kind before the routes in a vehicle.
   it("opens on them, with the map, when nothing else is asked for", () => {
     renderExplore();
 
-    expect(mockDispatch).toHaveBeenCalledWith({ type: "init-explore", params: expect.objectContaining({ byVan: "true" }) });
+    expect(mockDispatch).toHaveBeenCalledWith({ type: "init-explore", params: expect.objectContaining({ withVehicle: "true" }) });
     expect(screen.getByTestId("world-map")).toBeInTheDocument();
   });
 
   it("shows every trip from an address that asks for them all", () => {
-    renderExplore("/explore?van=all");
+    renderExplore("/explore?trips=all");
 
-    expect(mockDispatch).toHaveBeenCalledWith({ type: "init-explore", params: expect.not.objectContaining({ byVan: "true" }) });
+    expect(mockDispatch).toHaveBeenCalledWith({ type: "init-explore", params: expect.not.objectContaining({ withVehicle: "true" }) });
   });
 
-  it("drops only the van filter from its chip, and the address keeps that every trip was asked for", () => {
-    renderExplore("/explore?category=roadtrip");
+  it("drops only the vehicle filter from its chip, and the address keeps that every trip was asked for", () => {
+    renderExplore("/explore?category=relax");
 
     fireEvent.click(screen.getAllByRole("button", { name: "explore.removeFilter" })[0]);
 
-    expect(screen.getByTestId("address")).toHaveTextContent("van=all");
-    expect(screen.getByTestId("address")).toHaveTextContent("category=roadtrip");
+    expect(screen.getByTestId("address")).toHaveTextContent("trips=all");
+    expect(screen.getByTestId("address")).toHaveTextContent("category=relax");
   });
 
-  it("goes back to the trips by van when every filter is cleared", () => {
-    renderExplore("/explore?van=all&category=roadtrip");
+  it("goes back to the trips in a vehicle when every filter is cleared", () => {
+    renderExplore("/explore?trips=all&category=relax");
 
     fireEvent.click(screen.getByRole("button", { name: "explore.clearAll" }));
 
@@ -155,7 +157,7 @@ describe("Explore: a place chosen on the map while already here", () => {
     });
     expect(mockDispatch).not.toHaveBeenCalledWith({
       type: "init-explore",
-      params: expect.objectContaining({ byVan: "true" }),
+      params: expect.objectContaining({ withVehicle: "true" }),
     });
   });
 });
@@ -168,21 +170,21 @@ describe("Explore: dropping one filter", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "explore.removeFilter" })[1]);
 
     expect(screen.getByTestId("address")).toHaveTextContent("location=Lisbon");
-    expect(screen.getByTestId("address")).not.toHaveTextContent("category=roadtrip");
+    expect(screen.getByTestId("address")).not.toHaveTextContent("category=relax");
   });
 });
 
 describe("Explore: filters and sort in the address", () => {
   it("opens as it was left: the filters and the sort come from the address", () => {
-    renderExplore("/explore?category=roadtrip&budgetMax=500&sort=cheapest");
+    renderExplore("/explore?category=relax&budgetMax=500&sort=cheapest");
 
     expect(mockDispatch).toHaveBeenCalledWith({
       type: "init-explore",
-      params: expect.objectContaining({ category: "roadtrip", budgetMax: "500", sortBy: "cheapest" }),
+      params: expect.objectContaining({ category: "relax", budgetMax: "500", sortBy: "cheapest" }),
     });
   });
 
-  it("opens with the featured order, routes by van first, and keeps it out of the address", () => {
+  it("opens with the featured order, routes in a vehicle first, and keeps it out of the address", () => {
     renderExplore();
 
     expect(mockDispatch).toHaveBeenCalledWith({ type: "init-explore", params: expect.objectContaining({ sortBy: "featured" }) });
@@ -205,7 +207,7 @@ describe("Explore: filters and sort in the address", () => {
 
     expect(screen.getByTestId("address")).toHaveTextContent("utm_source=newsletter");
     expect(screen.getByTestId("address")).toHaveTextContent("location=Lisbon");
-    expect(screen.getByTestId("address")).toHaveTextContent("category=roadtrip");
+    expect(screen.getByTestId("address")).toHaveTextContent("category=relax");
   });
 
   // The router can show the page's own write of the address after the filters have moved on (typing

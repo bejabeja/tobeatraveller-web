@@ -1,10 +1,12 @@
+import { tripCategoryForFilter } from './constants/constants.js';
+
 export const filterItineraries = (itineraries, filters) => {
     if (!itineraries || !Array.isArray(itineraries)) return [];
 
     return itineraries.filter((itinerary) => {
         if (
             filters.category &&
-            itinerary.category?.toLowerCase() !== filters.category.toLowerCase()
+            tripCategoryForFilter(itinerary.category) !== filters.category.toLowerCase()
         ) return false;
 
         const budget = parseFloat(itinerary.budget || "0");

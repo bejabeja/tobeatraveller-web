@@ -7,6 +7,8 @@ jest.mock('../../components/ItineraryCard', () => () => null);
 jest.mock('@tobeatraveller/shared', () => ({
   filterItineraries: (itineraries) => itineraries,
   itineraryCategories: [],
+  VEHICLE_TYPES: [],
+  VEHICLE_TYPE_EMOJI: {},
   selectMe: () => ({ id: 'me' }),
   selectMyItineraries: () => [],
   selectMyItinerariesLoading: () => false,

@@ -1,13 +1,13 @@
 jest.mock('react-redux', () => ({ useDispatch: () => jest.fn(), useSelector: (selector) => selector() }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }) }));
 jest.mock('expo-image-picker', () => ({ requestMediaLibraryPermissionsAsync: jest.fn(), launchImageLibraryAsync: jest.fn() }));
-// The sections are other tests' business; the van answer is the one thing needed here.
+// The sections are other tests' business; the kind of vehicle is the one thing needed here.
 jest.mock('../../screens/itinerary/ItineraryFormShared', () => {
   const none = () => null;
   return {
-    ByVanSection: ({ value, onChange }) => {
-      const { Switch } = require('react-native');
-      return <Switch testID="by-van" value={value} onValueChange={onChange} />;
+    VehicleTypeSection: ({ value, onChange }) => {
+      const { TextInput } = require('react-native');
+      return <TextInput testID="vehicle-type" value={value ?? ''} onChangeText={(text) => onChange(text || null)} />;
     },
     BudgetSection: ({ budget, setBudget }) => {
       const { TextInput } = require('react-native');
@@ -21,6 +21,7 @@ jest.mock('../../screens/itinerary/ItineraryFormShared', () => {
 jest.mock('@tobeatraveller/shared', () => ({
   EXISTING_ITINERARY_VISIBILITY_FALLBACK: true,
   parseDecimalInput: jest.requireActual('../../../../shared/src/utils/decimalInput.js').parseDecimalInput,
+  pickableTripCategory: jest.requireActual('../../../../shared/src/utils/constants/constants.js').pickableTripCategory,
   getItineraryById: jest.fn(),
   updateItinerary: jest.fn(),
   selectAuthUser: () => ({ id: 'user-1' }),
@@ -77,35 +78,48 @@ const save = async () => { await act(async () => { fireEvent.press(screen.getByT
 
 beforeEach(() => jest.clearAllMocks());
 
-describe('editing a trip: by van', () => {
-  it('shows the trip as it was saved: by van', async () => {
-    await renderScreen({ ...TRIP, byVan: true });
+describe('editing a trip: its category', () => {
+  // Regression: a road trip opened with it picked but unseen, and was saved with it again.
+  it('drops road trip on save, as it is no longer a category', async () => {
+    await renderScreen({ ...TRIP, category: 'roadtrip' });
 
-    expect(screen.getByTestId('by-van').props.value).toBe(true);
+    await save();
+
+    expect(savedBody().category).toBeNull();
   });
 
-  it('shows a trip saved before the van answer existed as not by van', async () => {
+  it('keeps a category still given to trips', async () => {
     await renderScreen(TRIP);
 
-    expect(screen.getByTestId('by-van').props.value).toBe(false);
+    await save();
+
+    expect(savedBody().category).toBe('adventure');
+  });
+});
+
+describe('editing a trip: kind of vehicle', () => {
+  it('shows the vehicle the trip was saved with', async () => {
+    await renderScreen({ ...TRIP, vehicleType: 'car' });
+
+    expect(screen.getByTestId('vehicle-type').props.value).toBe('car');
   });
 
-  // Regression-in-waiting: leaving it out of the body would turn a trip into not-by-van on every save.
-  it('sends the answer it was loaded with when the trip is saved without touching it', async () => {
-    await renderScreen({ ...TRIP, byVan: true });
+  // Regression-in-waiting: the API saves what it is sent, so leaving it out would clear it on every save.
+  it('sends the vehicle it was loaded with when the trip is saved without touching it', async () => {
+    await renderScreen({ ...TRIP, vehicleType: 'car' });
 
     await save();
 
-    expect(savedBody().byVan).toBe(true);
+    expect(savedBody().vehicleType).toBe('car');
   });
 
-  it('sends the new answer when it is changed', async () => {
-    await renderScreen({ ...TRIP, byVan: true });
+  it('sends no vehicle once it is taken off', async () => {
+    await renderScreen({ ...TRIP, vehicleType: 'car' });
 
-    fireEvent(screen.getByTestId('by-van'), 'valueChange', false);
+    fireEvent.changeText(screen.getByTestId('vehicle-type'), '');
     await save();
 
-    expect(savedBody().byVan).toBe(false);
+    expect(savedBody().vehicleType).toBeNull();
   });
 });
 
@@ -125,7 +139,7 @@ describe('leaving a trip being edited', () => {
   it('asks before throwing away a change, however they leave', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await renderScreen(TRIP);
-    fireEvent(screen.getByTestId('by-van'), 'valueChange', true);
+    fireEvent.changeText(screen.getByTestId('vehicle-type'), 'car');
 
     const event = leave();
 
@@ -136,7 +150,7 @@ describe('leaving a trip being edited', () => {
   it('goes back without asking once the change is saved', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await renderScreen(TRIP);
-    fireEvent(screen.getByTestId('by-van'), 'valueChange', true);
+    fireEvent.changeText(screen.getByTestId('vehicle-type'), 'car');
     await save();
 
     const event = leave();

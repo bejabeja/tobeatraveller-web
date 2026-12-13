@@ -17,6 +17,19 @@ const makeItinerary = (overrides = {}) => ({
 });
 
 describe('filterItineraries', () => {
+    // Regression: a trip with no category was in no filter, not even "other".
+    it('counts a trip with no category as other', () => {
+        const trips = [makeItinerary({ id: 'none', category: null }), makeItinerary({ id: 'family', category: 'family' })];
+
+        expect(filterItineraries(trips, { category: 'other' }).map(({ id }) => id)).toEqual(['none']);
+    });
+
+    it('still finds a trip by the category it has, also the first of several', () => {
+        const trips = [makeItinerary({ id: 'several', category: 'adventure,culture' }), makeItinerary({ id: 'none', category: null })];
+
+        expect(filterItineraries(trips, { category: 'adventure' }).map(({ id }) => id)).toEqual(['several']);
+    });
+
     it('returns an empty array for non-array input', () => {
         expect(filterItineraries(null, {})).toEqual([]);
         expect(filterItineraries(undefined, {})).toEqual([]);

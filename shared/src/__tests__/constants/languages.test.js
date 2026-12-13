@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { itineraryCategories, placeCategories, tripCategoryLabelKey } from '../../utils/constants/constants.js';
+import { TRIP_QUICK_DURATIONS, exploreTripCategories, pickableTripCategory, itineraryCategories, placeCategories, tripCategoryLabelKey } from '../../utils/constants/constants.js';
 import { SUPPORTED_APP_LANGUAGES, toAppLanguage } from '../../utils/constants/languages.js';
 
 describe('toAppLanguage', () => {
@@ -43,5 +43,60 @@ describe('tripCategoryLabelKey', () => {
     it('gives nothing for a category the apps do not know, or none', () => {
         expect(tripCategoryLabelKey('ballooning')).toBeNull();
         expect(tripCategoryLabelKey(undefined)).toBeNull();
+    });
+});
+
+// Every trip is in a van: "Road trip" repeated "by van" on every card and in every form.
+describe('road trip as a category', () => {
+    it('is no longer shown on a trip that still has it', () => {
+        expect(tripCategoryLabelKey('roadtrip')).toBeNull();
+    });
+
+    it('is no longer a category, while the rest still are', () => {
+        const values = itineraryCategories.map(({ value }) => value);
+        expect(values).not.toContain('roadtrip');
+        expect(values).toEqual(expect.arrayContaining(['romantic', 'party', 'family']));
+    });
+});
+
+describe('pickableTripCategory', () => {
+    // Regression: a trip or a draft with road trip opened with it picked but unseen,
+    // so it was saved again with no way to take it back.
+    it('opens a category the apps no longer know with none, so saving drops it', () => {
+        expect(pickableTripCategory('roadtrip')).toBeNull();
+    });
+
+    it('keeps a category trips can be given', () => {
+        expect(pickableTripCategory('romantic')).toBe('romantic');
+    });
+
+    it('reads a category written in another case', () => {
+        expect(pickableTripCategory('Family')).toBe('family');
+    });
+
+    it('takes the first of an old AI plan with several', () => {
+        expect(pickableTripCategory('adventure,culture')).toBe('adventure');
+    });
+
+    it('opens with none when the trip has none', () => {
+        expect(pickableTripCategory(null)).toBeNull();
+        expect(pickableTripCategory('')).toBeNull();
+    });
+});
+
+describe('Explore categories', () => {
+    it('leave out party and romantic, still given to trips but too rare by van to filter by', () => {
+        const values = exploreTripCategories.map(({ value }) => value);
+        expect(values).not.toEqual(expect.arrayContaining(['party']));
+        expect(values).not.toContain('romantic');
+        expect(values).not.toContain('roadtrip');
+        expect(values).toContain('family');
+        expect(tripCategoryLabelKey('party')).toBe('tripCategories.party');
+    });
+});
+
+describe('TRIP_QUICK_DURATIONS', () => {
+    it('reaches months, as life in a van does', () => {
+        expect(Math.max(...TRIP_QUICK_DURATIONS.map(({ days }) => days))).toBeGreaterThanOrEqual(90);
     });
 });
