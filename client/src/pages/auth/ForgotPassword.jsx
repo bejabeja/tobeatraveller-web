@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next";
 import RichText from "../../components/RichText";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { passReturnTo } from "../../utils/returnTo";
 import { forgotPassword, userFacingError } from "@tobeatraveller/shared";
 import { InputForm } from "../../components/form/InputForm";
 import SubmitButton from "../../components/form/SubmitButton";
@@ -18,6 +19,7 @@ import "./Auth.scss";
 
 const ForgotPassword = () => {
   const { t } = useTranslation();
+  const location = useLocation();
   usePageMeta({ title: t("auth.forgotPasswordTitle"), description: t("auth.forgotPasswordSubtitle") });
   const dispatch = useDispatch();
   const imageAuthLoaded = useSelector(selectimageAuthLoaded);
@@ -106,7 +108,7 @@ const ForgotPassword = () => {
               </p>
 
               <div className="auth__form-link">
-                <Link to="/login">{t("auth.backToLogin")}</Link>
+                <Link to="/login" state={passReturnTo(location.state)} replace>{t("auth.backToLogin")}</Link>
               </div>
             </div>
           ) : (
@@ -126,7 +128,7 @@ const ForgotPassword = () => {
 
               <div className="auth__form-link">
                 <SubmitButton label={t("auth.sendResetLink")} loading={isSubmitting} />
-                <Link to="/login">{t("auth.backToLogin")}</Link>
+                <Link to="/login" state={passReturnTo(location.state)} replace>{t("auth.backToLogin")}</Link>
               </div>
             </>
           )}

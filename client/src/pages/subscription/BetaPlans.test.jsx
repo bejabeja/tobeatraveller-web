@@ -41,10 +41,27 @@ describe("BetaPlans", () => {
     expect(screen.queryByRole("link", { name: /subscription\.cta/ })).not.toBeInTheDocument();
   });
 
+  it("offers the founder price to whoever signs up during the beta, kept while they stay subscribed", () => {
+    renderPage();
+
+    expect(screen.getByText("subscription.founderPlanName")).toBeInTheDocument();
+    expect(screen.getByText("subscription.founderPriceAmount")).toBeInTheDocument();
+    expect(screen.getByText("subscription.founderBadge")).toBeInTheDocument();
+    expect(screen.getByText("subscription.founderNote")).toBeInTheDocument();
+  });
+
   it("points to the contact page for questions", () => {
     renderPage();
 
     expect(screen.getByRole("link", { name: "subscription.helpLink" })).toHaveAttribute("href", "/contact");
+  });
+
+  // Regression: the footer asked about billing in a beta where nothing is charged.
+  it("asks about the beta, not about billing, before the contact link", () => {
+    const { container } = renderPage();
+
+    expect(container.textContent).toContain("subscription.betaHelpText");
+    expect(container.textContent).not.toContain("subscription.helpText");
   });
 
   // Regression: signed in, "Manage subscription" showed and opened a portal that failed, while nothing is charged.

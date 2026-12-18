@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { ITINERARY_DRAFT_KINDS, itineraryDraftKey, serializeItineraryDraft } from "@tobeatraveller/shared";
 
 let mockAuthUser = { id: "user-1" };
@@ -244,6 +244,24 @@ describe("CreateItinerary draft", () => {
     fireEvent.click(screen.getByRole("button", { name: "common.discard" }));
 
     expect(localStorage.getItem(itineraryDraftKey("user-1"))).toBeNull();
+  });
+
+  // Regression: discarding a half-written trip took the person to their profile, not back where they were.
+  it("goes back to the page the person came from after discarding what they wrote", () => {
+    render(
+      <MemoryRouter initialEntries={["/explore", "/itinerary/create"]} initialIndex={1}>
+        <Routes>
+          <Route path="/explore" element={<p>explore page</p>} />
+          <Route path="/itinerary/create" element={<CreateItinerary />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "common.discard" }));
+
+    expect(screen.getByText("explore page")).toBeInTheDocument();
   });
 });
 

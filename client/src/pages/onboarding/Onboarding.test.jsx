@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 const mockDispatch = jest.fn();
 
@@ -175,4 +175,43 @@ describe("Onboarding: after the first steps", () => {
 
     expect(await screen.findByText("the app")).toBeInTheDocument();
   });
+});
+
+// Regression: going back from the first step they chose brought the welcome page back.
+it("leaves no welcome page behind to go back to", async () => {
+  getSuggestedUsers.mockResolvedValue([]);
+  const FirstStep = () => { const navigate = useNavigate(); return <button type="button" onClick={() => navigate(-1)}>back</button>; };
+  render(
+    <MemoryRouter initialEntries={["/explore", "/welcome"]} initialIndex={1}>
+      <Routes>
+        <Route path="/explore" element={<p>explore page</p>} />
+        <Route path="/welcome" element={<Onboarding />} />
+        <Route path="/create-itinerary" element={<FirstStep />} />
+      </Routes>
+    </MemoryRouter>
+  );
+  fireEvent.click(await screen.findByRole("link", { name: /onboarding.startTrip/ }));
+  fireEvent.click(screen.getByRole("button", { name: "back" }));
+
+  expect(screen.getByText("explore page")).toBeInTheDocument();
+});
+
+// Regression: after signing up from a trip, back from that trip opened the same trip again.
+it("goes back to the page they signed up from, leaving no second copy of it", async () => {
+  getSuggestedUsers.mockResolvedValue([]);
+  const Trip = () => { const navigate = useNavigate(); return <button type="button" onClick={() => navigate(-1)}>back from the trip</button>; };
+  render(
+    <MemoryRouter initialEntries={["/explore", "/itinerary/abc", { pathname: "/welcome", state: { redirectTo: "/itinerary/abc", pagesBack: 1 } }]} initialIndex={2}>
+      <Routes>
+        <Route path="/explore" element={<p>explore page</p>} />
+        <Route path="/welcome" element={<Onboarding />} />
+        <Route path="/itinerary/abc" element={<Trip />} />
+      </Routes>
+    </MemoryRouter>
+  );
+  await waitFor(() => expect(screen.getByRole("button", { name: "onboarding.skip" })).toBeEnabled());
+  fireEvent.click(screen.getByRole("button", { name: "onboarding.skip" }));
+  fireEvent.click(await screen.findByRole("button", { name: "back from the trip" }));
+
+  expect(screen.getByText("explore page")).toBeInTheDocument();
 });

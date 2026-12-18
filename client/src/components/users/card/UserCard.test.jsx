@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { goToReturnPage } from "../../../utils/returnTo";
 import UserCard from "./UserCard";
 
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
@@ -52,12 +53,22 @@ describe("UserCard", () => {
   });
 
   describe("for a visitor", () => {
-    const SignIn = () => <p>sign in, back to {useLocation().state?.redirectTo}</p>;
+    const SignIn = () => {
+      const { state } = useLocation();
+      const navigate = useNavigate();
+      return (
+        <>
+          <p>sign in, back to {state?.redirectTo}</p>
+          <button type="button" onClick={() => goToReturnPage(navigate, state)}>signed in</button>
+        </>
+      );
+    };
     const renderVisitorCard = () => render(
       <MemoryRouter initialEntries={["/community"]}>
         <Routes>
           <Route path="/community" element={<UserCard {...PERSON} isAuthenticated={false} isFollowing={false} onFollowToggle={jest.fn()} />} />
           <Route path="/login" element={<SignIn />} />
+          <Route path="/friend-profile/user-2" element={<p>ana's profile</p>} />
         </Routes>
       </MemoryRouter>,
     );
@@ -77,6 +88,16 @@ describe("UserCard", () => {
       fireEvent.click(screen.getByRole("link", { name: /@ana/ }));
 
       expect(screen.getByText("sign in, back to /friend-profile/user-2")).toBeInTheDocument();
+    });
+
+    // Regression: going back once signed in took them to the list, not to the profile they picked.
+    it("opens the person's profile once they are signed in, not the list they were on", () => {
+      renderVisitorCard();
+      fireEvent.click(screen.getByRole("link", { name: /@ana/ }));
+
+      fireEvent.click(screen.getByRole("button", { name: "signed in" }));
+
+      expect(screen.getByText("ana's profile")).toBeInTheDocument();
     });
   });
 });

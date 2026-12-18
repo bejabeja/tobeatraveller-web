@@ -98,13 +98,16 @@ const Itinerary = () => {
       setLoading(true);
       setError(null);
       setIsFavorite(false);
+      setUserItinerary(null);
       try {
         const itineraryData = await getItineraryById(id);
-        // The trip is worth showing even if its author cannot be loaded.
-        const userData = await getUserById(itineraryData.userId).catch(() => null);
         if (cancelled) return;
         setItinerary(itineraryData);
-        setUserItinerary(userData);
+        // The trip shows without waiting for its author, a second trip to the API; the author
+        // fills in when they arrive, and the trip is still worth showing if they never do.
+        getUserById(itineraryData.userId)
+          .then((userData) => { if (!cancelled) setUserItinerary(userData); })
+          .catch(() => {});
       } catch (err) {
         if (!cancelled) setError(isNotFoundError(err) ? "notFound" : "loadFailed");
       } finally {

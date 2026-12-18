@@ -43,16 +43,16 @@ const BetaPlans = ({ navigation }) => {
         <Text style={styles.compareTitle}>{t('subscription.betaPricesTitle')}</Text>
         <Text style={styles.compareSubtitle}>{t('subscription.betaPricesSubtitle')}</Text>
         {PLAN_PRICE_PREVIEW.map((plan) => (
-          <View key={plan.id} style={styles.priceCard}>
+          <View key={plan.id} style={[styles.priceCard, plan.highlighted && styles.priceCardHighlighted]}>
             <View style={styles.comingBadge}>
-              <Text style={styles.comingBadgeText}>{t('subscription.betaComingIn', { year: PLANS_LAUNCH_YEAR })}</Text>
+              <Text style={styles.comingBadgeText}>{plan.badgeKey ? t(plan.badgeKey) : t('subscription.betaComingIn', { year: PLANS_LAUNCH_YEAR })}</Text>
             </View>
             <Text style={styles.planName}>{t(plan.nameKey)}</Text>
             <Text style={styles.price}>
               <Text style={styles.priceAmount}>{t(plan.priceKey)}</Text>
               <Text style={styles.pricePeriod}> {t(plan.periodKey)}</Text>
             </Text>
-            {plan.perMonthKey && <Text style={styles.perMonth}>{t(plan.perMonthKey)}</Text>}
+            {plan.noteKey && <Text style={styles.perMonth}>{t(plan.noteKey)}</Text>}
           </View>
         ))}
 
@@ -96,6 +96,8 @@ const styles = StyleSheet.create({
     alignItems: 'center', backgroundColor: '#fff', borderRadius: 16,
     borderWidth: 1, borderColor: '#e5e7eb', paddingVertical: 18, paddingHorizontal: 16,
   },
+  // The founder price is the one to point at: the brand's orange around it, like the web's filled card.
+  priceCardHighlighted: { borderWidth: 2, borderColor: '#B5501B' },
   comingBadge: { backgroundColor: '#FFF0E8', borderRadius: 999, paddingVertical: 3, paddingHorizontal: 10, marginBottom: 8 },
   comingBadgeText: { fontSize: 11, fontWeight: '700', color: '#B5501B', textTransform: 'uppercase', letterSpacing: 0.4 },
   planName: { fontSize: 13, fontWeight: '700', color: '#B5501B', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },

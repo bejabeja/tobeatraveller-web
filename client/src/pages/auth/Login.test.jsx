@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 let mockAuthError = null;
 
@@ -14,6 +14,8 @@ jest.mock("../../store/auth/authActions", () => ({ loginUser: jest.fn(), setImag
 jest.mock("../../utils/preloadImg", () => ({ preloadImg: jest.fn() }));
 jest.mock("../../utils/devBuild", () => ({ IS_DEV_BUILD: false }));
 
+import { loginUser } from "../../store/auth/authActions";
+import { returnToState } from "../../utils/returnTo";
 import Login from "./Login";
 
 const SignupPage = () => <p>sign up, back to {useLocation().state?.redirectTo}</p>;
@@ -70,4 +72,65 @@ describe("Login: a wrong email or password", () => {
 
     expect(screen.queryByText("auth.invalidCredentials")).not.toBeInTheDocument();
   });
+});
+
+// Regression: going back from the page they signed in for showed the sign-in form again.
+it("leaves no sign-in page behind to go back to", async () => {
+  loginUser.mockImplementationOnce((data, onSignedIn) => { onSignedIn(); return { type: "login" }; });
+  const Page = () => { const navigate = useNavigate(); return <button type="button" onClick={() => navigate(-1)}>back</button>; };
+  render(
+    <MemoryRouter initialEntries={["/explore", { pathname: "/login", state: { redirectTo: "/create-itinerary" } }]} initialIndex={1}>
+      <Routes>
+        <Route path="/explore" element={<p>explore page</p>} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/create-itinerary" element={<Page />} />
+      </Routes>
+    </MemoryRouter>
+  );
+  fireEvent.change(screen.getByLabelText("auth.emailLabel"), { target: { value: "ana@example.com" } });
+  fireEvent.change(screen.getByLabelText("auth.passwordLabel"), { target: { value: "secret123" } });
+  fireEvent.click(screen.getByRole("button", { name: "auth.signIn" }));
+  fireEvent.click(await screen.findByRole("button", { name: "back" }));
+
+  await waitFor(() => expect(screen.getByText("explore page")).toBeInTheDocument());
+});
+
+// Regression: back from the trip they signed in from opened the same trip again.
+it("goes back to the page that asked for an account, leaving no second copy of it", async () => {
+  loginUser.mockImplementationOnce((data, onSignedIn) => { onSignedIn(); return { type: "login" }; });
+  const Trip = () => { const navigate = useNavigate(); return <button type="button" onClick={() => navigate(-1)}>back from the trip</button>; };
+  render(
+    <MemoryRouter initialEntries={["/explore", "/itinerary/abc", { pathname: "/login", state: returnToState({ pathname: "/itinerary/abc" }, "like") }]} initialIndex={2}>
+      <Routes>
+        <Route path="/explore" element={<p>explore page</p>} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/itinerary/abc" element={<Trip />} />
+      </Routes>
+    </MemoryRouter>
+  );
+  fireEvent.change(screen.getByLabelText("auth.emailLabel"), { target: { value: "ana@example.com" } });
+  fireEvent.change(screen.getByLabelText("auth.passwordLabel"), { target: { value: "secret123" } });
+  fireEvent.click(screen.getByRole("button", { name: "auth.signIn" }));
+  fireEvent.click(await screen.findByRole("button", { name: "back from the trip" }));
+
+  await waitFor(() => expect(screen.getByText("explore page")).toBeInTheDocument());
+});
+
+// Regression: after switching to sign-up, the sign-in form stayed behind, and going back reached it again.
+it("leaves no sign-in page behind when they switch to creating an account", () => {
+  const SignUp = () => { const navigate = useNavigate(); return <button type="button" onClick={() => navigate(-1)}>back from sign-up</button>; };
+  render(
+    <MemoryRouter initialEntries={["/itinerary/abc", { pathname: "/login", state: returnToState({ pathname: "/itinerary/abc" }) }]} initialIndex={1}>
+      <Routes>
+        <Route path="/itinerary/abc" element={<p>the trip</p>} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<SignUp />} />
+      </Routes>
+    </MemoryRouter>
+  );
+
+  fireEvent.click(screen.getByRole("link", { name: /auth.createAccountLink/ }));
+  fireEvent.click(screen.getByRole("button", { name: "back from sign-up" }));
+
+  expect(screen.getByText("the trip")).toBeInTheDocument();
 });

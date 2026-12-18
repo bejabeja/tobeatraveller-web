@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { optimizedImageUrl } from "../../../utils/imageUrl";
 import { generateAvatar } from "../../../utils/constants/constants";
-import { returnToState } from "../../../utils/returnTo";
+import { openAfterSignInState, returnToState } from "../../../utils/returnTo";
 import OfficialBadge from "../OfficialBadge";
 
 const AVATAR_WIDTH = 160;
@@ -31,7 +31,7 @@ const UserCard = ({
   // Signed out, a profile and following both need an account first.
   const profilePath = isAuthenticated ? `/friend-profile/${id}` : "/login";
   // Back to this person's profile once signed in, not to wherever the list was.
-  const profileLinkState = isAuthenticated ? undefined : returnToState({ pathname: `/friend-profile/${id}` });
+  const profileLinkState = isAuthenticated ? undefined : openAfterSignInState(`/friend-profile/${id}`);
   const tagline = bio || (lastItinerary?.title ? `${t("community.lastTripPrefix")} ${lastItinerary.title}` : t("community.noTripsYet"));
 
   return (

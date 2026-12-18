@@ -9,6 +9,7 @@ import { DEFAULT_AI_PACE, DEFAULT_TRIP_CURRENCY, DEFAULT_TRIP_VEHICLE_TYPE, isNe
 import Modal from "../../../components/modal/Modal";
 import ItineraryDraftPrompt from "../../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../../hooks/useItineraryDraft";
+import { useGoBack } from "../../../hooks/useGoBack";
 import SubmitButton from "../../../components/form/SubmitButton";
 import { createItinerary } from "../../../services/itinerary";
 import { clearItineraryDraft } from "../../../utils/itineraryDraftStorage";
@@ -83,6 +84,8 @@ const CreateItinerary = () => {
   const authUser = useSelector(selectAuthUser);
   // Your trips live in your profile.
   const myTripsPath = `/profile/${authUser?.id}`;
+  // Leaving without creating goes back where the person was; their trips only when there is nowhere to go back to.
+  const leave = useGoBack(myTripsPath);
 
   const today = localCalendarDay();
   const { control, handleSubmit, setFocus, formState: { errors }, watch, setValue, reset, getValues } = useForm({
@@ -250,7 +253,7 @@ const CreateItinerary = () => {
 
   const handleCancel = () => {
     if (hasProgress) setShowExitConfirm(true);
-    else navigate(myTripsPath);
+    else leave();
   };
 
   const addItinerary = async (data) => {
@@ -451,7 +454,7 @@ const CreateItinerary = () => {
       <Modal
         isOpen={showExitConfirm}
         onClose={() => setShowExitConfirm(false)}
-        onConfirm={() => { clearDraft(); navigate(myTripsPath); }}
+        onConfirm={() => { clearDraft(); leave(); }}
         title={t("editProfile.discardChanges")}
         description={t("editProfile.discardChangesDesc")}
         confirmText={t("common.discard")}

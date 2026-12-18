@@ -4,6 +4,7 @@ import { FaCity } from "react-icons/fa";
 import { IoAlertCircleOutline, IoCheckmarkCircle, IoHourglassOutline, IoSparkles } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { openAfterSignInState } from "../../utils/returnTo";
 import { useTranslation } from "react-i18next";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { selectAuthUser, selectIsAuthenticated } from "../../store/auth/authSelectors";
@@ -519,7 +520,7 @@ const PlanCard = ({ plan, isAuthenticated, isTrialEligible, loadingPlanId, onSub
         </>
       ) : (
         // Back to the plans once signed up, to start the trial.
-        <Link to="/register" state={{ redirectTo: "/subscription#subscription-plans" }} className="btn btn--primary subscription__cta">
+        <Link to="/register" state={openAfterSignInState("/subscription#subscription-plans")} className="btn btn--primary subscription__cta">
           {t("subscription.ctaCreateAccount")}
         </Link>
       )}

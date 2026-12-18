@@ -25,7 +25,7 @@ describe("useFollow for a visitor", () => {
 
     await act(async () => { await result.current.toggleFollow(); });
 
-    expect(mockNavigate).toHaveBeenCalledWith("/login", { state: { redirectTo: "/friend-profile/u2" } });
+    expect(mockNavigate).toHaveBeenCalledWith("/login", { state: { redirectTo: "/friend-profile/u2", pagesBack: 1 } });
     expect(followUser).not.toHaveBeenCalled();
   });
 });

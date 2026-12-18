@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { within } from "@testing-library/react";
 
@@ -113,6 +113,22 @@ it("still shows the trip, without an author, when the author cannot be loaded", 
 
   expect(await screen.findByRole("heading", { name: "Algarve" })).toBeInTheDocument();
   expect(screen.queryByText(/@/)).not.toBeInTheDocument();
+});
+
+// Regression: the trip waited for its author's profile, a second trip to the API, before showing anything.
+it("shows the trip while its author is still loading, and the author once they arrive", async () => {
+  getItineraryById.mockResolvedValue(TRIP);
+  let arriveAuthor;
+  getUserById.mockReturnValueOnce(new Promise((resolve) => { arriveAuthor = resolve; }));
+
+  renderTrip();
+
+  expect(await screen.findByRole("heading", { name: "Algarve" })).toBeInTheDocument();
+  expect(screen.queryByText("@ana")).not.toBeInTheDocument();
+
+  await act(async () => arriveAuthor({ id: "u2", username: "ana" }));
+
+  expect(screen.getByText("@ana")).toBeInTheDocument();
 });
 
 it("shows the shape of the trip while it loads, instead of a spinner", () => {

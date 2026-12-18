@@ -34,14 +34,14 @@ const BetaPlans = () => {
         <p className="subscription__features-subtitle">{t("subscription.betaPricesSubtitle")}</p>
         <div className="subscription__plans">
           {PLAN_PRICE_PREVIEW.map((plan) => (
-            <div key={plan.id} className="subscription__plan subscription__plan--visible">
-              <span className="subscription__plan-badge">{t("subscription.betaComingIn", { year: PLANS_LAUNCH_YEAR })}</span>
+            <div key={plan.id} className={`subscription__plan subscription__plan--visible${plan.highlighted ? " subscription__plan--highlighted" : ""}`}>
+              <span className="subscription__plan-badge">{plan.badgeKey ? t(plan.badgeKey) : t("subscription.betaComingIn", { year: PLANS_LAUNCH_YEAR })}</span>
               <p className="subscription__plan-name">{t(plan.nameKey)}</p>
               <p className="subscription__price">
                 <span className="subscription__price-amount">{t(plan.priceKey)}</span>
                 <span className="subscription__price-period">{t(plan.periodKey)}</span>
               </p>
-              {plan.perMonthKey && <p className="subscription__price-equivalent">{t(plan.perMonthKey)}</p>}
+              {plan.noteKey && <p className="subscription__price-equivalent">{t(plan.noteKey)}</p>}
             </div>
           ))}
         </div>
@@ -55,7 +55,7 @@ const BetaPlans = () => {
       </section>
 
       <p className="subscription__help section__container">
-        {t("subscription.helpText")} <Link to="/contact">{t("subscription.helpLink")}</Link>
+        {t("subscription.betaHelpText")} <Link to="/contact">{t("subscription.helpLink")}</Link>
       </p>
     </div>
   );

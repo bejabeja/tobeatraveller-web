@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 
 const mockDispatch = jest.fn();
 
@@ -140,4 +140,23 @@ it("says why it asks for an account when someone came from a like", () => {
   );
 
   expect(screen.getByText("auth.joinReason.like")).toBeInTheDocument();
+});
+
+// Regression: going back from the welcome page showed the sign-up form again.
+it("leaves no sign-up page behind to go back to", async () => {
+  createUser.mockImplementationOnce((user, onCreated) => { onCreated(); return { type: "create", user }; });
+  const Welcome = () => { const navigate = useNavigate(); return <button type="button" onClick={() => navigate(-1)}>back</button>; };
+  render(
+    <MemoryRouter initialEntries={["/explore", "/register"]} initialIndex={1}>
+      <Routes>
+        <Route path="/explore" element={<p>explore page</p>} />
+        <Route path="/register" element={<Signup />} />
+        <Route path="/welcome" element={<Welcome />} />
+      </Routes>
+    </MemoryRouter>
+  );
+  await fillAndSubmit();
+  fireEvent.click(await screen.findByRole("button", { name: "back" }));
+
+  await waitFor(() => expect(screen.getByText("explore page")).toBeInTheDocument());
 });

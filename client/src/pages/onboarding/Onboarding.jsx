@@ -7,6 +7,7 @@ import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
 import { generateAvatar } from "../../utils/constants/constants";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
+import { goToReturnPage } from "../../utils/returnTo";
 import "./Onboarding.scss";
 
 const STEPS = { START: "start", FOLLOW: "follow" };
@@ -26,7 +27,6 @@ const Onboarding = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.redirectTo;
   const authUser = useSelector(selectAuthUser);
   const [step, setStep] = useState(STEPS.START);
   const [users, setUsers] = useState([]);
@@ -80,7 +80,7 @@ const Onboarding = () => {
 
   const handleFinish = () => {
     refreshUser();
-    navigate(redirectTo || "/");
+    goToReturnPage(navigate, location.state);
   };
 
   // After the first steps: someone to follow if there is anyone, the app if not.
@@ -112,6 +112,7 @@ const Onboarding = () => {
                     <Link
                       to={path}
                       state={state}
+                      replace
                       className="onboarding__start-action"
                       onClick={() => {
                         trackEvent(ANALYTICS_EVENTS.ONBOARDING_START_STEP_CLICKED, { step: key });

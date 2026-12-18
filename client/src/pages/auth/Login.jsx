@@ -16,7 +16,7 @@ import {
 import { authImage } from "../../utils/constants/constants";
 import { IS_DEV_BUILD } from "../../utils/devBuild";
 import { preloadImg } from "../../utils/preloadImg";
-import { LOGIN_REASONS } from "../../utils/returnTo";
+import { goToReturnPage, LOGIN_REASONS, passReturnTo } from "../../utils/returnTo";
 import { loginSchema } from "../../utils/schemasValidation";
 import "./Auth.scss";
 
@@ -33,7 +33,6 @@ const Login = () => {
   const imageAuthLoaded = useSelector(selectimageAuthLoaded);
   const errorInAuth = useSelector(selectAuthError);
   const location = useLocation();
-  const redirectTo = location.state?.redirectTo;
   const reason = Object.values(LOGIN_REASONS).includes(location.state?.reason) ? location.state.reason : null;
 
   useEffect(() => {
@@ -62,10 +61,10 @@ const Login = () => {
   }, [errorInAuth, setError, t]);
 
   const checkUser = (data) =>
-    dispatch(loginUser(data, () => navigate(redirectTo || "/")));
+    dispatch(loginUser(data, () => goToReturnPage(navigate, location.state)));
 
   const loginAsGuest = () =>
-    dispatch(loginUser({ email: GUEST_EMAIL, password: GUEST_PASSWORD }, () => navigate("/")));
+    dispatch(loginUser({ email: GUEST_EMAIL, password: GUEST_PASSWORD }, () => navigate("/", { replace: true })));
 
   return (
     <section className="auth">
@@ -98,6 +97,8 @@ const Login = () => {
             <PasswordInputForm name="password" label={t("auth.passwordLabel")} control={control} error={errors.password} autoComplete="current-password" />
             <Link
               to="/forgot-password"
+              state={passReturnTo(location.state)}
+              replace
               style={{
                 alignSelf: "flex-end",
                 fontSize: "0.875rem",
@@ -117,7 +118,7 @@ const Login = () => {
                 {t("auth.continueAsGuest")}
               </button>
             )}
-            <Link to="/register" state={redirectTo ? { redirectTo } : undefined}>{t("auth.noAccount")} <strong>{t("auth.createAccountLink")}</strong></Link>
+            <Link to="/register" state={passReturnTo(location.state)} replace>{t("auth.noAccount")} <strong>{t("auth.createAccountLink")}</strong></Link>
             <Link to="/explore" className="auth__form-browse">
               {t("auth.exploreWithout")}
             </Link>

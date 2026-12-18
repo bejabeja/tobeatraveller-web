@@ -3,6 +3,7 @@ import { IoCheckmarkCircleOutline, IoCloseCircleOutline, IoMailOutline } from "r
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { openAfterSignInState } from "../../utils/returnTo";
 import { resendVerificationEmail, selectAuthUser, setUserInfo, verifyEmail } from "@tobeatraveller/shared";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import "./VerifyEmail.scss";
@@ -99,7 +100,7 @@ const VerifyEmail = () => {
               <>
                 <p>{t("emailVerification.errorSignedOut")}</p>
                 {/* Back here once signed in, without the spent link, where a new one can be asked for. */}
-                <Link to="/login" state={{ redirectTo: pathname }} className="btn btn--primary">{t("auth.signIn")}</Link>
+                <Link to="/login" state={openAfterSignInState(pathname)} className="btn btn--primary">{t("auth.signIn")}</Link>
               </>
             )}
           </div>

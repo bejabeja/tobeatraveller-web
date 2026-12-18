@@ -20,7 +20,7 @@ import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
 import { getRememberedCampaign } from "../../utils/campaignAttribution";
 import { authImage } from "../../utils/constants/constants";
 import { preloadImg } from "../../utils/preloadImg";
-import { LOGIN_REASONS } from "../../utils/returnTo";
+import { LOGIN_REASONS, passReturnTo } from "../../utils/returnTo";
 import { signupSchema } from "../../utils/schemasValidation";
 import "./Auth.scss";
 
@@ -32,7 +32,6 @@ const Signup = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.redirectTo;
   const reason = Object.values(LOGIN_REASONS).includes(location.state?.reason) ? location.state.reason : null;
   const [searchParams] = useSearchParams();
   // From an invite link it comes filled in; typed by hand otherwise.
@@ -118,7 +117,7 @@ const Signup = () => {
       const referralCode = data.referralCode?.trim() || undefined;
       return dispatch(createUser({ ...data, referralCode, termsAccepted, ageConfirmed, language: i18n.resolvedLanguage, campaign: getRememberedCampaign() }, () => {
         trackEvent(ANALYTICS_EVENTS.USER_SIGNED_UP, { source: signupSource ?? null, referred: Boolean(referralCode) });
-        navigate("/welcome", { state: redirectTo ? { redirectTo } : undefined });
+        navigate("/welcome", { replace: true, state: passReturnTo(location.state) });
       }));
     })();
   };
@@ -243,7 +242,7 @@ const Signup = () => {
 
           <div className="auth__form-link">
             <SubmitButton label={t("auth.createAccount")} loading={isSubmitting} disabled={usernameStatus === "taken" || usernameStatus === "checking"} />
-            <Link to="/login" state={redirectTo ? { redirectTo, ...(reason && { reason }) } : undefined}>{t("auth.alreadyHaveAccount")} <strong>{t("auth.signInLink")}</strong></Link>
+            <Link to="/login" state={passReturnTo(location.state)} replace>{t("auth.alreadyHaveAccount")} <strong>{t("auth.signInLink")}</strong></Link>
             <Link to="/explore" className="auth__form-browse">
               {t("auth.exploreWithout")}
             </Link>
