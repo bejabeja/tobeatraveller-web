@@ -382,7 +382,8 @@ export class UserRepository {
             newest: 'created_at DESC',
             username: 'username ASC',
         };
-        const orderClause = ORDER_CLAUSES[sortBy] ?? ORDER_CLAUSES.username;
+        // Looked up with Object.hasOwn: a sortBy of "constructor" must not find something on the prototype.
+        const orderClause = Object.hasOwn(ORDER_CLAUSES, sortBy) ? ORDER_CLAUSES[sortBy] : ORDER_CLAUSES.username;
 
         const conditions = ['username ILIKE $1', "role != 'test'"];
         const values = [searchTerm];

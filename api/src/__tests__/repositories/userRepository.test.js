@@ -468,3 +468,26 @@ describe('UserRepository.getUsersByIds()', () => {
         expect(db.query).not.toHaveBeenCalled();
     });
 });
+
+// Regression: a sortBy typed in the address as "constructor" found Object on the prototype and
+// put "function Object() ..." in ORDER BY, which Postgres refused as a 500.
+describe('UserRepository.findByFilters sort order', () => {
+    const repo = new UserRepository();
+
+    beforeEach(() => {
+        db.query.mockReset();
+        db.query.mockResolvedValue({ rows: [{ count: '0' }] });
+    });
+
+    it.each(['constructor', 'toString', '__proto__'])('sorts by username when sortBy is "%s", a name of the prototype', async (sortBy) => {
+        await repo.findByFilters({ searchName: 'ana', sortBy });
+
+        expect(db.query.mock.calls[0][0]).toMatch(/ORDER BY username ASC/);
+    });
+
+    it('sorts by the newest when asked', async () => {
+        await repo.findByFilters({ searchName: 'ana', sortBy: 'newest' });
+
+        expect(db.query.mock.calls[0][0]).toMatch(/ORDER BY created_at DESC/);
+    });
+});
