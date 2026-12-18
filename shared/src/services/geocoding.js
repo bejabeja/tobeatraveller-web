@@ -1,12 +1,15 @@
 const GEOAPIFY_AUTOCOMPLETE_URL = "https://api.geoapify.com/v1/geocode/autocomplete";
 const GEOAPIFY_REVERSE_URL = "https://api.geoapify.com/v1/geocode/reverse";
+// Always English, whatever the app's language: the place's name is saved with the trip and the API
+// searches, groups and counts destinations by that text, so "Sevilla" and "Seville" would be two.
+const PLACE_NAMES_LANGUAGE = "en";
 
 const autocomplete = async (query, { apiKey, type, bias } = {}) => {
     const params = new URLSearchParams({
         text: query,
         apiKey,
         limit: 5,
-        lang: "en",
+        lang: PLACE_NAMES_LANGUAGE,
     });
 
     if (type) params.set("type", type);
@@ -75,7 +78,7 @@ export const searchPOIs = async (query, { apiKey, bias } = {}) => {
 };
 
 export const reverseGeocode = async ({ lat, lon, apiKey }) => {
-    const params = new URLSearchParams({ lat, lon, apiKey, lang: "en", limit: 1 });
+    const params = new URLSearchParams({ lat, lon, apiKey, lang: PLACE_NAMES_LANGUAGE, limit: 1 });
     const response = await fetch(`${GEOAPIFY_REVERSE_URL}?${params}`);
     if (!response.ok) return null;
 

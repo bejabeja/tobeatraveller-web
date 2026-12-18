@@ -51,6 +51,19 @@ describe('createItinerarySchema budget', () => {
         expect(result.success).toBe(true);
         expect(result.data.budget).toBe(500);
     });
+
+    // Regression: a budget of -50 was accepted and saved.
+    it('refuses a negative budget, saying it cannot be negative', () => {
+        const result = createItinerarySchema.safeParse({ ...baseItinerary, budget: '-50' });
+        expect(result.success).toBe(false);
+        expect(result.error.errors[0].message).toBe('validation.amountNotNegative');
+    });
+
+    it('accepts a budget of zero', () => {
+        const result = createItinerarySchema.safeParse({ ...baseItinerary, budget: '0' });
+        expect(result.success).toBe(true);
+        expect(result.data.budget).toBe(0);
+    });
 });
 
 describe('vanLogEntrySchema pricePerLiter', () => {

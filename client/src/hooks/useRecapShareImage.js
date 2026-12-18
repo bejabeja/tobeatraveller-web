@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { passportUrl, summarizeRecapForSharing } from "@tobeatraveller/shared";
+import { passportUrl, RECAP_SHARE_FIGURE_LABEL_KEYS, recapShareFigures, summarizeRecapForSharing } from "@tobeatraveller/shared";
 import { useReferralCode } from "./useReferralCode";
 import { createRecapShareImage } from "../utils/recapShareImage";
 
@@ -24,16 +24,13 @@ export const useRecapShareImage = (recap, owner, enabled, { includePrivate = fal
     let previewUrl = null;
 
     const summary = summarizeRecapForSharing(recap, owner.username, { includePrivate });
-    const tiles = [
-      summary.countryCount > 0 && {
-        value: summary.countryCount,
-        label: t("recap.statCountries", { count: summary.countryCount }),
-        note: summary.newCountryCount > 0 ? t("recap.statNewCountries", { count: summary.newCountryCount }) : null,
-      },
-      summary.daysOnRoad > 0 && { value: summary.daysOnRoad, label: t("recap.statDays", { count: summary.daysOnRoad }) },
-      summary.nights > 0 && { value: summary.nights, label: t("recap.statNights", { count: summary.nights }) },
-      summary.stamps > 0 && { value: summary.stamps, label: t("recap.statStamps", { count: summary.stamps }) },
-    ].filter(Boolean);
+    const tiles = recapShareFigures(summary).map(({ key, value }) => ({
+      value,
+      label: t(RECAP_SHARE_FIGURE_LABEL_KEYS[key], { count: value }),
+      note: key === "countries" && summary.newCountryCount > 0
+        ? t("recap.statNewCountries", { count: summary.newCountryCount })
+        : null,
+    }));
 
     createRecapShareImage({
       summary,

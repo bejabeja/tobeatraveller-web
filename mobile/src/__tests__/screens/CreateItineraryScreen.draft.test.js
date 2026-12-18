@@ -21,6 +21,7 @@ const mockSaveToProfile = jest.fn();
 jest.mock('../../hooks/useProfileVehicle', () => ({
   useProfileVehicle: () => ({ vehicleType: mockProfileVehicleType, canSaveToProfile: mockCanSaveToProfile, saveToProfile: mockSaveToProfile }),
 }));
+jest.mock('../../screens/itinerary/PlacesSection', () => ({ PlacesSection: () => null }));
 jest.mock('../../screens/itinerary/ItineraryFormShared', () => {
   const none = () => null;
   return {
@@ -34,7 +35,7 @@ jest.mock('../../screens/itinerary/ItineraryFormShared', () => {
         </>
       );
     },
-    Field: ({ children }) => children, GallerySection: none, PlacesSection: none, TravellersSection: none,
+    Field: ({ children }) => children, GallerySection: none, TravellersSection: none,
     VisibilitySection: none, useGalleryPicker: () => jest.fn(), s: {},
   };
 });

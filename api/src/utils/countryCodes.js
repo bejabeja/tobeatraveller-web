@@ -31,16 +31,26 @@ const normalizeCountryName = (name) => name
     .trim()
     .toLowerCase();
 
+// Geoapify answers in English, but a name typed by hand can be in any language of the app.
+// English goes first: where a name means another country in another language (in French
+// "Saint-Martin" also names Sint Maarten), the first meaning is kept.
+const COUNTRY_NAME_LANGUAGES = ['en', 'es', 'fr', 'it', 'de'];
+
 const buildNameToCode = () => {
-    const englishNames = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' });
     const nameToCode = new Map();
-    for (const code of ISO_COUNTRY_CODES) {
-        const name = englishNames.of(code);
-        if (!name) continue;
-        nameToCode.set(normalizeCountryName(name), code);
-        // "Myanmar (Burma)" should also match plain "Myanmar".
-        const withoutQualifier = name.replace(/\s*\(.*\)$/, '');
-        if (withoutQualifier !== name) nameToCode.set(normalizeCountryName(withoutQualifier), code);
+    const addName = (name, code) => {
+        const key = normalizeCountryName(name);
+        if (!nameToCode.has(key)) nameToCode.set(key, code);
+    };
+    for (const language of COUNTRY_NAME_LANGUAGES) {
+        const names = new Intl.DisplayNames([language], { type: 'region', fallback: 'none' });
+        for (const code of ISO_COUNTRY_CODES) {
+            const name = names.of(code);
+            if (!name) continue;
+            addName(name, code);
+            // "Myanmar (Burma)" should also match plain "Myanmar".
+            addName(name.replace(/\s*\(.*\)$/, ''), code);
+        }
     }
     for (const [alias, code] of Object.entries(COUNTRY_NAME_ALIASES)) nameToCode.set(alias, code);
     return nameToCode;
@@ -48,8 +58,7 @@ const buildNameToCode = () => {
 
 const NAME_TO_CODE = buildNameToCode();
 
-// Geoapify always answers in English (lang=en), so an English country name
-// is what van log and life diary entries store. Null when it can't be
+// A country name as Geoapify gives it, or as typed in any language of the app. Null when it can't be
 // resolved (a free-typed or misspelled name): it then simply doesn't count
 // as a visited country.
 export const countryCodeFromName = (name) => {

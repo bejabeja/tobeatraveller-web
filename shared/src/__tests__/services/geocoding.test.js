@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reverseGeocode, searchDestinations, searchPOIs } from '../../services/geocoding.js';
+import { setContentLanguage } from '../../utils/apiConfig.js';
 
 describe('searchDestinations', () => {
     beforeEach(() => {
@@ -131,5 +132,32 @@ describe('reverseGeocode', () => {
         const result = await reverseGeocode({ lat: 0, lon: 0, apiKey: 'key-1' });
 
         expect(result).toBeNull();
+    });
+});
+
+describe('geocoding language', () => {
+    const requestedLanguage = () => new URL(global.fetch.mock.calls[0][0]).searchParams.get('lang');
+
+    beforeEach(() => {
+        global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ features: [] }) });
+    });
+    afterEach(() => setContentLanguage(null));
+
+    // Regression: places named in the app's language split one destination in two ("Sevilla" and
+    // "Seville") for the search, the map and the count, which compare the saved name as text.
+    it('asks for places in English whatever the language of the app', async () => {
+        setContentLanguage('es');
+
+        await searchDestinations('sevilla', { apiKey: 'key-1' });
+
+        expect(requestedLanguage()).toBe('en');
+    });
+
+    it('asks for the place of a position in English whatever the language of the app', async () => {
+        setContentLanguage('de');
+
+        await reverseGeocode({ lat: 43.3, lon: -5.8, apiKey: 'key-1' });
+
+        expect(requestedLanguage()).toBe('en');
     });
 });

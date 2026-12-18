@@ -21,12 +21,12 @@ import {
 import { useSelector } from "react-redux";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { APP_LANGUAGES, selectBillingConfirmedOff, selectUnreadCount, toAppLanguage } from "@tobeatraveller/shared";
+import { APP_LANGUAGES, selectBillingConfirmedOn, selectUnreadCount, toAppLanguage } from "@tobeatraveller/shared";
 import { selectIsAuthenticated } from "../../store/auth/authSelectors";
 import { selectMe } from "../../store/user/userInfoSelectors";
 import { generateAvatar } from "../../utils/constants/constants";
 import { returnToState } from "../../utils/returnTo";
-import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl";
+import { optimizedImageUrl } from "../../utils/imageUrl";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
 import Dialog from "../dialog/Dialog";
@@ -113,7 +113,7 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
   const { t } = useTranslation();
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const userMe     = useSelector(selectMe);
-  const isBetaFree = useSelector(selectBillingConfirmedOff);
+  const isBetaFree = !useSelector(selectBillingConfirmedOn);
   const unreadCount = useSelector(selectUnreadCount);
   const location   = useLocation();
 
@@ -374,7 +374,7 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
             {/* Own avatar instead of a generic icon, like Instagram/TikTok/X's
                 profile tab, so this slot reads as "yours" at a glance. */}
             <img
-              src={optimizedCloudinaryUrl(userMe?.avatarUrl, { width: 48 }) || generateAvatar(userMe?.username)}
+              src={optimizedImageUrl(userMe?.avatarUrl, { width: 48 }) || generateAvatar(userMe?.username)}
               alt=""
               className="bottom-nav__avatar"
             />

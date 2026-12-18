@@ -204,7 +204,7 @@ const App = () => {
       <div className={`main-content${isAuthRoute ? " main-content--auth" : ""}`}>
         {isAuthenticated && !isAuthRoute && <Topbar onOpenSearch={() => setSearchOpen(true)} />}
         {isAuthenticated && !isAuthRoute && <EmailVerificationBanner />}
-        <main className="content">
+        <main className={`content${isPublicRoute ? " content--above-footer" : ""}`}>
           {/* Outside the boundary that starts afresh on each address: a new Suspense always shows its
               fallback, so going to a page whose code had not arrived showed the generic skeleton and
               then the page's own. Kept across pages, the router's transition keeps the page on screen

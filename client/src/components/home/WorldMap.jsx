@@ -14,7 +14,7 @@ import { getDestinations, getItinerariesByFilters, getPlacesInBounds } from "../
 import { exploreDestinationPath } from "../../utils/exploreUrlState";
 import { getCategoryIcon } from "../../assets/icons";
 import { basemapLabelField } from "../../utils/basemapLabelField";
-import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl";
+import { optimizedImageUrl } from "../../utils/imageUrl";
 import { useCurrentLocation } from "../../hooks/useCurrentLocation";
 import "./WorldMap.scss";
 
@@ -304,7 +304,7 @@ const CityPinPreview = ({ destination }) => {
                 data-tooltip={it.title}
                 onClick={() => navigate(`/itinerary/${it.id}`)}
               >
-                <img src={optimizedCloudinaryUrl(it.photoUrl, { width: 120 })} alt="" />
+                <img src={optimizedImageUrl(it.photoUrl, { width: 120 })} alt="" />
                 <span>{it.title}</span>
               </button>
             ))}
@@ -344,7 +344,7 @@ const PlacePinPreview = ({ place }) => {
           <div className="world-map__preview-photo-wrap" data-tooltip={place.sampleItineraryTitle}>
             <img
               className="world-map__preview-photo"
-              src={optimizedCloudinaryUrl(place.samplePhotoUrl, { width: 160 })}
+              src={optimizedImageUrl(place.samplePhotoUrl, { width: 160 })}
               alt=""
               onClick={() => navigate(`/itinerary/${place.sampleItineraryId}`)}
             />

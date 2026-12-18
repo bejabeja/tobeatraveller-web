@@ -2,6 +2,7 @@ jest.mock('react-redux', () => ({ useDispatch: () => jest.fn(), useSelector: (se
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }) }));
 jest.mock('expo-image-picker', () => ({ requestMediaLibraryPermissionsAsync: jest.fn(), launchImageLibraryAsync: jest.fn() }));
 // The sections are other tests' business; the kind of vehicle is the one thing needed here.
+jest.mock('../../screens/itinerary/PlacesSection', () => ({ PlacesSection: () => null }));
 jest.mock('../../screens/itinerary/ItineraryFormShared', () => {
   const none = () => null;
   return {
@@ -14,7 +15,7 @@ jest.mock('../../screens/itinerary/ItineraryFormShared', () => {
       return <TextInput testID="budget" value={budget} onChangeText={setBudget} />;
     },
     Card: ({ children }) => children, CategorySection: none, DatesSection: none,
-    Field: ({ children }) => children, GallerySection: none, PlacesSection: none, TravellersSection: none,
+    Field: ({ children }) => children, GallerySection: none, TravellersSection: none,
     VisibilitySection: none, useGalleryPicker: () => jest.fn(), s: {},
   };
 });

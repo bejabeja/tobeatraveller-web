@@ -13,8 +13,9 @@ import {
 } from '@tobeatraveller/shared';
 import {
   BudgetSection, Card, CategorySection, DatesSection, VehicleTypeSection,
-  Field, GallerySection, PlacesSection, TravellersSection, useGalleryPicker, VisibilitySection, s,
+  Field, GallerySection, TravellersSection, useGalleryPicker, VisibilitySection, s,
 } from './ItineraryFormShared';
+import { PlacesSection } from './PlacesSection';
 import { shadow } from '../../utils/styles';
 import { FormSkeleton } from '../../components/Skeleton';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';

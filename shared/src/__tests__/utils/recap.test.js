@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { recapSlides, recapYear, summarizeRecapForSharing } from '../../utils/recap.js';
+import { recapShareFigures, recapSlides, recapYear, summarizeRecapForSharing } from '../../utils/recap.js';
 
 const at = (isoDate) => new Date(`${isoDate}T12:00:00Z`);
 
@@ -51,7 +51,8 @@ describe('summarizeRecapForSharing', () => {
 
         expect(summary).toEqual({
             username: 'jane', year: 2026, countryCount: 2, newCountryCount: 1, flagCodes: ['PT', 'ES'],
-            hiddenCountries: 0, daysOnRoad: 87, nights: 25, stamps: 1, hasPrivateCountries: false,
+            hiddenCountries: 0, daysOnRoad: 87, trips: 2, nights: 25, refuels: 9, memories: 15, stamps: 1,
+            hasPrivateCountries: false,
         });
         expect(JSON.stringify(summary)).not.toContain('Portugal');
     });
@@ -72,5 +73,35 @@ describe('summarizeRecapForSharing', () => {
         expect(summarizeRecapForSharing(withPrivate, 'jane', { includePrivate: true })).toMatchObject({
             countryCount: 3, newCountryCount: 2, flagCodes: ['PT', 'ES', 'FR'], hasPrivateCountries: true,
         });
+    });
+});
+
+describe('recapShareFigures', () => {
+    const figureKeys = (summary) => recapShareFigures(summary).map(figure => figure.key);
+
+    // Regression: a year with no nights nor stamps showed only two figures on a half-empty card.
+    it('fills the card with the other figures of the year when nights and stamps are zero', () => {
+        const summary = summarizeRecapForSharing(recap({
+            countries: { codes: [], newCodes: [], privateCodes: [], top: null },
+            vanLog: { entries: 4, nights: 0, refuels: 3, liters: 120 },
+            badges: [],
+        }), 'jane');
+
+        expect(recapShareFigures(summary)).toEqual([
+            { key: 'days', value: 87 },
+            { key: 'trips', value: 2 },
+            { key: 'refuels', value: 3 },
+            { key: 'memories', value: 15 },
+        ]);
+    });
+
+    it('shows up to six figures when there are no flags to make room for', () => {
+        const summary = summarizeRecapForSharing(recap({ countries: { codes: [], newCodes: [], privateCodes: [], top: null } }), 'jane');
+
+        expect(figureKeys(summary)).toEqual(['days', 'trips', 'nights', 'refuels', 'memories', 'stamps']);
+    });
+
+    it('keeps to four figures when the flags take the bottom of the card', () => {
+        expect(figureKeys(summarizeRecapForSharing(recap(), 'jane'))).toEqual(['countries', 'days', 'trips', 'nights']);
     });
 });

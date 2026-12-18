@@ -59,8 +59,36 @@ export const summarizeRecapForSharing = (recap, username, { includePrivate = fal
         flagCodes: codes.slice(0, MAX_RECAP_SHARE_FLAGS),
         hiddenCountries: Math.max(codes.length - MAX_RECAP_SHARE_FLAGS, 0),
         daysOnRoad: recap.daysOnRoad,
+        trips: recap.trips.count,
         nights: recap.vanLog.nights,
+        refuels: recap.vanLog.refuels,
+        memories: recap.diary.entries,
         stamps: recap.badges.length,
         hasPrivateCountries: privateCodes.size > 0,
     };
+};
+
+// The flags panel takes the bottom of the card: with it there is room for two rows of figures, without it for three.
+const MAX_RECAP_SHARE_FIGURES_WITH_FLAGS = 4;
+const MAX_RECAP_SHARE_FIGURES = 6;
+// In the order they are shown, most telling first, with each figure's label in the locales.
+export const RECAP_SHARE_FIGURE_LABEL_KEYS = Object.freeze({
+    countries: 'recap.statCountries',
+    days: 'recap.statDays',
+    trips: 'recap.statTrips',
+    nights: 'recap.statNights',
+    refuels: 'recap.statRefuels',
+    memories: 'recap.statMemories',
+    stamps: 'recap.statStamps',
+});
+
+// The figures the share image shows: only those above zero, so a year with no nights nor
+// stamps still fills the card with what it does have.
+export const recapShareFigures = (summary) => {
+    const values = { ...summary, countries: summary.countryCount, days: summary.daysOnRoad };
+    const limit = summary.flagCodes.length > 0 ? MAX_RECAP_SHARE_FIGURES_WITH_FLAGS : MAX_RECAP_SHARE_FIGURES;
+    return Object.keys(RECAP_SHARE_FIGURE_LABEL_KEYS)
+        .filter(key => values[key] > 0)
+        .slice(0, limit)
+        .map(key => ({ key, value: values[key] }));
 };

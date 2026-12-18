@@ -1,6 +1,6 @@
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { formatBudgetAmount, parseDecimalInput, TRIP_BUDGET_PRESETS } from "@tobeatraveller/shared";
+import { DEFAULT_TRIP_CURRENCY, formatBudgetAmount, parseDecimalInput, TRIP_BUDGET_PRESETS } from "@tobeatraveller/shared";
 import { DropdownForm, InputForm } from "../../../components/form/InputForm";
 import { currencyOptions, getCurrencySymbol } from "../../../utils/constants/currencies";
 
@@ -24,7 +24,7 @@ const BudgetForm = ({ control, errors, isComplete, tripDays, setValue }) => {
     if (!setValue) return;
     const days = tripDays || 1;
     setValue("budget", (dailyRate * days).toString(), { shouldValidate: true });
-    if (!currency) setValue("currency", "EUR", { shouldValidate: true });
+    if (!currency) setValue("currency", DEFAULT_TRIP_CURRENCY, { shouldValidate: true });
   };
 
   return (

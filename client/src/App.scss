@@ -25,6 +25,12 @@
   flex-direction: column;
   height: 100%;
   width: 100%;
+
+  // With the footer below it, the page starts a screen tall: the footer is then out of sight
+  // while the content arrives, instead of in view and pushed down as it does.
+  &--above-footer {
+    min-height: 100dvh;
+  }
 }
 
 @media (max-width: 479px) {

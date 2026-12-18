@@ -217,7 +217,8 @@ const itineraryBudgetSchema = z.union([z.number(), z.string()])
         return Number.isNaN(parsed) ? null : parsed;
     })
     // Past the DECIMAL(10,2) column, Postgres refused it as a 500.
-    .refine((budget) => budget === null || budget <= MAX_MONEY_AMOUNT, "validation.tooLong");
+    .refine((budget) => budget === null || budget <= MAX_MONEY_AMOUNT, "validation.tooLong")
+    .refine((budget) => budget === null || budget >= 0, "validation.amountNotNegative");
 
 // Each place costs two queries; a trip with more is abuse, not a plan.
 const MAX_ITINERARY_PLACES = 100;

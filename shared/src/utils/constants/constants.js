@@ -5,7 +5,7 @@ export const FEATURES = {
 export const generateAvatar = (name = "User") =>
   `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff`;
 
-export const heroImage = "/images/hero.jpg";
+export const heroImage = "/images/hero.webp";
 export const authImage = "/images/auth.webp";
 
 // Named in the apps through placeCategories.* in the locales.
@@ -40,6 +40,8 @@ export const placeCategoriesToPick = (currentCategory) => placeCategories.filter
 
 // What a person tells the trip is about, if anything: nothing is picked for them.
 export const NO_TRIP_CATEGORY = null;
+// The euro, since the audience is in Europe: a budget is never saved without a currency.
+export const DEFAULT_TRIP_CURRENCY = "EUR";
 
 // What a person can tell the AI they want from a route; the API allows a little more.
 export const AI_INTENTION_MAX_LENGTH = 400;

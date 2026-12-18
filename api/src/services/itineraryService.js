@@ -6,6 +6,7 @@ import { ValidationError } from "../errors/ValidationError.js";
 import { assertNotBlockedWith } from "../utils/blockAccess.js";
 import { assertItineraryOwner, assertItineraryVisible } from "../utils/itineraryAccess.js";
 import { AUDIT_EVENTS } from "../utils/auditEvents.js";
+import { dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm } from "../utils/dayDrivingDistance.js";
 import { logger } from "../utils/logger.js";
 import { toCalendarDay, tripLengthInDays } from "../utils/date.js";
 import { ITINERARY_SOURCES } from "../utils/itinerarySources.js";
@@ -416,7 +417,8 @@ export class ItineraryService {
         }
 
         const withPlacesWhereTheyAre = await this._withPlacesWhereTheyAre(withEstimatedBudget(withKnownPlaceCategories(itinerary)));
-        return this._withRealPlacesToSleep(withPlacesWhereTheyAre);
+        const withRealPlacesToSleep = await this._withRealPlacesToSleep(withPlacesWhereTheyAre);
+        return this._withNightsDescribedByDistance(withRealPlacesToSleep, context.language);
     }
 
     // The trip is already saved: a translation that could not be forgotten is logged, not answered as a failed save.
@@ -455,6 +457,35 @@ export class ItineraryService {
                 if (found[position]) places[index] = { ...place, latitude: found[position].lat, longitude: found[position].lon };
             });
         }
+        return { ...itinerary, places };
+    }
+
+    // What the model wrote about a night's stop was about its own campsite, which may not exist and
+    // is swapped for a real one, and its km were guessed: each night says instead the km driven
+    // that day, measured by road on the map, or estimated from the straight line if it cannot be.
+    async _withNightsDescribedByDistance(itinerary, language) {
+        if (!Array.isArray(itinerary?.places)) return itinerary;
+
+        const paths = [...dayPaths(itinerary.places)];
+        const kmByDay = new Map();
+        for (let start = 0; start < paths.length; start += PLACES_CHECKED_AT_ONCE) {
+            const batch = paths.slice(start, start + PLACES_CHECKED_AT_ONCE);
+            await Promise.all(batch.map(async ([day, path]) => {
+                let roadKm = null;
+                try {
+                    roadKm = await this.geoapifyService?.drivingKm(path.map(({ latitude, longitude }) => ({ lat: latitude, lon: longitude })));
+                } catch (error) {
+                    logger.warn(`Could not measure day ${day} by road, estimating it: ${error.message}`);
+                }
+                kmByDay.set(day, roundedKm(roadKm ?? estimatedRoadKm(path)));
+            }));
+        }
+
+        const places = itinerary.places.map((place, index, all) => {
+            const isLastOfItsDay = all[index + 1]?.dayNumber !== place.dayNumber;
+            if (place.category !== PLACE_TO_SLEEP_CATEGORY || !isLastOfItsDay || !kmByDay.has(place.dayNumber)) return place;
+            return { ...place, description: dayDistanceSentence(language, place.dayNumber, kmByDay.get(place.dayNumber)) };
+        });
         return { ...itinerary, places };
     }
 

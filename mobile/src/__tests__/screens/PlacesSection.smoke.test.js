@@ -13,7 +13,7 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key, vars) => (
 import { useEffect, useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { generateSmartItinerary } from '@tobeatraveller/shared';
-import { PlacesSection } from '../../screens/itinerary/ItineraryFormShared';
+import { PlacesSection } from '../../screens/itinerary/PlacesSection';
 
 const place = (name, dayNumber) => ({ _key: `${dayNumber}-${name}`, name, label: name, description: '', category: 'other', dayNumber, lat: 0, lon: 0 });
 

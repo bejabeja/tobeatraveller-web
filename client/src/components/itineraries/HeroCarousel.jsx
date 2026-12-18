@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
+import { heroImage } from "../../utils/constants/constants";
 import "./HeroCarousel.scss";
 
 const HeroCarousel = ({ images }) => {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
-  const slides = images.length > 0 ? images : ["/images/hero.jpg"];
+  const slides = images.length > 0 ? images : [heroImage];
 
   const goTo = (e, i) => {
     e.stopPropagation();

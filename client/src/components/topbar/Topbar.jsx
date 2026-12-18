@@ -14,10 +14,10 @@ import {
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { selectBillingConfirmedOff, selectUnreadCount } from "@tobeatraveller/shared";
+import { selectBillingConfirmedOn, selectUnreadCount } from "@tobeatraveller/shared";
 import { selectMe, selectMeLoading } from "../../store/user/userInfoSelectors.js";
 import { generateAvatar } from "../../utils/constants/constants";
-import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl.js";
+import { optimizedImageUrl } from "../../utils/imageUrl.js";
 import { useLogout } from "../../hooks/useLogout";
 import FeedbackDialog from "../feedback/FeedbackDialog";
 import AddToHomeScreenSteps from "../installApp/AddToHomeScreenSteps";
@@ -44,7 +44,7 @@ const Topbar = ({ onOpenSearch }) => {
   const userMeLoading = useSelector(selectMeLoading);
   const unreadCount = useSelector(selectUnreadCount);
   // "Subscription" put people off in a beta that is free for everyone.
-  const subscriptionLabel = useSelector(selectBillingConfirmedOff) ? "nav.subscriptionBeta" : "nav.subscription";
+  const subscriptionLabel = useSelector(selectBillingConfirmedOn) ? "nav.subscription" : "nav.subscriptionBeta";
 
   useEffect(() => {
     const closeOnOutsideClick = (event) => {
@@ -93,7 +93,7 @@ const Topbar = ({ onOpenSearch }) => {
               aria-expanded={menuOpen}
             >
               <img
-                src={optimizedCloudinaryUrl(userMe?.avatarUrl, { width: 48 }) || generateAvatar(userMe?.username)}
+                src={optimizedImageUrl(userMe?.avatarUrl, { width: 48 }) || generateAvatar(userMe?.username)}
                 alt={userMe?.username ? `@${userMe.username}` : ""}
                 className="topbar__avatar"
               />

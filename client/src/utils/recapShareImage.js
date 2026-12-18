@@ -66,18 +66,23 @@ export const createRecapShareImage = ({ summary, tiles, labels, displayUrl }) =>
   context.font = `800 96px ${TEXT_FONT}`;
   context.fillText(`@${summary.username}`, WIDTH / 2, 320, CONTENT_WIDTH);
 
-  // Two per row; a lone last tile is centred, as the flags are.
+  // Two per row; a lone last tile is centred, as the flags are. Without flags below them,
+  // the tiles sit in the middle of the card instead of leaving its bottom half empty.
   const tileWidth = (CONTENT_WIDTH - TILE_GAP) / TILES_PER_ROW;
+  const tileRows = Math.ceil(tiles.length / TILES_PER_ROW);
+  const tilesHeight = tileRows * TILE_HEIGHT + (tileRows - 1) * TILE_GAP;
+  const tilesTop = summary.flagCodes.length > 0
+    ? TILES_TOP
+    : TILES_TOP + Math.max(0, (FLAGS_PANEL_BOTTOM - TILES_TOP - tilesHeight) / 2);
   tiles.forEach((tile, index) => {
     const row = Math.floor(index / TILES_PER_ROW);
     const tilesInRow = Math.min(TILES_PER_ROW, tiles.length - row * TILES_PER_ROW);
     const rowWidth = tilesInRow * tileWidth + (tilesInRow - 1) * TILE_GAP;
     const x = (WIDTH - rowWidth) / 2 + (index % TILES_PER_ROW) * (tileWidth + TILE_GAP);
-    drawTile(context, { ...tile, x, y: TILES_TOP + row * (TILE_HEIGHT + TILE_GAP), width: tileWidth });
+    drawTile(context, { ...tile, x, y: tilesTop + row * (TILE_HEIGHT + TILE_GAP), width: tileWidth });
   });
 
   if (summary.flagCodes.length > 0) {
-    const tileRows = Math.ceil(tiles.length / TILES_PER_ROW);
     const panelTop = TILES_TOP + tileRows * (TILE_HEIGHT + TILE_GAP);
     const panelHeight = FLAGS_PANEL_BOTTOM - panelTop;
     roundedRect(context, PADDING, panelTop, CONTENT_WIDTH, panelHeight, 36);

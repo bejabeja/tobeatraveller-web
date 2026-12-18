@@ -47,7 +47,17 @@ jest.mock("../sectionsForm/BasicInfoForm", () => {
   };
 });
 jest.mock("../sectionsForm/BudgetForm", () => ({ __esModule: true, default: () => null }));
-jest.mock("../sectionsForm/DatesForm", () => ({ __esModule: true, default: () => null }));
+jest.mock("../sectionsForm/DatesForm", () => {
+  const React = require("react");
+  const { useController } = require("react-hook-form");
+  return {
+    __esModule: true,
+    default: function MockDatesForm({ control }) {
+      const { field: endDate } = useController({ control, name: "endDate" });
+      return React.createElement("input", { "aria-label": "end date", ...endDate });
+    },
+  };
+});
 jest.mock("../sectionsForm/GalleryUpload", () => ({ __esModule: true, default: ({ images }) => <p>gallery:{images.length}</p> }));
 jest.mock("../sectionsForm/ImageUpload", () => ({ __esModule: true, default: ({ imageUrl }) => <p>cover:{imageUrl}</p> }));
 jest.mock("../../../utils/itineraryDraftPhotos", () => ({
@@ -57,7 +67,12 @@ jest.mock("../../../utils/itineraryDraftPhotos", () => ({
 }));
 jest.mock("../sectionsForm/PlacesForm", () => ({
   __esModule: true,
-  default: ({ onEstimatedBudget }) => <button type="button" onClick={() => onEstimatedBudget(640)}>AI estimate</button>,
+  default: ({ onEstimatedBudget, days }) => (
+    <>
+      <button type="button" onClick={() => onEstimatedBudget(640)}>AI estimate</button>
+      <p>days:{days.join(",")}</p>
+    </>
+  ),
 }));
 jest.mock("../sectionsForm/TravellersForm", () => ({ __esModule: true, default: () => null }));
 jest.mock("../sectionsForm/VisibilityForm", () => ({ __esModule: true, default: ({ publishNotice }) => publishNotice }));
@@ -256,6 +271,43 @@ describe("CreateItinerary: days without places", () => {
     continueDraft({ isPublic: false });
 
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+});
+
+describe("CreateItinerary: days of the plan and dates of the trip", () => {
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
+    localStorage.clear();
+    mockAuthUser = { id: "user-1" };
+  });
+  afterEach(() => jest.useRealTimers());
+
+  const nextStep = () => fireEvent.click(screen.getByRole("button", { name: /itinerary\.nextStep/ }));
+  const endTripOnThenOpenPlaces = (places) => {
+    storeDraft("user-1", { step: 1 });
+    localStorage.setItem(itineraryDraftKey("user-1"), JSON.stringify({
+      ...storedDraftOf("user-1"),
+      values: { ...storedDraftOf("user-1").values, startDate: "2026-10-01", endDate: "2026-10-01", places },
+      days: [1],
+    }));
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+    fireEvent.change(screen.getByLabelText("end date"), { target: { value: "2026-10-07" } });
+    nextStep();
+    nextStep();
+  };
+
+  // Regression: a 7-day trip opened its plan with 1 day, and "Set to 7 days" had to be pressed every time.
+  it("gives the plan a day for each day of the trip while it has no places", () => {
+    endTripOnThenOpenPlaces([]);
+
+    expect(screen.getByText("days:1,2,3,4,5,6,7")).toBeInTheDocument();
+  });
+
+  it("leaves the days of a plan that already has places to the person", () => {
+    endTripOnThenOpenPlaces([{ dayNumber: 1, infoPlace: { name: "Covadonga" } }]);
+
+    expect(screen.getByText("days:1")).toBeInTheDocument();
   });
 });
 

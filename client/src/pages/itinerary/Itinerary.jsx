@@ -45,7 +45,8 @@ import Map from "../../components/itineraries/map/Map.jsx";
 import JsonLd from "../../components/seo/JsonLd.jsx";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import { selectMe } from "../../store/user/userInfoSelectors.js";
-import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl.js";
+import { optimizedImageUrl } from "../../utils/imageUrl.js";
+import { heroImage } from "../../utils/constants/constants.js";
 import { getCurrencySymbol } from "../../utils/constants/currencies.js";
 import { buildItineraryJsonLd } from "../../utils/jsonLd.js";
 import { formatBudgetAmount, formatTripDates, isNotFoundError, ownCoverPhotoUrl, placeDirectionsUrl, tripCategoryLabelKey, VEHICLE_TYPE_EMOJI } from "@tobeatraveller/shared";
@@ -135,7 +136,7 @@ const Itinerary = () => {
       destination: itinerary.location?.name || t("itinerary.metaDestinationFallback"),
     }));
 
-  const itineraryImage = optimizedCloudinaryUrl(ownCoverPhotoUrl(itinerary), { width: 1200 });
+  const itineraryImage = optimizedImageUrl(ownCoverPhotoUrl(itinerary), { width: 1200 });
 
   usePageMeta({
     title: itinerary?.title,
@@ -329,8 +330,8 @@ const Hero = ({
     <div className="itinerary__hero">
       <HeroCarousel
         images={[
-          optimizedCloudinaryUrl(ownCoverPhotoUrl(itinerary), { width: 1600 }) || "/images/hero.jpg",
-          ...(itinerary?.images ?? []).map((image) => optimizedCloudinaryUrl(image.photoUrl, { width: 1600 })),
+          optimizedImageUrl(ownCoverPhotoUrl(itinerary), { width: 1600 }) || heroImage,
+          ...(itinerary?.images ?? []).map((image) => optimizedImageUrl(image.photoUrl, { width: 1600 })),
         ]}
       />
       <div className="itinerary__hero-overlay" />
@@ -356,7 +357,7 @@ const Hero = ({
           {userItinerary && (
           <Link to={`/profile/${userItinerary.id}`} className="itinerary__hero-author">
             {userItinerary.avatarUrl ? (
-              <img src={optimizedCloudinaryUrl(userItinerary.avatarUrl, { width: 48 })} alt={userItinerary.username} className="itinerary__hero-avatar" />
+              <img src={optimizedImageUrl(userItinerary.avatarUrl, { width: 48 })} alt={userItinerary.username} className="itinerary__hero-avatar" />
             ) : (
               <span className="itinerary__hero-avatar itinerary__hero-avatar--fallback">
                 {userItinerary?.username?.charAt(0).toUpperCase()}

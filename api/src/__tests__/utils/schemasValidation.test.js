@@ -207,6 +207,14 @@ describe('createItineraryDataSchema', () => {
         expect(result.error.errors[0].message).toBe('validation.tooLong');
     });
 
+    // Regression: a budget of -50 was accepted and saved.
+    it('refuses a negative budget, saying it cannot be negative', () => {
+        const result = createItineraryDataSchema.safeParse({ ...baseItinerary, budget: -50 });
+
+        expect(result.success).toBe(false);
+        expect(result.error.errors[0].message).toBe('validation.amountNotNegative');
+    });
+
     it('keeps an explicit zero budget instead of treating it as blank', () => {
         const result = createItineraryDataSchema.safeParse({ ...baseItinerary, budget: 0 });
 

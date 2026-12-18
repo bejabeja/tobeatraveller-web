@@ -2,7 +2,6 @@ const initialState = {
     user: null,
     isAuthenticated: false,
     error: null,
-    imageHeroLoaded: false,
     imageAuthLoaded: false,
 };
   
@@ -34,12 +33,6 @@ const initialState = {
         return {
           ...state,
           error: null,
-        };
-  
-      case "@auth/setImageHeroLoaded":
-        return {
-          ...state,
-          imageHeroLoaded: true,
         };
   
       case "@auth/setImageAuthLoaded":

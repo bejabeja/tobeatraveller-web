@@ -149,7 +149,8 @@ export const createItinerarySchema = z
             .string()
             .optional()
             .refine(isDecimalTextOrEmpty, "validation.numberInvalid")
-            .transform(parseDecimalInput),
+            .transform(parseDecimalInput)
+            .refine((budget) => budget === null || budget >= 0, "validation.amountNotNegative"),
 
         currency: z
             .string()

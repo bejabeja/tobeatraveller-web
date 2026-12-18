@@ -4,13 +4,7 @@ import { extractJsonObject } from '../utils/extractJson.js';
 import { PLACE_CATEGORIES, RETIRED_PLACE_CATEGORIES } from '../utils/schemasValidation.js';
 
 // The model writes in English unless told otherwise.
-const GENERATED_LANGUAGES = {
-    es: { name: 'Spanish', dayDistanceExample: 'Día 2: unos 80 km.' },
-    fr: { name: 'French', dayDistanceExample: 'Jour 2 : environ 80 km.' },
-    it: { name: 'Italian', dayDistanceExample: 'Giorno 2: circa 80 km.' },
-    de: { name: 'German', dayDistanceExample: 'Tag 2: etwa 80 km.' },
-};
-const ENGLISH_DAY_DISTANCE_EXAMPLE = 'Day 2: about 80 km.';
+const GENERATED_LANGUAGE_NAMES = { es: 'Spanish', fr: 'French', it: 'Italian', de: 'German' };
 const MAX_DRIVING_KM_PER_DAY = 200;
 const DEFAULT_BUDGET_CURRENCY = 'EUR';
 const PLACE_CATEGORIES_FOR_AI = PLACE_CATEGORIES.filter((category) => !RETIRED_PLACE_CATEGORIES.includes(category));
@@ -59,11 +53,10 @@ You MUST:
 ` : '';
 
     // A browser can say "es-ES"; the language is what comes before the region.
-    const generatedLanguage = GENERATED_LANGUAGES[language?.split('-')[0]];
-    const languageInstruction = generatedLanguage
-      ? `\nGenerate ALL text fields (title, description, label) in ${generatedLanguage.name}.`
+    const generatedLanguageName = GENERATED_LANGUAGE_NAMES[language?.split('-')[0]];
+    const languageInstruction = generatedLanguageName
+      ? `\nGenerate ALL text fields (title, description, label) in ${generatedLanguageName}.`
       : '';
-    const dayDistanceExample = generatedLanguage?.dayDistanceExample ?? ENGLISH_DAY_DISTANCE_EXAMPLE;
     const budgetCurrency = currency || DEFAULT_BUDGET_CURRENCY;
     const travelersForBudget = numberOfTravellers || 1;
 
@@ -83,12 +76,12 @@ Plan it as a road trip by stages:
 - First draw the whole route as one line on the map, a loop or one way, then cut it into days in that order, so the route never zigzags or backtracks.
 - List the places in the order they are visited. Each day starts a short drive from the campsite where the day before ended, and the drive in a day, counted from that campsite, stays under about ${MAX_DRIVING_KM_PER_DAY} km.
 - The last place of every day is where to sleep: a real campsite or motorhome area near the day's last stop, with the category "camping".
-- The description of that last place starts with the day's driving distance, as in "${dayDistanceExample}", and says what the area offers to sleep, without its name: it is checked on a map and may be swapped for the nearest real one.
+- For that last place, leave its description empty (""): it is swapped on a map for the nearest real campsite, and the app writes the day's km itself.
 - Use only real, well-known places that exist where you put them, with their real coordinates. Never invent a place or move one from another region.
 
 Each place must be a JSON object with:
 - title: name of the place or activity (string)
-- description: 1-2 engaging sentences (string)
+- description: 1-2 engaging sentences (string), stating only what you are sure of about that place: no distances, and no beach, view or town it is near unless it really is
 - label: very short label, max 3 words (string)
 - latitude: real decimal coordinate (number)
 - longitude: real decimal coordinate (number)

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import useDebouncedEffect from "../../hooks/useDebounced";
 import { getItinerariesByFilters, getFeaturedItineraries } from "../../services/itineraries";
 import { getAllUsers, getFeaturedUsers } from "../../services/users";
-import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl";
+import { optimizedImageUrl } from "../../utils/imageUrl";
 import Dialog from "../dialog/Dialog";
 import "./GlobalSearch.scss";
 
@@ -152,7 +152,7 @@ const GlobalSearch = ({ isOpen, onClose }) => {
                 onClick={() => goTo(`/itinerary/${itinerary.id}`)}
               >
                 <img
-                  src={optimizedCloudinaryUrl(itinerary.photoUrl, { width: 64 })}
+                  src={optimizedImageUrl(itinerary.photoUrl, { width: 64 })}
                   alt=""
                   className="global-search__result-thumb"
                 />
@@ -178,7 +178,7 @@ const GlobalSearch = ({ isOpen, onClose }) => {
                 onClick={() => goTo(`/friend-profile/${user.id}`)}
               >
                 <img
-                  src={optimizedCloudinaryUrl(user.avatarUrl, { width: 64 })}
+                  src={optimizedImageUrl(user.avatarUrl, { width: 64 })}
                   alt=""
                   className="global-search__result-thumb global-search__result-thumb--round"
                 />

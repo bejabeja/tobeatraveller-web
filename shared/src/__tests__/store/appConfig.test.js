@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setApiUrl } from '../../utils/apiConfig.js';
 import { APP_CONFIG_FAILED, loadAppConfig, SET_APP_CONFIG } from '../../store/appConfig/appConfigActions.js';
 import { appConfigReducer } from '../../store/appConfig/appConfigReducer.js';
-import { selectAppConfigFailed, selectAppConfigLoaded, selectBillingConfirmedOff, selectBillingEnabled } from '../../store/appConfig/appConfigSelectors.js';
+import { selectAppConfigFailed, selectAppConfigLoaded, selectBillingConfirmedOff, selectBillingConfirmedOn, selectBillingEnabled } from '../../store/appConfig/appConfigSelectors.js';
 
 const loadWith = async (response) => {
     global.fetch = vi.fn(async () => response);
@@ -97,5 +97,19 @@ describe('appConfigReducer', () => {
 
         expect(selectBillingEnabled(state)).toBe(true);
         expect(selectAppConfigLoaded(state)).toBe(true);
+    });
+
+    // Regression: the menu said "Subscription" until the API answered, then "Free beta".
+    it('is not taken for on before the API answered, so nothing reads as charged meanwhile', () => {
+        const state = { appConfig: appConfigReducer(undefined, { type: '@@init' }) };
+
+        expect(selectBillingConfirmedOn(state)).toBe(false);
+    });
+
+    it('is on once the API said so, and stays on when a later request fails', () => {
+        const answered = appConfigReducer(undefined, { type: SET_APP_CONFIG, payload: { billingEnabled: true } });
+
+        expect(selectBillingConfirmedOn({ appConfig: answered })).toBe(true);
+        expect(selectBillingConfirmedOn({ appConfig: appConfigReducer(answered, { type: APP_CONFIG_FAILED }) })).toBe(true);
     });
 });

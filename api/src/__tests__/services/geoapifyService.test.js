@@ -96,3 +96,48 @@ describe('GeoapifyService.findPlaceNear()', () => {
         await expect(new GeoapifyService('key').findPlaceNear({ name: 'Covadonga', lat: 43.3, lon: -5.05 })).rejects.toThrow('429');
     });
 });
+
+describe('GeoapifyService.drivingKm()', () => {
+    let fetchMock;
+    const routingResponse = (features, ok = true) => ({ ok, status: ok ? 200 : 429, json: async () => ({ features }) });
+    const waypoints = [{ lat: 43.27, lon: -4.98 }, { lat: 43.33, lon: -5.01 }];
+
+    beforeEach(() => {
+        fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('asks for the drive through every stop, in order', async () => {
+        fetchMock.mockResolvedValue(routingResponse([]));
+
+        await new GeoapifyService('key').drivingKm(waypoints);
+
+        const url = new URL(fetchMock.mock.calls[0][0]);
+        expect(url.searchParams.get('waypoints')).toBe('43.27,-4.98|43.33,-5.01');
+        expect(url.searchParams.get('mode')).toBe('drive');
+    });
+
+    it('gives the km of the drive by road', async () => {
+        fetchMock.mockResolvedValue(routingResponse([{ properties: { distance: 33200 } }]));
+
+        expect(await new GeoapifyService('key').drivingKm(waypoints)).toBe(33.2);
+    });
+
+    it('gives nothing when there is no road between the stops', async () => {
+        fetchMock.mockResolvedValue(routingResponse([]));
+
+        expect(await new GeoapifyService('key').drivingKm(waypoints)).toBeNull();
+    });
+
+    it('does not ask anything without a key', async () => {
+        expect(await new GeoapifyService(undefined).drivingKm(waypoints)).toBeNull();
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('fails when Geoapify refuses the request, so the caller can estimate it instead', async () => {
+        fetchMock.mockResolvedValue(routingResponse([], false));
+
+        await expect(new GeoapifyService('key').drivingKm(waypoints)).rejects.toThrow('429');
+    });
+});

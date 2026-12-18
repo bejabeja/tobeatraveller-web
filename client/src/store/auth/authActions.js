@@ -98,10 +98,6 @@ export const clearError = () => {
     return { type: "@auth/clearError" };
 };
 
-export const setImageHeroLoaded = () => {
-    return { type: "@auth/setImageHeroLoaded" };
-};
-
 export const setImageAuthLoaded = () => {
     return { type: "@auth/setImageAuthLoaded" };
 };

@@ -85,6 +85,15 @@
                     "value": "strict-origin-when-cross-origin"
                 }
             ]
+        },
+        {
+            "source": "/",
+            "headers": [
+                {
+                    "key": "Link",
+                    "value": "</images/hero.webp>; rel=preload; as=image; fetchpriority=high"
+                }
+            ]
         }
     ]
 }

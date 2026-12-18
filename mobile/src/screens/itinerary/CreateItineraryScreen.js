@@ -9,15 +9,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
-  createItinerary, DEFAULT_TRIP_VEHICLE_TYPE, hasItineraryDraftProgress, NO_TRIP_CATEGORY, pickableTripCategory, localCalendarDay, NEW_ITINERARY_DEFAULT_VISIBILITY, reverseGeocode, searchDestinations, selectAuthUser, selectMe,
+  createItinerary, DEFAULT_TRIP_CURRENCY, DEFAULT_TRIP_VEHICLE_TYPE, hasItineraryDraftProgress, NO_TRIP_CATEGORY, pickableTripCategory, localCalendarDay, NEW_ITINERARY_DEFAULT_VISIBILITY, reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries, ANALYTICS_EVENTS, TRIP_KINDS, tripCreatedProperties,
   parseDecimalInput,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import {
   BudgetSection, Card, CategorySection, DatesSection, VehicleTypeSection,
-  Field, GallerySection, PlacesSection, TravellersSection, useGalleryPicker, VisibilitySection, s,
+  Field, GallerySection, TravellersSection, useGalleryPicker, VisibilitySection, s,
 } from './ItineraryFormShared';
+import { PlacesSection } from './PlacesSection';
 import { shadow } from '../../utils/styles';
 import { GEOAPIFY_KEY } from '../../utils/config';
 import { useCurrentLocation } from '../../hooks/useCurrentLocation';
@@ -58,7 +59,7 @@ const CreateItineraryScreen = ({ navigation }) => {
   const [startDate, setStartDate] = useState(today);
   const [endDate, setEndDate] = useState(today);
   const [budget, setBudget] = useState('');
-  const [currency, setCurrency] = useState('EUR');
+  const [currency, setCurrency] = useState(DEFAULT_TRIP_CURRENCY);
   const [travellers, setTravellers] = useState(1);
   const [isPublic, setIsPublic] = useState(NEW_ITINERARY_DEFAULT_VISIBILITY);
   // The app is for van life: a trip is by van unless the person says it was not.
@@ -178,7 +179,7 @@ const CreateItineraryScreen = ({ navigation }) => {
     setStartDate(saved.startDate ?? today);
     setEndDate(saved.endDate ?? today);
     setBudget(saved.budget ?? '');
-    setCurrency(saved.currency ?? 'EUR');
+    setCurrency(saved.currency ?? DEFAULT_TRIP_CURRENCY);
     setTravellers(saved.travellers ?? 1);
     setIsPublic(saved.isPublic ?? NEW_ITINERARY_DEFAULT_VISIBILITY);
     setPlaces(saved.places ?? []);

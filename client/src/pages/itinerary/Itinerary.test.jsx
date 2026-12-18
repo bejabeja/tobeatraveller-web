@@ -151,7 +151,7 @@ it("shows a trip without a photo of its own with the van photo, not the placehol
   );
 
   await screen.findByRole("heading", { name: "Algarve" });
-  expect(mockHeroImages[0]).toBe("/images/hero.jpg");
+  expect(mockHeroImages[0]).toBe("/images/hero.webp");
   expect(usePageMeta).toHaveBeenLastCalledWith(expect.objectContaining({ image: null }));
 });
 

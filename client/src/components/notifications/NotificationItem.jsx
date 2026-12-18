@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BADGE_EMOJI, countryFlag, countryName, formatTimeAgo, passportSharePath, RECAP_SOURCES } from "@tobeatraveller/shared";
 import { recapPath } from "../recap/recapPath";
-import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl";
+import { optimizedImageUrl } from "../../utils/imageUrl";
 import "./NotificationItem.scss";
 
 // Shared by the full notifications page and the Topbar's notifications
@@ -60,7 +60,7 @@ const NotificationItem = ({ notification: n, onClick }) => {
   return (
     <Link to={href} className={`notif-item${n.isRead ? "" : " notif-item--unread"}`} onClick={onClick}>
       <img
-        src={n.type === "admin_notice" ? "/logo-mark.svg" : optimizedCloudinaryUrl(n.actor?.avatarUrl, { width: 48 })}
+        src={n.type === "admin_notice" ? "/logo-mark.svg" : optimizedImageUrl(n.actor?.avatarUrl, { width: 48 })}
         alt={n.type === "admin_notice" ? "" : n.actor?.username}
         loading="lazy"
         className="notif-item__avatar"

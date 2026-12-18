@@ -7,3 +7,10 @@ export const selectBillingConfirmedOff = (state) => {
     const { loaded, failed, billingEnabled } = state.appConfig;
     return loaded && !failed && !billingEnabled;
 };
+
+// What the API said, kept across a later failure: for words that would wrongly speak of payments
+// while the API has not answered yet (the menu says "Free beta" unless billing is known to be on).
+export const selectBillingConfirmedOn = (state) => {
+    const { loaded, billingEnabled } = state.appConfig;
+    return loaded && billingEnabled;
+};

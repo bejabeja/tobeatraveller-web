@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { tripCategoryLabelKey, VEHICLE_TYPE_EMOJI } from "@tobeatraveller/shared";
 import { useLike } from "../../../hooks/useLike";
 import { useScrollReveal } from "../../../hooks/useScrollReveal";
-import { optimizedCloudinaryUrl } from "../../../utils/cloudinaryUrl";
+import { optimizedImageUrl } from "../../../utils/imageUrl";
 import OfficialBadge from "../../users/OfficialBadge";
 
 const ItineraryCard = ({ itinerary, user: userProp }) => {
@@ -47,7 +47,7 @@ const ItineraryCard = ({ itinerary, user: userProp }) => {
           {/* The title below says what the card is: the photo needs no text of its own. */}
           {photoUrl ? (
             <img
-              src={optimizedCloudinaryUrl(photoUrl, { width: 480 })}
+              src={optimizedImageUrl(photoUrl, { width: 480 })}
               alt=""
               loading="lazy"
               className="itinerary-card__image"
@@ -60,7 +60,7 @@ const ItineraryCard = ({ itinerary, user: userProp }) => {
           <div className="itinerary-card__author">
             {avatarUrl && (
               <img
-                src={optimizedCloudinaryUrl(avatarUrl, { width: 48 })}
+                src={optimizedImageUrl(avatarUrl, { width: 48 })}
                 alt={username}
                 loading="lazy"
                 className="itinerary-card__avatar"

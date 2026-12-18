@@ -25,6 +25,7 @@ import InstallAppCard from "../../components/installApp/InstallAppCard.jsx";
 import HomeNews from "../../components/home/HomeNews.jsx";
 import { lazyWithReload } from "../../utils/lazyWithReload";
 import { useVanTrips } from "../../hooks/useVanTrips.js";
+import { useNearViewport } from "../../hooks/useNearViewport.js";
 // The map library is the heaviest thing in the app, and only a visitor who is not signed in sees this map.
 const WorldMap = lazyWithReload(() => import("../../components/home/WorldMap.jsx"));
 import LoadingButton from "../../components/LoadingButton.jsx";
@@ -33,6 +34,8 @@ import "./Home.scss";
 
 const Home = () => {
   const { t, i18n } = useTranslation();
+  // The map is far below the first screen and the heaviest part of the page: it loads on the way there.
+  const [mapRef, isMapNear] = useNearViewport();
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const userMe = useSelector(selectMe);
@@ -232,9 +235,13 @@ const Home = () => {
                   <h2>{t("home.exploreTheWorld")}</h2>
                   <p>{t("home.exploreSubtitle")}</p>
                 </div>
-                <Suspense fallback={<div className="skeleton home__map-placeholder" />}>
-                  <WorldMap />
-                </Suspense>
+                <div ref={mapRef}>
+                  {isMapNear ? (
+                    <Suspense fallback={<div className="skeleton home__map-placeholder" />}>
+                      <WorldMap />
+                    </Suspense>
+                  ) : <div className="skeleton home__map-placeholder" />}
+                </div>
               </div>
             )}
             {/* Real content (trips, people, the map) comes first so a

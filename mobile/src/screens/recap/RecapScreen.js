@@ -9,7 +9,7 @@ import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
   ANALYTICS_EVENTS, BADGE_EMOJI, PASSPORT_SHARE_METHODS, RECAP_SLIDE_DURATION_MS, RECAP_SLIDES, countryFlag, countryName,
-  passportUrl, recapSlides,
+  passportUrl, RECAP_SHARE_FIGURE_LABEL_KEYS, recapShareFigures, recapSlides,
   selectAuthUser, summarizeRecapForSharing,
 } from '@tobeatraveller/shared';
 import {
@@ -34,21 +34,21 @@ const TILE_WIDTH = (STORY_WIDTH - CARD_PADDING * 2 - TILE_GAP * (TILES_PER_ROW -
 // The shared image: figures only, never diary text or place names. Same
 // layout as the web's (client/src/utils/recapShareImage.js), in image pixels.
 const RecapShareCard = ({ summary, t }) => {
-  const tiles = [
-    summary.countryCount > 0 && {
-      key: 'countries', value: summary.countryCount, label: t('recap.statCountries', { count: summary.countryCount }),
-      note: summary.newCountryCount > 0 ? t('recap.statNewCountries', { count: summary.newCountryCount }) : null,
-    },
-    summary.daysOnRoad > 0 && { key: 'days', value: summary.daysOnRoad, label: t('recap.statDays', { count: summary.daysOnRoad }) },
-    summary.nights > 0 && { key: 'nights', value: summary.nights, label: t('recap.statNights', { count: summary.nights }) },
-    summary.stamps > 0 && { key: 'stamps', value: summary.stamps, label: t('recap.statStamps', { count: summary.stamps }) },
-  ].filter(Boolean);
+  const tiles = recapShareFigures(summary).map(({ key, value }) => ({
+    key,
+    value,
+    label: t(RECAP_SHARE_FIGURE_LABEL_KEYS[key], { count: value }),
+    note: key === 'countries' && summary.newCountryCount > 0
+      ? t('recap.statNewCountries', { count: summary.newCountryCount })
+      : null,
+  }));
+  const hasFlags = summary.flagCodes.length > 0;
 
   return (
     <>
       <Text style={styles.cardKicker}>{`${t('recap.shareKicker', { year: summary.year })} · ToBeATraveller`.toUpperCase()}</Text>
       <Text style={styles.cardUsername} numberOfLines={1} adjustsFontSizeToFit>@{summary.username}</Text>
-      <View style={styles.cardTiles}>
+      <View style={[styles.cardTiles, !hasFlags && styles.cardTilesCentered]}>
         {tiles.map(tile => (
           <View key={tile.key} style={styles.cardTile}>
             <Text style={styles.cardTileValue} numberOfLines={1} adjustsFontSizeToFit>{tile.value}</Text>
@@ -57,7 +57,7 @@ const RecapShareCard = ({ summary, t }) => {
           </View>
         ))}
       </View>
-      {summary.flagCodes.length > 0 && (
+      {hasFlags && (
         <View style={styles.cardFlags}>
           <View style={styles.cardFlagGrid}>
             {summary.flagCodes.map(code => <Text key={code} style={styles.cardFlag}>{countryFlag(code)}</Text>)}
@@ -428,6 +428,8 @@ const styles = StyleSheet.create({
   cardKicker: { fontSize: scale(34), fontWeight: '600', letterSpacing: scale(8), color: GOLD },
   cardUsername: { alignSelf: 'stretch', marginTop: scale(40), fontSize: scale(96), fontWeight: '800', color: GOLD, textAlign: 'center' },
   cardTiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: scale(TILE_GAP), marginTop: scale(60) },
+  // Without the flags panel below, the tiles sit in the middle of the card instead of leaving its bottom half empty.
+  cardTilesCentered: { flex: 1, alignContent: 'center', marginBottom: scale(190) },
   cardTile: {
     width: scale(TILE_WIDTH), height: scale(340), alignItems: 'center', justifyContent: 'center',
     borderRadius: scale(36), backgroundColor: PAPER, paddingHorizontal: scale(20),

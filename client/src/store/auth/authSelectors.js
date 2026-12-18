@@ -3,7 +3,6 @@ export {
     selectIsAuthenticated,
     selectAuthError,
     selectAuthUser,
-    selectimageHeroLoaded,
     selectimageAuthLoaded,
 } from '@tobeatraveller/shared';
 

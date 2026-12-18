@@ -11,7 +11,6 @@ const initialState = {
     // instead of sending a signed-in user to log in.
     isAuthChecked: !!hint,
     error: null,
-    imageHeroLoaded: false,
     imageAuthLoaded: false,
 };
   
@@ -45,12 +44,6 @@ const initialState = {
         return {
           ...state,
           error: null,
-        };
-  
-      case "@auth/setImageHeroLoaded":
-        return {
-          ...state,
-          imageHeroLoaded: true,
         };
   
       case "@auth/setImageAuthLoaded":

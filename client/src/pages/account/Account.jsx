@@ -21,7 +21,7 @@ import { useLogout } from "../../hooks/useLogout";
 import { selectBillingConfirmedOff, selectBillingEnabled } from "@tobeatraveller/shared";
 import { selectMe } from "../../store/user/userInfoSelectors";
 import { generateAvatar } from "../../utils/constants/constants";
-import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl";
+import { optimizedImageUrl } from "../../utils/imageUrl";
 import "./Account.scss";
 
 const Account = () => {
@@ -63,7 +63,7 @@ const Account = () => {
       ) : (
         <Link to={`/profile/${userMe.id}`} className="account__header">
           <img
-            src={optimizedCloudinaryUrl(userMe.avatarUrl, { width: 64 }) || generateAvatar(userMe.username)}
+            src={optimizedImageUrl(userMe.avatarUrl, { width: 64 }) || generateAvatar(userMe.username)}
             alt={userMe.username}
             className="account__avatar"
           />

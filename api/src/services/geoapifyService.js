@@ -1,5 +1,7 @@
 const PLACES_URL = 'https://api.geoapify.com/v2/places';
 const GEOCODE_URL = 'https://api.geoapify.com/v1/geocode/search';
+const ROUTING_URL = 'https://api.geoapify.com/v1/routing';
+const METERS_PER_KM = 1000;
 const CAMPSITE_CATEGORIES = 'camping.camp_site,camping.caravan_site';
 const CAMPSITE_SEARCH_RADIUS_METERS = 30000;
 // A few results: the nearest ones on the map can have no name, and an unnamed one is no use.
@@ -52,5 +54,22 @@ export class GeoapifyService {
         const { results = [] } = await response.json();
         const [best] = results;
         return best && best.rank?.confidence >= MIN_PLACE_CONFIDENCE ? { lat: best.lat, lon: best.lon } : null;
+    }
+
+    // The km of the drive by road through the stops, in order; null when there is no road between them.
+    async drivingKm(waypoints) {
+        if (!this.apiKey) return null;
+
+        const url = new URL(ROUTING_URL);
+        url.searchParams.set('waypoints', waypoints.map(({ lat, lon }) => `${lat},${lon}`).join('|'));
+        url.searchParams.set('mode', 'drive');
+        url.searchParams.set('apiKey', this.apiKey);
+
+        const response = await fetch(url.toString(), { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+        if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
+
+        const { features = [] } = await response.json();
+        const meters = features[0]?.properties?.distance;
+        return Number.isFinite(meters) ? meters / METERS_PER_KM : null;
     }
 }

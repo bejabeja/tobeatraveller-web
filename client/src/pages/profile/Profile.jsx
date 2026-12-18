@@ -15,7 +15,7 @@ import { useSavedTrips } from "../../hooks/useSavedTrips";
 import { useUserPassport } from "../../hooks/useUserPassport";
 import JsonLd from "../../components/seo/JsonLd";
 import { selectAuthUser } from "../../store/auth/authSelectors";
-import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl";
+import { optimizedImageUrl } from "../../utils/imageUrl";
 import { generateAvatar } from "../../utils/constants/constants";
 import { returnToState } from "../../utils/returnTo";
 import { buildProfileJsonLd } from "../../utils/jsonLd";
@@ -114,7 +114,7 @@ const Profile = ({ id: idFromName }) => {
 
   const profileDescription = user?.bio || user?.about
     || (user && t("profile.metaDescriptionFallback", { username: user.username }));
-  const profileImage = optimizedCloudinaryUrl(user?.avatarUrl, { width: 1200 });
+  const profileImage = optimizedImageUrl(user?.avatarUrl, { width: 1200 });
 
   usePageMeta({
     title: user && `@${user.username}`,
@@ -381,7 +381,7 @@ const HeaderSection = ({
       <div className="profile__card-top">
         <img
           className="profile__avatar"
-          src={optimizedCloudinaryUrl(user?.avatarUrl, { width: 200 })}
+          src={optimizedImageUrl(user?.avatarUrl, { width: 200 })}
           alt={user?.name || user?.username}
           onError={(e) => { e.currentTarget.src = generateAvatar(user?.username); }}
         />

@@ -1,17 +1,28 @@
+// The dark of the photo, under the words until it arrives.
+$hero-placeholder-color: #1c1712;
+
 .hero {
   position: relative;
   width: 100%;
   height: var(--container-whitout-navbar);
-  background-image: url("/images/hero.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-color: $hero-placeholder-color;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
   min-height: fit-content;
-  opacity: 0;
+
+  // The photo is preloaded from the page's headers, so it is shown as is, not faded in once
+  // the page says it loaded: that wait put the first screen a second behind the photo itself.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("/images/hero.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
 
   &__overlay {
     position: absolute;
@@ -60,10 +71,6 @@
   }
 }
 
-.loaded {
-  opacity: 1;
-  transition: opacity 0.5s ease-in-out;
-}
 
 // Full viewport height on desktop: the marketing nav overlays it (see
 // .marketing-navbar--overlay) instead of reserving space above it. Mobile

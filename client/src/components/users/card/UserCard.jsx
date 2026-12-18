@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { optimizedCloudinaryUrl } from "../../../utils/cloudinaryUrl";
+import { optimizedImageUrl } from "../../../utils/imageUrl";
 import { generateAvatar } from "../../../utils/constants/constants";
 import { returnToState } from "../../../utils/returnTo";
 import OfficialBadge from "../OfficialBadge";
@@ -38,13 +38,13 @@ const UserCard = ({
     <article className="user-card">
       <div className="user-card__banner" aria-hidden="true">
         {lastItinerary?.photoUrl && (
-          <img src={optimizedCloudinaryUrl(lastItinerary.photoUrl, { width: BANNER_WIDTH })} alt="" loading="lazy" />
+          <img src={optimizedImageUrl(lastItinerary.photoUrl, { width: BANNER_WIDTH })} alt="" loading="lazy" />
         )}
       </div>
 
       <Link to={profilePath} state={profileLinkState} className="user-card__link">
         <img
-          src={optimizedCloudinaryUrl(avatarUrl, { width: AVATAR_WIDTH }) || generateAvatar(username)}
+          src={optimizedImageUrl(avatarUrl, { width: AVATAR_WIDTH }) || generateAvatar(username)}
           alt=""
           loading="lazy"
           className="user-card__avatar"

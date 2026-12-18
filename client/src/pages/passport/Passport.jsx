@@ -21,7 +21,7 @@ import { useUserPassport } from "../../hooks/useUserPassport";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { selectAuthUser, selectIsAuthChecked, selectIsAuthenticated } from "../../store/auth/authSelectors";
 import { trackEvent } from "../../utils/analytics";
-import { optimizedCloudinaryUrl } from "../../utils/cloudinaryUrl";
+import { optimizedImageUrl } from "../../utils/imageUrl";
 import { generateAvatar } from "../../utils/constants/constants";
 import { ANALYTICS_EVENTS, PASSPORT_SHARE_SOURCES, PASSPORT_START_STEPS, PASSPORT_VIEWERS } from "../../utils/analyticsEvents";
 import NotFound from "../error/NotFound.jsx";
@@ -205,7 +205,7 @@ const PassportLeaderboard = ({ privateCountries, t }) => {
                 <span className="passport__leaderboard-rank">{rank}</span>
                 <img
                   className="passport__leaderboard-avatar"
-                  src={optimizedCloudinaryUrl(user.avatarUrl, { width: LEADERBOARD_AVATAR_WIDTH }) || generateAvatar(user.username)}
+                  src={optimizedImageUrl(user.avatarUrl, { width: LEADERBOARD_AVATAR_WIDTH }) || generateAvatar(user.username)}
                   alt=""
                   loading="lazy"
                 />

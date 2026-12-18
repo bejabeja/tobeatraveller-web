@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 
 let mockAuthenticated;
 
-let mockBillingOff = false;
+let mockBillingOn = false;
 jest.mock("react-redux", () => ({
   useSelector: (selector) => selector(),
 }));
@@ -14,7 +14,7 @@ jest.mock("@tobeatraveller/shared", () => ({
   ...jest.requireActual("../../../../shared/src/utils/constants/languages.js"),
   ...jest.requireActual("../../../../shared/src/utils/analyticsEvents.js"),
   selectUnreadCount: () => 0,
-  selectBillingConfirmedOff: () => mockBillingOff,
+  selectBillingConfirmedOn: () => mockBillingOn,
   generateAvatar: (username) => `avatar:${username}`,
 }));
 
@@ -143,11 +143,11 @@ describe("Navbar on a phone: the tools a tap away", () => {
 
 describe("Navbar link to the plans", () => {
   beforeEach(() => { mockAuthenticated = false; });
-  afterEach(() => { mockBillingOff = false; });
+  afterEach(() => { mockBillingOn = false; });
 
-  // Regression: "Subscription" put people off while the beta is free for everyone.
-  it("says it is a free beta while nothing is charged", () => {
-    mockBillingOff = true;
+  // Regression: "Subscription" put people off while the beta is free for everyone, and it was
+  // also what the menu said until the API answered, then it changed to "Free beta".
+  it("says it is a free beta unless payments are known to be on", () => {
     render(<MemoryRouter initialEntries={["/"]}><Navbar onOpenSearch={jest.fn()} /></MemoryRouter>);
 
     expect(screen.getByRole("link", { name: "nav.subscriptionBeta" })).toHaveAttribute("href", "/subscription");
@@ -155,6 +155,7 @@ describe("Navbar link to the plans", () => {
   });
 
   it("says subscription once payments are on", () => {
+    mockBillingOn = true;
     render(<MemoryRouter initialEntries={["/"]}><Navbar onOpenSearch={jest.fn()} /></MemoryRouter>);
 
     expect(screen.getByRole("link", { name: "nav.subscription" })).toBeInTheDocument();

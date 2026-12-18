@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
-import { DEFAULT_AI_PACE, DEFAULT_TRIP_VEHICLE_TYPE, isNetworkError, ITINERARY_DRAFT_KINDS, localCalendarDay, NO_TRIP_CATEGORY, pickableTripCategory, translateApiError, tripSaveError } from "@tobeatraveller/shared";
+import { DEFAULT_AI_PACE, DEFAULT_TRIP_CURRENCY, DEFAULT_TRIP_VEHICLE_TYPE, isNetworkError, ITINERARY_DRAFT_KINDS, localCalendarDay, NO_TRIP_CATEGORY, pickableTripCategory, translateApiError, tripSaveError } from "@tobeatraveller/shared";
 import Modal from "../../../components/modal/Modal";
 import ItineraryDraftPrompt from "../../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../../hooks/useItineraryDraft";
@@ -31,8 +31,6 @@ import { useProfileVehicle } from "../../../hooks/useProfileVehicle";
 import "./CreateItinerary.scss";
 
 const TOTAL_STEPS = 5;
-// The currency the AI estimates a budget in when the person chose none.
-const DEFAULT_ESTIMATE_CURRENCY = "EUR";
 // Long enough not to write on every keystroke, short enough that closing the tab loses almost nothing.
 const DRAFT_SAVE_DELAY_MS = 600;
 
@@ -98,7 +96,7 @@ const CreateItinerary = () => {
       endDate: today,
       places: [],
       budget: "",
-      currency: "",
+      currency: DEFAULT_TRIP_CURRENCY,
       numberOfTravellers: "1",
       category: NO_TRIP_CATEGORY,
       isPublic: NEW_ITINERARY_DEFAULT_VISIBILITY,
@@ -150,6 +148,13 @@ const CreateItinerary = () => {
     : 1;
 
   const { fields, append, remove, replace, move } = useFieldArray({ control, name: "places" });
+
+  // An empty plan follows the dates, a day for each day of the trip; once it has places,
+  // its days are the person's to change ("Set to N days" offers to catch up).
+  const hasPlaces = fields.length > 0;
+  useEffect(() => {
+    if (!hasPlaces) setDays(Array.from({ length: tripDays }, (_, index) => index + 1));
+  }, [tripDays, hasPlaces]);
 
   const titleVal = watch("title");
   const destVal  = watch("destination");
@@ -229,7 +234,7 @@ const CreateItinerary = () => {
   const keepEstimatedBudget = (amount) => {
     if (getValues("budget")) return;
     setValue("budget", String(amount), { shouldDirty: true });
-    if (!getValues("currency")) setValue("currency", DEFAULT_ESTIMATE_CURRENCY, { shouldDirty: true });
+    if (!getValues("currency")) setValue("currency", DEFAULT_TRIP_CURRENCY, { shouldDirty: true });
   };
 
   // Coming from the link that offers to pick it up, they already chose to continue.

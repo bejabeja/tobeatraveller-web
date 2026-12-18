@@ -33,7 +33,7 @@ export * from './store/appConfig/appConfigSelectors.js';
 export * from './store/notifications/notificationsActions.js';
 export * from './store/notifications/notificationsReducer.js';
 export * from './store/notifications/notificationsSelectors.js';
-export { registerUser, loginUser, logoutUser, initAuthUser, clearError, setImageHeroLoaded, setImageAuthLoaded } from './store/auth/authActions.js';
+export { registerUser, loginUser, logoutUser, initAuthUser, clearError, setImageAuthLoaded } from './store/auth/authActions.js';
 export * from './store/auth/authReducer.js';
 export * from './store/auth/authSelectors.js';
 export * from './store/user/userInfoActions.js';

@@ -51,8 +51,12 @@ describe('AIService.generateTextPrompt', () => {
         expect(prompt).toContain('never zigzags or backtracks');
         expect(prompt).toMatch(/drive in a day[^.]*stays under about \d+ km/);
         expect(prompt).toContain('The last place of every day is where to sleep');
-        expect(prompt).toContain('starts with the day\'s driving distance');
-        expect(prompt).toContain('without its name');
+        expect(prompt).toContain('leave its description empty');
+    });
+
+    // Regression: descriptions placed a campsite "near Poo beach, with sea views" and an area "near the centre of Oviedo".
+    it('asks to describe each place only with what is sure about it', async () => {
+        expect(await capturePrompt({})).toMatch(/stating only what you are sure of about that place: no distances/);
     });
 
     // Regression: a route for the Algarve started by flying into Faro and picking up a camper van,
@@ -62,12 +66,6 @@ describe('AIService.generateTextPrompt', () => {
 
         expect(prompt).toContain('already travel in their own camper van or motorhome');
         expect(prompt).toMatch(/Never start the route at an airport[^.]*unless the traveler asked for it/);
-    });
-
-    // Regression: with the rest of the route in Spanish, the distance still read "Day 2: about 80 km.".
-    it('gives the day\'s distance in the language of the app', async () => {
-        expect(await capturePrompt({ language: 'es' })).toContain('"Día 2: unos 80 km."');
-        expect(await capturePrompt({})).toContain('"Day 2: about 80 km."');
     });
 
     // Regression: a trip planned with AI was saved without a budget.
