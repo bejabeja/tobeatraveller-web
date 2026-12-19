@@ -1,11 +1,16 @@
-jest.mock('@tobeatraveller/shared', () => jest.requireActual('../../../../shared/src/utils/parseRichText.js'));
+jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/parseRichText.js'),
+  ...jest.requireActual('../../../../shared/src/utils/constants/legal.js'),
+}));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key, vars) => {
       if (key === 'legalTerms.subscriptionsWithdrawal') return ['<a href="/contact">contact page</a>'];
+      if (vars?.date) return `${key}: ${vars.date}`;
       return vars?.returnObjects ? [`${key}#1`] : key;
     },
+    i18n: { resolvedLanguage: 'es' },
   }),
 }));
 
@@ -19,6 +24,13 @@ const renderScreen = () => render(<TermsScreen navigation={{ navigate, goBack: j
 // and the right of withdrawal the checkout asks the customer to give up.
 describe('TermsScreen', () => {
   beforeEach(() => navigate.mockClear());
+
+  // Regression: the date read "10 December 2026" in every language.
+  it('dates the terms in the reader\'s language', () => {
+    renderScreen();
+
+    expect(screen.getByText('legalTerms.lastUpdated: 19 de diciembre de 2026')).toBeTruthy();
+  });
 
   it('explains how content is reported and moderated', () => {
     renderScreen();

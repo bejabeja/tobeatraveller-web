@@ -10,6 +10,7 @@ import FormSkeleton from "../../../components/pageSkeleton/FormSkeleton";
 import "../create/CreateItinerary.scss";
 import EditSectionIndex from "./EditSectionIndex";
 import Modal from "../../../components/modal/Modal";
+import { useGoBack } from "../../../hooks/useGoBack";
 import { getItineraryById, updateItinerary } from "../../../services/itinerary";
 import {
   loadMyUserInfo,
@@ -46,6 +47,8 @@ const EditItinerary = () => {
   const authUser = useSelector(selectAuthUser);
   // Your trips live in your profile.
   const myTripsPath = `/profile/${authUser?.id}`;
+  // Leaving without saving goes back where the person was; their trips only when there is nowhere to go back to.
+  const leave = useGoBack(myTripsPath);
 
   const [itineraryData, setItineraryData] = useState(null);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
@@ -234,7 +237,7 @@ const EditItinerary = () => {
 
   const handleCancel = () => {
     if (isDirty || imageFile || coverRemoved || galleryChanged()) setShowExitConfirm(true);
-    else navigate(myTripsPath);
+    else leave();
   };
 
   if (!itineraryData) {
@@ -321,7 +324,7 @@ const EditItinerary = () => {
       <Modal
         isOpen={showExitConfirm}
         onClose={() => setShowExitConfirm(false)}
-        onConfirm={() => navigate(myTripsPath)}
+        onConfirm={leave}
         title={t("editProfile.discardChanges")}
         description={t("editProfile.discardChangesDesc")}
         confirmText={t("common.discard")}

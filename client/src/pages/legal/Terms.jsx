@@ -1,14 +1,13 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { legalLastUpdated } from "@tobeatraveller/shared";
 import RichText from "../../components/RichText";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import "./Legal.scss";
 
-const LAST_UPDATED = "10 December 2026";
-
 const Terms = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const lt = (key, vars) => t(`legalTerms.${key}`, vars);
 
@@ -22,7 +21,7 @@ const Terms = () => {
     <div className="legal section__container">
       <div className="legal__header">
         <h1 className="legal__title">{lt("documentTitle")}</h1>
-        <p className="legal__meta">{lt("lastUpdated", { date: LAST_UPDATED })}</p>
+        <p className="legal__meta">{lt("lastUpdated", { date: legalLastUpdated(i18n.resolvedLanguage) })}</p>
       </div>
 
       <div className="legal__body">

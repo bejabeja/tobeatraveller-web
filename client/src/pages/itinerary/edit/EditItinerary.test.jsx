@@ -168,3 +168,39 @@ describe("EditItinerary: the way to each part", () => {
     delete window.HTMLElement.prototype.scrollIntoView;
   });
 });
+
+// Regression: leaving the edit of a trip, with or without discarding changes, always ended on the profile.
+describe("EditItinerary: leaving without saving", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const renderFromTripPage = () => {
+    getItineraryById.mockResolvedValue(TRIP);
+    render(
+      <MemoryRouter initialEntries={["/itinerary/t1", "/itinerary/edit/t1"]} initialIndex={1}>
+        <Routes>
+          <Route path="/itinerary/edit/:id" element={<EditItinerary />} />
+          <Route path="/itinerary/:id" element={<p>the trip page</p>} />
+          <Route path="/profile/:id" element={<p>the profile</p>} />
+        </Routes>
+      </MemoryRouter>
+    );
+  };
+
+  it("goes back to the page the person came from when nothing was changed", async () => {
+    renderFromTripPage();
+
+    fireEvent.click(await screen.findByRole("button", { name: "common.cancel" }));
+
+    expect(await screen.findByText("the trip page")).toBeInTheDocument();
+  });
+
+  it("goes back to the page the person came from after discarding the changes", async () => {
+    renderFromTripPage();
+    fireEvent.change(await screen.findByLabelText("vehicle"), { target: { value: "car" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "common.discard" }));
+
+    expect(await screen.findByText("the trip page")).toBeInTheDocument();
+  });
+});

@@ -1753,12 +1753,11 @@
   },
   "legalTerms": {
     "documentTitle": "Terms of Service",
-    "metaDescription": "The terms and conditions for creating an account and using ToBeATraveller's web and mobile apps.",
+    "metaDescription": "The terms and conditions for creating an account and using ToBeATraveller.",
     "lastUpdated": "Last updated: {{date}}",
     "s1Title": "1. Acceptance of terms",
     "s1Body": [
-      "By creating an account or using ToBeATraveller (\"the Service\"), you agree to these Terms of Service. If you do not agree, do not use the Service.",
-      "These terms apply to both the web application and the mobile application."
+      "By creating an account or using ToBeATraveller (\"the Service\"), you agree to these Terms of Service. If you do not agree, do not use the Service."
     ],
     "s2Title": "2. Description of the service",
     "s2Body": [
@@ -1868,7 +1867,6 @@
       "<strong>Passport data:</strong> the stamps you earn and the countries you have been to, worked out from your trips (once started, leaving out ones cloned from someone else with their dates unchanged), expenses and diary entries, plus any countries you mark yourself. Countries from your published trips and the ones you mark yourself are public on your passport; those from your private trips, expenses or diary are visible to you alone. People who follow you may get a notice when you earn a country or stamp they can see on your passport, never a private one. You can edit the countries you marked at any time.",
       "<strong>Technical data:</strong> session tokens used to keep you logged in.",
       "<strong>Preferences:</strong> the language you use the app in, so the emails we send you are in that language.",
-      "<strong>Device data (mobile app only):</strong> if you allow notifications, we store a push token that identifies your device to the notification service, the device platform (iOS/Android) and its language. It is removed when you log out, when the device stops accepting notifications, or after 90 days without opening the app.",
       "<strong>Sign-up data:</strong> when you create an account, we record the country your request came from (derived from your IP address, which we do not otherwise store) and your browser/device type. This helps us understand where our community is growing from and does not require cookie consent, as it is read directly from the sign-up request rather than stored on your device. If you arrive through one of our ads or links, we also keep which campaign it was (the utm_source, utm_medium and utm_campaign values in the address), only with your sign-up, to know which campaigns bring new people. It is never kept on your device.",
       "<strong>Analytics data (only if you accept cookies):</strong> if you accept analytics cookies in the cookie banner, we collect approximate location (derived from your IP address), device and browser type, and which pages you visit, via PostHog. This is never collected if you decline, and session recording is disabled.",
       "<strong>Subscription and payment data:</strong> if you subscribe to Premium, the payment is handled by Stripe and we never see or store your card details. We keep your Stripe customer identifier, your subscription status and dates, and the date and version of the terms you accepted when subscribing.",
@@ -1896,7 +1894,6 @@
       "<strong>Geoapify</strong>: used to search for destinations and places of interest when creating an itinerary. Search queries (place names) are sent to their API. See their <a href=\"https://www.geoapify.com/privacy-policy\">Privacy Policy</a>.",
       "<strong>AI itinerary generation</strong>: when you use the \"Generate with AI\" feature, the destination, trip duration, and category are sent to an AI service to generate place suggestions. No personally identifiable information is included in these requests.",
       "<strong>PostHog</strong>: used for product analytics (which pages are used, approximate location, device type), only if you accept analytics cookies in the website cookie banner or usage measurement in the app notice. Session recording is disabled. See their <a href=\"https://posthog.com/privacy\">Privacy Policy</a>.",
-      "<strong>Expo push service</strong> (Expo, with Apple Push Notification service and Firebase Cloud Messaging): used to deliver push notifications to the mobile app. It receives your device's push token and the notification text (who interacted and the trip title, never the content of comments). See their <a href=\"https://expo.dev/privacy\">Privacy Policy</a>.",
       "<strong>Stripe</strong>: processes the payments of Premium subscriptions. It receives your email address and payment details, and keeps the payment records it is legally required to keep. See their <a href=\"https://stripe.com/privacy\">Privacy Policy</a>.",
       "<strong>Brevo</strong>: used to send the emails of the service (welcome, password reset, confirmations and contact messages). It receives the recipient's email address and the content of the email. See its <a href=\"https://www.brevo.com/legal/privacypolicy/\">Privacy Policy</a>."
     ],
@@ -1918,8 +1915,7 @@
     "s7Body": [
       "We use a single session cookie to keep you logged in. This cookie is strictly necessary for the service to function and does not require consent under ePrivacy rules.",
       "If you accept analytics cookies in the cookie banner shown on your first visit, we also load PostHog to collect the analytics data described in section 4. Nothing analytics-related loads until you accept, and you can change your choice at any time from \"Cookie preferences\" in the footer. We do not use advertising cookies or tracking pixels.",
-      "In the app, authentication tokens are stored in the device's secure storage rather than cookies. The app asks the first time whether it may measure how it is used; nothing analytics-related loads until you accept, and you can change it at any time in Settings.",
-      "While you create a trip, a draft of it is kept on your own device (not on our servers) so you do not lose it if you close the page or the app. It is removed when you publish the trip, when you discard it, when you sign out, and in any case after 30 days. On the web, the photos you choose are kept with it, also only in your browser; in the app they are not. This storage is strictly necessary for what you asked the service to do, so it does not require consent."
+      "While you create a trip, a draft of it is kept in your own browser (not on our servers) so you do not lose it if you close the page. The photos you choose are kept with it, also only in your browser. It is removed when you publish the trip, when you discard it, when you sign out, and in any case after 30 days. This storage is strictly necessary for what you asked the service to do, so it does not require consent."
     ],
     "s8Title": "8. Data security",
     "s8Body": "Passwords are hashed using a secure algorithm before being stored. All data is transmitted over HTTPS. We apply reasonable technical and organisational measures to protect your data, though no system is completely immune to risk.",

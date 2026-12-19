@@ -1778,12 +1778,11 @@
   },
   "legalTerms": {
     "documentTitle": "Términos de Servicio",
-    "metaDescription": "Los términos y condiciones para crear una cuenta y usar las apps web y móvil de ToBeATraveller.",
+    "metaDescription": "Los términos y condiciones para crear una cuenta y usar ToBeATraveller.",
     "lastUpdated": "Última actualización: {{date}}",
     "s1Title": "1. Aceptación de los términos",
     "s1Body": [
-      "Al crear una cuenta o usar ToBeATraveller (\"el Servicio\"), aceptas estos Términos de Servicio. Si no estás de acuerdo, no uses el Servicio.",
-      "Estos términos se aplican tanto a la aplicación web como a la aplicación móvil."
+      "Al crear una cuenta o usar ToBeATraveller (\"el Servicio\"), aceptas estos Términos de Servicio. Si no estás de acuerdo, no uses el Servicio."
     ],
     "s2Title": "2. Descripción del servicio",
     "s2Body": [
@@ -1893,7 +1892,6 @@
       "<strong>Datos del pasaporte:</strong> los sellos que consigues y los países en los que has estado, calculados a partir de tus viajes (ya empezados, sin contar los que has clonado de otra persona sin cambiar sus fechas), gastos y entradas del diario, además de los países que marques tú a mano. Los países de tus viajes publicados y los que marques a mano son públicos en tu pasaporte; los que salen de tus viajes privados, tus gastos o tu diario solo los ves tú. Quienes te siguen pueden recibir un aviso cuando consigues un país o sello de los que ven en tu pasaporte, nunca de los privados. Puedes editar los países marcados en cualquier momento.",
       "<strong>Datos técnicos:</strong> tokens de sesión usados para mantener tu sesión iniciada.",
       "<strong>Preferencias:</strong> el idioma en el que usas la app, para escribirte los correos en ese idioma.",
-      "<strong>Datos del dispositivo (solo app móvil):</strong> si permites las notificaciones, guardamos un token push que identifica tu dispositivo ante el servicio de notificaciones, la plataforma (iOS/Android) y su idioma. Se borra al cerrar sesión, cuando el dispositivo deja de aceptar notificaciones o tras 90 días sin abrir la app.",
       "<strong>Datos de registro:</strong> cuando creas una cuenta, registramos el país desde el que llegó la solicitud (a partir de tu dirección IP, que no guardamos de otra forma) y el tipo de navegador/dispositivo. Esto nos ayuda a entender de dónde crece nuestra comunidad y no requiere consentimiento de cookies, porque se lee directamente de la solicitud de registro y no se guarda nada en tu dispositivo. Si llegas desde uno de nuestros anuncios o enlaces, también guardamos de qué campaña se trataba (los valores utm_source, utm_medium y utm_campaign de la dirección), solo junto con tu registro, para saber qué campañas traen gente nueva. Nunca se guarda en tu dispositivo.",
       "<strong>Datos analíticos (solo si aceptas las cookies):</strong> si aceptas las cookies analíticas en el aviso de cookies, recopilamos ubicación aproximada (a partir de tu dirección IP), tipo de dispositivo y navegador, y qué páginas visitas, mediante PostHog. Nunca se recopila si lo rechazas, y la grabación de sesión está desactivada.",
       "<strong>Datos de suscripción y pago:</strong> si te suscribes a Premium, el pago lo gestiona Stripe y nunca vemos ni guardamos los datos de tu tarjeta. Guardamos tu identificador de cliente de Stripe, el estado y las fechas de tu suscripción, y la fecha y la versión de los términos que aceptaste al suscribirte.",
@@ -1921,7 +1919,6 @@
       "<strong>Geoapify</strong>: usado para buscar destinos y lugares de interés al crear un itinerario. Las búsquedas (nombres de lugares) se envían a su API. Consulta su <a href=\"https://www.geoapify.com/privacy-policy\">Política de Privacidad</a>.",
       "<strong>Generación de itinerarios con IA</strong>: cuando usas la función \"Generar con IA\", el destino, la duración del viaje y la categoría se envían a un servicio de IA para generar sugerencias de lugares. No se incluye información personal identificable en estas peticiones.",
       "<strong>PostHog</strong>: usado para analítica de producto (qué páginas se usan, ubicación aproximada, tipo de dispositivo), solo si aceptas las cookies analíticas en el aviso de cookies de la web o la medición de uso en el aviso de la app. La grabación de sesión está desactivada. Consulta su <a href=\"https://posthog.com/privacy\">Política de Privacidad</a>.",
-      "<strong>Servicio push de Expo</strong> (Expo, junto con Apple Push Notification service y Firebase Cloud Messaging): usado para entregar notificaciones push en la app móvil. Recibe el token push de tu dispositivo y el texto de la notificación (quién interactuó y el título del viaje, nunca el contenido de los comentarios). Consulta su <a href=\"https://expo.dev/privacy\">Política de Privacidad</a>.",
       "<strong>Stripe</strong>: procesa los pagos de las suscripciones Premium. Recibe tu dirección de correo y los datos de pago, y conserva los registros de pago que la ley le obliga a guardar. Consulta su <a href=\"https://stripe.com/privacy\">Política de privacidad</a>.",
       "<strong>Brevo</strong>: usado para enviar los correos del servicio (bienvenida, restablecimiento de contraseña, confirmaciones y mensajes de contacto). Recibe la dirección de correo del destinatario y el contenido del correo. Consulta su <a href=\"https://www.brevo.com/legal/privacypolicy/\">Política de Privacidad</a>."
     ],
@@ -1943,8 +1940,7 @@
     "s7Body": [
       "Usamos una única cookie de sesión para mantener tu sesión iniciada. Esta cookie es estrictamente necesaria para el funcionamiento del servicio y no requiere consentimiento según las normas de ePrivacy.",
       "Si aceptas las cookies analíticas en el aviso que aparece en tu primera visita, también cargamos PostHog para recopilar los datos analíticos descritos en la sección 4. Nada relacionado con analítica se carga hasta que aceptas, y puedes cambiar tu elección en cualquier momento desde \"Preferencias de cookies\" en el pie de página. No usamos cookies publicitarias ni píxeles de seguimiento.",
-      "En la app, los tokens de autenticación se almacenan en el almacenamiento seguro del dispositivo en vez de en cookies. La app pregunta la primera vez si puede medir cómo se usa; nada relacionado con analítica se carga hasta que aceptas, y puedes cambiarlo cuando quieras en Ajustes.",
-      "Mientras creas un viaje, se guarda un borrador en tu propio dispositivo (no en nuestros servidores) para que no lo pierdas si cierras la página o la app. Se elimina cuando publicas el viaje, cuando lo descartas, cuando cierras sesión y, en cualquier caso, a los 30 días. En la web, las fotos que elijas se guardan con él, también solo en tu navegador; en la app no se guardan. Este almacenamiento es estrictamente necesario para lo que has pedido al servicio, por lo que no requiere consentimiento."
+      "Mientras creas un viaje, se guarda un borrador en tu propio navegador (no en nuestros servidores) para que no lo pierdas si cierras la página. Las fotos que elijas se guardan con él, también solo en tu navegador. Se elimina cuando publicas el viaje, cuando lo descartas, cuando cierras sesión y, en cualquier caso, a los 30 días. Este almacenamiento es estrictamente necesario para lo que has pedido al servicio, por lo que no requiere consentimiento."
     ],
     "s8Title": "8. Seguridad de los datos",
     "s8Body": "Las contraseñas se cifran con un algoritmo seguro antes de almacenarse. Todos los datos se transmiten mediante HTTPS. Aplicamos medidas técnicas y organizativas razonables para proteger tus datos, aunque ningún sistema está completamente exento de riesgo.",

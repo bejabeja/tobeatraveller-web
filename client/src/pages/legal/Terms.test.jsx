@@ -3,7 +3,8 @@ import { MemoryRouter } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key, vars) => (vars?.returnObjects ? [`${key}#1`, `${key}#2`] : key),
+    t: (key, vars) => (vars?.returnObjects ? [`${key}#1`, `${key}#2`] : vars?.date ? `${key}: ${vars.date}` : key),
+    i18n: { resolvedLanguage: "es" },
   }),
 }));
 jest.mock("../../hooks/usePageMeta", () => ({ usePageMeta: jest.fn() }));
@@ -16,6 +17,13 @@ const renderTerms = () => render(<MemoryRouter><Terms /></MemoryRouter>);
 // and, above all, the right of withdrawal the checkout asks the customer to
 // give up, which is only valid if it was explained.
 describe("Terms", () => {
+  // Regression: the date read "10 December 2026" in every language.
+  it("dates the terms in the reader's language", () => {
+    renderTerms();
+
+    expect(screen.getByText("legalTerms.lastUpdated: 19 de diciembre de 2026")).toBeInTheDocument();
+  });
+
   it("explains the Premium subscription: payments, renewal and the right of withdrawal", () => {
     renderTerms();
 

@@ -1753,12 +1753,11 @@
   },
   "legalTerms": {
     "documentTitle": "Nutzungsbedingungen",
-    "metaDescription": "Die Bedingungen für die Erstellung eines Kontos und die Nutzung der Web- und Mobile-Apps von ToBeATraveller.",
+    "metaDescription": "Die Bedingungen für die Erstellung eines Kontos und die Nutzung von ToBeATraveller.",
     "lastUpdated": "Zuletzt aktualisiert: {{date}}",
     "s1Title": "1. Annahme der Bedingungen",
     "s1Body": [
-      "Indem du ein Konto erstellst oder ToBeATraveller („der Dienst“) nutzt, stimmst du diesen Nutzungsbedingungen zu. Wenn du nicht zustimmst, nutze den Dienst nicht.",
-      "Diese Bedingungen gelten sowohl für die Webanwendung als auch für die mobile App."
+      "Indem du ein Konto erstellst oder ToBeATraveller („der Dienst“) nutzt, stimmst du diesen Nutzungsbedingungen zu. Wenn du nicht zustimmst, nutze den Dienst nicht."
     ],
     "s2Title": "2. Beschreibung des Dienstes",
     "s2Body": [
@@ -1868,7 +1867,6 @@
       "<strong>Passdaten:</strong> die Stempel, die du erhältst, und die Länder, in denen du warst, ermittelt aus deinen Reisen (sobald sie begonnen haben, ausgenommen solche, die du von jemand anderem mit unveränderten Daten kopiert hast), Ausgaben und Tagebucheinträgen, sowie Länder, die du selbst markierst. Länder aus deinen veröffentlichten Reisen und die, die du selbst markierst, sind in deinem Pass öffentlich; die aus deinen privaten Reisen, Ausgaben oder deinem Tagebuch sind nur für dich sichtbar. Personen, die dir folgen, können eine Mitteilung erhalten, wenn du ein Land oder einen Stempel erhältst, den sie in deinem Pass sehen können, niemals bei privaten. Die von dir markierten Länder kannst du jederzeit bearbeiten.",
       "<strong>Technische Daten:</strong> Sitzungstokens, mit denen du angemeldet bleibst.",
       "<strong>Präferenzen:</strong> die Sprache, in der du die App nutzt, damit wir dir E-Mails in dieser Sprache schicken.",
-      "<strong>Gerätedaten (nur mobile App):</strong> Wenn du Mitteilungen erlaubst, speichern wir einen Push-Token, der dein Gerät gegenüber dem Mitteilungsdienst identifiziert, sowie die Plattform des Geräts (iOS/Android) und seine Sprache. Er wird entfernt, wenn du dich abmeldest, wenn das Gerät keine Mitteilungen mehr annimmt oder nach 90 Tagen, in denen du die App nicht geöffnet hast.",
       "<strong>Registrierungsdaten:</strong> Wenn du ein Konto erstellst, erfassen wir das Land, aus dem deine Anfrage kam (abgeleitet aus deiner IP-Adresse, die wir ansonsten nicht speichern), und deinen Browser- bzw. Gerätetyp. Das hilft uns zu verstehen, woher unsere Community wächst, und erfordert keine Cookie-Einwilligung, da diese Daten direkt aus der Registrierungsanfrage gelesen und nicht auf deinem Gerät gespeichert werden. Wenn du über eine unserer Anzeigen oder Links kommst, speichern wir außerdem, um welche Kampagne es sich handelte (die Werte utm_source, utm_medium und utm_campaign in der Adresse), nur zusammen mit deiner Registrierung, um zu wissen, welche Kampagnen neue Menschen bringen. Sie wird nie auf deinem Gerät gespeichert.",
       "<strong>Analysedaten (nur wenn du Cookies akzeptierst):</strong> Wenn du im Cookie-Banner Analyse-Cookies akzeptierst, erheben wir über PostHog deinen ungefähren Standort (abgeleitet aus deiner IP-Adresse), Geräte- und Browsertyp sowie die Seiten, die du besuchst. Wenn du ablehnst, wird nichts davon erhoben, und die Sitzungsaufzeichnung ist deaktiviert.",
       "<strong>Abo- und Zahlungsdaten:</strong> Wenn du Premium abonnierst, wickelt Stripe die Zahlung ab und wir sehen oder speichern niemals deine Kartendaten. Wir speichern deine Stripe-Kundenkennung, den Status und die Daten deines Abos sowie das Datum und die Version der Bedingungen, denen du beim Abonnieren zugestimmt hast.",
@@ -1896,7 +1894,6 @@
       "<strong>Geoapify</strong>: zur Suche nach Reisezielen und Sehenswürdigkeiten beim Erstellen eines Reiseplans. Suchanfragen (Ortsnamen) werden an deren API gesendet. Siehe deren <a href=\"https://www.geoapify.com/privacy-policy\">Datenschutzerklärung</a>.",
       "<strong>KI-Erstellung von Reiseplänen</strong>: Wenn du die Funktion „Mit KI erstellen“ nutzt, werden Reiseziel, Reisedauer und Kategorie an einen KI-Dienst gesendet, um Ortsvorschläge zu erstellen. Diese Anfragen enthalten keine personenbezogenen Daten, die dich identifizieren.",
       "<strong>PostHog</strong>: für Produktanalysen (welche Seiten genutzt werden, ungefährer Standort, Gerätetyp), nur wenn du im Cookie-Banner der Website Analyse-Cookies oder im Hinweis der App die Nutzungsmessung akzeptierst. Die Sitzungsaufzeichnung ist deaktiviert. Siehe deren <a href=\"https://posthog.com/privacy\">Datenschutzerklärung</a>.",
-      "<strong>Expo-Push-Dienst</strong> (Expo, mit Apple Push Notification service und Firebase Cloud Messaging): zum Zustellen von Push-Mitteilungen an die mobile App. Er erhält den Push-Token deines Geräts und den Mitteilungstext (wer interagiert hat und den Titel der Reise, niemals den Inhalt von Kommentaren). Siehe deren <a href=\"https://expo.dev/privacy\">Datenschutzerklärung</a>.",
       "<strong>Stripe</strong>: wickelt die Zahlungen der Premium-Abos ab. Es erhält deine E-Mail-Adresse und Zahlungsdaten und bewahrt die Zahlungsunterlagen auf, zu deren Aufbewahrung es gesetzlich verpflichtet ist. Siehe die <a href=\"https://stripe.com/privacy\">Datenschutzerklärung</a>.",
       "<strong>Brevo</strong>: wird verwendet, um die E-Mails des Dienstes zu versenden (Willkommen, Passwort zurücksetzen, Bestätigungen und Kontaktnachrichten). Brevo erhält die E-Mail-Adresse des Empfängers und den Inhalt der E-Mail. Siehe die <a href=\"https://www.brevo.com/legal/privacypolicy/\">Datenschutzerklärung</a>."
     ],
@@ -1918,8 +1915,7 @@
     "s7Body": [
       "Wir verwenden ein einziges Sitzungscookie, damit du angemeldet bleibst. Dieses Cookie ist für die Funktion des Dienstes unbedingt erforderlich und benötigt nach den ePrivacy-Vorschriften keine Einwilligung.",
       "Wenn du im Cookie-Banner, das bei deinem ersten Besuch angezeigt wird, Analyse-Cookies akzeptierst, laden wir zusätzlich PostHog, um die in Abschnitt 4 beschriebenen Analysedaten zu erheben. Bevor du zustimmst, wird nichts geladen, was mit Analyse zu tun hat, und du kannst deine Auswahl jederzeit über „Cookie-Einstellungen“ in der Fußzeile ändern. Wir verwenden keine Werbe-Cookies oder Tracking-Pixel.",
-      "In der App werden Authentifizierungstokens im sicheren Speicher des Geräts statt in Cookies gespeichert. Die App fragt beim ersten Mal, ob sie messen darf, wie sie genutzt wird; bevor du zustimmst, wird nichts geladen, was mit Analyse zu tun hat, und du kannst das jederzeit in den Einstellungen ändern.",
-      "Während du eine Reise erstellst, wird ein Entwurf auf deinem eigenen Gerät gespeichert (nicht auf unseren Servern), damit du ihn nicht verlierst, wenn du die Seite oder die App schließt. Er wird gelöscht, wenn du die Reise veröffentlichst, wenn du ihn verwirfst, wenn du dich abmeldest und in jedem Fall nach 30 Tagen. Im Web werden die Fotos, die du auswählst, mit ihm gespeichert, ebenfalls nur in deinem Browser; in der App nicht. Diese Speicherung ist für das, was du vom Dienst verlangt hast, unbedingt erforderlich und erfordert daher keine Einwilligung."
+      "Während du eine Reise erstellst, wird ein Entwurf in deinem eigenen Browser gespeichert (nicht auf unseren Servern), damit du ihn nicht verlierst, wenn du die Seite schließt. Die Fotos, die du auswählst, werden mit ihm gespeichert, ebenfalls nur in deinem Browser. Er wird gelöscht, wenn du die Reise veröffentlichst, wenn du ihn verwirfst, wenn du dich abmeldest und in jedem Fall nach 30 Tagen. Diese Speicherung ist für das, was du vom Dienst verlangt hast, unbedingt erforderlich und erfordert daher keine Einwilligung."
     ],
     "s8Title": "8. Datensicherheit",
     "s8Body": "Passwörter werden vor dem Speichern mit einem sicheren Algorithmus gehasht. Alle Daten werden über HTTPS übertragen. Wir treffen angemessene technische und organisatorische Maßnahmen, um deine Daten zu schützen, auch wenn kein System völlig frei von Risiken ist.",

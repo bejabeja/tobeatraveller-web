@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { selectIsAuthenticated } from '@tobeatraveller/shared';
+import { legalLastUpdated, selectIsAuthenticated } from '@tobeatraveller/shared';
 import { RichText } from '../../components/RichText';
 
 const onInternalLink = (navigation, isAuthenticated) => (href) => {
@@ -11,7 +11,7 @@ const onInternalLink = (navigation, isAuthenticated) => (href) => {
 };
 
 const PrivacyPolicyScreen = ({ navigation }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const lp = (key, vars) => t(`legalPrivacy.${key}`, vars);
@@ -32,7 +32,7 @@ const PrivacyPolicyScreen = ({ navigation }) => {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 32 }]}>
-        <Text style={styles.meta}>{lp('lastUpdated', { date: '10 December 2026' })}</Text>
+        <Text style={styles.meta}>{lp('lastUpdated', { date: legalLastUpdated(i18n.resolvedLanguage) })}</Text>
 
         <Section title={lp('s1Title')}>
           <RichText text={lp('s1Body')} style={styles.p} linkStyle={styles.link} />

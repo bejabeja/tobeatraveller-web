@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { legalLastUpdated } from '@tobeatraveller/shared';
 import { RichText } from '../../components/RichText';
 
 const onInternalLink = (navigation) => (href) => {
@@ -9,7 +10,7 @@ const onInternalLink = (navigation) => (href) => {
 };
 
 const TermsScreen = ({ navigation }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const lt = (key, vars) => t(`legalTerms.${key}`, vars);
 
@@ -29,7 +30,7 @@ const TermsScreen = ({ navigation }) => {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 32 }]}>
-        <Text style={styles.meta}>{lt('lastUpdated', { date: '10 December 2026' })}</Text>
+        <Text style={styles.meta}>{lt('lastUpdated', { date: legalLastUpdated(i18n.resolvedLanguage) })}</Text>
 
         <Section title={lt('s1Title')}>
           {lt('s1Body', { returnObjects: true }).map((p, i) => <Text key={i} style={styles.p}>{p}</Text>)}
