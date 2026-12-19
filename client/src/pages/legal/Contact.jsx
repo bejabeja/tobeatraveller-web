@@ -40,10 +40,6 @@ const Contact = () => {
   usePageMeta({ title: t("contact.title"), description: t("contact.subtitle") });
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  useEffect(() => {
     if (authUser?.id && !meDetail && !meLoading) dispatch(setUserInfo(authUser.id));
   }, [authUser?.id, meDetail, meLoading, dispatch]);
 

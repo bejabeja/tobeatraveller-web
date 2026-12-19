@@ -10,6 +10,7 @@ import { setApiUrl, enableCookieSession, COLORS, CSS_VAR_MAP } from "@tobeatrave
 import { forgetStoredTokens } from "./services/auth";
 import { listenForInstallPrompt } from "./utils/installPrompt";
 import { registerServiceWorker } from "./utils/serviceWorker";
+import { preventIosFocusZoom } from "./utils/iosFocusZoom";
 
 // Sync CSS custom properties from shared COLORS, single source of truth
 Object.entries(CSS_VAR_MAP).forEach(([cssVar, key]) =>
@@ -22,6 +23,7 @@ enableCookieSession();
 forgetStoredTokens();
 listenForInstallPrompt();
 registerServiceWorker();
+preventIosFocusZoom();
 
 i18nReady.then(() => createRoot(document.getElementById("root")).render(
   <Provider store={store}>

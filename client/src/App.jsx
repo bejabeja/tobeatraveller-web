@@ -28,6 +28,7 @@ import {
 } from "@tobeatraveller/shared";
 import { useOutboxSync } from "./offline/useOutbox";
 import { useCanonicalUrl } from "./hooks/useCanonicalUrl";
+import { useScrollToTopOnNavigate } from "./hooks/useScrollToTopOnNavigate";
 import { identifyUser, initAnalyticsIfConsented } from "./utils/analytics";
 import { rememberCampaignFrom } from "./utils/campaignAttribution";
 import { lazyWithReload } from "./utils/lazyWithReload";
@@ -110,6 +111,7 @@ const App = () => {
   const celebrations = useAchievementCelebrations(isAuthenticated ? userAuthenticated?.id : null, unreadCount);
 
   useCanonicalUrl(location.pathname);
+  useScrollToTopOnNavigate();
   // Countries marked as a visitor on a shared passport, saved once signed in.
   useSyncPendingDeclaredCountries(isAuthenticated ? userAuthenticated?.id : null);
   useSyncUserLanguage(isAuthenticated ? userAuthenticated?.id : null);

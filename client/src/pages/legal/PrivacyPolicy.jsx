@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { legalLastUpdated } from "@tobeatraveller/shared";
@@ -12,10 +11,6 @@ const PrivacyPolicy = () => {
   const lp = (key, vars) => t(`legalPrivacy.${key}`, vars);
 
   usePageMeta({ title: lp("documentTitle"), description: lp("metaDescription") });
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
 
   return (
     <div className="legal section__container">

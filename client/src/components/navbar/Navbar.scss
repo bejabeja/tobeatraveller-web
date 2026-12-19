@@ -590,6 +590,10 @@
   align-items: flex-end;
   justify-content: center;
   animation: cs-backdrop 0.2s ease;
+  // While the sheet slides up it is still below the window as its first option takes the
+  // focus: a layer that can scroll scrolls up to show it and then back down (seen on iOS).
+  // `clip` cannot be scrolled at all; the sheet scrolls itself if it does not fit.
+  overflow: clip;
 }
 
 @keyframes cs-backdrop {
@@ -608,6 +612,8 @@
   gap: 0.75rem;
   box-shadow: 0 -8px 30px rgba(0,0,0,0.12);
   animation: cs-up 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+  max-height: 100%;
+  overflow-y: auto;
 
   svg { flex-shrink: 0; }
 
