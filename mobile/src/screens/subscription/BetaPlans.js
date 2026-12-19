@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { APP_TOUR_FEATURES } from '@tobeatraveller/shared';
 import { shadow } from '../../utils/styles';
 
 // While billing is off everything is unlocked and only "free, all included" is
@@ -39,6 +40,17 @@ const BetaPlans = ({ navigation }) => {
           <Text style={styles.subtitle}>{t('subscription.betaSubtitle')}</Text>
           <Text style={styles.founderPerk}>{t('subscription.betaFounderPerk')}</Text>
         </View>
+
+        <Text style={styles.tourTitle}>{t('home.showcaseTitle')}</Text>
+        {APP_TOUR_FEATURES.map(({ id, emoji, titleKey, descriptionKey }) => (
+          <View key={id} style={styles.feature}>
+            <Text style={styles.featureEmoji} accessibilityElementsHidden importantForAccessibility="no">{emoji}</Text>
+            <View style={styles.featureText}>
+              <Text style={styles.featureTitle}>{t(titleKey)}</Text>
+              <Text style={styles.featureDesc}>{t(descriptionKey)}</Text>
+            </View>
+          </View>
+        ))}
       </ScrollView>
     </View>
   );
@@ -70,6 +82,16 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: '800', color: '#111827', textAlign: 'center', marginBottom: 8 },
   subtitle: { fontSize: 14, color: '#6b7280', textAlign: 'center', lineHeight: 20, paddingHorizontal: 8 },
   founderPerk: { fontSize: 14, fontWeight: '600', color: '#B5501B', textAlign: 'center', lineHeight: 20, paddingHorizontal: 8, marginTop: 10 },
+
+  tourTitle: { fontSize: 17, fontWeight: '700', color: '#111827', textAlign: 'center', marginTop: 8 },
+  feature: {
+    flexDirection: 'row', alignItems: 'flex-start', gap: 12,
+    backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e5e7eb', padding: 14,
+  },
+  featureEmoji: { fontSize: 24 },
+  featureText: { flex: 1 },
+  featureTitle: { fontSize: 15, fontWeight: '700', color: '#111827', marginBottom: 2 },
+  featureDesc: { fontSize: 13, color: '#6b7280', lineHeight: 18 },
 });
 
 export default BetaPlans;

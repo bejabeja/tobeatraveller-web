@@ -439,6 +439,7 @@
     "paymentFailedTitle": "Il y a un problème avec ton dernier paiement",
     "paymentFailedDesc": "Nous n'avons pas pu débiter ta carte. Mets à jour ton moyen de paiement pour garder ton accès Premium.",
     "metaTitle": "Formules Premium",
+    "betaMetaTitle": "Gratuit, tout inclus",
     "metaDescription": "Suis tes dépenses, tes provisions et ton journal de route, note tes dépenses hors ligne et planifie des itinéraires avec l'IA. Gratuit pour l'instant.",
     "guestTitle": "Invité d'honneur",
     "guestDesc": "Ton Premium est offert, sans date de fin. Merci de faire partie des personnes qui font ToBeATraveller.",

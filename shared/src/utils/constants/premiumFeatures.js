@@ -12,6 +12,14 @@ export const PREMIUM_FEATURES = [
   { id: "noAds", titleKey: "subscription.featureNoAdsTitle", descriptionKey: "subscription.featureNoAdsDesc", emoji: "🚫", color: "#546E7A" },
 ];
 
+// The tour of what the app has inside, on the home page and the free plans page. Only the
+// features with a screen to show ("noAds" has none), in the order of a day on the road: what is
+// spent, what is on board, what is to do before driving off.
+const APP_TOUR_FEATURE_IDS = ["vanLog", "supplies", "packingChecklist", "lifeDiary", "aiItineraries"];
+export const APP_TOUR_FEATURES = Object.freeze(
+  APP_TOUR_FEATURE_IDS.map((id) => PREMIUM_FEATURES.find((feature) => feature.id === id)),
+);
+
 // What a new subscriber is pointed to first: the feature that most justifies
 // the plan, then the tools whose free limit they just lost. Same copy as the
 // pricing page (ids from PREMIUM_FEATURES), so it never says something else.

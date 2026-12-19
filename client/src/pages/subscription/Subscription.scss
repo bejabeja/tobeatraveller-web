@@ -136,9 +136,14 @@
     padding-bottom: 24px;
   }
 
+  // The hook of the page, on the dark photo: white and larger than the grey line above it.
   &__beta-founder {
-    margin-top: 12px;
-    font-weight: 600;
+    max-width: 560px;
+    margin: 14px auto 0;
+    color: var(--white-color);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.5;
   }
 
   // Own section (see Subscription.jsx), after the tinted preview band, so it

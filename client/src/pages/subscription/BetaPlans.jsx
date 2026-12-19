@@ -4,11 +4,12 @@ import { useTranslation } from "react-i18next";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { preloadImg } from "../../utils/preloadImg";
 import { heroImage } from "../../utils/constants/constants";
+import FeatureShowcase from "../../components/featureShowcase/FeatureShowcase";
 import "./Subscription.scss";
 
 const BetaPlans = () => {
   const { t } = useTranslation();
-  usePageMeta({ title: t("subscription.metaTitle"), description: t("subscription.metaDescription") });
+  usePageMeta({ title: t("subscription.betaMetaTitle"), description: t("subscription.metaDescription") });
   const [imageHeroLoaded, setImageHeroLoaded] = useState(false);
 
   useEffect(() => {
@@ -29,6 +30,10 @@ const BetaPlans = () => {
           <p className="subscription__beta-founder">{t("subscription.betaFounderPerk")}</p>
         </div>
       </header>
+
+      <div className="section__container">
+        <FeatureShowcase />
+      </div>
 
       <p className="subscription__help section__container">
         {t("subscription.betaHelpText")} <Link to="/contact">{t("subscription.helpLink")}</Link>

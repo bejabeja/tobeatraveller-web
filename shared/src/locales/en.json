@@ -433,6 +433,7 @@
     "paymentFailedTitle": "There's a problem with your last payment",
     "paymentFailedDesc": "We couldn't charge your card. Update your payment method to keep your Premium access.",
     "metaTitle": "Premium plans",
+    "betaMetaTitle": "Free, with everything included",
     "metaDescription": "Track expenses, supplies and your road diary, log expenses offline and plan routes with AI. Free right now.",
     "guestTitle": "Guest of honour",
     "guestDesc": "Premium is on us, with no end date. Thank you for being one of the people who make ToBeATraveller what it is.",

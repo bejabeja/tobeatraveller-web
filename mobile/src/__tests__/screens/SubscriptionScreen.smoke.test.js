@@ -577,6 +577,16 @@ describe('while billing is off (public beta)', () => {
     expect(screen.getByText('subscription.betaSubtitle')).toBeTruthy();
   });
 
+  // Regression: with the plans table gone, nothing showed what the app has inside.
+  it('lists what the app has inside, tool by tool', async () => {
+    await renderBeta();
+
+    expect(screen.getByText('home.showcaseTitle')).toBeTruthy();
+    expect(screen.getByText('subscription.featureVanLogTitle')).toBeTruthy();
+    expect(screen.getByText('subscription.featureVanLogDesc')).toBeTruthy();
+    expect(screen.getByText('subscription.featureAiItineraries')).toBeTruthy();
+  });
+
   // Regression: the limits of a free plan still to come read as if the app were limited today.
   it('shows no free plan limits while everything is included', async () => {
     await renderBeta();

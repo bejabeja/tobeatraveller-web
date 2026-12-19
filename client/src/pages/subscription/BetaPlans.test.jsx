@@ -4,10 +4,12 @@ import { MemoryRouter } from "react-router-dom";
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key, vars) => (vars?.count !== undefined ? `${key}:${vars.count}` : vars?.year !== undefined ? `${key}:${vars.year}` : key),
+    i18n: { language: "es" },
   }),
 }));
 jest.mock("../../hooks/usePageMeta", () => ({ usePageMeta: jest.fn() }));
 
+import { usePageMeta } from "../../hooks/usePageMeta";
 import BetaPlans from "./BetaPlans";
 
 const renderPage = () => render(<MemoryRouter><BetaPlans /></MemoryRouter>);
@@ -43,6 +45,23 @@ describe("BetaPlans", () => {
     renderPage();
 
     expect(screen.getByText("subscription.betaFounderPerk")).toBeInTheDocument();
+  });
+
+  // Regression: with the plans table gone, nothing showed what the app has inside.
+  it("shows what the app has inside, tool by tool, with a screenshot of each", () => {
+    renderPage();
+
+    expect(screen.getByText("home.showcaseTitle")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /subscription.featureVanLogTitle/ })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /subscription.featureAiItineraries/ })).toBeInTheDocument();
+    expect(screen.getByRole("img")).toHaveAttribute("src", "/images/showcase/es/vanLog.webp");
+  });
+
+  // Regression: the browser tab still said "Premium plans" on a page that only says it is free.
+  it("titles the browser tab as free, not as the Premium plans", () => {
+    renderPage();
+
+    expect(usePageMeta).toHaveBeenCalledWith(expect.objectContaining({ title: "subscription.betaMetaTitle" }));
   });
 
   it("points to the contact page for questions", () => {

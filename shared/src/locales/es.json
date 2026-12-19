@@ -439,6 +439,7 @@
     "paymentFailedTitle": "Hay un problema con tu último pago",
     "paymentFailedDesc": "No hemos podido cobrar tu tarjeta. Actualiza tu método de pago para no perder el acceso Premium.",
     "metaTitle": "Planes Premium",
+    "betaMetaTitle": "Gratis, con todo incluido",
     "metaDescription": "Controla gastos, provisiones y tu diario en ruta, apunta gastos sin conexión y planifica rutas con IA. Ahora mismo, gratis.",
     "guestTitle": "Invitado de honor",
     "guestDesc": "Tu Premium va por nuestra cuenta, sin fecha de fin. Gracias por ser una de las personas que hacen ToBeATraveller lo que es.",
