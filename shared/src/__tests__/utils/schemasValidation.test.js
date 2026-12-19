@@ -23,7 +23,7 @@ describe('updateUserSchema', () => {
     it('still rejects a location over 50 characters', () => {
         const result = updateUserSchema.safeParse({ ...baseFields, location: 'a'.repeat(51) });
         expect(result.success).toBe(false);
-        expect(result.error.errors[0].message).toBe('validation.tooLong');
+        expect(result.error.issues[0].message).toBe('validation.tooLong');
     });
 });
 
@@ -56,7 +56,7 @@ describe('createItinerarySchema budget', () => {
     it('refuses a negative budget, saying it cannot be negative', () => {
         const result = createItinerarySchema.safeParse({ ...baseItinerary, budget: '-50' });
         expect(result.success).toBe(false);
-        expect(result.error.errors[0].message).toBe('validation.amountNotNegative');
+        expect(result.error.issues[0].message).toBe('validation.amountNotNegative');
     });
 
     it('accepts a budget of zero', () => {
@@ -98,7 +98,7 @@ describe('vanLogEntrySchema amount', () => {
         const result = vanLogEntrySchema.safeParse({ ...baseEntry, amount: '-5' });
 
         expect(result.success).toBe(false);
-        expect(result.error.errors[0].message).toBe('validation.amountNotNegative');
+        expect(result.error.issues[0].message).toBe('validation.amountNotNegative');
     });
 
     it('accepts zero and a positive amount', () => {
@@ -126,13 +126,13 @@ describe('amounts typed with a decimal comma', () => {
         const result = vanLogEntrySchema.safeParse({ ...baseEntry, amount: '12€' });
 
         expect(result.success).toBe(false);
-        expect(result.error.errors[0].message).toBe('validation.numberInvalid');
+        expect(result.error.issues[0].message).toBe('validation.numberInvalid');
     });
 
     it('still says a negative amount written with a comma cannot be negative', () => {
         const result = vanLogEntrySchema.safeParse({ ...baseEntry, amount: '-1,5' });
 
-        expect(result.error.errors[0].message).toBe('validation.amountNotNegative');
+        expect(result.error.issues[0].message).toBe('validation.amountNotNegative');
     });
 
     it('reads a supply amount written with a comma', () => {

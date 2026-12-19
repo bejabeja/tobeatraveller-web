@@ -3,6 +3,7 @@ import { User } from '../models/user.js';
 import { RETIRED_REFERRAL_CODE_RESERVATION } from '../utils/referralCode.js';
 import { notBlockedWithViewer } from '../utils/blockFilter.js';
 import { ROLES } from '../utils/roles.js';
+import { containsPattern } from '../utils/likePattern.js';
 
 const FEATURED_USERS_LIMIT = 3;
 
@@ -374,7 +375,7 @@ export class UserRepository {
     }
 
     async findByFilters({ searchName, offset = 0, limit = 9, sortBy = 'username', role, isPremium, viewerId, publicTripsOnly = false, onlyWithPublicTrips = false }) {
-        const searchTerm = `%${searchName}%`;
+        const searchTerm = containsPattern(searchName);
         const tripsCount = `(SELECT COUNT(*) FROM itineraries WHERE itineraries.user_id = users.id${publicTripsOnly ? ' AND itineraries.is_public = true' : ''})`;
 
         const ORDER_CLAUSES = {

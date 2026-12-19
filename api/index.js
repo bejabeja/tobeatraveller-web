@@ -1,8 +1,9 @@
+// First, so Sentry is set up before anything it watches is loaded.
+import './src/config/instrument.js';
 import * as Sentry from "@sentry/node";
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import config from "./src/config/config.js";
-import './src/config/instrument.js';
 import { testConnection } from "./src/db/clientPostgres.js";
 import { authenticate } from "./src/middlewares/authenticate.js";
 import { corsMiddleware } from './src/middlewares/cors.js';

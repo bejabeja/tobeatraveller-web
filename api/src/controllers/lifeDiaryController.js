@@ -24,7 +24,7 @@ export class LifeDiaryController {
         if (error) return next(error);
         const result = createLifeDiaryEntrySchema.safeParse(data);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         try {
             const images = req.files?.images || [];
@@ -60,7 +60,7 @@ export class LifeDiaryController {
         if (error) return next(error);
         const result = lifeDiaryEntrySchema.safeParse(data);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         try {
             const { id } = req.params;

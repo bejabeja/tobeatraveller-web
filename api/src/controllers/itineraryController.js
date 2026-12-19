@@ -33,7 +33,7 @@ export class ItineraryController {
 
         const validation = createItineraryDataSchema.safeParse(rawItinerary);
         if (!validation.success) {
-            const firstError = validation.error.errors[0];
+            const firstError = validation.error.issues[0];
             return next(new ValidationError(firstError?.message || "Itinerary validation failed", firstError?.path?.[0]));
         }
 
@@ -73,7 +73,7 @@ export class ItineraryController {
 
         const validation = updateItineraryDataSchema.safeParse(rawItinerary);
         if (!validation.success) {
-            const firstError = validation.error.errors[0];
+            const firstError = validation.error.issues[0];
             return next(new ValidationError(firstError?.message || "Itinerary validation failed", firstError?.path?.[0]));
         }
 
@@ -92,7 +92,7 @@ export class ItineraryController {
     async generateSmartItinerary(req, res, next) {
         const validation = generateSmartItinerarySchema.safeParse(req.body);
         if (!validation.success) {
-            const firstError = validation.error.errors[0];
+            const firstError = validation.error.issues[0];
             return next(new ValidationError(firstError?.message || "Itinerary validation failed", firstError?.path?.[0]));
         }
         try {

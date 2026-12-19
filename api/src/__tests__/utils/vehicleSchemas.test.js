@@ -9,7 +9,7 @@ describe('maintenanceReminderSchema', () => {
     });
 
     it('asks for a date or km to be due at', () => {
-        expect(maintenanceReminderSchema.safeParse({ kind: 'oil', intervalKm: 15000 }).error.errors[0].message).toBe('validation.maintenanceDueRequired');
+        expect(maintenanceReminderSchema.safeParse({ kind: 'oil', intervalKm: 15000 }).error.issues[0].message).toBe('validation.maintenanceDueRequired');
     });
 
     it.each([

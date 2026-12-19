@@ -3,6 +3,7 @@ import client from '../db/clientPostgres.js';
 import { Itinerary } from '../models/itinerary.js';
 import { countryCodeFromLabel } from '../utils/countryCodes.js';
 import { notBlockedWithViewer } from '../utils/blockFilter.js';
+import { containsPattern } from '../utils/likePattern.js';
 
 const DEFAULT_ORDER_BY = 'ORDER BY created_at DESC';
 const OTHER_CATEGORY = 'other';
@@ -307,12 +308,12 @@ export class ItineraryRepository {
 
     if (filters.destination) {
       conditions.push(`LOWER(location_name) LIKE LOWER($${i++})`);
-      values.push(`%${filters.destination}%`);
+      values.push(containsPattern(filters.destination));
     }
 
     if (filters.search) {
       conditions.push(`(LOWER(title) LIKE LOWER($${i}) OR LOWER(description) LIKE LOWER($${i}) OR ${translatedTitleMatches(i)})`);
-      values.push(`%${filters.search}%`);
+      values.push(containsPattern(filters.search));
       i++;
     }
 
@@ -324,7 +325,7 @@ export class ItineraryRepository {
       conditions.push(
         `(LOWER(location_name) LIKE LOWER($${i}) OR LOWER(title) LIKE LOWER($${i}) OR LOWER(description) LIKE LOWER($${i}) OR ${translatedTitleMatches(i)})`
       );
-      values.push(`%${filters.query}%`);
+      values.push(containsPattern(filters.query));
       i++;
     }
 

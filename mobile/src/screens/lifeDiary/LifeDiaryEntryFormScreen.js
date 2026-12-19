@@ -172,7 +172,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
     });
     if (!parsed.success) {
       const fieldErrors = {};
-      parsed.error.errors.forEach(e => { fieldErrors[e.path[0]] = e.message; });
+      parsed.error.issues.forEach(e => { fieldErrors[e.path[0]] = e.message; });
       setErrors(fieldErrors);
       return;
     }

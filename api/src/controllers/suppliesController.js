@@ -9,7 +9,7 @@ export class SuppliesController {
     _validate(req, next, schema = supplyItemSchema) {
         const result = schema.safeParse(req.body);
         if (!result.success) {
-            next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
             return null;
         }
         return result.data;
@@ -68,7 +68,7 @@ export class SuppliesController {
     async markPurchased(req, res, next) {
         const result = purchaseAmountSchema.safeParse(req.body ?? {});
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         try {
             const item = await this.suppliesService.markPurchased(req.params.id, req.user.id, result.data.purchasedAmount);
@@ -122,7 +122,7 @@ export class SuppliesController {
     async markUsedUp(req, res, next) {
         const result = consumeAmountSchema.safeParse(req.body ?? {});
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         try {
             const item = await this.suppliesService.markUsedUp(req.params.id, req.user.id, result.data.consumedAmount);

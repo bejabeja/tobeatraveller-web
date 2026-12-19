@@ -13,7 +13,7 @@ export class ContentReportsController {
     async submitReport(req, res, next) {
         const result = reportSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Invalid report", result.error.errors[0]?.path?.[0]));
+            return next(new ValidationError(result.error.issues[0]?.message || "Invalid report", result.error.issues[0]?.path?.[0]));
         }
         try {
             const report = await this.contentReportsService.submitReport(req.user, result.data);
@@ -49,7 +49,7 @@ export class ContentReportsController {
     async decideReport(req, res, next) {
         const result = reportDecisionSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Invalid decision"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Invalid decision"));
         }
         try {
             await this.contentReportsService.decideReport(req.params.reportId, req.user, result.data);
@@ -62,7 +62,7 @@ export class ContentReportsController {
     async reinstateReport(req, res, next) {
         const result = reportReinstatementSchema.safeParse(req.body ?? {});
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Invalid note"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Invalid note"));
         }
         try {
             await this.contentReportsService.reinstateReport(req.params.reportId, req.user, result.data);

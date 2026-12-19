@@ -11,11 +11,11 @@ export class BadgeController {
     async getUserPassport(req, res, next) {
         const idResult = userIdParamSchema.safeParse(req.params.id);
         if (!idResult.success) {
-            return next(new ValidationError(idResult.error.errors[0]?.message || "Invalid user id"));
+            return next(new ValidationError(idResult.error.issues[0]?.message || "Invalid user id"));
         }
         const queryResult = passportQuerySchema.safeParse(req.query);
         if (!queryResult.success) {
-            return next(new ValidationError(queryResult.error.errors[0]?.message || "Invalid passport view"));
+            return next(new ValidationError(queryResult.error.issues[0]?.message || "Invalid passport view"));
         }
         try {
             const passport = await this.badgeService.getPassport(idResult.data, req.user?.id ?? null, {
@@ -30,7 +30,7 @@ export class BadgeController {
     async updateMyDeclaredCountries(req, res, next) {
         const result = declaredCountriesSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Invalid countries"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Invalid countries"));
         }
         try {
             await this.badgeService.updateDeclaredCountries(req.user.id, result.data.countries);

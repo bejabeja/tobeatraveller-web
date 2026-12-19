@@ -10,7 +10,7 @@ export class SubscriptionController {
     async createCheckoutSession(req, res, next) {
         const result = createCheckoutSessionSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         try {
             const session = await this.subscriptionService.createCheckoutSession(req.user.id, result.data.plan, { startTrial: result.data.startTrial });

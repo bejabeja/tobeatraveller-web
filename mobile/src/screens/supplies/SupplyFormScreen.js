@@ -65,7 +65,7 @@ const SupplyFormScreen = ({ navigation, route }) => {
     const parsed = supplyItemSchema.safeParse({ name, category, amount, unit, notes });
     if (!parsed.success) {
       const fieldErrors = {};
-      parsed.error.errors.forEach(e => { fieldErrors[e.path[0]] = translateValidationMessage(t, e.message); });
+      parsed.error.issues.forEach(e => { fieldErrors[e.path[0]] = translateValidationMessage(t, e.message); });
       setErrors(fieldErrors);
       return;
     }

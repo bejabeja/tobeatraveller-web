@@ -14,7 +14,7 @@ export class AuthController {
     async create(req, res, next) {
         const result = signupSchema.safeParse(req.body);
         if (!result.success) {
-            const firstError = result.error.errors[0];
+            const firstError = result.error.issues[0];
             const message = firstError?.message || "Signup validation failed";
             return next(new ValidationError(message));
         }
@@ -29,7 +29,7 @@ export class AuthController {
     async login(req, res, next) {
         const result = loginSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Login validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Login validation failed"));
         }
         let user;
         try {
@@ -106,7 +106,7 @@ export class AuthController {
     async resetPassword(req, res, next) {
         const result = resetPasswordSchema.safeParse(req.body);
         if (!result.success) {
-            const firstError = result.error.errors[0];
+            const firstError = result.error.issues[0];
             return next(new ValidationError(
                 firstError?.path?.[0] === "newPassword" ? firstError.message : "Invalid token or password too short"
             ));
@@ -135,7 +135,7 @@ export class AuthController {
     async changeUnverifiedEmail(req, res, next) {
         const result = changeUnverifiedEmailSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         try {
             await this.emailVerificationService.changeUnverifiedEmail(

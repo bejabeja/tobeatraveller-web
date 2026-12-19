@@ -2,7 +2,7 @@ import { NotFoundError } from '../errors/NotFoundError.js';
 import { ValidationError } from '../errors/ValidationError.js';
 import { completeMaintenanceSchema, maintenanceReminderIdSchema, maintenanceReminderSchema, vehicleProfileSchema, viewerDaySchema } from '../utils/schemasValidation.js';
 
-const firstErrorOf = (result) => new ValidationError(result.error.errors[0]?.message || 'Validation failed');
+const firstErrorOf = (result) => new ValidationError(result.error.issues[0]?.message || 'Validation failed');
 // An id that is not even a UUID names no reminder; the database would reject it with a 500.
 const unknownReminder = (req) => !maintenanceReminderIdSchema.safeParse(req.params.id).success;
 const REMINDER_NOT_FOUND = () => new NotFoundError('Maintenance reminder not found');

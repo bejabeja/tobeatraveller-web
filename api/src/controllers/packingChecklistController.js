@@ -3,7 +3,7 @@ import {
     createPackingItemSchema, createPackingListSchema, packingItemSchema, packingListSchema, updatePackingListSchema,
 } from '../utils/schemasValidation.js';
 
-const validationError = (result) => new ValidationError(result.error.errors[0]?.message || "Validation failed");
+const validationError = (result) => new ValidationError(result.error.issues[0]?.message || "Validation failed");
 
 export class PackingChecklistController {
     constructor(packingChecklistService) {

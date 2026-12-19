@@ -5,17 +5,16 @@ import { VEHICLE_TYPES } from "./vehicle.js";
 
 // Messages here are translation keys (see validationMessages.js). Fields
 // without one of their own get these instead of Zod's English defaults.
-z.setErrorMap((issue, ctx) => {
-    if (issue.code === z.ZodIssueCode.invalid_type && (issue.received === 'undefined' || issue.received === 'null')) {
-        return { message: 'validation.required' };
-    }
-    if (issue.code === z.ZodIssueCode.too_small) {
-        return { message: issue.minimum === 1 ? 'validation.required' : 'validation.tooShort' };
-    }
-    if (issue.code === z.ZodIssueCode.too_big) return { message: 'validation.tooLong' };
-    if (issue.code === z.ZodIssueCode.invalid_string && issue.validation === 'email') return { message: 'validation.emailInvalid' };
-    if (issue.code === z.ZodIssueCode.invalid_type || issue.code === z.ZodIssueCode.invalid_enum_value) return { message: 'validation.invalid' };
-    return { message: ctx.defaultError };
+z.config({
+    // Undefined leaves the issue to Zod's own message: only another program can trip those.
+    customError: (issue) => {
+        if (issue.code === 'invalid_type' && issue.input == null) return 'validation.required';
+        if (issue.code === 'too_small') return issue.minimum === 1 ? 'validation.required' : 'validation.tooShort';
+        if (issue.code === 'too_big') return 'validation.tooLong';
+        if (issue.code === 'invalid_format' && issue.format === 'email') return 'validation.emailInvalid';
+        if (issue.code === 'invalid_type' || issue.code === 'invalid_value') return 'validation.invalid';
+        return undefined;
+    },
 });
 
 // Single source of truth for itinerary/experience visibility defaults,
@@ -120,7 +119,7 @@ export const createItinerarySchema = z
         places: z
             .array(
                 z.object({
-                    id: z.string().uuid().optional(),
+                    id: z.guid().optional(),
 
                     dayNumber: z.number().int().min(1).default(1),
 
@@ -207,7 +206,7 @@ export const adminNoticeSchema = z.object({
 const VAN_LOG_CATEGORY_VALUES = vanLogCategories.map(c => c.value);
 
 export const vanLogEntrySchema = z.object({
-    category: z.enum(VAN_LOG_CATEGORY_VALUES, { errorMap: () => ({ message: "validation.chooseCategory" }) }),
+    category: z.enum(VAN_LOG_CATEGORY_VALUES, { error: "validation.chooseCategory" }),
     title: z.string().max(255, "validation.tooLong").optional().or(z.literal("")),
     amount: z.string()
         .optional()
@@ -263,12 +262,12 @@ const SUPPLY_WHOLE_UNITS = supplyUnits.filter(u => !u.allowsDecimals).map(u => u
 
 export const supplyItemSchema = z.object({
     name: z.string().min(1, "validation.nameRequired").max(255, "validation.tooLong"),
-    category: z.enum(SUPPLY_CATEGORY_VALUES, { errorMap: () => ({ message: "validation.chooseCategory" }) }),
+    category: z.enum(SUPPLY_CATEGORY_VALUES, { error: "validation.chooseCategory" }),
     amount: z.string()
         .min(1, "validation.amountRequired")
         .refine(val => parseDecimalInput(val) > 0, "validation.amountPositive")
         .transform(parseDecimalInput),
-    unit: z.enum(SUPPLY_UNIT_VALUES, { errorMap: () => ({ message: "validation.chooseUnit" }) }),
+    unit: z.enum(SUPPLY_UNIT_VALUES, { error: "validation.chooseUnit" }),
     notes: z.string().max(500, "validation.tooLong").optional().or(z.literal("")),
 }).refine(data => !SUPPLY_WHOLE_UNITS.includes(data.unit) || Number.isInteger(data.amount), {
     message: "validation.unitNoDecimals",

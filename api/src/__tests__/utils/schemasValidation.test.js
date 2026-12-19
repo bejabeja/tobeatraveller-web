@@ -6,6 +6,7 @@ import {
     declaredCountriesSchema, contactSchema, updateLanguageSchema, updateUserTierSchema,
     createPackingListSchema, packingListSchema, updatePackingListSchema, createCheckoutSessionSchema,
     reportSchema, reportDecisionSchema, feedbackSchema, feedbackStatusSchema, generateSmartItinerarySchema, lifeDiaryEntrySchema, supplyItemSchema, itineraryFiltersQuerySchema,
+    itineraryIdParamSchema, userIdParamSchema,
 } from '../../utils/schemasValidation.js';
 
 const validSignupData = {
@@ -46,7 +47,7 @@ describe('signupSchema password confirmation', () => {
     it('still refuses a confirmation that does not match, from an app that sends one', () => {
         const result = signupSchema.safeParse({ ...validSignupData, password: 'abcdefgh', confirmPassword: 'abcdefgi' });
 
-        expect(result.error.errors[0].message).toBe('validation.passwordsMismatch');
+        expect(result.error.issues[0].message).toBe('validation.passwordsMismatch');
     });
 });
 
@@ -54,7 +55,7 @@ describe('password minimum length', () => {
     const signupWith = (password) => signupSchema.safeParse({ ...validSignupData, password, confirmPassword: password });
 
     it('asks for 8 characters to sign up, not 6', () => {
-        expect(signupWith('abcdefg').error.errors[0].message).toBe('validation.passwordMin');
+        expect(signupWith('abcdefg').error.issues[0].message).toBe('validation.passwordMin');
         expect(signupWith('abcdefgh').success).toBe(true);
     });
 
@@ -76,7 +77,7 @@ describe('password minimum length', () => {
     });
 
     it('still asks for a password to sign in', () => {
-        expect(loginSchema.safeParse({ email: 'ana@example.com', password: '' }).error.errors[0].message).toBe('validation.passwordRequired');
+        expect(loginSchema.safeParse({ email: 'ana@example.com', password: '' }).error.issues[0].message).toBe('validation.passwordRequired');
     });
 });
 
@@ -157,7 +158,7 @@ describe('createItineraryDataSchema', () => {
         const result = createItineraryDataSchema.safeParse({ ...baseItinerary, startDate: null, endDate: null, totalDays: 5 });
 
         expect(result.success).toBe(false);
-        expect(result.error.errors[0].message).toBe('validation.dateRequired');
+        expect(result.error.issues[0].message).toBe('validation.dateRequired');
     });
 
     it('rejects a start date without an end date', () => {
@@ -204,7 +205,7 @@ describe('createItineraryDataSchema', () => {
         const result = createItineraryDataSchema.safeParse({ ...baseItinerary, budget: 1e9 });
 
         expect(result.success).toBe(false);
-        expect(result.error.errors[0].message).toBe('validation.tooLong');
+        expect(result.error.issues[0].message).toBe('validation.tooLong');
     });
 
     // Regression: a budget of -50 was accepted and saved.
@@ -212,7 +213,7 @@ describe('createItineraryDataSchema', () => {
         const result = createItineraryDataSchema.safeParse({ ...baseItinerary, budget: -50 });
 
         expect(result.success).toBe(false);
-        expect(result.error.errors[0].message).toBe('validation.amountNotNegative');
+        expect(result.error.issues[0].message).toBe('validation.amountNotNegative');
     });
 
     it('keeps an explicit zero budget instead of treating it as blank', () => {
@@ -377,7 +378,7 @@ describe('client-generated ids on create schemas', () => {
     it('still applies the fuel-only price rule on create', () => {
         const result = createVanLogEntrySchema.safeParse({ ...entry, category: 'groceries', pricePerLiter: 1.5 });
 
-        expect(result.error.errors[0].message).toBe('validation.pricePerLiterFuelOnly');
+        expect(result.error.issues[0].message).toBe('validation.pricePerLiterFuelOnly');
 
         expect(result.success).toBe(false);
     });
@@ -405,7 +406,7 @@ describe('declaredCountriesSchema', () => {
         const result = declaredCountriesSchema.safeParse({ countries: ['JP', 'ZZ'] });
 
         expect(result.success).toBe(false);
-        expect(result.error.errors[0].message).toBe('Unknown country');
+        expect(result.error.issues[0].message).toBe('Unknown country');
     });
 
     it('rejects anything that is not a list of codes', () => {
@@ -479,7 +480,7 @@ describe('messages a person can run into', () => {
     it('are the translation keys the apps share', () => {
         const result = signupSchema.safeParse({ ...validSignupData, username: 'a b', email: 'nope' });
 
-        expect(result.error.errors.map((issue) => issue.message)).toEqual(
+        expect(result.error.issues.map((issue) => issue.message)).toEqual(
             expect.arrayContaining(['validation.usernameNoSpaces', 'validation.emailInvalid'])
         );
     });
@@ -487,7 +488,7 @@ describe('messages a person can run into', () => {
     it('fall back to a shared key instead of Zod\'s English default', () => {
         const result = contactSchema.safeParse({ name: 'Ana', email: 'ana@example.com', reason: 'bug', subject: 'Hola' });
 
-        expect(result.error.errors[0].message).toBe('validation.required');
+        expect(result.error.issues[0].message).toBe('validation.required');
     });
 });
 
@@ -499,11 +500,11 @@ describe('contactSchema reason', () => {
     });
 
     it('asks to pick one when it is missing', () => {
-        expect(contactSchema.safeParse(validContact).error.errors[0].message).toBe('validation.reasonRequired');
+        expect(contactSchema.safeParse(validContact).error.issues[0].message).toBe('validation.reasonRequired');
     });
 
     it('rejects a reason that is not offered', () => {
-        expect(contactSchema.safeParse({ ...validContact, reason: 'spam' }).error.errors[0].message).toBe('validation.reasonRequired');
+        expect(contactSchema.safeParse({ ...validContact, reason: 'spam' }).error.issues[0].message).toBe('validation.reasonRequired');
     });
 });
 
@@ -513,7 +514,7 @@ describe('packing list schemas', () => {
     });
 
     it('asks for a name', () => {
-        expect(packingListSchema.safeParse({ name: '   ' }).error.errors[0].message).toBe('validation.nameRequired');
+        expect(packingListSchema.safeParse({ name: '   ' }).error.issues[0].message).toBe('validation.nameRequired');
     });
 
     it('keeps the name within what the database holds', () => {
@@ -550,6 +551,21 @@ describe('createCheckoutSessionSchema', () => {
     });
 });
 
+// The id of an official route as seeded in the database: hex, but not a standard uuid.
+const SEEDED_ROUTE_ID = 'a0000001-0000-0000-0000-000000000001';
+
+describe('ids taken from the address', () => {
+    it('accepts the ids of the routes and users seeded in the database', () => {
+        expect(itineraryIdParamSchema.safeParse(SEEDED_ROUTE_ID).success).toBe(true);
+        expect(userIdParamSchema.safeParse(SEEDED_ROUTE_ID).success).toBe(true);
+    });
+
+    it('rejects what is not an id', () => {
+        expect(itineraryIdParamSchema.safeParse('abc').success).toBe(false);
+        expect(itineraryIdParamSchema.safeParse("1' OR '1'='1").success).toBe(false);
+    });
+});
+
 describe('reportSchema', () => {
     const report = { targetType: 'comment', targetId: '0a5f8d67-e58e-4eb0-b224-1b86cf215060', reason: 'spam' };
 
@@ -565,13 +581,19 @@ describe('reportSchema', () => {
         expect(reportSchema.safeParse({ ...report, targetId: 'abc' }).success).toBe(false);
     });
 
+    // Regression: zod 4 checks the version digits of a uuid, and the official routes seeded
+    // in the database have ids without them, so they could no longer be reported or opened.
+    it('accepts the ids of the official routes seeded in the database', () => {
+        expect(reportSchema.safeParse({ ...report, targetId: SEEDED_ROUTE_ID }).success).toBe(true);
+    });
+
     // The law asks that a notice about illegal content explains why it is illegal.
     it('asks for an explanation when the reason is illegal content', () => {
         const withoutDetails = reportSchema.safeParse({ ...report, reason: 'illegal' });
         const withDetails = reportSchema.safeParse({ ...report, reason: 'illegal', details: 'It sells counterfeit goods' });
 
         expect(withoutDetails.success).toBe(false);
-        expect(withoutDetails.error.errors[0].message).toBe('validation.reportIllegalNeedsDetails');
+        expect(withoutDetails.error.issues[0].message).toBe('validation.reportIllegalNeedsDetails');
         expect(withDetails.success).toBe(true);
     });
 });
@@ -757,7 +779,7 @@ describe('feedbackSchema', () => {
         const result = feedbackSchema.safeParse({ ...feedback, message: '   a   ' });
 
         expect(result.success).toBe(false);
-        expect(result.error.errors[0].message).toBe('validation.feedbackTooShort');
+        expect(result.error.issues[0].message).toBe('validation.feedbackTooShort');
     });
 
     it('rejects a message longer than the limit', () => {

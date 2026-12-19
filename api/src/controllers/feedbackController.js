@@ -14,7 +14,7 @@ export class FeedbackController {
     async sendFeedback(req, res, next) {
         const result = feedbackSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Invalid feedback", result.error.errors[0]?.path?.[0]));
+            return next(new ValidationError(result.error.issues[0]?.message || "Invalid feedback", result.error.issues[0]?.path?.[0]));
         }
         try {
             const feedback = await this.feedbackService.sendFeedback(req.user, result.data, getRequestContext(req));
@@ -39,7 +39,7 @@ export class FeedbackController {
     async updateStatus(req, res, next) {
         const result = feedbackStatusSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Invalid status", result.error.errors[0]?.path?.[0]));
+            return next(new ValidationError(result.error.issues[0]?.message || "Invalid status", result.error.issues[0]?.path?.[0]));
         }
         try {
             const feedback = await this.feedbackService.updateStatus(req.params.feedbackId, req.user, result.data);

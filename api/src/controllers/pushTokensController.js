@@ -9,7 +9,7 @@ export class PushTokensController {
     async register(req, res, next) {
         const result = registerPushTokenSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
 
         try {
@@ -23,7 +23,7 @@ export class PushTokensController {
     async unregister(req, res, next) {
         const result = unregisterPushTokenSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
 
         try {

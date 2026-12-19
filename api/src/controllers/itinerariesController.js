@@ -13,7 +13,7 @@ export class ItinerariesController {
     async filterItinerariesBy(req, res, next) {
         const parsed = itineraryFiltersQuerySchema.safeParse(req.query);
         if (!parsed.success) {
-            const firstError = parsed.error.errors[0];
+            const firstError = parsed.error.issues[0];
             return next(new ValidationError(firstError?.message || "Invalid filters", firstError?.path?.[0]));
         }
         try {

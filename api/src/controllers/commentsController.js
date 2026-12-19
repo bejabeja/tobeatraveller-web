@@ -12,7 +12,7 @@ export class CommentsController {
     async addComment(req, res, next) {
         const result = commentSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Invalid comment"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Invalid comment"));
         }
         try {
             const userId = req.user.id;

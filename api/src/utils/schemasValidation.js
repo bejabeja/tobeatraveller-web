@@ -17,17 +17,16 @@ import { FEEDBACK_KINDS, FEEDBACK_MESSAGE_MAX_LENGTH, FEEDBACK_MESSAGE_MIN_LENGT
 // (`validation.*` in shared/src/locales), shown in their language; checks
 // only another program can trip keep plain English. Fields without a message
 // of their own get these instead of Zod's English defaults.
-z.setErrorMap((issue, ctx) => {
-    if (issue.code === z.ZodIssueCode.invalid_type && (issue.received === "undefined" || issue.received === "null")) {
-        return { message: "validation.required" };
-    }
-    if (issue.code === z.ZodIssueCode.too_small) {
-        return { message: issue.minimum === 1 ? "validation.required" : "validation.tooShort" };
-    }
-    if (issue.code === z.ZodIssueCode.too_big) return { message: "validation.tooLong" };
-    if (issue.code === z.ZodIssueCode.invalid_string && issue.validation === "email") return { message: "validation.emailInvalid" };
-    if (issue.code === z.ZodIssueCode.invalid_type || issue.code === z.ZodIssueCode.invalid_enum_value) return { message: "validation.invalid" };
-    return { message: ctx.defaultError };
+z.config({
+    // Undefined leaves the issue to Zod's own message: only another program can trip those.
+    customError: (issue) => {
+        if (issue.code === "invalid_type" && issue.input == null) return "validation.required";
+        if (issue.code === "too_small") return issue.minimum === 1 ? "validation.required" : "validation.tooShort";
+        if (issue.code === "too_big") return "validation.tooLong";
+        if (issue.code === "invalid_format" && issue.format === "email") return "validation.emailInvalid";
+        if (issue.code === "invalid_type" || issue.code === "invalid_value") return "validation.invalid";
+        return undefined;
+    },
 });
 
 const PUSH_PLATFORMS = ["ios", "android"];
@@ -101,12 +100,8 @@ export const signupSchema = z.object({
     // already installed still send it, and then it must still match.
     confirmPassword: z.string().optional(),
     location: z.string().max(50, "validation.tooLong").optional().or(z.literal("")),
-    termsAccepted: z.literal(true, {
-        errorMap: () => ({ message: "validation.termsRequired" }),
-    }),
-    ageConfirmed: z.literal(true, {
-        errorMap: () => ({ message: "validation.ageRequired" }),
-    }),
+    termsAccepted: z.literal(true, { error: "validation.termsRequired" }),
+    ageConfirmed: z.literal(true, { error: "validation.ageRequired" }),
     // A code is its owner's username (see ReferralService.codeFromUsername),
     // so it can be as long as one.
     referralCode: z.string().trim().max(50).optional().or(z.literal("")),
@@ -195,9 +190,9 @@ const itineraryLocationSchema = z.object({
 });
 
 const itineraryPlaceSchema = z.object({
-    id: z.string().uuid().optional(),
+    id: z.guid().optional(),
     description: z.string().max(500, "validation.tooLong").nullable().optional(),
-    category: z.enum(PLACE_CATEGORIES, { errorMap: () => ({ message: "validation.chooseCategory" }) }).nullable().optional().default("other"),
+    category: z.enum(PLACE_CATEGORIES, { error: "validation.chooseCategory" }).nullable().optional().default("other"),
     orderIndex: z.number().int().nonnegative(),
     dayNumber: z.number().int().min(1).nullable().optional().transform((value) => value ?? 1),
     infoPlace: z.object({
@@ -224,7 +219,7 @@ const itineraryBudgetSchema = z.union([z.number(), z.string()])
 const MAX_ITINERARY_PLACES = 100;
 
 // Left out or null, the trip or the van has none.
-const vehicleTypeSchema = z.enum(VEHICLE_TYPES, { errorMap: () => ({ message: "validation.invalid" }) }).nullable().optional();
+const vehicleTypeSchema = z.enum(VEHICLE_TYPES, { error: "validation.invalid" }).nullable().optional();
 
 const itineraryDataFields = {
     title: z.string().min(2, "validation.titleRequired").max(255, "validation.tooLong"),
@@ -238,7 +233,7 @@ const itineraryDataFields = {
     budget: itineraryBudgetSchema,
     currency: z.string().max(3, "validation.currencyInvalid").nullable().optional(),
     // Optional: nothing is picked for the person.
-    category: z.enum(ITINERARY_CATEGORIES, { errorMap: () => ({ message: "validation.chooseCategory" }) }).nullable().optional(),
+    category: z.enum(ITINERARY_CATEGORIES, { error: "validation.chooseCategory" }).nullable().optional(),
     isPublic: z.boolean().optional(),
     vehicleType: vehicleTypeSchema,
     places: z.array(itineraryPlaceSchema).max(MAX_ITINERARY_PLACES, "validation.tooLong").optional().default([]),
@@ -249,11 +244,11 @@ const itineraryDataFields = {
 // that on update, where the source isn't sent).
 const validateItineraryDates = (data, context) => {
     if (data.startDate && data.endDate) {
-        if (data.endDate < data.startDate) context.addIssue({ code: z.ZodIssueCode.custom, message: "validation.endBeforeStart", path: ["endDate"] });
+        if (data.endDate < data.startDate) context.addIssue({ code: "custom", message: "validation.endBeforeStart", path: ["endDate"] });
         return;
     }
     if (data.startDate || data.endDate || !data.totalDays) {
-        context.addIssue({ code: z.ZodIssueCode.custom, message: "validation.dateRequired", path: [data.startDate ? "endDate" : "startDate"] });
+        context.addIssue({ code: "custom", message: "validation.dateRequired", path: [data.startDate ? "endDate" : "startDate"] });
     }
 };
 
@@ -297,7 +292,7 @@ export const adminNoticeSchema = z.object({
 });
 
 export const updateLanguageSchema = z.object({
-    language: z.enum(SUPPORTED_LANGUAGES, { errorMap: () => ({ message: "validation.invalid" }) }),
+    language: z.enum(SUPPORTED_LANGUAGES, { error: "validation.invalid" }),
 });
 
 export const commentSchema = z.object({
@@ -305,9 +300,9 @@ export const commentSchema = z.object({
 });
 
 export const reportSchema = z.object({
-    targetType: z.enum(Object.values(REPORT_TARGET_TYPES), { errorMap: () => ({ message: "validation.reportTarget" }) }),
-    targetId: z.string().uuid("validation.reportTarget"),
-    reason: z.enum(Object.values(REPORT_REASONS), { errorMap: () => ({ message: "validation.reportReason" }) }),
+    targetType: z.enum(Object.values(REPORT_TARGET_TYPES), { error: "validation.reportTarget" }),
+    targetId: z.guid("validation.reportTarget"),
+    reason: z.enum(Object.values(REPORT_REASONS), { error: "validation.reportReason" }),
     details: z.string().trim().max(REPORT_DETAILS_MAX_LENGTH, "validation.tooLong").optional(),
 }).refine(
     ({ reason, details }) => reason !== REPORT_REASONS.ILLEGAL || (details?.length ?? 0) >= REPORT_ILLEGAL_DETAILS_MIN_LENGTH,
@@ -315,7 +310,7 @@ export const reportSchema = z.object({
 );
 
 export const reportDecisionSchema = z.object({
-    decision: z.enum(Object.values(REPORT_DECISIONS), { errorMap: () => ({ message: "validation.reportDecision" }) }),
+    decision: z.enum(Object.values(REPORT_DECISIONS), { error: "validation.reportDecision" }),
     note: z.string().trim().max(REPORT_DETAILS_MAX_LENGTH, "validation.tooLong").optional(),
 });
 
@@ -324,7 +319,7 @@ export const reportReinstatementSchema = z.object({
 });
 
 export const feedbackSchema = z.object({
-    kind: z.enum(Object.values(FEEDBACK_KINDS), { errorMap: () => ({ message: "validation.feedbackKind" }) }),
+    kind: z.enum(Object.values(FEEDBACK_KINDS), { error: "validation.feedbackKind" }),
     message: z.string().trim()
         .min(FEEDBACK_MESSAGE_MIN_LENGTH, "validation.feedbackTooShort")
         .max(FEEDBACK_MESSAGE_MAX_LENGTH, "validation.tooLong"),
@@ -333,11 +328,11 @@ export const feedbackSchema = z.object({
 });
 
 export const feedbackStatusSchema = z.object({
-    status: z.enum(Object.values(FEEDBACK_STATUSES), { errorMap: () => ({ message: "Invalid status" }) }),
+    status: z.enum(Object.values(FEEDBACK_STATUSES), { error: "Invalid status" }),
 });
 
-export const userIdParamSchema = z.string().uuid("Invalid user id");
-export const itineraryIdParamSchema = z.string().uuid("Invalid itinerary id");
+export const userIdParamSchema = z.guid("Invalid user id");
+export const itineraryIdParamSchema = z.guid("Invalid itinerary id");
 
 const ISO_COUNTRY_CODE_SET = new Set(ISO_COUNTRY_CODES);
 
@@ -349,12 +344,12 @@ export const declaredCountriesSchema = z.object({
 
 export const PASSPORT_PUBLIC_VIEW = 'public';
 export const passportQuerySchema = z.object({
-    view: z.literal(PASSPORT_PUBLIC_VIEW, { errorMap: () => ({ message: "Invalid passport view" }) }).optional(),
+    view: z.literal(PASSPORT_PUBLIC_VIEW, { error: "Invalid passport view" }).optional(),
 });
 
 // Offline mobile clients generate the id of what they create, so replaying a
 // create whose response was lost returns the existing row instead of a duplicate.
-const clientGeneratedIdField = { id: z.string().uuid("Invalid id").optional() };
+const clientGeneratedIdField = { id: z.guid("Invalid id").optional() };
 
 const vanLogLocationSchema = z.object({
     name: z.string().max(255).nullable().optional(),
@@ -365,7 +360,7 @@ const vanLogLocationSchema = z.object({
 }).nullable().optional();
 
 const vanLogEntryFields = z.object({
-    category: z.enum(VAN_LOG_CATEGORIES, { errorMap: () => ({ message: "validation.chooseCategory" }) }),
+    category: z.enum(VAN_LOG_CATEGORIES, { error: "validation.chooseCategory" }),
     title: z.string().max(255, "validation.tooLong").nullable().optional(),
     amount: z.number().nonnegative("validation.amountNotNegative").max(MAX_MONEY_AMOUNT, "validation.tooLong").nullable().optional(),
     currency: z.string().regex(CURRENCY_CODE_PATTERN, "validation.currencyInvalid").transform((code) => code.toUpperCase()).nullable().optional(),
@@ -375,7 +370,7 @@ const vanLogEntryFields = z.object({
     notes: z.string().max(1000, "validation.tooLong").nullable().optional(),
     entryDate: requiredDateSchema,
     // The trip it's for, if any; null takes it off its trip.
-    itineraryId: z.string().uuid("validation.invalid").nullable().optional(),
+    itineraryId: z.guid("validation.invalid").nullable().optional(),
 });
 
 const withPricePerLiterOnlyForFuel = (schema) => schema.refine(
@@ -408,9 +403,9 @@ export const createLifeDiaryEntrySchema = lifeDiaryEntrySchema.extend(clientGene
 
 const supplyItemFields = z.object({
     name: z.string().min(1, "validation.nameRequired").max(255, "validation.tooLong"),
-    category: z.enum(SUPPLY_CATEGORIES, { errorMap: () => ({ message: "validation.chooseCategory" }) }).optional().default('other'),
+    category: z.enum(SUPPLY_CATEGORIES, { error: "validation.chooseCategory" }).optional().default('other'),
     amount: z.number().min(MIN_DECIMAL_STEP, "validation.amountPositive").max(MAX_SUPPLY_AMOUNT, "validation.tooLong"),
-    unit: z.enum(SUPPLY_UNITS, { errorMap: () => ({ message: "validation.chooseUnit" }) }),
+    unit: z.enum(SUPPLY_UNITS, { error: "validation.chooseUnit" }),
     notes: z.string().max(500, "validation.tooLong").nullable().optional(),
 });
 
@@ -460,13 +455,13 @@ export const vehicleProfileSchema = z.object({
     model: vehicleText,
     year: z.number().int("validation.invalid").min(VEHICLE_YEAR_MIN, "validation.invalid").max(VEHICLE_YEAR_MAX, "validation.invalid").nullable().optional(),
     vehicleType: vehicleTypeSchema,
-    fuelType: z.enum(VEHICLE_FUEL_TYPES, { errorMap: () => ({ message: "validation.invalid" }) }).nullable().optional(),
+    fuelType: z.enum(VEHICLE_FUEL_TYPES, { error: "validation.invalid" }).nullable().optional(),
     odometerKm: kilometres.nullable().optional(),
 }).strict();
 
 // Due on a date, at some km, or both (whichever comes first); repeated every so many months or km.
 export const maintenanceReminderSchema = z.object({
-    kind: z.enum(MAINTENANCE_KINDS, { errorMap: () => ({ message: "validation.invalid" }) }),
+    kind: z.enum(MAINTENANCE_KINDS, { error: "validation.invalid" }),
     label: z.string().trim().max(MAINTENANCE_LABEL_MAX, "validation.tooLong").transform((value) => value || null).nullable().optional(),
     dueOn: calendarDay.nullable().optional(),
     dueKm: kilometres.nullable().optional(),
@@ -479,7 +474,7 @@ export const completeMaintenanceSchema = z.object({
     doneKm: kilometres.optional(),
 }).strict();
 
-export const maintenanceReminderIdSchema = z.string().uuid();
+export const maintenanceReminderIdSchema = z.guid();
 
 export const viewerDaySchema = calendarDay.optional();
 
@@ -489,7 +484,7 @@ const PACKING_ITEM_MAX_QUANTITY = 99;
 const PACKING_ITEM_MAX_POSITION = 100000;
 
 export const packingItemSchema = z.object({
-    category: z.enum(PACKING_CATEGORIES, { errorMap: () => ({ message: "validation.chooseCategory" }) }),
+    category: z.enum(PACKING_CATEGORIES, { error: "validation.chooseCategory" }),
     name: z.string().trim().min(1, "validation.nameRequired").max(255, "validation.tooLong"),
     quantity: z.number().int().min(1, "validation.amountPositive").max(PACKING_ITEM_MAX_QUANTITY, "validation.tooLong").nullable().optional(),
     checked: z.boolean().optional(),
@@ -605,7 +600,7 @@ export const packingListSchema = z.object({
 });
 
 // The trip a list is for; null takes it off the trip.
-const packingListItineraryField = z.string().uuid("validation.invalid").nullable().optional();
+const packingListItineraryField = z.guid("validation.invalid").nullable().optional();
 
 export const updatePackingListSchema = packingListSchema.partial().extend({
     itineraryId: packingListItineraryField,
@@ -614,7 +609,7 @@ export const updatePackingListSchema = packingListSchema.partial().extend({
 export const createPackingListSchema = packingListSchema.extend({
     itineraryId: packingListItineraryField,
     items: z.array(z.object({
-        category: z.enum(PACKING_CATEGORIES, { errorMap: () => ({ message: "validation.chooseCategory" }) }),
+        category: z.enum(PACKING_CATEGORIES, { error: "validation.chooseCategory" }),
         name: z.string().trim().min(1).max(255),
     })).max(PACKING_LIST_MAX_TEMPLATE_ITEMS, "Too many items").default([]),
 });

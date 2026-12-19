@@ -56,7 +56,7 @@ export class UserController {
         const { removeAvatar, ...bodyForValidation } = rawBody;
         const validation = updateUserSchema.safeParse(bodyForValidation);
         if (!validation.success) {
-            const firstError = validation.error.errors[0];
+            const firstError = validation.error.issues[0];
             return next(new ValidationError(firstError?.message || "Profile validation failed", firstError?.path?.[0]));
         }
         const validatedData = validation.data;
@@ -97,7 +97,7 @@ export class UserController {
     async updateMyLanguage(req, res, next) {
         const result = updateLanguageSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         try {
             await this.userService.updateLanguage(req.user.id, result.data.language);
@@ -110,7 +110,7 @@ export class UserController {
     async changePassword(req, res, next) {
         const result = changePasswordSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         try {
             const { id } = req.user;
@@ -169,7 +169,7 @@ export class UserController {
     async exportMyData(req, res, next) {
         const result = confirmPasswordSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         const { id } = req.user;
         try {
@@ -185,7 +185,7 @@ export class UserController {
     async deleteUserMe(req, res, next) {
         const result = confirmPasswordSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         try {
             await this._deleteUserAndCleanupImages(req.user.id, req.user, getRequestContext(req), result.data.currentPassword);
@@ -266,7 +266,7 @@ export class UserController {
     async updateUserRole(req, res, next) {
         const result = updateUserRoleSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Invalid role"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Invalid role"));
         }
         try {
             const user = await this.userService.updateUserRole(req.params.id, result.data.role, req.user, getRequestContext(req));
@@ -279,7 +279,7 @@ export class UserController {
     async updateUserTier(req, res, next) {
         const result = updateUserTierSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Invalid tier"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Invalid tier"));
         }
         try {
             const user = await this.userService.updateUserTier(req.params.id, result.data, req.user, getRequestContext(req));
@@ -292,7 +292,7 @@ export class UserController {
     async sendAdminNotice(req, res, next) {
         const result = adminNoticeSchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Invalid message"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Invalid message"));
         }
         try {
             await this.userService.sendAdminNotice(req.params.id, result.data.message, req.user, getRequestContext(req));

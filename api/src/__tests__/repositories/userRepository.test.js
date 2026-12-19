@@ -209,6 +209,20 @@ describe('UserRepository.findByRole()', () => {
     });
 });
 
+// Regression: "%" typed in the Community search matched every member.
+describe('UserRepository.findByFilters() search', () => {
+    const repo = new UserRepository();
+
+    it('searches for "%" and "_" as the characters typed, not as wildcards', async () => {
+        db.query.mockReset();
+        db.query.mockResolvedValue({ rows: [{ count: '0' }] });
+
+        await repo.findByFilters({ searchName: '%_' });
+
+        expect(db.query.mock.calls[0][1][0]).toBe('%\\%\\_%');
+    });
+});
+
 describe('UserRepository.findByFilters() sort options', () => {
     const repo = new UserRepository();
 

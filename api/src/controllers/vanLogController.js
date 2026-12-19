@@ -9,7 +9,7 @@ export class VanLogController {
     async createEntry(req, res, next) {
         const result = createVanLogEntrySchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         try {
             const entry = await this.vanLogService.createEntry(result.data, req.user.id);
@@ -32,7 +32,7 @@ export class VanLogController {
     async updateEntry(req, res, next) {
         const result = vanLogEntrySchema.safeParse(req.body);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         try {
             const { id } = req.params;

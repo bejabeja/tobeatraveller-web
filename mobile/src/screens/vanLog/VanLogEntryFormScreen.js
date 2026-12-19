@@ -182,7 +182,7 @@ const VanLogEntryFormScreen = ({ navigation, route }) => {
     });
     if (!parsed.success) {
       const fieldErrors = {};
-      parsed.error.errors.forEach(e => { fieldErrors[e.path[0]] = translateValidationMessage(t, e.message); });
+      parsed.error.issues.forEach(e => { fieldErrors[e.path[0]] = translateValidationMessage(t, e.message); });
       setErrors(fieldErrors);
       return;
     }

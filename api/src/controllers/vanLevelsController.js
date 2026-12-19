@@ -18,7 +18,7 @@ export class VanLevelsController {
     async updateLevels(req, res, next) {
         const result = vanLevelsSchema.safeParse(req.body);
         if (!result.success) {
-            next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
             return;
         }
         try {

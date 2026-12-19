@@ -16,7 +16,7 @@ describe('vanLevelsSchema', () => {
     it('refuses a request that gives no level', () => {
         const result = vanLevelsSchema.safeParse({});
 
-        expect(result.error.errors[0].message).toBe('validation.levelsEmpty');
+        expect(result.error.issues[0].message).toBe('validation.levelsEmpty');
     });
 
     it('refuses anything that is not a level', () => {

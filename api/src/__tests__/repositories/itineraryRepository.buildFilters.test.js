@@ -62,6 +62,13 @@ describe('ItineraryRepository.buildFilters()', () => {
         expect(values).toContain('%Paris%');
     });
 
+    // Regression: "%" or "_" typed in a search box worked as a wildcard, so "%" matched every trip.
+    it('searches for "%", "_" and "\\" as the characters typed, not as wildcards', () => {
+        const { values } = repo.buildFilters({ destination: '100%_a\\b', search: '50%', query: 'a_b' });
+
+        expect(values).toEqual(expect.arrayContaining(['%100\\%\\_a\\\\b%', '%50\\%%', '%a\\_b%']));
+    });
+
     it('adds a title/description search condition when search is present', () => {
         const { conditions, values } = repo.buildFilters({ search: 'volcano' });
 

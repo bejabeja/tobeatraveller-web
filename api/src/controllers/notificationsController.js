@@ -51,7 +51,7 @@ export class NotificationsController {
         try {
             const result = updateNotificationPreferencesSchema.safeParse(req.body);
             if (!result.success) {
-                return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+                return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
             }
 
             const userId = req.user.id;

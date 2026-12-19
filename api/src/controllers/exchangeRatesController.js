@@ -9,7 +9,7 @@ export class ExchangeRatesController {
     async getLatestRates(req, res, next) {
         const result = exchangeRatesQuerySchema.safeParse(req.query);
         if (!result.success) {
-            return next(new ValidationError(result.error.errors[0]?.message || "Validation failed"));
+            return next(new ValidationError(result.error.issues[0]?.message || "Validation failed"));
         }
         try {
             const rates = await this.exchangeRatesService.getLatestRates(result.data.base);

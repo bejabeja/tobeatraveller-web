@@ -20,7 +20,7 @@ describe('supplyItemSchema', () => {
         const result = supplyItemSchema.safeParse({ ...validItem, amount: 0.02, unit: 'units' });
 
         expect(result.success).toBe(false);
-        expect(result.error.errors[0].path).toEqual(['amount']);
+        expect(result.error.issues[0].path).toEqual(['amount']);
     });
 
     it('rejects a non-positive amount regardless of unit', () => {
