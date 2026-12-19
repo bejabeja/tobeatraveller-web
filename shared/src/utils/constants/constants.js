@@ -6,7 +6,7 @@ export const generateAvatar = (name = "User") =>
   `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff`;
 
 export const heroImage = "/images/hero.webp";
-export const authImage = "/images/auth.webp";
+export const authImage = "/images/auth-van.webp";
 
 // Named in the apps through placeCategories.* in the locales.
 export const placeCategories = [
