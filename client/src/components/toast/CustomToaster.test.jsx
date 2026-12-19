@@ -4,43 +4,34 @@ import CustomToaster from "./CustomToaster";
 
 jest.mock("react-hot-toast", () => ({ Toaster: jest.fn(() => null) }));
 
-const onAScreen = (narrow) => {
-  window.matchMedia = jest.fn(() => ({ matches: narrow, addEventListener: jest.fn(), removeEventListener: jest.fn() }));
-};
-
-const toasterPosition = () => Toaster.mock.calls.at(-1)[0].position;
+const toasterProps = () => Toaster.mock.calls.at(-1)[0];
 
 describe("CustomToaster", () => {
   afterEach(() => {
-    delete window.matchMedia;
     Toaster.mockClear();
   });
 
-  // Regression: on a phone the error of "Create trip" covered the button to try again.
-  it("shows the messages at the top on a phone, away from the buttons at the bottom of the page", () => {
-    onAScreen(true);
-
+  // Regression: at the bottom right the error covered the button to save the diary entry
+  // or to create the trip, which sit at the bottom of the page.
+  it("shows the messages at the top, away from the buttons at the bottom of the page", () => {
     render(<CustomToaster />);
 
-    expect(toasterPosition()).toBe("top-center");
+    expect(toasterProps().position).toBe("top-center");
   });
 
-  it("keeps them in the bottom corner on a wider screen", () => {
-    onAScreen(false);
-
+  it("keeps the messages below the bar at the top of the window", () => {
     render(<CustomToaster />);
 
-    expect(toasterPosition()).toBe("bottom-right");
+    expect(toasterProps().containerStyle.top).toContain("var(--app-bar-height)");
   });
 
-  // Safari before 14 only has the older addListener, and calling addEventListener broke the whole page.
-  it("follows the screen size on an older Safari too", () => {
-    const addListener = jest.fn();
-    window.matchMedia = jest.fn(() => ({ matches: true, addListener, removeListener: jest.fn() }));
-
+  // Regression: errors came in three looks; the dark one with an emoji did not look like the
+  // red ones under the fields.
+  it("shows an error in the red of the errors under a field, without an emoji", () => {
     render(<CustomToaster />);
 
-    expect(toasterPosition()).toBe("top-center");
-    expect(addListener).toHaveBeenCalled();
+    const { error } = toasterProps().toastOptions;
+    expect(error.style.color).toBe("var(--error-color)");
+    expect(error.icon).toBeUndefined();
   });
 });

@@ -16,10 +16,11 @@
   --border-color: #e8ecf0;
   --error-color: #d62839;
   --error-color-dark: darkred;
+  --error-light: #fdecee;
   --success-color: #237a36;
   --success-light: #eafaf0;
-  --toast-bg: #323232;
-  --toast-text: #fff;
+  --toast-bg: var(--white-color);
+  --toast-text: var(--text-color);
 
   --container-whitout-navbar: calc(100vh - 80px);
 

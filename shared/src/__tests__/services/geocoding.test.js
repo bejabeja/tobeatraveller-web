@@ -36,6 +36,45 @@ describe('searchDestinations', () => {
         expect(result[0].coordinates.lat).toBe(37.38);
     });
 
+    // Regression: choosing "Picos de Europa, Cabrales" saved only "Cabrales", the town it is in.
+    it('keeps the name of a place that is not a town, like a national park', async () => {
+        global.fetch.mockResolvedValue({ ok: true, json: async () => ({ features: [{ properties: {
+            result_type: 'amenity', name: 'Picos de Europa', city: 'Cabrales', country: 'Spain', formatted: 'Picos de Europa, 33554 Cabrales, Spain', lat: 43.2, lon: -4.85,
+        } }] }) });
+
+        const [destination] = await searchDestinations('picos de europa', { apiKey: 'key-1' });
+
+        expect(destination.name).toBe('Picos de Europa');
+    });
+
+    // Regression: "Picos de Europa" suggested a café in Santander, a bus stop and a street in
+    // San Sebastián de los Reyes, which are not places to travel to.
+    it('leaves out the cafés, stops and streets that only share the name', async () => {
+        const feature = (properties) => ({ properties: { country: 'Spain', formatted: `${properties.name}, Spain`, lat: 43.46, lon: -3.8, ...properties } });
+        global.fetch.mockResolvedValue({ ok: true, json: async () => ({ features: [
+            feature({ result_type: 'amenity', name: 'Parque Nacional de Picos de Europa', category: 'leisure.park.nature_reserve;natural.protected_area' }),
+            feature({ result_type: 'amenity', name: 'Picos de Europa', street: 'Calle Vargas', category: 'catering.cafe' }),
+            feature({ result_type: 'amenity', name: 'Picos de Europa - Tablas de Daimiel', street: 'Bulevar Picos de Europa', category: 'public_transport.bus' }),
+            feature({ result_type: 'street', name: 'Bulevar Picos de Europa', street: 'Bulevar Picos de Europa', city: 'San Sebastián de los Reyes' }),
+        ] }) });
+
+        const result = await searchDestinations('picos de europa', { apiKey: 'key-1' });
+
+        expect(result.map((destination) => destination.name)).toEqual(['Parque Nacional de Picos de Europa']);
+    });
+
+    // Regression: leaving out every result with a street left out a campsite on a main road.
+    it('keeps a place to travel to that is on a road, like a campsite', async () => {
+        global.fetch.mockResolvedValue({ ok: true, json: async () => ({ features: [{ properties: {
+            result_type: 'amenity', name: 'Camping Picos de Europa', street: 'Carretera Cangas de Onís - Panes', category: 'camping.camp_site',
+            country: 'Spain', formatted: 'Camping Picos de Europa, 33556 Avín, Spain', lat: 43.33, lon: -4.95,
+        } }] }) });
+
+        const result = await searchDestinations('camping picos de europa', { apiKey: 'key-1' });
+
+        expect(result.map((destination) => destination.name)).toEqual(['Camping Picos de Europa']);
+    });
+
     it('sends a proximity bias parameter when bias is provided', async () => {
         global.fetch.mockResolvedValue({ ok: true, json: async () => ({ features: [] }) });
 

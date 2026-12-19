@@ -649,6 +649,12 @@ describe('generateSmartItinerarySchema', () => {
         expect(generateSmartItinerarySchema.safeParse({ destination: 'Lisbon', days: 5, numberOfTravellers: '' }).success).toBe(true);
     });
 
+    it('accepts where the destination is on the map', () => {
+        const result = generateSmartItinerarySchema.safeParse({ destination: 'Cabrales', days: 2, destinationCoordinates: { lat: 43.3, lon: -4.82 } });
+
+        expect(result.data.destinationCoordinates).toEqual({ lat: 43.3, lon: -4.82 });
+    });
+
     it.each([
         ['a negative number of days', { destination: 'Lisbon', days: -3 }],
         ['travellers that are not a number', { destination: 'Lisbon', days: 3, numberOfTravellers: 'many' }],
@@ -656,6 +662,7 @@ describe('generateSmartItinerarySchema', () => {
         ['days that are not a number', { destination: 'Lisbon', days: 'many' }],
         ['a destination that is not text', { destination: { a: 1 }, days: 3 }],
         ['an intention that is pages long', { destination: 'Lisbon', days: 3, intention: 'x'.repeat(501) }],
+        ['a destination off the map', { destination: 'Lisbon', days: 3, destinationCoordinates: { lat: 120, lon: 0 } }],
     ])('rejects %s', (_case, body) => {
         expect(generateSmartItinerarySchema.safeParse(body).success).toBe(false);
     });

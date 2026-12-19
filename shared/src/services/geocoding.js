@@ -38,10 +38,22 @@ const withCountryShown = (formatted, p) => {
     return `${formatted.slice(0, -p.country.length)}${countryShown(p)}`;
 };
 
+// A place found by its own name (a national park, a beach) rather than a town or a region.
+const NAMED_PLACE_RESULT_TYPE = "amenity";
+
+// A street, an address, or a café, a bus stop or a shop that only shares the name: not a place
+// to travel to. A campsite or a park on a main road is one, so having a street is not enough.
+const NOT_A_DESTINATION_RESULT_TYPES = ["street", "building", "postcode"];
+const BUSINESS_CATEGORY_FAMILIES = ["catering", "commercial", "public_transport", "service", "office", "healthcare", "education", "parking", "rental"];
+const isBusiness = (category) => category.split(";").every((oneCategory) => BUSINESS_CATEGORY_FAMILIES.includes(oneCategory.split(".")[0]));
+const isNotADestination = ({ properties }) =>
+    NOT_A_DESTINATION_RESULT_TYPES.includes(properties.result_type) || Boolean(properties.category && isBusiness(properties.category));
+
 const mapDestination = (feature) => {
     const p = feature.properties;
+    const isNamedPlace = p.result_type === NAMED_PLACE_RESULT_TYPE && p.name;
     return {
-        name: p.city ?? p.county ?? p.state ?? p.country ?? p.name,
+        name: isNamedPlace ? p.name : p.city ?? p.county ?? p.state ?? p.country ?? p.name,
         country: p.country,
         label: withCountryShown(p.formatted, p),
         coordinates: { lat: p.lat, lon: p.lon },
@@ -85,7 +97,7 @@ const withoutRepeatedLabels = (destinations) => {
 
 export const searchDestinations = async (query, { apiKey, bias } = {}) => {
     const features = await autocomplete(query, { apiKey, bias });
-    return withoutRepeatedLabels(features.map(mapDestination));
+    return withoutRepeatedLabels(features.filter((feature) => !isNotADestination(feature)).map(mapDestination));
 };
 
 export const searchPOIs = async (query, { apiKey, bias } = {}) => {

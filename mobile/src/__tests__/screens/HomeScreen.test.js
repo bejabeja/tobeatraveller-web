@@ -111,43 +111,26 @@ describe('Home for someone signed in', () => {
     expect(screen.getByText('home.heroGreeting')).toBeTruthy();
   });
 
-  it('opens on the people they follow when they have something new', async () => {
+  // Regression: Home opened on "Following", where most of the official routes are in English;
+  // for the launch in Spain it opens on discovering, with the routes in Spanish first.
+  it('opens on discovering, also when the people they follow have shared trips', async () => {
     mockMe = { id: 'u1', followingListIds: [{ id: 'u2' }] };
     mockFeed = [FEED_TRIP];
 
     await renderHome();
+
+    expect(screen.getByText('trip:Destacado')).toBeTruthy();
+    expect(screen.queryByText('trip:De alguien que sigo')).toBeNull();
+  });
+
+  it('shows the trips of the people they follow when they choose that tab', async () => {
+    mockMe = { id: 'u1', followingListIds: [{ id: 'u2' }] };
+    mockFeed = [FEED_TRIP];
+    await renderHome();
+
+    fireEvent.press(screen.getByText('home.tabFollowing'));
 
     expect(screen.getByText('trip:De alguien que sigo')).toBeTruthy();
-    expect(screen.queryByText('trip:Destacado')).toBeNull();
-  });
-
-  // Regression-in-waiting: someone following people whose feed is empty landed on "nothing here yet".
-  it('opens on discovering when the people they follow have shared nothing yet', async () => {
-    mockMe = { id: 'u1', followingListIds: [{ id: 'u2' }] };
-
-    await renderHome();
-
-    expect(screen.getByText('trip:Destacado')).toBeTruthy();
-  });
-
-  // Regression-in-waiting: a profile that failed to load left the whole Home on its skeleton for good.
-it('does not wait for a profile that failed to load: it shows what there is to discover', async () => {
-  mockMe = null;
-  mockMeError = 'Network request failed';
-
-  await renderHome();
-
-  expect(screen.getByText('trip:Destacado')).toBeTruthy();
-});
-
-it('goes where they choose, whatever opened first', async () => {
-    mockMe = { id: 'u1', followingListIds: [{ id: 'u2' }] };
-    mockFeed = [FEED_TRIP];
-    await renderHome();
-
-    fireEvent.press(screen.getByText('home.tabDiscover'));
-
-    expect(screen.getByText('trip:Destacado')).toBeTruthy();
   });
 
 });

@@ -141,6 +141,7 @@ export const PlacesSection = ({
     try {
       const data = await generateSmartItinerary({
         destination: destName,
+        destinationCoordinates: destination?.coordinates,
         days: tripDays || days.length || 1,
         category,
         numberOfTravellers: travellers,

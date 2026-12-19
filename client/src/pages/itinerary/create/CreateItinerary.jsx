@@ -380,7 +380,7 @@ const CreateItinerary = () => {
       </div>
 
       {/* ── Form ─────────────────────────────────────────────────────── */}
-      <form className="form__container" onSubmit={handleSubmit(addItinerary, onError)}>
+      <form className="form__container" onSubmit={handleSubmit(addItinerary, onError)} noValidate>
 
         {step === 0 && (
           <BasicInfoForm

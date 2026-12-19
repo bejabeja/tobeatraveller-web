@@ -87,6 +87,15 @@ describe("LifeDiaryFormModal: an empty page", () => {
     expect(createLifeDiaryEntry).not.toHaveBeenCalled();
   });
 
+  // Regression: a date left half written showed the browser's own warning, a third look for errors.
+  it("checks the fields itself, without the browser's own warning", () => {
+    renderForm();
+
+    const form = screen.getByRole("button", { name: "save" }).closest("form");
+
+    expect(form.noValidate).toBe(true);
+  });
+
   it("saves a page with something written", async () => {
     runOrQueue.mockResolvedValue({ queued: false, result: {} });
     renderForm();

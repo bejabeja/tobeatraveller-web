@@ -14,7 +14,7 @@ import {
   selectFeaturedItineraries, selectFeaturedItinerariesLanguage, selectFeaturedItinerariesLoading,
   selectFeaturedUsers, selectFeaturedUsersLoading,
   selectFeed, selectFeedLoading,
-  chooseHomeTab, greetingName, HOME_TAB_PATIENCE_MS, HOME_TABS, initNotifications, refreshUnreadCount, selectAuthUser, selectMeError, selectIsAuthenticated, selectMe, selectUnreadCount,
+  greetingName, HOME_TABS, initNotifications, refreshUnreadCount, selectAuthUser, selectIsAuthenticated, selectMe, selectUnreadCount,
 } from '@tobeatraveller/shared';
 import { EmailVerificationBanner } from '../../components/EmailVerificationBanner';
 import ItineraryCard from '../../components/ItineraryCard';
@@ -31,9 +31,8 @@ const HomeScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
   const [destinations, setDestinations] = useState([]);
-  // Until they choose, the feed of the people they follow is what opens, if it has anything.
+  // Home opens on discovering: the people they follow are one tab away.
   const [chosenTab, setChosenTab] = useState(null);
-  const [feedChecked, setFeedChecked] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const itineraries = useSelector(selectFeaturedItineraries);
   const itinerariesLoading = useSelector(selectFeaturedItinerariesLoading);
@@ -45,7 +44,6 @@ const HomeScreen = ({ navigation }) => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const unreadCount = useSelector(selectUnreadCount);
   const me = useSelector(selectMe);
-  const meError = useSelector(selectMeError);
   const authUser = useSelector(selectAuthUser);
 
   // Asked again in a new language: the official routes come translated.
@@ -67,25 +65,11 @@ const HomeScreen = ({ navigation }) => {
 
   useEffect(() => {
     if (!isAuthenticated) return;
-    Promise.resolve(dispatch(initFeed(1))).then(() => setFeedChecked(true));
+    dispatch(initFeed(1));
   }, [isAuthenticated, dispatch]);
 
-  const [patienceElapsed, setPatienceElapsed] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setPatienceElapsed(true), HOME_TAB_PATIENCE_MS);
-    return () => clearTimeout(timer);
-  }, []);
 
-  const { tab, isDecided: isTabDecided } = chooseHomeTab({
-    isAuthenticated,
-    chosenTab,
-    hasProfile: Boolean(me),
-    profileFailed: Boolean(meError),
-    feedChecked,
-    followsAnyone: (me?.followingListIds?.length ?? 0) > 0,
-    feedHasTrips: feed.length > 0,
-    patienceElapsed,
-  });
+  const tab = chosenTab ?? HOME_TABS.DISCOVER;
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -165,35 +149,26 @@ const HomeScreen = ({ navigation }) => {
         <View style={styles.tabs} accessibilityRole="tablist">
           <TouchableOpacity
             accessibilityRole="tab"
-            accessibilityState={{ selected: isTabDecided && tab === HOME_TABS.DISCOVER }}
-            style={[styles.tab, isTabDecided && tab === HOME_TABS.DISCOVER && styles.tabActive]}
+            accessibilityState={{ selected: tab === HOME_TABS.DISCOVER }}
+            style={[styles.tab, tab === HOME_TABS.DISCOVER && styles.tabActive]}
             onPress={() => setChosenTab(HOME_TABS.DISCOVER)}
           >
-            <Text style={[styles.tabText, isTabDecided && tab === HOME_TABS.DISCOVER && styles.tabTextActive]}>{t('home.tabDiscover')}</Text>
+            <Text style={[styles.tabText, tab === HOME_TABS.DISCOVER && styles.tabTextActive]}>{t('home.tabDiscover')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="tab"
-            accessibilityState={{ selected: isTabDecided && tab === HOME_TABS.FOLLOWING }}
-            style={[styles.tab, isTabDecided && tab === HOME_TABS.FOLLOWING && styles.tabActive]}
+            accessibilityState={{ selected: tab === HOME_TABS.FOLLOWING }}
+            style={[styles.tab, tab === HOME_TABS.FOLLOWING && styles.tabActive]}
             onPress={() => setChosenTab(HOME_TABS.FOLLOWING)}
           >
-            <Text style={[styles.tabText, isTabDecided && tab === HOME_TABS.FOLLOWING && styles.tabTextActive]}>{t('home.tabFollowing')}</Text>
+            <Text style={[styles.tabText, tab === HOME_TABS.FOLLOWING && styles.tabTextActive]}>{t('home.tabFollowing')}</Text>
           </TouchableOpacity>
         </View>
       )}
 
-      {isAuthenticated && !isTabDecided && (
-        <View style={styles.section}>
-          <View style={styles.grid}>
-            {Array.from({ length: 4 }, (_, i) => (
-              <View key={`sk-${i}`} style={styles.gridItem}><ItineraryCardSkeleton /></View>
-            ))}
-          </View>
-        </View>
-      )}
 
       {/* Following feed */}
-      {isAuthenticated && isTabDecided && tab === HOME_TABS.FOLLOWING && (
+      {isAuthenticated && tab === HOME_TABS.FOLLOWING && (
         <View style={styles.section}>
           {feedLoading ? (
             <View style={styles.grid}>
@@ -241,7 +216,7 @@ const HomeScreen = ({ navigation }) => {
       )}
 
       {/* Featured Itineraries + People: only in discover tab */}
-      {(!isAuthenticated || (isTabDecided && tab === HOME_TABS.DISCOVER)) && (
+      {(!isAuthenticated || tab === HOME_TABS.DISCOVER) && (
       <>
       <View style={styles.section}>
         <View style={styles.sectionHeader}>

@@ -53,7 +53,7 @@
 
   &__error {
     font-size: 0.85rem;
-    color: red;
+    color: var(--error-color);
     flex: 1;
     transition: opacity 0.3s ease;
   }

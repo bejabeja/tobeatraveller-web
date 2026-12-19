@@ -14,6 +14,14 @@
   }
 }
 
+// The blocks above the tabs are already spaced by the gap of .home: their own space below
+// would leave a hole over the tabs. Both classes, so it wins over .section__container
+// whichever stylesheet loads last.
+.section__container.home__block {
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
 .home__stats {
   display: flex;
   justify-content: center;

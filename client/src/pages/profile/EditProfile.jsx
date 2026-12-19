@@ -164,7 +164,7 @@ const EditProfile = () => {
         </button>
       </header>
 
-      <form className="ep__body" onSubmit={handleSubmit(saveUser)}>
+      <form className="ep__body" onSubmit={handleSubmit(saveUser)} noValidate>
         <section className="ep__section" aria-labelledby="ep-profile">
           <h2 id="ep-profile" className="ep__section-title">{t("editProfile.sectionProfile")}</h2>
           <AvatarEditor

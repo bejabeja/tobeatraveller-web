@@ -114,7 +114,7 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
           <Link to="/subscription" className="btn btn--primary">{t("premium.requiredCta")}</Link>
         </div>
       ) : (
-      <form onSubmit={handleSubmit(onSubmit)} className="supply-form__body">
+      <form onSubmit={handleSubmit(onSubmit)} className="supply-form__body" noValidate>
         <div className="autocomplete-input" ref={suggestionsRef}>
           <label htmlFor="name" className="input__label">
             {s("nameLabel")}<span className="input__required">*</span>

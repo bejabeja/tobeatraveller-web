@@ -130,7 +130,7 @@ const PlacesForm = ({
     setIsGenerating(true);
     try {
       const data = await generateSmartItinerary({
-        destination: destination.name, days: totalDays,
+        destination: destination.name, destinationCoordinates: destination.coordinates, days: totalDays,
         category, numberOfTravellers, budget, currency, pace, language: i18n.language,
         intention: intention.trim() || undefined,
       });

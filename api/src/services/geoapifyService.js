@@ -13,10 +13,21 @@ const PLACE_SEARCH_RADIUS_METERS = 40000;
 // Below this Geoapify is guessing: a name it did not find comes back as some other
 // viewpoint or a street nearby, with a confidence of 0.
 const MIN_PLACE_CONFIDENCE = 0.8;
+// What the map tags as a campsite also counts a pitch for one tent on a mountain path.
+// "tienda" alone would also pass over a campsite called "La Tienda".
+const TENT_ONLY_SPOT = /\b(?:tent|emergency|emergencia|bivouac|vivac)\b|tiendas? de campaña/i;
+// A street that has the name the model gave ("Ruta de los Molinos") is not the place.
+const NOT_A_PLACE_RESULT_TYPES = ['street', 'postcode'];
 const CAR_PARK_CATEGORY = 'parking.cars';
 const CAR_PARK_SEARCH_RADIUS_METERS = 15000;
 // What the router answers when a stop has no road next to it (a peak, the middle of a park).
 const NO_ROAD_NEARBY_STATUS = 400;
+
+// Many places to sleep are only called "Área de autocaravanas": the town says which one it is.
+const nameWithItsTown = ({ name, city, town, village }) => {
+    const placeTown = city ?? town ?? village;
+    return placeTown && !name.toLowerCase().includes(placeTown.toLowerCase()) ? `${name}, ${placeTown}` : name;
+};
 
 export class GeoapifyService {
     constructor(apiKey = process.env.GEOAPIFY_API_KEY) {
@@ -37,8 +48,9 @@ export class GeoapifyService {
         if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
 
         const { features = [] } = await response.json();
-        const named = features.map((feature) => feature.properties).find((properties) => properties?.name);
-        return named ? { name: named.name, label: named.formatted ?? named.name, lat: named.lat, lon: named.lon } : null;
+        const forAVan = features.map((feature) => feature.properties).find((properties) => properties?.name && !TENT_ONLY_SPOT.test(properties.name));
+        if (!forAVan) return null;
+        return { name: nameWithItsTown(forAVan), label: forAVan.formatted ?? forAVan.name, lat: forAVan.lat, lon: forAVan.lon };
     }
 
     async findPlaceNear({ name, lat, lon }) {
@@ -57,7 +69,8 @@ export class GeoapifyService {
 
         const { results = [] } = await response.json();
         const [best] = results;
-        return best && best.rank?.confidence >= MIN_PLACE_CONFIDENCE ? { lat: best.lat, lon: best.lon } : null;
+        const isThePlace = best && best.rank?.confidence >= MIN_PLACE_CONFIDENCE && !NOT_A_PLACE_RESULT_TYPES.includes(best.result_type);
+        return isThePlace ? { lat: best.lat, lon: best.lon } : null;
     }
 
     // The km of the drive by road through the stops, in order; null when there is no road between them.

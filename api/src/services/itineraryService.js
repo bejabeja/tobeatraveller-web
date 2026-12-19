@@ -434,13 +434,17 @@ export class ItineraryService {
         }
     }
 
-    // The model puts real places a few km from where they are: each one is looked for on the map
-    // by its name, near where the model put it, and moved there when the map is sure. Campsites
-    // are left to _withRealPlacesToSleep. If the map cannot be asked, the places stay as they came.
+    // The model puts real places a few km from where they are, and invents some: each one is
+    // looked for on the map by its name, near where the model put it, moved there when the map is
+    // sure, and left out when the map does not find it, unless that would leave its day with nothing
+    // to visit. Campsites are left to _withRealPlacesToSleep. If the map cannot be asked, the places
+    // stay as they came.
     async _withPlacesWhereTheyAre(itinerary) {
         if (!this.geoapifyService || !Array.isArray(itinerary?.places)) return itinerary;
 
         const places = [...itinerary.places];
+        const notOnTheMap = new Set();
+        const daysWithAVisitOnTheMap = new Set();
         const toCheck = places.map((place, index) => ({ place, index })).filter(({ place }) => place.category !== PLACE_TO_SLEEP_CATEGORY);
         for (let start = 0; start < toCheck.length; start += PLACES_CHECKED_AT_ONCE) {
             const batch = toCheck.slice(start, start + PLACES_CHECKED_AT_ONCE);
@@ -454,10 +458,18 @@ export class ItineraryService {
                 break;
             }
             batch.forEach(({ place, index }, position) => {
-                if (found[position]) places[index] = { ...place, latitude: found[position].lat, longitude: found[position].lon };
+                if (found[position]) {
+                    places[index] = { ...place, latitude: found[position].lat, longitude: found[position].lon };
+                    daysWithAVisitOnTheMap.add(place.dayNumber);
+                } else {
+                    notOnTheMap.add(index);
+                }
             });
         }
-        return { ...itinerary, places };
+        return {
+            ...itinerary,
+            places: places.filter((place, index) => !notOnTheMap.has(index) || !daysWithAVisitOnTheMap.has(place.dayNumber)),
+        };
     }
 
     // What the model wrote about a night's stop was about its own campsite, which may not exist and

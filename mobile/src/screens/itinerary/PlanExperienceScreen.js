@@ -204,7 +204,7 @@ const PlanExperienceScreen = ({ navigation }) => {
     setGenerating(true);
     try {
       const data = await generateSmartItinerary({
-        destination: destination.name, days, category,
+        destination: destination.name, destinationCoordinates: destination.coordinates, days, category,
         numberOfTravellers: travelers, budget: null, currency: 'EUR',
         intention: intention.trim() || undefined,
         language: i18n.language,

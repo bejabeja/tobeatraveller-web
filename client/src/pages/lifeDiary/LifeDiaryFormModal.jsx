@@ -159,7 +159,7 @@ const LifeDiaryFormModal = ({ entry, onClose, onSaved, initialCapReached = false
           <Link to="/subscription" className="btn btn--primary">{t("premium.requiredCta")}</Link>
         </div>
       ) : (
-      <form onSubmit={handleSubmit(onSubmit)} className="life-diary-form__body">
+      <form onSubmit={handleSubmit(onSubmit)} className="life-diary-form__body" noValidate>
         <InputForm
           label={d("dateLabel")}
           name="entryDate"

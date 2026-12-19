@@ -81,7 +81,7 @@ const Login = () => {
       </div>
 
       <div className="auth__panel">
-        <form onSubmit={handleSubmit(checkUser)} className="auth__form">
+        <form onSubmit={handleSubmit(checkUser)} className="auth__form" noValidate>
           <Link to="/" className="auth__form-logo">
             <img src="/logo.svg" alt="ToBeATraveller" height="28" />
           </Link>

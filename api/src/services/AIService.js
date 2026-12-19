@@ -6,6 +6,9 @@ import { PLACE_CATEGORIES, RETIRED_PLACE_CATEGORIES } from '../utils/schemasVali
 // The model writes in English unless told otherwise.
 const GENERATED_LANGUAGE_NAMES = { es: 'Spanish', fr: 'French', it: 'Italian', de: 'German' };
 const MAX_DRIVING_KM_PER_DAY = 200;
+// A weekend is spent around the destination, not driving away from it.
+const SHORT_TRIP_MAX_DAYS = 3;
+const SHORT_TRIP_AREA_KM = 50;
 const DEFAULT_BUDGET_CURRENCY = 'EUR';
 const PLACE_CATEGORIES_FOR_AI = PLACE_CATEGORIES.filter((category) => !RETIRED_PLACE_CATEGORIES.includes(category));
 
@@ -26,7 +29,7 @@ export class AIService {
   }
 
   async generateTextPrompt(destination, totalDays, context = {}) {
-    const { category, numberOfTravellers, budget, currency, intention, language, pace } = context;
+    const { category, numberOfTravellers, budget, currency, intention, language, pace, destinationCoordinates } = context;
     const placesPerDay = PLACES_PER_DAY_BY_PACE[pace] ?? PLACES_PER_DAY_BY_PACE[DEFAULT_PACE];
     // Cap the place count itself (not just max_tokens) on very long trips, so the
     // prompt's own "generate exactly N places" instruction never asks for more than the
@@ -57,6 +60,10 @@ You MUST:
     const languageInstruction = generatedLanguageName
       ? `\nGenerate ALL text fields (title, description, label) in ${generatedLanguageName}.`
       : '';
+    const keepAroundIt = totalDays <= SHORT_TRIP_MAX_DAYS ? ` Keep every place within about ${SHORT_TRIP_AREA_KM} km of it.` : '';
+    const whereTheDestinationIs = destinationCoordinates
+      ? `\n${destination} is on the map at ${destinationCoordinates.lat}, ${destinationCoordinates.lon}.${keepAroundIt}`
+      : '';
     const budgetCurrency = currency || DEFAULT_BUDGET_CURRENCY;
     const travelersForBudget = numberOfTravellers || 1;
 
@@ -64,7 +71,7 @@ You MUST:
 Your most important job is to read the traveler's specific wishes and satisfy them directly.
 Output ONLY valid raw JSON. No markdown, no explanation, no extra text.`;
 
-    const userPrompt = `Create a ${totalDays}-day route by camper van or motorhome for ${destination}.
+    const userPrompt = `Create a ${totalDays}-day route by camper van or motorhome for ${destination}.${whereTheDestinationIs}
 ${intentionBlock}
 ${contextLines ? `Trip context:\n${contextLines}` : ''}
 ${languageInstruction}
@@ -80,7 +87,7 @@ Plan it as a road trip by stages:
 - Use only real, well-known places that exist where you put them, with their real coordinates. Never invent a place or move one from another region.
 
 Each place must be a JSON object with:
-- title: name of the place or activity (string)
+- title: the name of the place as it appears on a map (string): "Ruta del Cares", never a sentence like "Start of the Ruta del Cares at Poncebos"
 - description: 1-2 engaging sentences (string), stating only what you are sure of about that place: no distances, and no beach, view or town it is near unless it really is
 - label: very short label, max 3 words (string)
 - latitude: real decimal coordinate (number)

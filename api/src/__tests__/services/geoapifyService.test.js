@@ -32,6 +32,50 @@ describe('GeoapifyService.findCampsiteNear()', () => {
         expect(found).toEqual({ name: 'Camping Deva', label: 'Camping Deva, Asturias, España', lat: 43.51, lon: -5.61 });
     });
 
+    // Regression: a night ended at an "Aparcamiento de Autocaravanas" without saying where it was.
+    it('names the town of a place to sleep whose name does not say it', async () => {
+        fetchMock.mockResolvedValue(placesResponse([{ properties: {
+            name: 'Aparcamiento de Autocaravanas', city: 'Cabrales', formatted: 'Aparcamiento de Autocaravanas, 33554 Cabrales, Spain', lat: 43.3, lon: -4.82,
+        } }]));
+
+        const found = await new GeoapifyService('key').findCampsiteNear({ lat: 43.3, lon: -4.82 });
+
+        expect(found.name).toBe('Aparcamiento de Autocaravanas, Cabrales');
+    });
+
+    it('keeps the name of a place to sleep that already says its town', async () => {
+        fetchMock.mockResolvedValue(placesResponse([{ properties: { name: 'Autocaravanas Potes', city: 'Potes', lat: 43.15, lon: -4.62 } }]));
+
+        const found = await new GeoapifyService('key').findCampsiteNear({ lat: 43.15, lon: -4.62 });
+
+        expect(found.name).toBe('Autocaravanas Potes');
+    });
+
+    // Regression: a van was sent to sleep at an "Emergency spot for 1 tent" in the mountains.
+    it('passes over a spot for a tent, where a van cannot sleep', async () => {
+        fetchMock.mockResolvedValue(placesResponse([campsite('Emergency spot for 1 tent', 43.19, -4.83), campsite('Camping Naranjo de Bulnes', 43.3, -4.81)]));
+
+        const found = await new GeoapifyService('key').findCampsiteNear({ lat: 43.21, lon: -4.9 });
+
+        expect(found.name).toBe('Camping Naranjo de Bulnes');
+    });
+
+    it('passes over a pitch for a tent named in Spanish', async () => {
+        fetchMock.mockResolvedValue(placesResponse([campsite('Zona de tiendas de campaña', 43.19, -4.83), campsite('Camping Naranjo de Bulnes', 43.3, -4.81)]));
+
+        const found = await new GeoapifyService('key').findCampsiteNear({ lat: 43.21, lon: -4.9 });
+
+        expect(found.name).toBe('Camping Naranjo de Bulnes');
+    });
+
+    it('keeps a campsite whose name only has the word "tienda" in it', async () => {
+        fetchMock.mockResolvedValue(placesResponse([campsite('Camping La Tienda', 43.19, -4.83)]));
+
+        const found = await new GeoapifyService('key').findCampsiteNear({ lat: 43.21, lon: -4.9 });
+
+        expect(found.name).toMatch(/^Camping La Tienda/);
+    });
+
     it('gives nothing when there is none around', async () => {
         fetchMock.mockResolvedValue(placesResponse([]));
 
@@ -68,6 +112,13 @@ describe('GeoapifyService.findPlaceNear()', () => {
         const url = new URL(fetchMock.mock.calls[0][0]);
         expect(url.searchParams.get('text')).toBe('Lagos de Covadonga');
         expect(url.searchParams.get('filter')).toBe('circle:-4.99,43.13,40000');
+    });
+
+    // Regression: "Ruta de los Molinos" was taken for a street with that name 30 km away, near Avilés.
+    it('does not take a street that has the name of the place for the place', async () => {
+        fetchMock.mockResolvedValue(geocodeResponse([{ lat: 43.5, lon: -5.96, result_type: 'street', rank: { confidence: 1 } }]));
+
+        expect(await new GeoapifyService('key').findPlaceNear({ name: 'Ruta de los Molinos', lat: 43.25, lon: -6.21 })).toBeNull();
     });
 
     // Regression: the AI put the Lagos de Covadonga about 15 km south of where they are.

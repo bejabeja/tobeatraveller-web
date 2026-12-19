@@ -103,7 +103,7 @@ const ResetPassword = () => {
       </div>
 
       <div className="auth__panel">
-        <form onSubmit={handleSubmit(onSubmit)} className="auth__form">
+        <form onSubmit={handleSubmit(onSubmit)} className="auth__form" noValidate>
           <Link to="/" className="auth__form-logo">
             <img src="/logo.svg" alt="ToBeATraveller" height="28" />
           </Link>

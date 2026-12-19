@@ -99,60 +99,34 @@ describe("Home for someone signed in", () => {
     expect(screen.getByText("van-today")).toBeInTheDocument();
   });
 
-  it("opens on the people they follow when they have something new", async () => {
+  // Regression: Home opened on "Following", where most of the official routes are in English;
+  // for the launch in Spain it opens on discovering, with the routes in Spanish first.
+  it("opens on discovering, also when the people they follow have shared trips", async () => {
     mockMe = { id: "u1", followingListIds: [{ id: "u2" }] };
     mockFeed = [FEED_TRIP];
 
     renderHome();
 
-    expect(await screen.findByText("trips:De alguien que sigo")).toBeInTheDocument();
-    expect(screen.queryByText("trips:Destacado")).not.toBeInTheDocument();
-  });
-
-  it("opens on discovering when they follow nobody", async () => {
-    renderHome();
-
     expect(await screen.findByText("trips:Destacado")).toBeInTheDocument();
+    expect(screen.queryByText("trips:De alguien que sigo")).not.toBeInTheDocument();
   });
 
-  // Regression-in-waiting: someone following people whose feed is empty landed on "nothing here yet".
-  it("opens on discovering when the people they follow have shared nothing yet", async () => {
-    mockMe = { id: "u1", followingListIds: [{ id: "u2" }] };
-    mockFeed = [];
-
-    renderHome();
-
-    expect(await screen.findByText("trips:Destacado")).toBeInTheDocument();
-  });
-
-  it("does not choose a tab before the profile is known, so it does not open one and swap it", () => {
+  it("opens on discovering before the profile is known, without waiting for it", () => {
     mockMe = null;
 
     renderHome();
 
-    expect(screen.getByText("skeleton")).toBeInTheDocument();
-    expect(screen.queryByText("trips:Destacado")).not.toBeInTheDocument();
+    expect(screen.getByText("trips:Destacado")).toBeInTheDocument();
   });
 
-  // Regression-in-waiting: a profile that failed to load left the whole Home on its skeleton for good.
-  it("does not wait for a profile that failed to load: it shows what there is to discover", async () => {
-    mockMe = null;
-    mockMeError = "Network request failed";
-
-    renderHome();
-
-    expect(await screen.findByText("trips:Destacado")).toBeInTheDocument();
-  });
-
-  it("goes where they choose, whatever opened first", async () => {
+  it("shows the trips of the people they follow when they choose that tab", async () => {
     mockMe = { id: "u1", followingListIds: [{ id: "u2" }] };
     mockFeed = [FEED_TRIP];
     renderHome();
-    await screen.findByText("trips:De alguien que sigo");
 
-    fireEvent.click(screen.getByRole("button", { name: /home.tabDiscover/ }));
+    fireEvent.click(screen.getByRole("button", { name: /home.tabFollowing/ }));
 
-    await waitFor(() => expect(screen.getByText("trips:Destacado")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("trips:De alguien que sigo")).toBeInTheDocument());
   });
 
 });

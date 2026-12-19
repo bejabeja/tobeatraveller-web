@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { selectIsAuthenticated } from "../../store/auth/authSelectors.js";
-import { selectMe, selectMeError } from "../../store/user/userInfoSelectors.js";
 
 import { Link } from "react-router-dom";
 import FeatureShowcase from "../../components/featureShowcase/FeatureShowcase.jsx";
@@ -11,7 +10,7 @@ import Hero from "../../components/hero/Hero.jsx";
 import ItinerariesSection from "../../components/itineraries/ItinerariesSection.jsx";
 import UsersSection from "../../components/users/UsersSection.jsx";
 import {
-  chooseHomeTab, HOME_TAB_PATIENCE_MS, HOME_TABS,
+  HOME_TABS,
   initFeaturedItineraries, initFeed, initStats,
   selectFeaturedItineraries, selectFeaturedItinerariesError, selectFeaturedItinerariesLanguage, selectFeaturedItinerariesLoading,
   selectFeed, selectFeedLoading, selectFeedPage, selectFeedTotalPages,
@@ -38,11 +37,8 @@ const Home = () => {
   const [mapRef, isMapNear] = useNearViewport();
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const userMe = useSelector(selectMe);
-  const meError = useSelector(selectMeError);
-  // Until they choose, the feed of the people they follow is what opens, if it has anything.
+  // Home opens on discovering: the people they follow are one tab away.
   const [chosenTab, setChosenTab] = useState(null);
-  const [feedChecked, setFeedChecked] = useState(false);
 
   const featuredItineraries = useSelector(selectFeaturedItineraries);
   const featuredItinerariesLoading = useSelector(selectFeaturedItinerariesLoading);
@@ -75,25 +71,11 @@ const Home = () => {
   }, [isAuthenticated, dispatch]);
   useEffect(() => {
     if (!isAuthenticated) return;
-    Promise.resolve(dispatch(initFeed(1))).then(() => setFeedChecked(true));
+    dispatch(initFeed(1));
   }, [isAuthenticated, dispatch]);
 
-  const [patienceElapsed, setPatienceElapsed] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setPatienceElapsed(true), HOME_TAB_PATIENCE_MS);
-    return () => clearTimeout(timer);
-  }, []);
 
-  const { tab, isDecided: isTabDecided } = chooseHomeTab({
-    isAuthenticated,
-    chosenTab,
-    hasProfile: Boolean(userMe),
-    profileFailed: Boolean(meError),
-    feedChecked,
-    followsAnyone: (userMe?.followingListIds?.length ?? 0) > 0,
-    feedHasTrips: feed.length > 0,
-    patienceElapsed,
-  });
+  const tab = chosenTab ?? HOME_TABS.DISCOVER;
 
   return (
     <section className="home">
@@ -119,7 +101,7 @@ const Home = () => {
 
       {/* The day on the road starts from what the van needs. */}
       {isAuthenticated && (
-        <div className="section__container">
+        <div className="section__container home__block">
           <VanToday />
           <InstallAppCard />
         </div>
@@ -134,16 +116,16 @@ const Home = () => {
           <div className="home__tabs">
             <button
               type="button"
-              aria-pressed={isTabDecided && tab === HOME_TABS.DISCOVER}
-              className={`home__tab${isTabDecided && tab === HOME_TABS.DISCOVER ? " home__tab--active" : ""}`}
+              aria-pressed={tab === HOME_TABS.DISCOVER}
+              className={`home__tab${tab === HOME_TABS.DISCOVER ? " home__tab--active" : ""}`}
               onClick={() => setChosenTab(HOME_TABS.DISCOVER)}
             >
               {t("home.tabDiscover")}
             </button>
             <button
               type="button"
-              aria-pressed={isTabDecided && tab === HOME_TABS.FOLLOWING}
-              className={`home__tab${isTabDecided && tab === HOME_TABS.FOLLOWING ? " home__tab--active" : ""}`}
+              aria-pressed={tab === HOME_TABS.FOLLOWING}
+              className={`home__tab${tab === HOME_TABS.FOLLOWING ? " home__tab--active" : ""}`}
               onClick={() => setChosenTab(HOME_TABS.FOLLOWING)}
             >
               {t("home.tabFollowing")}
@@ -151,10 +133,9 @@ const Home = () => {
           </div>
         )}
 
-        {isAuthenticated && !isTabDecided && <ItinerariesSection itineraries={[]} isLoading />}
 
         {/* Following feed */}
-        {isAuthenticated && isTabDecided && tab === HOME_TABS.FOLLOWING && (
+        {isAuthenticated && tab === HOME_TABS.FOLLOWING && (
           <div className="home__users">
             {feed.length === 0 && !feedLoading ? (
               <div className="home__feed-empty">
@@ -189,7 +170,7 @@ const Home = () => {
         )}
 
         {/* Featured / Discover tab */}
-        {(!isAuthenticated || (isTabDecided && tab === HOME_TABS.DISCOVER)) && (
+        {(!isAuthenticated || tab === HOME_TABS.DISCOVER) && (
           <>
             {vanTrips.length > 0 && (
               <div className="home__users">

@@ -524,6 +524,10 @@ export const generateSmartItinerarySchema = z.object({
     intention: z.string().max(GENERATE_INTENTION_MAX_LENGTH, "validation.tooLong").nullable().optional(),
     language: z.string().max(GENERATE_SHORT_FIELD_MAX_LENGTH).nullable().optional(),
     pace: z.enum(GENERATE_PACES).nullable().optional(),
+    destinationCoordinates: z.object({
+        lat: latitudeSchema,
+        lon: longitudeSchema,
+    }).nullable().optional(),
 });
 
 const FILTER_TEXT_MAX_LENGTH = 200;

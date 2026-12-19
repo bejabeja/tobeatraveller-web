@@ -24,7 +24,7 @@ const HomeNews = () => {
   if (news.length === 0) return null;
 
   return (
-    <div className="section__container">
+    <div className="section__container home__block">
       <section className="home-news" aria-labelledby="home-news-title">
         <div className="home-news__header">
           <h2 id="home-news-title" className="home-news__title">{t("home.newsTitle")}</h2>

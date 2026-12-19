@@ -17,9 +17,9 @@ describe('AIService.generateTextPrompt', () => {
         service.client = { chat: { completions: { create: vi.fn() } } };
     });
 
-    const capturePrompt = async (context) => {
+    const capturePrompt = async (context, days = 3) => {
         service.client.chat.completions.create.mockResolvedValue(stubGroqResponse('{}'));
-        await service.generateTextPrompt('Rome', 3, context);
+        await service.generateTextPrompt('Rome', days, context);
         return service.client.chat.completions.create.mock.calls.at(-1)[0].messages[1].content;
     };
 
@@ -62,6 +62,31 @@ describe('AIService.generateTextPrompt', () => {
         expect(prompt).toMatch(/one way[^.]*unless the traveler asks/);
         expect(prompt).not.toContain('a loop or one way');
         expect(prompt).toMatch(/where to sleep: a real campsite[^.]*near the day's last visit/);
+    });
+
+    // Regression: a weekend in Cabrales went to the Lagos de Somiedo, 100 km away, and "Cabrales"
+    // alone does not say which one: the route is drawn around where the destination is.
+    it('keeps a short trip around where the destination is on the map', async () => {
+        const prompt = await capturePrompt({ destinationCoordinates: { lat: 43.3, lon: -4.82 } });
+
+        expect(prompt).toContain('at 43.3, -4.82');
+        expect(prompt).toMatch(/Keep every place within about \d+ km of it/);
+    });
+
+    it('lets a longer trip go further than the area around the destination', async () => {
+        const prompt = await capturePrompt({ destinationCoordinates: { lat: 43.3, lon: -4.82 } }, 7);
+
+        expect(prompt).toContain('at 43.3, -4.82');
+        expect(prompt).not.toContain('Keep every place within');
+    });
+
+    // Regression: "Tramo del Ruta del Cares hasta Caín" is not a name the map can find, and the place was lost.
+    it('asks for the name of each place as it is on the map, not a sentence', async () => {
+        expect(await capturePrompt({})).toMatch(/title: the name of the place as it appears on a map/);
+    });
+
+    it('leaves out where the destination is when it is not known', async () => {
+        expect(await capturePrompt({})).not.toContain('on the map at');
     });
 
     // Regression: descriptions placed a campsite "near Poo beach, with sea views" and an area "near the centre of Oviedo".

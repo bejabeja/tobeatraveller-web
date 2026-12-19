@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ItineraryService } from '../../services/itineraryService.js';
 import { buildItineraryServiceWithMocks } from './itineraryServiceTestSetup.js';
 
+const foundWhereTheAIPutIt = async ({ lat, lon }) => ({ lat, lon });
+
 describe('ItineraryService', () => {
   let service;
   let itinerariesRepository;
@@ -93,7 +95,7 @@ describe('ItineraryService', () => {
       ] });
       const withCampsites = (findCampsiteNear) => new ItineraryService(
         itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
-        null, null, null, null, { findCampsiteNear, findPlaceNear: vi.fn().mockResolvedValue(null), drivingKm: vi.fn().mockResolvedValue(null) },
+        null, null, null, null, { findCampsiteNear, findPlaceNear: foundWhereTheAIPutIt, drivingKm: vi.fn().mockResolvedValue(null) },
       );
 
       it('is swapped for the nearest real campsite to that day\'s last stop', async () => {
@@ -124,7 +126,7 @@ describe('ItineraryService', () => {
         const withMap = (drivingKm) => new ItineraryService(
           itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
           null, null, null, null, {
-            findPlaceNear: vi.fn().mockResolvedValue(null),
+            findPlaceNear: foundWhereTheAIPutIt,
             findCampsiteNear: vi.fn().mockResolvedValue({ name: 'Camping Picos de Europa', label: 'Camping Picos de Europa', lat: 43.45, lon: -5.0 }),
             drivingKm,
           },
@@ -176,13 +178,38 @@ describe('ItineraryService', () => {
       // Regression: the AI put the Lagos de Covadonga about 15 km south of where they are.
       it('moves a place to where the map finds it by its name, keeping the rest of what the AI wrote', async () => {
         aiService.generateTextPrompt.mockResolvedValue(route());
-        const findPlaceNear = vi.fn(async ({ name }) => (name === 'Lagos de Covadonga' ? { lat: 43.27, lon: -4.986 } : null));
+        const findPlaceNear = vi.fn(async ({ name, lat, lon }) => (name === 'Lagos de Covadonga' ? { lat: 43.27, lon: -4.986 } : { lat, lon }));
 
         const result = await withMap(findPlaceNear).generateSmartItinerary('Asturias', 1);
 
         expect(findPlaceNear).toHaveBeenCalledWith({ name: 'Lagos de Covadonga', lat: 43.13, lon: -4.99 });
         expect(result.places[1]).toMatchObject({ title: 'Lagos de Covadonga', latitude: 43.27, longitude: -4.986 });
-        expect(result.places[0]).toMatchObject({ latitude: 43.35, longitude: -5.13 });
+      });
+
+      // Regression: a weekend in the Picos de Europa proposed a "Cueva del Mundo" that is not there.
+      it('leaves out a place the map cannot find near where the AI put it, as it may not exist', async () => {
+        aiService.generateTextPrompt.mockResolvedValue(route());
+        const findPlaceNear = vi.fn(async ({ name }) => (name === 'Lagos de Covadonga' ? { lat: 43.27, lon: -4.986 } : null));
+
+        const result = await withMap(findPlaceNear).generateSmartItinerary('Asturias', 1);
+
+        expect(result.places.map((place) => place.title)).toEqual(['Lagos de Covadonga', 'Camping Covadonga']);
+      });
+
+      // Regression: "Inicio del Ruta del Cares (Poncebos)" was not found on the map, and day 2 was left
+      // with nothing to visit.
+      it('keeps the places of a day the map finds none of, so no day is left without a visit', async () => {
+        aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+          { title: 'Lagos de Covadonga', category: 'nature', dayNumber: 1, latitude: 43.13, longitude: -4.99 },
+          { title: 'Camping Covadonga', category: 'camping', dayNumber: 1, latitude: 43.3, longitude: -5.05 },
+          { title: 'Inicio del Ruta del Cares (Poncebos)', category: 'activity', dayNumber: 2, latitude: 43.2, longitude: -4.94 },
+          { title: 'Camping Cares', category: 'camping', dayNumber: 2, latitude: 43.3, longitude: -4.8 },
+        ] }));
+        const findPlaceNear = vi.fn(async ({ name }) => (name === 'Lagos de Covadonga' ? { lat: 43.27, lon: -4.986 } : null));
+
+        const result = await withMap(findPlaceNear).generateSmartItinerary('Asturias', 2);
+
+        expect(result.places.map((place) => place.title)).toContain('Inicio del Ruta del Cares (Poncebos)');
       });
 
       it('leaves the places to sleep to the campsite search', async () => {

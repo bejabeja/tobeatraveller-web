@@ -427,6 +427,20 @@ describe("CreateItinerary: saving with a field to fix on an earlier step", () =>
   });
 });
 
+describe("CreateItinerary: errors", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    jest.clearAllMocks();
+  });
+
+  // Regression: an end date before the start showed the browser's own warning, a third look for errors.
+  it("checks the fields itself, without the browser's own warning", () => {
+    const { container } = renderPage();
+
+    expect(container.querySelector("form").noValidate).toBe(true);
+  });
+});
+
 describe("CreateItinerary: moving between steps", () => {
   beforeEach(() => {
     jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));

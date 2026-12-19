@@ -250,7 +250,7 @@ const EditItinerary = () => {
     <section className="section__container">
       <h1 className="form__title">{t("itinerary.editItinerary")}</h1>
 
-      <form className="form__container" onSubmit={(e) => e.preventDefault()}>
+      <form className="form__container" onSubmit={(e) => e.preventDefault()} noValidate>
         <EditSectionIndex sections={EDIT_SECTIONS} />
         <div id="edit-basic" className="edit-section" tabIndex={-1}>
           <BasicInfoForm control={control} errors={errors} disabled={true} />

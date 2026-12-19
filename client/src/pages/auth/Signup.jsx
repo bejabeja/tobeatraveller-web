@@ -141,6 +141,7 @@ const Signup = () => {
           onSubmit={onSubmit}
           className="auth__form"
           aria-labelledby="signup-form-title"
+          noValidate
         >
           <Link to="/" className="auth__form-logo">
             <img src="/logo.svg" alt="ToBeATraveller" height="28" />

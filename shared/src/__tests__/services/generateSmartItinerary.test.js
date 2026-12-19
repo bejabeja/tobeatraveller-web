@@ -27,6 +27,15 @@ describe('generateSmartItinerary', () => {
             .rejects.toThrow('Groq rate limit reached');
     });
 
+    // Regression: only the name was sent, and "Cabrales" alone does not say which one.
+    it('sends where the destination is on the map', async () => {
+        global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ places: [] }) });
+
+        await generateSmartItinerary({ destination: 'Cabrales', days: 2, destinationCoordinates: { lat: 43.3, lon: -4.82 } });
+
+        expect(JSON.parse(global.fetch.mock.calls[0][1].body).destinationCoordinates).toEqual({ lat: 43.3, lon: -4.82 });
+    });
+
     it('falls back to a generic message when the backend sends none', async () => {
         global.fetch = vi.fn().mockResolvedValue({
             ok: false,
