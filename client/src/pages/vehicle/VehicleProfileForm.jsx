@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { VEHICLE_FUEL_TYPES, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES, VEHICLE_YEAR_RANGE } from "@tobeatraveller/shared";
+import { kmProblem, VEHICLE_FUEL_TYPES, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES, VEHICLE_YEAR_RANGE } from "@tobeatraveller/shared";
 import Dialog from "../../components/dialog/Dialog";
 import SelectMenu from "../../components/form/SelectMenu";
 import SubmitButton from "../../components/form/SubmitButton";
@@ -31,8 +31,11 @@ const VehicleProfileForm = ({ vehicle, onClose, onSubmit }) => {
     event.preventDefault();
     const year = wholeNumberOrNull(fields.year);
     const odometerKm = wholeNumberOrNull(fields.odometerKm);
-    if (Number.isNaN(year) || (year != null && (year < VEHICLE_YEAR_RANGE.min || year > VEHICLE_YEAR_RANGE.max))) return setInvalid("year");
-    if (Number.isNaN(odometerKm) || odometerKm < 0) return setInvalid("odometerKm");
+    if (Number.isNaN(year) || (year != null && (year < VEHICLE_YEAR_RANGE.min || year > VEHICLE_YEAR_RANGE.max))) {
+      return setInvalid({ key: "year", message: t("validation.yearRange", VEHICLE_YEAR_RANGE) });
+    }
+    const odometerProblem = kmProblem(odometerKm);
+    if (odometerProblem) return setInvalid({ key: "odometerKm", message: t(odometerProblem) });
     setSaving(true);
     try {
       await onSubmit({
@@ -51,14 +54,14 @@ const VehicleProfileForm = ({ vehicle, onClose, onSubmit }) => {
         id={`vehicle-${key}`}
         type={type}
         inputMode={inputMode}
-        className={`input__field${invalid === key ? " input__field--invalid" : ""}`}
+        className={`input__field${invalid?.key === key ? " input__field--invalid" : ""}`}
         value={fields[key]}
         placeholder={placeholder}
         onChange={set(key)}
-        aria-invalid={invalid === key}
-        aria-describedby={invalid === key ? `vehicle-${key}-error` : undefined}
+        aria-invalid={invalid?.key === key}
+        aria-describedby={invalid?.key === key ? `vehicle-${key}-error` : undefined}
       />
-      {invalid === key && <p id={`vehicle-${key}-error`} className="error-message" role="alert">{t("validation.invalid")}</p>}
+      {invalid?.key === key && <p id={`vehicle-${key}-error`} className="error-message" role="alert">{invalid.message}</p>}
     </div>
   );
 

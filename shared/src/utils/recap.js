@@ -59,7 +59,7 @@ export const summarizeRecapForSharing = (recap, username, { includePrivate = fal
         flagCodes: codes.slice(0, MAX_RECAP_SHARE_FLAGS),
         hiddenCountries: Math.max(codes.length - MAX_RECAP_SHARE_FLAGS, 0),
         daysOnRoad: recap.daysOnRoad,
-        trips: recap.trips.count,
+        trips: includePrivate ? recap.trips.count : recap.trips.publicCount,
         nights: recap.vanLog.nights,
         refuels: recap.vanLog.refuels,
         memories: recap.diary.entries,

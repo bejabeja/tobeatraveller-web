@@ -140,4 +140,63 @@ describe('GeoapifyService.drivingKm()', () => {
 
         await expect(new GeoapifyService('key').drivingKm(waypoints)).rejects.toThrow('429');
     });
+
+    // Regression: a stop with no road next to it (a peak such as Peña Ubiña) made the map refuse the
+    // whole day, and the km fell back on the straight line, under half the real drive in the mountains.
+    describe('when a stop has no road next to it', () => {
+        const noRoadNearby = { ok: false, status: 400, json: async () => ({ message: 'No suitable edges near location.' }) };
+        const parking = (lat, lon) => placesResponse([{ properties: { name: 'Aparcamiento', lat, lon } }]);
+
+        it('measures the drive to the car park nearest each stop, where the van is left', async () => {
+            fetchMock
+                .mockResolvedValueOnce(noRoadNearby)
+                .mockResolvedValueOnce(parking(43.28, -4.97))
+                .mockResolvedValueOnce(parking(43.34, -5.02))
+                .mockResolvedValueOnce(routingResponse([{ properties: { distance: 55000 } }]));
+
+            const km = await new GeoapifyService('key').drivingKm(waypoints);
+
+            expect(km).toBe(55);
+            const retried = new URL(fetchMock.mock.calls[3][0]);
+            expect(retried.searchParams.get('waypoints')).toBe('43.28,-4.97|43.34,-5.02');
+        });
+
+        it('keeps a stop where it is when there is no car park around it', async () => {
+            fetchMock
+                .mockResolvedValueOnce(noRoadNearby)
+                .mockResolvedValueOnce(placesResponse([]))
+                .mockResolvedValueOnce(parking(43.34, -5.02))
+                .mockResolvedValueOnce(routingResponse([{ properties: { distance: 40000 } }]));
+
+            await new GeoapifyService('key').drivingKm(waypoints);
+
+            const retried = new URL(fetchMock.mock.calls[3][0]);
+            expect(retried.searchParams.get('waypoints')).toBe('43.27,-4.98|43.34,-5.02');
+        });
+
+        // A car park search that fails (too many requests) cost the km of the whole day.
+        it('keeps a stop where it is when the car park search fails', async () => {
+            fetchMock
+                .mockResolvedValueOnce(noRoadNearby)
+                .mockResolvedValueOnce({ ok: false, status: 429, json: async () => ({}) })
+                .mockResolvedValueOnce(parking(43.34, -5.02))
+                .mockResolvedValueOnce(routingResponse([{ properties: { distance: 40000 } }]));
+
+            const km = await new GeoapifyService('key').drivingKm(waypoints);
+
+            expect(km).toBe(40);
+            const retried = new URL(fetchMock.mock.calls[3][0]);
+            expect(retried.searchParams.get('waypoints')).toBe('43.27,-4.98|43.34,-5.02');
+        });
+
+        it('gives nothing when there is still no road, so the caller estimates it', async () => {
+            fetchMock
+                .mockResolvedValueOnce(noRoadNearby)
+                .mockResolvedValueOnce(placesResponse([]))
+                .mockResolvedValueOnce(placesResponse([]))
+                .mockResolvedValueOnce(noRoadNearby);
+
+            expect(await new GeoapifyService('key').drivingKm(waypoints)).toBeNull();
+        });
+    });
 });

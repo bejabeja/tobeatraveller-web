@@ -300,8 +300,8 @@ describe("CreateItinerary: days of the plan and dates of the trip", () => {
   });
   afterEach(() => jest.useRealTimers());
 
-  const nextStep = () => fireEvent.click(screen.getByRole("button", { name: /itinerary\.nextStep/ }));
-  const endTripOnThenOpenPlaces = (places) => {
+  const nextStep = () => act(async () => { fireEvent.click(screen.getByRole("button", { name: /itinerary\.nextStep/ })); });
+  const endTripOnThenOpenPlaces = async (places) => {
     storeDraft("user-1", { step: 1 });
     localStorage.setItem(itineraryDraftKey("user-1"), JSON.stringify({
       ...storedDraftOf("user-1"),
@@ -311,19 +311,19 @@ describe("CreateItinerary: days of the plan and dates of the trip", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
     fireEvent.change(screen.getByLabelText("end date"), { target: { value: "2026-10-07" } });
-    nextStep();
-    nextStep();
+    await nextStep();
+    await nextStep();
   };
 
   // Regression: a 7-day trip opened its plan with 1 day, and "Set to 7 days" had to be pressed every time.
-  it("gives the plan a day for each day of the trip while it has no places", () => {
-    endTripOnThenOpenPlaces([]);
+  it("gives the plan a day for each day of the trip while it has no places", async () => {
+    await endTripOnThenOpenPlaces([]);
 
     expect(screen.getByText("days:1,2,3,4,5,6,7")).toBeInTheDocument();
   });
 
-  it("leaves the days of a plan that already has places to the person", () => {
-    endTripOnThenOpenPlaces([{ dayNumber: 1, infoPlace: { name: "Covadonga" } }]);
+  it("leaves the days of a plan that already has places to the person", async () => {
+    await endTripOnThenOpenPlaces([{ dayNumber: 1, infoPlace: { name: "Covadonga" } }]);
 
     expect(screen.getByText("days:1")).toBeInTheDocument();
   });
@@ -463,6 +463,35 @@ describe("CreateItinerary: moving between steps", () => {
     fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
 
     expect(screen.getByRole("button", { name: "common.discard" })).toBeInTheDocument();
+  });
+});
+
+// Regression: a budget of -50 let them go on to the places, and was only refused when saving the trip.
+describe("CreateItinerary: going on to the next step", () => {
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
+    localStorage.clear();
+    mockAuthUser = { id: "user-1" };
+  });
+  afterEach(() => jest.useRealTimers());
+
+  const nextFromBudgetStep = async (budget) => {
+    storeDraft("user-1", { step: 2, budget, currency: "EUR" });
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /itinerary\.nextStep/ })); });
+  };
+
+  it("stays on the budget step when the budget is negative", async () => {
+    await nextFromBudgetStep("-50");
+
+    expect(screen.getByRole("heading", { name: "itinerary.step2Title" })).toBeInTheDocument();
+  });
+
+  it("goes on to the places with a budget that is not negative", async () => {
+    await nextFromBudgetStep("300");
+
+    expect(screen.getByRole("heading", { name: "itinerary.step3Title" })).toBeInTheDocument();
   });
 });
 

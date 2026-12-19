@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { MAINTENANCE_DEFAULT_INTERVALS, MAINTENANCE_KIND_EMOJI, MAINTENANCE_KINDS } from "@tobeatraveller/shared";
+import { kmProblem, MAINTENANCE_DEFAULT_INTERVALS, MAINTENANCE_KIND_EMOJI, MAINTENANCE_KINDS } from "@tobeatraveller/shared";
 import Dialog from "../../components/dialog/Dialog";
 import SelectMenu from "../../components/form/SelectMenu";
 import SubmitButton from "../../components/form/SubmitButton";
@@ -54,7 +54,9 @@ const MaintenanceReminderForm = ({ reminder = null, onClose, onSubmit }) => {
       intervalMonths: wholeNumberOrNull(fields.intervalMonths),
       intervalKm: wholeNumberOrNull(fields.intervalKm),
     };
-    if (Object.values(numbers).some((value) => Number.isNaN(value) || value < 0)) return setError("validation.invalid");
+    const problem = kmProblem(numbers.dueKm) ?? kmProblem(numbers.intervalKm);
+    if (problem) return setError(problem);
+    if (Number.isNaN(numbers.intervalMonths) || numbers.intervalMonths < 0) return setError("validation.invalid");
     if (!fields.dueOn && numbers.dueKm == null) return setError("validation.maintenanceDueRequired");
     setSaving(true);
     try {

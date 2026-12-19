@@ -53,6 +53,10 @@ const Home = () => {
   const stats = useSelector(selectStats);
 
   const vanTrips = useVanTrips();
+  // Every trip here is by van, so the featured ones would repeat the van shelf above them.
+  const vanTripIds = new Set(vanTrips.map((trip) => trip.id));
+  const featuredNotOnVanShelf = (featuredItineraries ?? []).filter((trip) => !vanTripIds.has(trip.id));
+  const showsFeaturedShelf = featuredItinerariesLoading || Boolean(featuredItinerariesError) || featuredNotOnVanShelf.length > 0;
   const feed = useSelector(selectFeed);
   const feedLoading = useSelector(selectFeedLoading);
   const feedPage = useSelector(selectFeedPage);
@@ -197,6 +201,7 @@ const Home = () => {
                 <ItinerariesSection itineraries={vanTrips} isLoading={false} />
               </div>
             )}
+            {showsFeaturedShelf && (
             <div className="home__users">
               <div className="home__section-header">
                 <h2>{t("home.featuredTrips")}</h2>
@@ -213,11 +218,12 @@ const Home = () => {
                 </div>
               ) : (
                 <ItinerariesSection
-                  itineraries={featuredItineraries}
+                  itineraries={featuredNotOnVanShelf}
                   isLoading={featuredItinerariesLoading}
                 />
               )}
             </div>
+            )}
             {(featuredUsersLoading || featuredUsers?.length > 0) && (
             <div className="home__users">
               <div className="home__section-header">

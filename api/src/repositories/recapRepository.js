@@ -64,11 +64,12 @@ export class RecapRepository {
         return Number(result.rows[0].days);
     }
 
-    // Trips they really made that started during the year, and the longest of them.
+    // Trips they really made that started during the year, how many of them are public (all a
+    // shared image counts unless they include the private ones), and the longest of them.
     async getTrips(userId, from, to) {
         const [count, longest] = await Promise.all([
             client.query(
-                `SELECT COUNT(*) AS count FROM itineraries
+                `SELECT COUNT(*) AS count, COUNT(*) FILTER (WHERE is_public) AS public_count FROM itineraries
                  WHERE user_id = $1 AND ${livedTripCondition('itineraries')} AND start_date BETWEEN $2::date AND ${LIVED_UNTIL}`,
                 [userId, from, to]
             ),
@@ -82,6 +83,7 @@ export class RecapRepository {
         const longestRow = longest.rows[0];
         return {
             count: Number(count.rows[0].count),
+            publicCount: Number(count.rows[0].public_count),
             longest: longestRow ? { title: longestRow.title, days: Number(longestRow.days) } : null,
         };
     }

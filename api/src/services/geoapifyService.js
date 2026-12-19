@@ -13,6 +13,10 @@ const PLACE_SEARCH_RADIUS_METERS = 40000;
 // Below this Geoapify is guessing: a name it did not find comes back as some other
 // viewpoint or a street nearby, with a confidence of 0.
 const MIN_PLACE_CONFIDENCE = 0.8;
+const CAR_PARK_CATEGORY = 'parking.cars';
+const CAR_PARK_SEARCH_RADIUS_METERS = 15000;
+// What the router answers when a stop has no road next to it (a peak, the middle of a park).
+const NO_ROAD_NEARBY_STATUS = 400;
 
 export class GeoapifyService {
     constructor(apiKey = process.env.GEOAPIFY_API_KEY) {
@@ -57,19 +61,49 @@ export class GeoapifyService {
     }
 
     // The km of the drive by road through the stops, in order; null when there is no road between them.
+    // A stop with no road next to it (a peak, a beach down a path) is reached from the car park
+    // nearest to it, where the van is left, instead of giving up on the whole drive.
     async drivingKm(waypoints) {
         if (!this.apiKey) return null;
 
+        const response = await this._route(waypoints);
+        if (response.status === NO_ROAD_NEARBY_STATUS) {
+            const nearRoads = await Promise.all(waypoints.map(async (waypoint) => (await this._carParkNear(waypoint).catch(() => null)) ?? waypoint));
+            const retried = await this._route(nearRoads);
+            return retried.status === NO_ROAD_NEARBY_STATUS ? null : this._routeKm(retried);
+        }
+        return this._routeKm(response);
+    }
+
+    _route(waypoints) {
         const url = new URL(ROUTING_URL);
         url.searchParams.set('waypoints', waypoints.map(({ lat, lon }) => `${lat},${lon}`).join('|'));
         url.searchParams.set('mode', 'drive');
+        url.searchParams.set('apiKey', this.apiKey);
+        return fetch(url.toString(), { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    }
+
+    async _routeKm(response) {
+        if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
+
+        const { features = [] } = await response.json();
+        const meters = features[0]?.properties?.distance;
+        return Number.isFinite(meters) ? meters / METERS_PER_KM : null;
+    }
+
+    async _carParkNear({ lat, lon }) {
+        const url = new URL(PLACES_URL);
+        url.searchParams.set('categories', CAR_PARK_CATEGORY);
+        url.searchParams.set('filter', `circle:${lon},${lat},${CAR_PARK_SEARCH_RADIUS_METERS}`);
+        url.searchParams.set('bias', `proximity:${lon},${lat}`);
+        url.searchParams.set('limit', '1');
         url.searchParams.set('apiKey', this.apiKey);
 
         const response = await fetch(url.toString(), { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
         if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
 
         const { features = [] } = await response.json();
-        const meters = features[0]?.properties?.distance;
-        return Number.isFinite(meters) ? meters / METERS_PER_KM : null;
+        const carPark = features[0]?.properties;
+        return carPark ? { lat: carPark.lat, lon: carPark.lon } : null;
     }
 }

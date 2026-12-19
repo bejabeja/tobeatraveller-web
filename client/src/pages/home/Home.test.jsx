@@ -184,6 +184,31 @@ describe("Home for a visitor", () => {
     expect(shelves[0]).toBe("trips:Costa portuguesa en furgo");
   });
 
+  // Regression: "Van routes" and "Featured trips" showed the same three trips one above the other.
+  it("leaves out of the featured trips the ones already on the van shelf", async () => {
+    mockAuthenticated = false;
+    mockMe = null;
+    mockVanTrips = [{ id: "v1", title: "Asturias" }];
+    mockFeatured = [{ id: "v1", title: "Asturias" }, { id: "f2", title: "Picos" }];
+
+    renderHome();
+
+    expect(await screen.findByText("trips:Picos")).toBeInTheDocument();
+    expect(screen.getAllByText(/^trips:/).map((shelf) => shelf.textContent)).toEqual(["trips:Asturias", "trips:Picos"]);
+  });
+
+  it("shows no featured shelf when all of its trips are already on the van shelf", async () => {
+    mockAuthenticated = false;
+    mockMe = null;
+    mockVanTrips = [{ id: "v1", title: "Asturias" }];
+    mockFeatured = [{ id: "v1", title: "Asturias" }];
+
+    renderHome();
+
+    expect(await screen.findByText("trips:Asturias")).toBeInTheDocument();
+    expect(screen.queryByText("home.featuredTrips")).not.toBeInTheDocument();
+  });
+
   it("shows no van shelf when there are no trips by van yet", async () => {
     mockAuthenticated = false;
     mockMe = null;

@@ -229,3 +229,21 @@
     }
   }
 }
+
+.vehicle__loading {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.vehicle__skeleton-profile {
+  height: 9rem;
+}
+
+.vehicle__skeleton-title {
+  width: 40%;
+}
+
+.vehicle__skeleton-reminder {
+  height: 4.5rem;
+}

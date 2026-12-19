@@ -8,7 +8,7 @@ const recap = (overrides = {}) => ({
     hasActivity: true,
     countries: { codes: ['PT', 'ES'], newCodes: ['PT'], privateCodes: [], top: { code: 'PT', days: 20 } },
     daysOnRoad: 87,
-    trips: { count: 2, longest: { title: 'Portugal', days: 21 } },
+    trips: { count: 2, publicCount: 1, longest: { title: 'Portugal', days: 21 } },
     vanLog: { entries: 40, nights: 25, refuels: 9, liters: 413 },
     diary: { entries: 15, wouldReturn: 11 },
     badges: ['countries_1'],
@@ -46,12 +46,18 @@ describe('recapSlides', () => {
 });
 
 describe('summarizeRecapForSharing', () => {
+    // Regression: with "Include private too" unticked, the image of TBAT1 said "2 trips", all of them private.
+    it('counts only the public trips unless the private ones are included', () => {
+        expect(summarizeRecapForSharing(recap(), 'jane').trips).toBe(1);
+        expect(summarizeRecapForSharing(recap(), 'jane', { includePrivate: true }).trips).toBe(2);
+    });
+
     it('keeps figures only, never text from the recap', () => {
         const summary = summarizeRecapForSharing(recap(), 'jane');
 
         expect(summary).toEqual({
             username: 'jane', year: 2026, countryCount: 2, newCountryCount: 1, flagCodes: ['PT', 'ES'],
-            hiddenCountries: 0, daysOnRoad: 87, trips: 2, nights: 25, refuels: 9, memories: 15, stamps: 1,
+            hiddenCountries: 0, daysOnRoad: 87, trips: 1, nights: 25, refuels: 9, memories: 15, stamps: 1,
             hasPrivateCountries: false,
         });
         expect(JSON.stringify(summary)).not.toContain('Portugal');
@@ -89,7 +95,7 @@ describe('recapShareFigures', () => {
 
         expect(recapShareFigures(summary)).toEqual([
             { key: 'days', value: 87 },
-            { key: 'trips', value: 2 },
+            { key: 'trips', value: 1 },
             { key: 'refuels', value: 3 },
             { key: 'memories', value: 15 },
         ]);

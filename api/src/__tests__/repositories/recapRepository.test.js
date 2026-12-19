@@ -73,15 +73,15 @@ describe('RecapRepository', () => {
 
     it('counts the public trips started in the year and finds the longest', async () => {
         client.query
-            .mockResolvedValueOnce({ rows: [{ count: '4' }] })
+            .mockResolvedValueOnce({ rows: [{ count: '4', public_count: '3' }] })
             .mockResolvedValueOnce({ rows: [{ title: 'Portugal coast', days: 21 }] });
 
-        expect(await repo.getTrips('user-1', FROM, TO)).toEqual({ count: 4, longest: { title: 'Portugal coast', days: 21 } });
+        expect(await repo.getTrips('user-1', FROM, TO)).toEqual({ count: 4, publicCount: 3, longest: { title: 'Portugal coast', days: 21 } });
     });
 
     // A private trip is theirs too, but not an untouched clone of someone else's.
     it('counts the trips the user really made, public or private', async () => {
-        client.query.mockResolvedValueOnce({ rows: [{ count: '1' }] }).mockResolvedValueOnce({ rows: [] });
+        client.query.mockResolvedValueOnce({ rows: [{ count: '1', public_count: '0' }] }).mockResolvedValueOnce({ rows: [] });
 
         await repo.getTrips('user-1', FROM, TO);
 
@@ -89,9 +89,9 @@ describe('RecapRepository', () => {
     });
 
     it('has no longest trip without trips', async () => {
-        client.query.mockResolvedValueOnce({ rows: [{ count: '0' }] }).mockResolvedValueOnce({ rows: [] });
+        client.query.mockResolvedValueOnce({ rows: [{ count: '0', public_count: '0' }] }).mockResolvedValueOnce({ rows: [] });
 
-        expect(await repo.getTrips('user-1', FROM, TO)).toEqual({ count: 0, longest: null });
+        expect(await repo.getTrips('user-1', FROM, TO)).toEqual({ count: 0, publicCount: 0, longest: null });
     });
 
     // Litres only where both the amount and the price per litre were logged.

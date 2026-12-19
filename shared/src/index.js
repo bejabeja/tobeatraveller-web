@@ -112,5 +112,5 @@ export { executeChange } from './offline/changeExecutors.js';
 export { createOutbox, UNCONFIRMED_ERROR_CODE } from './offline/outbox.js';
 export {
     MAINTENANCE_DEFAULT_INTERVALS, MAINTENANCE_KIND_EMOJI, MAINTENANCE_KINDS, MAINTENANCE_STATUSES, VEHICLE_FUEL_TYPES, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES, VEHICLE_YEAR_RANGE,
-    DEFAULT_TRIP_VEHICLE_TYPE, vehicleProfileWithType, countMaintenanceDue, describeMaintenanceDue, describeMaintenanceRepeat, maintenanceTitle,
+    DEFAULT_TRIP_VEHICLE_TYPE, kmProblem, vehicleProfileWithType, countMaintenanceDue, describeMaintenanceDue, describeMaintenanceRepeat, maintenanceTitle,
 } from './utils/vehicle.js';

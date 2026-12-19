@@ -137,6 +137,15 @@ const Vehicle = () => {
 
       {showingCopy && <p className="vehicle__copy-notice" role="status">{v("needsConnection")}</p>}
 
+      {!data && (
+        <div className="vehicle__loading" role="status" aria-label={t("common.loading")}>
+          <div className="skeleton vehicle__card vehicle__skeleton-profile" />
+          <div className="skeleton skeleton--text vehicle__skeleton-title" />
+          <div className="skeleton vehicle__card vehicle__skeleton-reminder" />
+          <div className="skeleton vehicle__card vehicle__skeleton-reminder" />
+        </div>
+      )}
+
       {data && (
         <>
           <section className="vehicle__card vehicle__profile" aria-labelledby="vehicle-profile-heading">

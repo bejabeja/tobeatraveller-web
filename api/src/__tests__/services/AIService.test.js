@@ -54,6 +54,16 @@ describe('AIService.generateTextPrompt', () => {
         expect(prompt).toContain('leave its description empty');
     });
 
+    // Regression: an Asturias route went east to Gulpiyuri on day 2 and drove back 100 km to sleep
+    // at Lugones, next to where it started: the travelers live in the van, with no home to go back to.
+    it('goes one way unless the traveler asks to come back, and sleeps near the last visit of each day', async () => {
+        const prompt = await capturePrompt({});
+
+        expect(prompt).toMatch(/one way[^.]*unless the traveler asks/);
+        expect(prompt).not.toContain('a loop or one way');
+        expect(prompt).toMatch(/where to sleep: a real campsite[^.]*near the day's last visit/);
+    });
+
     // Regression: descriptions placed a campsite "near Poo beach, with sea views" and an area "near the centre of Oviedo".
     it('asks to describe each place only with what is sure about it', async () => {
         expect(await capturePrompt({})).toMatch(/stating only what you are sure of about that place: no distances/);

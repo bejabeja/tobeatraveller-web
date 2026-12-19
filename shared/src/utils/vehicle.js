@@ -2,6 +2,13 @@ import { formatCalendarDay, formatNumber } from './formatLocale.js';
 
 // The years the API accepts for a van, so a typo is caught before it is sent.
 export const VEHICLE_YEAR_RANGE = Object.freeze({ min: 1950, max: 2100 });
+// What is wrong with km read from a field (NaN when not a whole number), as a message that says
+// what is expected; null when fine.
+export const kmProblem = (km) => {
+    if (Number.isNaN(km)) return 'validation.odometerWholeKm';
+    if (km < 0) return 'validation.odometerNotNegative';
+    return null;
+};
 // Keep in sync with api/src/utils/vehicleConstants.js#VEHICLE_TYPES.
 export const VEHICLE_TYPES = ['camper_van', 'converted_van', 'motorhome', 'car'];
 export const VEHICLE_TYPE_EMOJI = { camper_van: '🚐', converted_van: '🛠️', motorhome: '🚌', car: '🚗' };

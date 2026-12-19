@@ -172,7 +172,7 @@ describe('VehicleProfileFormScreen', () => {
     fireEvent.changeText(screen.getByLabelText('vehicle.year'), '219');
     await act(async () => fireEvent.press(screen.getByText('common.save')));
 
-    expect(screen.getByText('validation.invalid')).toBeTruthy();
+    expect(screen.getByText(/^validation.yearRange/)).toBeTruthy();
     expect(saveVehicleProfile).not.toHaveBeenCalled();
   });
 });

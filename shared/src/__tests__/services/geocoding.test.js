@@ -160,4 +160,40 @@ describe('geocoding language', () => {
 
         expect(requestedLanguage()).toBe('en');
     });
+
+    // Regression: with the app in Spanish the destination showed as "Asturias, Spain". The name stays
+    // in English for the search and the counts; only the country shown is in the app's language.
+    it('shows the country of a destination in the language of the app, keeping its name in English', async () => {
+        setContentLanguage('es');
+        global.fetch.mockResolvedValue({
+            ok: true,
+            json: async () => ({ features: [{ properties: { state: 'Asturias', country: 'Spain', country_code: 'es', formatted: 'Asturias, Spain', lat: 43.3, lon: -5.9 } }] }),
+        });
+
+        const [destination] = await searchDestinations('asturias', { apiKey: 'key-1' });
+
+        expect(destination).toEqual(expect.objectContaining({ name: 'Asturias', label: 'Asturias, España' }));
+    });
+
+    it('shows the country of a position in the language of the app', async () => {
+        setContentLanguage('de');
+        global.fetch.mockResolvedValue({
+            ok: true,
+            json: async () => ({ features: [{ properties: { city: 'Oviedo', country: 'Spain', country_code: 'es', formatted: 'Calle Uría 1, Oviedo, Spain', lat: 43.36, lon: -5.85 } }] }),
+        });
+
+        expect((await reverseGeocode({ lat: 43.36, lon: -5.85, apiKey: 'key-1' })).label).toBe('Oviedo, Spanien');
+    });
+
+    it('shows the country as the map names it when the app does not know its code', async () => {
+        setContentLanguage('es');
+        global.fetch.mockResolvedValue({
+            ok: true,
+            json: async () => ({ features: [{ properties: { state: 'Somewhere', country: 'Neverland', country_code: 'zz', formatted: 'Somewhere, Neverland', lat: 1, lon: 1 } }] }),
+        });
+
+        const [destination] = await searchDestinations('somewhere', { apiKey: 'key-1' });
+
+        expect(destination.label).toBe('Somewhere, Neverland');
+    });
 });

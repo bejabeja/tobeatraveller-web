@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countMaintenanceDue, describeMaintenanceDue, describeMaintenanceRepeat, maintenanceTitle, vehicleProfileWithType } from '../../utils/vehicle.js';
+import { countMaintenanceDue, kmProblem, describeMaintenanceDue, describeMaintenanceRepeat, maintenanceTitle, vehicleProfileWithType } from '../../utils/vehicle.js';
 
 const t = (key, vars) => (vars ? `${key}(${Object.entries(vars).map(([k, v]) => `${k}=${v}`).join(',')})` : key);
 
@@ -54,5 +54,21 @@ describe('vehicleProfileWithType', () => {
         expect(vehicleProfileWithType(null, 'car')).toEqual({
             name: null, make: null, model: null, year: null, fuelType: null, odometerKm: null, vehicleType: 'car',
         });
+    });
+});
+
+// Regression: -500 km said only "This value is not valid", without saying what was expected.
+describe('kmProblem', () => {
+    it('says km cannot be negative', () => {
+        expect(kmProblem(-500)).toBe('validation.odometerNotNegative');
+    });
+
+    it('says km are written without decimals', () => {
+        expect(kmProblem(Number.NaN)).toBe('validation.odometerWholeKm');
+    });
+
+    it('finds nothing wrong with whole km, or none written', () => {
+        expect(kmProblem(149000)).toBeNull();
+        expect(kmProblem(null)).toBeNull();
     });
 });

@@ -1587,6 +1587,7 @@
     "feedbackTooShort": "Schreib ein paar Worte, damit wir es verstehen",
     "odometerWholeKm": "Gib die Kilometer ohne Nachkommastellen ein",
     "odometerNotNegative": "Die Kilometer können nicht negativ sein",
+    "yearRange": "Gib ein Jahr zwischen {{min}} und {{max}} ein",
     "odometerFuelOnly": "Der Kilometerstand gehört nur zu einer Tankfüllung",
     "numberInvalid": "Gib nur eine Zahl ein, zum Beispiel 12,50",
     "levelPercent": "Ein Füllstand liegt zwischen 0 und 100.",

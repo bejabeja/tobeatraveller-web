@@ -1587,6 +1587,7 @@
     "feedbackTooShort": "Write a few words so we can understand it",
     "odometerWholeKm": "Write the km without decimals",
     "odometerNotNegative": "The km cannot be negative",
+    "yearRange": "Enter a year between {{min}} and {{max}}",
     "odometerFuelOnly": "The odometer only goes on a fill-up",
     "numberInvalid": "Type a number only, for example 12.50",
     "levelPercent": "A level goes from 0 to 100.",

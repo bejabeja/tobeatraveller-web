@@ -171,7 +171,51 @@ it("says which detail of the van is wrong instead of sending a year that cannot 
   fireEvent.change(screen.getByLabelText("vehicle.year"), { target: { value: "219" } });
   fireEvent.click(screen.getByRole("button", { name: "common.save" }));
 
-  expect(screen.getByRole("alert")).toHaveTextContent("validation.invalid");
+  expect(screen.getByRole("alert")).toHaveTextContent("validation.yearRange");
   expect(screen.getByLabelText("vehicle.year")).toHaveAttribute("aria-invalid", "true");
   expect(saveVehicleProfile).not.toHaveBeenCalled();
+});
+
+// Regression: -500 km said only "This value is not valid", without saying what was expected.
+it("says the van's km cannot be negative", async () => {
+  getVehicle.mockResolvedValue({ vehicle: null, currentKm: null, reminders: [] });
+  renderVehicle();
+  fireEvent.click(await screen.findByRole("button", { name: /vehicle.addProfile/ }));
+
+  fireEvent.change(screen.getByLabelText("vehicle.odometer"), { target: { value: "-500" } });
+  fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+
+  expect(screen.getByRole("alert")).toHaveTextContent("validation.odometerNotNegative");
+  expect(saveVehicleProfile).not.toHaveBeenCalled();
+});
+
+it("says the km of a reminder are written without decimals", async () => {
+  getVehicle.mockResolvedValue({ vehicle: null, currentKm: null, reminders: [] });
+  renderVehicle();
+  fireEvent.click((await screen.findAllByRole("button", { name: /vehicle.addReminder/ }))[0]);
+
+  fireEvent.change(screen.getByLabelText("vehicle.dueKmLabel"), { target: { value: "150000.5" } });
+  fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("validation.odometerWholeKm");
+  expect(createMaintenanceReminder).not.toHaveBeenCalled();
+});
+
+it("says the km of a reminder cannot be negative", async () => {
+  getVehicle.mockResolvedValue({ vehicle: null, currentKm: null, reminders: [] });
+  renderVehicle();
+  fireEvent.click((await screen.findAllByRole("button", { name: /vehicle.addReminder/ }))[0]);
+
+  fireEvent.change(screen.getByLabelText("vehicle.dueKmLabel"), { target: { value: "-500" } });
+  fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("validation.odometerNotNegative");
+});
+
+// Regression: while the van was loading, the page was blank under its title.
+it("shows the shape of the van and its reminders while they load", async () => {
+  getVehicle.mockReturnValue(new Promise(() => {}));
+  renderVehicle();
+
+  expect(await screen.findByRole("status", { name: "common.loading" })).toBeInTheDocument();
 });

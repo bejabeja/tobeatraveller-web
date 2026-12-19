@@ -1,3 +1,6 @@
+import { getContentLanguage } from "../utils/apiConfig.js";
+import { countryName } from "../utils/constants/countries.js";
+
 const GEOAPIFY_AUTOCOMPLETE_URL = "https://api.geoapify.com/v1/geocode/autocomplete";
 const GEOAPIFY_REVERSE_URL = "https://api.geoapify.com/v1/geocode/reverse";
 // Always English, whatever the app's language: the place's name is saved with the trip and the API
@@ -22,12 +25,25 @@ const autocomplete = async (query, { apiKey, type, bias } = {}) => {
     return data.features ?? [];
 };
 
+// The name is saved in English, but the country people read is in their language
+// ("Asturias, España"): the API reads the country of a label in any language of the app.
+const countryShown = (p) => {
+    const code = p.country_code?.toUpperCase();
+    const name = code && countryName(code, getContentLanguage());
+    return name && name !== code ? name : p.country;
+};
+
+const withCountryShown = (formatted, p) => {
+    if (!formatted || !p.country || !formatted.endsWith(p.country)) return formatted;
+    return `${formatted.slice(0, -p.country.length)}${countryShown(p)}`;
+};
+
 const mapDestination = (feature) => {
     const p = feature.properties;
     return {
         name: p.city ?? p.county ?? p.state ?? p.country ?? p.name,
         country: p.country,
-        label: p.formatted,
+        label: withCountryShown(p.formatted, p),
         coordinates: { lat: p.lat, lon: p.lon },
     };
 };
@@ -52,7 +68,7 @@ const mapCityLevel = (feature) => {
     return {
         name,
         country: p.country,
-        label: [name, p.country].filter(Boolean).join(", "),
+        label: [name, p.country && countryShown(p)].filter(Boolean).join(", "),
         coordinates: { lat: p.lat, lon: p.lon },
     };
 };

@@ -1611,6 +1611,7 @@
     "feedbackTooShort": "Escribe unas palabras para que podamos entenderlo",
     "odometerWholeKm": "Escribe los kilómetros sin decimales",
     "odometerNotNegative": "Los kilómetros no pueden ser negativos",
+    "yearRange": "Escribe un año entre {{min}} y {{max}}",
     "odometerFuelOnly": "Los kilómetros solo se apuntan en un repostaje",
     "numberInvalid": "Escribe solo un número, por ejemplo 12,50",
     "levelPercent": "Un nivel va de 0 a 100.",

@@ -88,7 +88,7 @@ const CreateItinerary = () => {
   const leave = useGoBack(myTripsPath);
 
   const today = localCalendarDay();
-  const { control, handleSubmit, setFocus, formState: { errors }, watch, setValue, reset, getValues } = useForm({
+  const { control, handleSubmit, setFocus, formState: { errors }, watch, setValue, reset, getValues, trigger } = useForm({
     resolver: zodResolver(createItinerarySchema),
     defaultValues: {
       imageUrl: "",
@@ -322,6 +322,14 @@ const CreateItinerary = () => {
   };
 
   const meta = STEP_META[step];
+  // A step's own fields are checked before going on, so a wrong value (a budget of -50) is shown
+  // where it was written instead of only when saving the trip.
+  const goToNextStep = async () => {
+    if (!canAdvance) return;
+    const fieldsOfStep = Object.keys(STEP_OF_FIELD).filter((field) => STEP_OF_FIELD[field] === step);
+    if (await trigger(fieldsOfStep)) setStep((current) => current + 1);
+  };
+
   const incompleteHintKey = !canAdvance ? `itinerary.step${step}Incomplete` : null;
 
   if (pendingDraft && resumeRequested) return null;
@@ -438,7 +446,7 @@ const CreateItinerary = () => {
             <button
               type="button"
               className="btn btn--primary ci-wizard__next"
-              onClick={() => { if (canAdvance) setStep(s => s + 1); }}
+              onClick={goToNextStep}
               disabled={!canAdvance}
             >
               {t("itinerary.nextStep")} →

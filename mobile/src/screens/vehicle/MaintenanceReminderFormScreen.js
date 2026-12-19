@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableO
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
-  MAINTENANCE_DEFAULT_INTERVALS, MAINTENANCE_KIND_EMOJI, MAINTENANCE_KINDS,
+  kmProblem, MAINTENANCE_DEFAULT_INTERVALS, MAINTENANCE_KIND_EMOJI, MAINTENANCE_KINDS,
   createMaintenanceReminder, isNetworkError, updateMaintenanceReminder, userFacingError,
 } from '@tobeatraveller/shared';
 import DateField from '../../components/DateField';
@@ -52,7 +52,9 @@ const MaintenanceReminderFormScreen = ({ navigation, route }) => {
       intervalMonths: wholeNumberOrNull(fields.intervalMonths),
       intervalKm: wholeNumberOrNull(fields.intervalKm),
     };
-    if (Object.values(numbers).some((value) => Number.isNaN(value) || value < 0)) return setError(t('validation.invalid'));
+    const problem = kmProblem(numbers.dueKm) ?? kmProblem(numbers.intervalKm);
+    if (problem) return setError(t(problem));
+    if (Number.isNaN(numbers.intervalMonths) || numbers.intervalMonths < 0) return setError(t('validation.invalid'));
     if (!fields.dueOn && numbers.dueKm == null) return setError(t('validation.maintenanceDueRequired'));
     const payload = { kind: fields.kind, label: fields.label.trim() || null, dueOn: fields.dueOn || null, ...numbers };
     setSaving(true);

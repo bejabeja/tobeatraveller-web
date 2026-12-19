@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { VEHICLE_FUEL_TYPES, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES, VEHICLE_YEAR_RANGE, isNetworkError, saveVehicleProfile, userFacingError } from '@tobeatraveller/shared';
+import { kmProblem, VEHICLE_FUEL_TYPES, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES, VEHICLE_YEAR_RANGE, isNetworkError, saveVehicleProfile, userFacingError } from '@tobeatraveller/shared';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { Field, FormHeader, formStyles as styles, textOf, wholeNumberOrNull } from './vehicleFormParts';
 
@@ -26,8 +26,11 @@ const VehicleProfileFormScreen = ({ navigation, route }) => {
   const save = async () => {
     const year = wholeNumberOrNull(fields.year);
     const odometerKm = wholeNumberOrNull(fields.odometerKm);
-    if (Number.isNaN(year) || (year != null && (year < VEHICLE_YEAR_RANGE.min || year > VEHICLE_YEAR_RANGE.max))) return setInvalid('year');
-    if (Number.isNaN(odometerKm) || odometerKm < 0) return setInvalid('odometerKm');
+    if (Number.isNaN(year) || (year != null && (year < VEHICLE_YEAR_RANGE.min || year > VEHICLE_YEAR_RANGE.max))) {
+      return setInvalid({ key: 'year', message: t('validation.yearRange', VEHICLE_YEAR_RANGE) });
+    }
+    const odometerProblem = kmProblem(odometerKm);
+    if (odometerProblem) return setInvalid({ key: 'odometerKm', message: t(odometerProblem) });
     setSaving(true);
     setSubmitError(null);
     try {
@@ -47,7 +50,7 @@ const VehicleProfileFormScreen = ({ navigation, route }) => {
   const input = (key, { keyboardType, placeholder } = {}) => (
     <>
     <TextInput
-      style={[styles.input, invalid === key && styles.inputInvalid]}
+      style={[styles.input, invalid?.key === key && styles.inputInvalid]}
       value={fields[key]}
       onChangeText={set(key)}
       keyboardType={keyboardType}
@@ -55,7 +58,7 @@ const VehicleProfileFormScreen = ({ navigation, route }) => {
       placeholderTextColor="#6b7280"
       accessibilityLabel={v(key === 'odometerKm' ? 'odometer' : key)}
     />
-    {invalid === key && <Text style={styles.error} accessibilityRole="alert">{t('validation.invalid')}</Text>}
+    {invalid?.key === key && <Text style={styles.error} accessibilityRole="alert">{invalid.message}</Text>}
     </>
   );
 
