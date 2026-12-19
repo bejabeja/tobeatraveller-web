@@ -33,9 +33,11 @@
   }
 }
 
+// The sign-in pages hide both phone bars: no room is kept for them.
 @media (max-width: 479px) {
   .main-content--auth {
     padding-top: 0;
+    padding-bottom: 0;
   }
 }
 

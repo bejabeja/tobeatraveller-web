@@ -4,10 +4,15 @@ import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 const mockDispatch = jest.fn();
 
 let mockAuthError = null;
+let mockBillingConfirmedOn = null;
 
 jest.mock("react-redux", () => ({
   useDispatch: () => mockDispatch,
-  useSelector: (selector) => (selector.name === "selectAuthError" ? mockAuthError : true),
+  useSelector: (selector) => {
+    if (selector.name === "selectAuthError") return mockAuthError;
+    if (selector.name === "selectBillingConfirmedOn") return mockBillingConfirmedOn;
+    return true;
+  },
 }));
 // The same t on every render, like the real one: a new one would run the effects that depend on it each time.
 const mockT = (key) => key;
@@ -159,4 +164,25 @@ it("leaves no sign-up page behind to go back to", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "back" }));
 
   await waitFor(() => expect(screen.getByText("explore page")).toBeInTheDocument());
+});
+
+describe("Signup while nothing is charged", () => {
+  afterEach(() => {
+    mockBillingConfirmedOn = null;
+  });
+
+  it("says it is free right now with a special price for joining now, with a link to what it includes", () => {
+    renderSignup();
+
+    expect(screen.getByText(/auth.betaFounderNote/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "auth.betaFounderLink" })).toHaveAttribute("href", "/subscription");
+  });
+
+  it("says nothing of it once the paid plans have started", () => {
+    mockBillingConfirmedOn = "2027-03-01";
+
+    renderSignup();
+
+    expect(screen.queryByText(/auth.betaFounderNote/)).not.toBeInTheDocument();
+  });
 });

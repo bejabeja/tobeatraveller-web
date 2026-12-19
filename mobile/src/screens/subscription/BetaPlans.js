@@ -2,12 +2,11 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { PLAN_PRICE_PREVIEW, PLANS_LAUNCH_YEAR } from '@tobeatraveller/shared';
 import { shadow } from '../../utils/styles';
-import PlanComparison from './PlanComparison';
 
-// While billing is off everything is unlocked: the plans are shown as a
-// preview, with their prices and the year they come, and nothing to buy.
+// While billing is off everything is unlocked and only "free, all included" is
+// said: no prices or limits, which confused whoever came from the campaign. The
+// prices come back weeks before anything is charged. Nothing to buy.
 const BetaPlans = ({ navigation }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -38,29 +37,8 @@ const BetaPlans = ({ navigation }) => {
           </View>
           <Text style={styles.title}>{t('subscription.betaTitle')}</Text>
           <Text style={styles.subtitle}>{t('subscription.betaSubtitle')}</Text>
+          <Text style={styles.founderPerk}>{t('subscription.betaFounderPerk')}</Text>
         </View>
-
-        <Text style={styles.compareTitle}>{t('subscription.betaPricesTitle')}</Text>
-        <Text style={styles.compareSubtitle}>{t('subscription.betaPricesSubtitle')}</Text>
-        {PLAN_PRICE_PREVIEW.map((plan) => (
-          <View key={plan.id} style={[styles.priceCard, plan.highlighted && styles.priceCardHighlighted]}>
-            <View style={styles.comingBadge}>
-              <Text style={styles.comingBadgeText}>{plan.badgeKey ? t(plan.badgeKey) : t('subscription.betaComingIn', { year: PLANS_LAUNCH_YEAR })}</Text>
-            </View>
-            <Text style={styles.planName}>{t(plan.nameKey)}</Text>
-            <Text style={styles.price}>
-              <Text style={styles.priceAmount}>{t(plan.priceKey)}</Text>
-              <Text style={styles.pricePeriod}> {t(plan.periodKey)}</Text>
-            </Text>
-            {plan.noteKey && <Text style={styles.perMonth}>{t(plan.noteKey)}</Text>}
-          </View>
-        ))}
-
-        <Text style={styles.compareTitle}>{t('subscription.betaCompareTitle')}</Text>
-        <Text style={styles.compareSubtitle}>{t('subscription.betaCompareSubtitle')}</Text>
-        <PlanComparison t={t} />
-
-        <Text style={styles.keepNote}>{t('subscription.betaKeepNote')}</Text>
       </ScrollView>
     </View>
   );
@@ -91,24 +69,7 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: 12, fontWeight: '700', color: '#B5501B', textTransform: 'uppercase', letterSpacing: 0.5 },
   title: { fontSize: 24, fontWeight: '800', color: '#111827', textAlign: 'center', marginBottom: 8 },
   subtitle: { fontSize: 14, color: '#6b7280', textAlign: 'center', lineHeight: 20, paddingHorizontal: 8 },
-
-  priceCard: {
-    alignItems: 'center', backgroundColor: '#fff', borderRadius: 16,
-    borderWidth: 1, borderColor: '#e5e7eb', paddingVertical: 18, paddingHorizontal: 16,
-  },
-  // The founder price is the one to point at: the brand's orange around it, like the web's filled card.
-  priceCardHighlighted: { borderWidth: 2, borderColor: '#B5501B' },
-  comingBadge: { backgroundColor: '#FFF0E8', borderRadius: 999, paddingVertical: 3, paddingHorizontal: 10, marginBottom: 8 },
-  comingBadgeText: { fontSize: 11, fontWeight: '700', color: '#B5501B', textTransform: 'uppercase', letterSpacing: 0.4 },
-  planName: { fontSize: 13, fontWeight: '700', color: '#B5501B', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
-  price: { textAlign: 'center' },
-  priceAmount: { fontSize: 30, fontWeight: '800', color: '#111827' },
-  pricePeriod: { fontSize: 14, color: '#6b7280' },
-  perMonth: { fontSize: 13, fontWeight: '600', color: '#B5501B', marginTop: 4 },
-
-  compareTitle: { fontSize: 15, fontWeight: '700', color: '#111827', textAlign: 'center', marginTop: 12 },
-  compareSubtitle: { fontSize: 13, color: '#6b7280', textAlign: 'center', marginTop: -8, lineHeight: 18 },
-  keepNote: { fontSize: 12, color: '#6b7280', textAlign: 'center', lineHeight: 17, paddingHorizontal: 8 },
+  founderPerk: { fontSize: 14, fontWeight: '600', color: '#B5501B', textAlign: 'center', lineHeight: 20, paddingHorizontal: 8, marginTop: 10 },
 });
 
 export default BetaPlans;

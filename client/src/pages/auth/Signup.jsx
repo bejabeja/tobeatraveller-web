@@ -14,7 +14,7 @@ import {
   selectAuthError,
   selectimageAuthLoaded,
 } from "../../store/auth/authSelectors";
-import { SIGNUP_SOURCE_PARAM } from "@tobeatraveller/shared";
+import { selectBillingConfirmedOn, SIGNUP_SOURCE_PARAM } from "@tobeatraveller/shared";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
 import { getRememberedCampaign } from "../../utils/campaignAttribution";
@@ -39,6 +39,7 @@ const Signup = () => {
   const signupSource = searchParams.get(SIGNUP_SOURCE_PARAM);
   const imageAuthLoaded = useSelector(selectimageAuthLoaded);
   const errorInAuth = useSelector(selectAuthError);
+  const isBetaFree = !useSelector(selectBillingConfirmedOn);
   const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken"
   // Most people come without one: the field waits behind a link, open when the invite link brought it.
   const [referralOpen, setReferralOpen] = useState(Boolean(linkReferralCode));
@@ -150,6 +151,12 @@ const Signup = () => {
           <div className="auth__form-header">
             <h1 id="signup-form-title" className="auth__form-title">{t("auth.createAccount")}</h1>
             <p className="auth__form-subtitle">{t("auth.createAccountSubtitle")}</p>
+            {isBetaFree && (
+              <p className="auth__form-beta">
+                {t("auth.betaFounderNote")}{" "}
+                <Link to="/subscription">{t("auth.betaFounderLink")}</Link>
+              </p>
+            )}
             {reason && <p className="auth__form-reason">{t(`auth.joinReason.${reason}`)}</p>}
           </div>
 

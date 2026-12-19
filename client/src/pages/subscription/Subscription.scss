@@ -136,17 +136,9 @@
     padding-bottom: 24px;
   }
 
-  &__beta-prices {
-    padding-top: 56px;
-
-    .subscription__plans {
-      margin-bottom: 0;
-    }
-
-    // No buy button under the price: the card's bottom room was for it.
-    .subscription__plan {
-      padding-bottom: 32px;
-    }
+  &__beta-founder {
+    margin-top: 12px;
+    font-weight: 600;
   }
 
   // Own section (see Subscription.jsx), after the tinted preview band, so it
@@ -167,15 +159,6 @@
     letter-spacing: 0.04em;
     padding: 5px 14px;
     border-radius: 999px;
-  }
-
-  &__beta-note {
-    max-width: 560px;
-    margin: 28px auto 0;
-    text-align: center;
-    color: var(--text-secondary-color);
-    font-size: 13.5px;
-    line-height: 1.6;
   }
 
   &__plans {

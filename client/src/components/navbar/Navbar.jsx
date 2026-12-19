@@ -227,7 +227,7 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
               <div className="mobile-header__lang">
                 <LanguageSwitcher />
               </div>
-              <Link to="/register" className="btn btn--primary mobile-header__register">{t("nav.signUpShort")}</Link>
+              <Link to="/register" className="btn btn--primary mobile-header__register">{t(isBetaFree ? "nav.joinFree" : "nav.signUpShort")}</Link>
             </div>
           )}
         </header>

@@ -2,7 +2,8 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  min-height: calc(100vh - 60px);
+  min-height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
   background-color: #001a33;
 
@@ -276,6 +277,19 @@
       margin-top: 0.35rem;
       font-size: 0.875rem;
       color: var(--text-secondary-color);
+    }
+
+    // Said where people decide to join, not only on the plans page: it is free right now and
+    // joining now keeps a special price.
+    &-beta {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary-color);
+
+      a {
+        color: var(--primary-color);
+        font-weight: 600;
+      }
     }
 
     &-referral-banner,

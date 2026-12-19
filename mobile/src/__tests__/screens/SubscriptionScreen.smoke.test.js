@@ -569,32 +569,31 @@ describe('while billing is off (public beta)', () => {
     getMySubscription.mockResolvedValue(null);
   });
 
-  it('presents the plans as a free preview', async () => {
+  it('says it is free right now with everything included, with beta only as a small label', async () => {
     await renderBeta();
 
     expect(screen.getByText('subscription.betaBadge')).toBeTruthy();
     expect(screen.getByText('subscription.betaTitle')).toBeTruthy();
-    expect(screen.getByText('subscription.betaCompareTitle')).toBeTruthy();
-    expect(screen.getByText('subscription.betaKeepNote')).toBeTruthy();
+    expect(screen.getByText('subscription.betaSubtitle')).toBeTruthy();
   });
 
-  it('compares the free limits with Premium', async () => {
+  // Regression: the limits of a free plan still to come read as if the app were limited today.
+  it('shows no free plan limits while everything is included', async () => {
     await renderBeta();
 
-    expect(screen.getAllByText('subscription.compareUpTo:10')).toHaveLength(3);
-    expect(screen.getByText('subscription.compareUpTo:2')).toBeTruthy();
-    expect(screen.getAllByText('subscription.compareUnlimited')).toHaveLength(4);
-    expect(screen.getByText('subscription.featureAiItineraries')).toBeTruthy();
+    expect(screen.queryByText('subscription.compareUpTo:10')).toBeNull();
+    expect(screen.queryByText('subscription.compareUnlimited')).toBeNull();
   });
 
-  it('shows the prices and the year they come, with nothing to buy and no trial, to someone with no subscription running', async () => {
+  // Regression: three prices for something free today confused whoever came from the campaign.
+  it('shows no price, nothing to buy and no trial, only the founder price to come without a figure', async () => {
     mockUser = { ...mockUser, isPremium: true };
     await renderBeta();
 
     expect(screen.getByText('subscription.betaBadge')).toBeTruthy();
-    expect(screen.getByText('subscription.monthlyPriceAmount')).toBeTruthy();
-    expect(screen.getByText('subscription.annualPriceAmount')).toBeTruthy();
-    expect(screen.getAllByText('subscription.betaComingIn:2027')).toHaveLength(2);
+    expect(screen.getByText('subscription.betaFounderPerk')).toBeTruthy();
+    expect(screen.queryByText('subscription.monthlyPriceAmount')).toBeNull();
+    expect(screen.queryByText('subscription.annualPriceAmount')).toBeNull();
     expect(screen.queryByText('subscription.ctaFreeTrial')).toBeNull();
     expect(screen.queryByText('subscription.ctaStartTrial')).toBeNull();
     expect(screen.queryByText('subscription.ctaSubscribe')).toBeNull();

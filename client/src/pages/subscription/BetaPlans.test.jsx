@@ -13,41 +13,36 @@ import BetaPlans from "./BetaPlans";
 const renderPage = () => render(<MemoryRouter><BetaPlans /></MemoryRouter>);
 
 describe("BetaPlans", () => {
-  it("says every Premium feature is free during the beta", () => {
+  it("says it is free right now with everything included, with beta only as a small label", () => {
     renderPage();
 
     expect(screen.getByText("subscription.betaBadge")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "subscription.betaTitle" })).toBeInTheDocument();
-    expect(screen.getByText("subscription.betaKeepNote")).toBeInTheDocument();
+    expect(screen.getByText("subscription.betaSubtitle")).toBeInTheDocument();
   });
 
-  it("previews what Free and Premium include, feature by feature", () => {
+  // Regression: the limits of a free plan still to come read as if the app were limited today.
+  it("shows no table of free plan limits while everything is included", () => {
     renderPage();
 
-    expect(screen.getByRole("heading", { name: "subscription.betaCompareTitle" })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "subscription.compareFree" })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "subscription.comparePremium" })).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "subscription.compareFree" })).not.toBeInTheDocument();
   });
 
-  it("shows what each plan will cost and the year they come, with no way to buy or start a trial", () => {
+  // Regression: three prices for something free today confused whoever came from the campaign.
+  it("shows no price while nothing is charged, and nothing to buy or start a trial with", () => {
     const { container } = renderPage();
 
-    expect(screen.getByText("subscription.monthlyPriceAmount")).toBeInTheDocument();
-    expect(screen.getByText("subscription.annualPriceAmount")).toBeInTheDocument();
-    expect(screen.getByText("subscription.annualPerMonth")).toBeInTheDocument();
-    expect(screen.getAllByText("subscription.betaComingIn:2027")).toHaveLength(2);
+    expect(container.textContent).not.toMatch(/PriceAmount|annualPerMonth/);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(container.textContent).not.toMatch(/ctaStartTrial|ctaSubscribe|ctaCreateAccount/);
     expect(screen.queryByRole("link", { name: /subscription\.cta/ })).not.toBeInTheDocument();
   });
 
-  it("offers the founder price to whoever signs up during the beta, kept while they stay subscribed", () => {
+  it("tells whoever signs up during the beta they will have a founder price, without a figure", () => {
     renderPage();
 
-    expect(screen.getByText("subscription.founderPlanName")).toBeInTheDocument();
-    expect(screen.getByText("subscription.founderPriceAmount")).toBeInTheDocument();
-    expect(screen.getByText("subscription.founderBadge")).toBeInTheDocument();
-    expect(screen.getByText("subscription.founderNote")).toBeInTheDocument();
+    expect(screen.getByText("subscription.betaFounderPerk")).toBeInTheDocument();
   });
 
   it("points to the contact page for questions", () => {

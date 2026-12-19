@@ -26,19 +26,6 @@ export const PREMIUM_WELCOME_FEATURES = Object.freeze(
 // lifeDiaryService.js and packingChecklistService.js); a test keeps both in step.
 export const FREE_PLAN_LIMITS = Object.freeze({ vanLog: 10, supplies: 10, lifeDiary: 10, packingLists: 2 });
 
-// While billing is off the plans are announced for a year, never a day: the launch waits for
-// the business and the payments to be set up in Switzerland.
-export const PLANS_LAUNCH_YEAR = 2027;
-
-// What each plan will cost, shown during the beta with that year and nothing to buy, with a line
-// under the price when it needs one. The founder price is the annual plan for whoever signs up
-// during the beta, and is the one to point at.
-export const PLAN_PRICE_PREVIEW = Object.freeze([
-  { id: "monthly", nameKey: "subscription.monthlyPlanName", priceKey: "subscription.monthlyPriceAmount", periodKey: "subscription.monthlyPricePeriod" },
-  { id: "annual", nameKey: "subscription.annualPlanName", priceKey: "subscription.annualPriceAmount", periodKey: "subscription.annualPricePeriod", noteKey: "subscription.annualPerMonth" },
-  { id: "founder", nameKey: "subscription.founderPlanName", priceKey: "subscription.founderPriceAmount", periodKey: "subscription.annualPricePeriod", noteKey: "subscription.founderNote", badgeKey: "subscription.founderBadge", highlighted: true },
-]);
-
 // The pricing page's free/Premium comparison, row by row. `free` is true
 // (included), false (Premium only) or the free limit; Premium has it all,
 // without limits. No-ads isn't a row while neither plan shows ads: add it

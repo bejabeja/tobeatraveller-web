@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PLAN_PRICE_PREVIEW, PLANS_LAUNCH_YEAR } from "@tobeatraveller/shared";
 import { useTranslation } from "react-i18next";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { preloadImg } from "../../utils/preloadImg";
 import { heroImage } from "../../utils/constants/constants";
-import PlanComparison from "./PlanComparison";
 import "./Subscription.scss";
 
 const BetaPlans = () => {
@@ -26,33 +24,11 @@ const BetaPlans = () => {
           <span className="subscription__beta-badge">{t("subscription.betaBadge")}</span>
           <h1 className="subscription__title">{t("subscription.betaTitle")}</h1>
           <p className="subscription__subtitle">{t("subscription.betaSubtitle")}</p>
+          {/* Only "free, all included" while nothing is charged: no prices or limits, which confused
+              whoever came from the campaign. The prices come back weeks before anything is charged. */}
+          <p className="subscription__beta-founder">{t("subscription.betaFounderPerk")}</p>
         </div>
       </header>
-
-      <section className="subscription__beta-prices section__container">
-        <h2 className="subscription__features-title">{t("subscription.betaPricesTitle")}</h2>
-        <p className="subscription__features-subtitle">{t("subscription.betaPricesSubtitle")}</p>
-        <div className="subscription__plans">
-          {PLAN_PRICE_PREVIEW.map((plan) => (
-            <div key={plan.id} className={`subscription__plan subscription__plan--visible${plan.highlighted ? " subscription__plan--highlighted" : ""}`}>
-              <span className="subscription__plan-badge">{plan.badgeKey ? t(plan.badgeKey) : t("subscription.betaComingIn", { year: PLANS_LAUNCH_YEAR })}</span>
-              <p className="subscription__plan-name">{t(plan.nameKey)}</p>
-              <p className="subscription__price">
-                <span className="subscription__price-amount">{t(plan.priceKey)}</span>
-                <span className="subscription__price-period">{t(plan.periodKey)}</span>
-              </p>
-              {plan.noteKey && <p className="subscription__price-equivalent">{t(plan.noteKey)}</p>}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="subscription__compare-section section__container">
-        <h2 className="subscription__features-title">{t("subscription.betaCompareTitle")}</h2>
-        <p className="subscription__features-subtitle">{t("subscription.betaCompareSubtitle")}</p>
-        <PlanComparison t={t} />
-        <p className="subscription__beta-note">{t("subscription.betaKeepNote")}</p>
-      </section>
 
       <p className="subscription__help section__container">
         {t("subscription.betaHelpText")} <Link to="/contact">{t("subscription.helpLink")}</Link>

@@ -28,17 +28,29 @@ const renderNavbar = () => render(<MemoryRouter initialEntries={["/explore"]}><N
 
 describe("Navbar signed out on a phone", () => {
   beforeEach(() => { mockAuthenticated = false; });
+  afterEach(() => { mockBillingOn = false; });
 
   // Regression: there was no way to sign up but the URL, and the bottom bar
   // gave the plans a tab while Community had none.
   it("offers to create an account and takes the bottom bar to Community", () => {
     const { container } = renderNavbar();
 
-    expect(within(container.querySelector(".mobile-header")).getByRole("link", { name: "nav.signUpShort" }))
+    expect(within(container.querySelector(".mobile-header")).getByRole("link", { name: "nav.joinFree" }))
       .toHaveAttribute("href", "/register");
     const bottom = within(container.querySelector(".bottom-nav"));
     expect(bottom.getByRole("link", { name: /community.title/ })).toHaveAttribute("href", "/community");
     expect(bottom.queryByRole("link", { name: /nav.subscription/ })).not.toBeInTheDocument();
+  });
+
+  // While nothing is charged joining costs nothing, and the phone header had no room to say so but here.
+  it("says joining is free while nothing is charged, and only to sign up once payments are on", () => {
+    const { container, unmount } = renderNavbar();
+    expect(within(container.querySelector(".mobile-header")).getByRole("link", { name: "nav.joinFree" })).toBeInTheDocument();
+    unmount();
+
+    mockBillingOn = true;
+    const paid = renderNavbar();
+    expect(within(paid.container.querySelector(".mobile-header")).getByRole("link", { name: "nav.signUpShort" })).toBeInTheDocument();
   });
 
   it("offers no \"Help us improve\", which needs an account", () => {
@@ -55,6 +67,7 @@ describe("Navbar signed in", () => {
     renderNavbar();
 
     expect(screen.queryByRole("link", { name: "nav.signUpShort" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "nav.joinFree" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "nav.createAccountBtn" })).not.toBeInTheDocument();
   });
 
