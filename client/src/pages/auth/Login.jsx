@@ -1,13 +1,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { InputForm } from "../../components/form/InputForm";
 import { PasswordInputForm } from "../../components/form/PasswordInputForm";
 import SubmitButton from "../../components/form/SubmitButton";
+import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
+import { GOOGLE_RESULT_PARAM, GOOGLE_RESULTS, GOOGLE_RETURN_PARAM } from "../../services/auth";
 import { loginUser, setImageAuthLoaded } from "../../store/auth/authActions";
 import {
   selectAuthError,
@@ -16,11 +19,13 @@ import {
 import { authImage } from "../../utils/constants/constants";
 import { IS_DEV_BUILD } from "../../utils/devBuild";
 import { preloadImg } from "../../utils/preloadImg";
-import { goToReturnPage, LOGIN_REASONS, passReturnTo } from "../../utils/returnTo";
+import { goToReturnPage, LOGIN_REASONS, openAfterSignInState, ownPagePath, passReturnTo } from "../../utils/returnTo";
 import { loginSchema } from "../../utils/schemasValidation";
 import "./Auth.scss";
 
 const UNAUTHORIZED_STATUS = 401;
+// Cancelling at Google says nothing.
+const GOOGLE_RESULT_MESSAGES = { [GOOGLE_RESULTS.failed]: "auth.googleFailed", [GOOGLE_RESULTS.usePassword]: "auth.googleUsePassword" };
 
 const GUEST_EMAIL = "test.tobeatraveller@gmail.com";
 const GUEST_PASSWORD = "testtest";
@@ -34,6 +39,22 @@ const Login = () => {
   const errorInAuth = useSelector(selectAuthError);
   const location = useLocation();
   const reason = Object.values(LOGIN_REASONS).includes(location.state?.reason) ? location.state.reason : null;
+  const [searchParams] = useSearchParams();
+  const googleResult = searchParams.get(GOOGLE_RESULT_PARAM);
+  const googleReturnTo = searchParams.get(GOOGLE_RETURN_PARAM);
+
+  // Back from Google without signing in. Said once: the marks leave the address, so going back or
+  // reloading does not say it again, and where they were going stays as if they had never left.
+  const handledGoogleResultRef = useRef(null);
+  useEffect(() => {
+    // Once, even where React runs the effect twice (development).
+    if (!googleResult || handledGoogleResultRef.current === googleResult) return;
+    handledGoogleResultRef.current = googleResult;
+    const message = GOOGLE_RESULT_MESSAGES[googleResult];
+    if (message) toast.error(t(message));
+    const returnTo = googleReturnTo ? ownPagePath(googleReturnTo) : null;
+    navigate("/login", { replace: true, state: returnTo ? openAfterSignInState(returnTo) : undefined });
+  }, [googleResult, googleReturnTo, navigate, t]);
 
   useEffect(() => {
     if (imageAuthLoaded) return;
@@ -91,6 +112,8 @@ const Login = () => {
             <p className="auth__form-subtitle">{t("auth.signInSubtitle")}</p>
             {reason && <p className="auth__form-reason">{t(`auth.joinReason.${reason}`)}</p>}
           </div>
+
+          <GoogleSignInButton returnTo={location.state?.redirectTo} />
 
           <InputForm name="email" label={t("auth.emailLabel")} type="email" control={control} error={errors.email} autoComplete="email" />
           <div style={{ display: "flex", flexDirection: "column" }}>

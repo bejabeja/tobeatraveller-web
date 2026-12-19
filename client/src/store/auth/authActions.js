@@ -1,7 +1,7 @@
 import { toast } from "react-hot-toast";
 import { userFacingError } from "@tobeatraveller/shared";
 import i18n from "../../i18n";
-import { createNewUser, login, logout } from "../../services/auth";
+import { completeGoogleSignup, createNewUser, login, logout } from "../../services/auth";
 import { getUserForAuth } from "../../services/users";
 import { resetAnalytics } from "../../utils/analytics";
 import { resetUserInfo } from "../user/userInfoActions";
@@ -50,6 +50,43 @@ export const loginUser = (user, onSuccess) => {
             if (onSuccess) onSuccess();
         } catch (error) {
             dispatch({ type: "@auth/login", payload: null, error: authFailure(error) });
+        }
+    };
+};
+
+// Back from Google with the session already in its cookies: only the account is still to load.
+export const finishGoogleSignIn = (onSuccess, onFailure) => {
+    return async (dispatch) => {
+        try {
+            const user = await getUserForAuth();
+            if (!user) throw new Error("No session after Google sign-in");
+            saveUserHint(user);
+            dispatch({ type: "@auth/login", payload: user });
+            toast.success(i18n.t("auth.welcomeBack"));
+            onSuccess();
+        } catch {
+            toast.error(i18n.t("auth.googleFailed"));
+            onFailure();
+        }
+    };
+};
+
+export const createUserWithGoogle = (signup, onSuccess) => {
+    return async (dispatch) => {
+        try {
+            const newUser = await toast.promise(
+                completeGoogleSignup(signup),
+                {
+                    loading: i18n.t("auth.creatingAccount"),
+                    success: i18n.t("auth.accountCreated"),
+                    error: (err) => userFacingError(i18n.t.bind(i18n), err, i18n.t("auth.registrationFailed")),
+                }
+            );
+            saveUserHint(newUser);
+            dispatch({ type: "@auth/login", payload: newUser });
+            onSuccess();
+        } catch (error) {
+            dispatch({ type: "@auth/create-user", error: authFailure(error) });
         }
     };
 };

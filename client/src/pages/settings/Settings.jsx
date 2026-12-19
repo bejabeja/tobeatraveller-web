@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { DELETION_TOAST_OPTIONS } from "../../utils/toastOptions";
 import {
@@ -6,7 +6,7 @@ import {
   IoNotificationsOutline, IoPersonOutline, IoSparklesOutline, IoWarningOutline,
 } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import {
   APP_LANGUAGES, changeUnverifiedEmail, fetchNotificationPreferences, PASSWORD_MIN_LENGTH, toAppLanguage, userFacingError,
@@ -20,6 +20,7 @@ import PageSkeleton from "../../components/pageSkeleton/PageSkeleton";
 import BlockedPeopleSection from "./BlockedPeopleSection";
 import { REOPEN_COOKIE_PREFERENCES_EVENT } from "../../utils/analytics";
 import { changePassword, deleteMyAccount, exportMyData } from "../../services/users";
+import { GOOGLE_CONFIRM_INTENT, GOOGLE_RESULT_PARAM, GOOGLE_RESULTS, googleSignInUrl } from "../../services/auth";
 import { logoutUser } from "../../store/auth/authActions";
 import { selectAuthUser } from "../../store/auth/authSelectors";
 import { setUserInfo } from "../../store/user/userInfoActions";
@@ -32,6 +33,26 @@ import { INSTALL_MODES, useInstallApp } from "../../hooks/useInstallApp";
 import "./Settings.scss";
 
 const HOME_PATH = "/";
+const SETTINGS_PATH = "/settings";
+// Which dialog to open again once back from confirming with Google.
+const REOPEN_PARAM = "open";
+const REOPENABLE = { delete: "delete", export: "export" };
+// As long as the API takes the confirmation (GOOGLE_IDENTITY_CONFIRMATION_LIFETIME_MS); kept for
+// the tab, so reloading the page does not ask for it again.
+const GOOGLE_CONFIRMATION_LIFETIME_MS = 5 * 60 * 1000;
+const GOOGLE_CONFIRMED_KEY = "googleConfirmed";
+// For an account with no password, the API turns down only a missing or run-out confirmation.
+const BAD_REQUEST_STATUS = 400;
+
+// Until when the account has it; another account signed in later on the same tab has nothing.
+const readGoogleConfirmedUntil = (userId) => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(GOOGLE_CONFIRMED_KEY));
+    return saved?.userId === userId ? Number(saved.until) || 0 : 0;
+  } catch {
+    return 0;
+  }
+};
 const INSTALL_HINT_KEYS = {
   [INSTALL_MODES.INSTALLED]: "installApp.installedHint",
   [INSTALL_MODES.NOT_OFFERED]: "installApp.notOfferedHint",
@@ -61,6 +82,20 @@ const SettingsActionRow = ({ as: Component = "button", label, hint, danger = fal
   </Component>
 );
 
+// For an account made with Google that has no password: Google stands in for it.
+const GoogleIdentityCheck = ({ confirmed, reopen }) => {
+  const { t } = useTranslation();
+  if (confirmed) return <p className="settings__google-confirmed" role="status">{t("editProfile.confirmedWithGoogle")}</p>;
+  return (
+    <div className="settings__google-check">
+      <p className="modal__description">{t("editProfile.confirmWithGoogleDesc")}</p>
+      <a className="settings__google-confirm" href={googleSignInUrl({ returnTo: `${SETTINGS_PATH}?${REOPEN_PARAM}=${reopen}`, intent: GOOGLE_CONFIRM_INTENT })}>
+        {t("editProfile.confirmWithGoogle")}
+      </a>
+    </div>
+  );
+};
+
 const Settings = () => {
   const { t } = useTranslation();
   usePageMeta({ title: t("settings.title") });
@@ -72,6 +107,13 @@ const Settings = () => {
   const meLoading = useSelector(selectMeLoading);
   const authUser = useSelector(selectAuthUser);
   const userMe = meDetail ?? authUser;
+  const withoutPassword = meDetail?.hasPassword === false;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const googleResult = searchParams.get(GOOGLE_RESULT_PARAM);
+  const reopen = searchParams.get(REOPEN_PARAM);
+  const [googleConfirmedUntil, setGoogleConfirmedUntil] = useState(() => readGoogleConfirmedUntil(authUser?.id));
+  const confirmedWithGoogle = googleConfirmedUntil > Date.now();
+  const handledGoogleResultRef = useRef(null);
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirmInput, setDeleteConfirmInput] = useState("");
@@ -98,6 +140,37 @@ const Settings = () => {
   const [isChangingEmail, setIsChangingEmail] = useState(false);
 
   const currentLang = toAppLanguage(i18n.language);
+
+  // Back from confirming with Google: the dialog it was asked from opens again. Said once, even
+  // where React runs the effect twice (development), and the marks leave the address.
+  useEffect(() => {
+    if (!googleResult || handledGoogleResultRef.current === googleResult) return;
+    handledGoogleResultRef.current = googleResult;
+    if (googleResult === GOOGLE_RESULTS.confirmed) {
+      const until = Date.now() + GOOGLE_CONFIRMATION_LIFETIME_MS;
+      sessionStorage.setItem(GOOGLE_CONFIRMED_KEY, JSON.stringify({ userId: authUser?.id, until }));
+      setGoogleConfirmedUntil(until);
+      toast.success(t("editProfile.confirmedWithGoogle"));
+    } else if (googleResult === GOOGLE_RESULTS.failed) {
+      toast.error(t("editProfile.googleConfirmFailed"));
+    }
+    if (reopen === REOPENABLE.delete) setShowDeleteModal(true);
+    if (reopen === REOPENABLE.export) setShowExportModal(true);
+    setSearchParams((params) => {
+      params.delete(GOOGLE_RESULT_PARAM);
+      params.delete(REOPEN_PARAM);
+      return params;
+    }, { replace: true });
+  }, [googleResult, reopen, setSearchParams, t, authUser?.id]);
+
+  const identityMissing = (password) => (withoutPassword ? !confirmedWithGoogle : !password);
+  // Once the API no longer takes the confirmation (it lasted a few minutes and the dialog stayed
+  // open), it is asked for again, saying why instead of asking for a password there is none of.
+  const googleConfirmationRefused = (error) => withoutPassword && error?.status === BAD_REQUEST_STATUS;
+  const forgetGoogleConfirmation = () => {
+    sessionStorage.removeItem(GOOGLE_CONFIRMED_KEY);
+    setGoogleConfirmedUntil(0);
+  };
 
   useEffect(() => {
     if (authUser?.id && !meDetail && !meLoading) dispatch(setUserInfo(authUser.id));
@@ -135,7 +208,12 @@ const Settings = () => {
       URL.revokeObjectURL(url);
       setShowExportModal(false);
     } catch (error) {
-      setExportError(userFacingError(t, error, t("errors.exportDataFailed")));
+      if (googleConfirmationRefused(error)) {
+        forgetGoogleConfirmation();
+        setExportError(t("editProfile.googleConfirmExpired"));
+      } else {
+        setExportError(userFacingError(t, error, t("errors.exportDataFailed")));
+      }
     } finally {
       setIsExporting(false);
     }
@@ -210,7 +288,7 @@ const Settings = () => {
   };
 
   const handleDeleteAccount = async () => {
-    if (deleteConfirmInput !== userMe?.username || !deletePassword) return;
+    if (deleteConfirmInput !== userMe?.username || identityMissing(deletePassword)) return;
     setDeleteError("");
     setIsDeleting(true);
     try {
@@ -219,7 +297,12 @@ const Settings = () => {
       toast.success(t("editProfile.accountDeleted"), DELETION_TOAST_OPTIONS);
       navigate("/");
     } catch (error) {
-      setDeleteError(userFacingError(t, error, t("errors.deleteAccountFailed")));
+      if (googleConfirmationRefused(error)) {
+        forgetGoogleConfirmation();
+        setDeleteError(t("editProfile.googleConfirmExpired"));
+      } else {
+        setDeleteError(userFacingError(t, error, t("errors.deleteAccountFailed")));
+      }
       setIsDeleting(false);
     }
   };
@@ -271,7 +354,11 @@ const Settings = () => {
                 onChange={(code) => i18n.changeLanguage(code)}
               />
             </div>
-            <SettingsActionRow label={t("editProfile.changePassword")} onClick={() => setShowPasswordModal(true)} />
+            {withoutPassword ? (
+              <SettingsActionRow as={Link} to="/forgot-password" label={t("editProfile.setPassword")} hint={t("editProfile.setPasswordHint")} />
+            ) : (
+              <SettingsActionRow label={t("editProfile.changePassword")} onClick={() => setShowPasswordModal(true)} />
+            )}
           </div>
         </section>
 
@@ -424,7 +511,7 @@ const Settings = () => {
         onConfirm={handleDeleteAccount}
         loading={isDeleting}
         loadingText={t("editProfile.deleting")}
-        confirmDisabled={deleteConfirmInput !== userMe?.username || !deletePassword}
+        confirmDisabled={deleteConfirmInput !== userMe?.username || identityMissing(deletePassword)}
         title={t("editProfile.deleteAccountModal")}
         confirmText={t("editProfile.deleteAccount")}
         type="danger"
@@ -446,18 +533,20 @@ const Settings = () => {
             autoFocus
           />
         </div>
-        <div className="modal__input-wrap">
-          <input
-            id="delete-password-input"
-            className="ep__modal-input"
-            type="password"
-            aria-label={t("editProfile.currentPasswordLabel")}
-            placeholder={t("editProfile.currentPasswordLabel")}
-            autoComplete="current-password"
-            value={deletePassword}
-            onChange={(e) => setDeletePassword(e.target.value)}
-          />
-        </div>
+        {withoutPassword ? <GoogleIdentityCheck confirmed={confirmedWithGoogle} reopen={REOPENABLE.delete} /> : (
+          <div className="modal__input-wrap">
+            <input
+              id="delete-password-input"
+              className="ep__modal-input"
+              type="password"
+              aria-label={t("editProfile.currentPasswordLabel")}
+              placeholder={t("editProfile.currentPasswordLabel")}
+              autoComplete="current-password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+            />
+          </div>
+        )}
         {deleteError && <p className="ep__error" role="alert">{deleteError}</p>}
       </Modal>
 
@@ -467,24 +556,26 @@ const Settings = () => {
         onConfirm={handleExportData}
         loading={isExporting}
         loadingText={t("common.loading")}
-        confirmDisabled={!exportPassword}
+        confirmDisabled={identityMissing(exportPassword)}
         title={t("editProfile.downloadData")}
-        description={t("editProfile.downloadDataPasswordDesc")}
+        description={withoutPassword ? undefined : t("editProfile.downloadDataPasswordDesc")}
         confirmText={t("editProfile.downloadData")}
       >
-        <div className="modal__input-wrap">
-          <input
-            id="export-password-input"
-            className="ep__modal-input"
-            type="password"
-            aria-label={t("editProfile.currentPasswordLabel")}
-            placeholder={t("editProfile.currentPasswordLabel")}
-            autoComplete="current-password"
-            value={exportPassword}
-            onChange={(e) => setExportPassword(e.target.value)}
-            autoFocus
-          />
-        </div>
+        {withoutPassword ? <GoogleIdentityCheck confirmed={confirmedWithGoogle} reopen={REOPENABLE.export} /> : (
+          <div className="modal__input-wrap">
+            <input
+              id="export-password-input"
+              className="ep__modal-input"
+              type="password"
+              aria-label={t("editProfile.currentPasswordLabel")}
+              placeholder={t("editProfile.currentPasswordLabel")}
+              autoComplete="current-password"
+              value={exportPassword}
+              onChange={(e) => setExportPassword(e.target.value)}
+              autoFocus
+            />
+          </div>
+        )}
         {exportError && <p className="ep__error" role="alert">{exportError}</p>}
       </Modal>
 

@@ -62,6 +62,17 @@ export const fr = {
         footer: (contactUsLink) => `Tu reçois cet e-mail parce que le mot de passe de ton compte ToBeATraveller a été modifié.<br/>
                  Si c'était toi, tu n'as rien à faire. Sinon, ${contactUsLink('écris-nous')} au plus vite.`,
     },
+    googleLinked: {
+        subject: 'Tu t\'es connecté avec Google',
+        title: 'Connexion avec Google',
+        preheader: 'Ton compte ToBeATraveller peut maintenant s\'ouvrir avec Google',
+        headline: 'Tu t\'es connecté avec Google',
+        intro: (username) => `Salut ${username}, ton compte ToBeATraveller vient d'être ouvert avec « Continuer avec Google », et il pourra désormais s'ouvrir ainsi.`,
+        passwordRemoved: 'Ton e-mail n\'était pas encore confirmé : par sécurité, l\'ancien mot de passe du compte ne fonctionne plus et nous l\'avons déconnecté de tes autres appareils. Tu peux en créer un nouveau quand tu veux avec « Mot de passe oublié ? ».',
+        warning: (emailLink) => `Si ce n'était pas toi, quelqu'un a peut-être accès à ton compte Google. Écris-nous au plus vite à ${emailLink}.`,
+        footer: (contactUsLink) => `Tu reçois cet e-mail parce que ton compte ToBeATraveller a été ouvert avec Google pour la première fois.<br/>
+                 Si c'était toi, tu n'as rien à faire. Sinon, ${contactUsLink('écris-nous')} au plus vite.`,
+    },
     accountDeleted: {
         subject: 'Ton compte a été supprimé',
         title: 'Compte supprimé',

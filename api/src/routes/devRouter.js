@@ -3,6 +3,7 @@ import { accountDeletedTemplate } from '../emails/templates/accountDeleted.js';
 import { contactTemplate } from '../emails/templates/contact.js';
 import { contactConfirmationTemplate } from '../emails/templates/contactConfirmation.js';
 import { passwordChangedTemplate } from '../emails/templates/passwordChanged.js';
+import { googleLinkedTemplate } from '../emails/templates/googleLinked.js';
 import { passwordResetTemplate } from '../emails/templates/passwordReset.js';
 import { welcomeTemplate } from '../emails/templates/welcome.js';
 import { EmailService } from '../services/emailService.js';
@@ -57,6 +58,16 @@ export const createDevRouter = () => {
     const { html } = passwordChangedTemplate({
       language: req.query.language,
       username: req.query.username || 'traveller',
+    });
+    res.send(html);
+  });
+
+  // Preview: GET /dev/emails/google-linked?username=jane&passwordRemoved=true
+  router.get('/emails/google-linked', (req, res) => {
+    const { html } = googleLinkedTemplate({
+      language: req.query.language,
+      username: req.query.username || 'traveller',
+      passwordRemoved: req.query.passwordRemoved === 'true',
     });
     res.send(html);
   });

@@ -50,6 +50,16 @@ describe('AuthService', () => {
     });
 
     describe('login()', () => {
+        // Regression guard: an account made with Google has no password, and checking one against
+        // nothing threw, answering a wrong password with a server error.
+        it('answers a wrong password for an account that only signs in with Google', async () => {
+            mockUserRepository.findByEmail.mockResolvedValue({ ...mockUser, password: null });
+            bcrypt.compare.mockResolvedValue(false);
+
+            await expect(authService.login({ email: 'johndoe@example.com', password: 'anything' })).rejects.toBeInstanceOf(AuthError);
+            expect(bcrypt.compare).not.toHaveBeenCalledWith('anything', null);
+        });
+
         it('returns user DTO when credentials are valid', async () => {
             mockUserRepository.findByEmail.mockResolvedValue(mockUser);
             bcrypt.compare.mockResolvedValue(true);

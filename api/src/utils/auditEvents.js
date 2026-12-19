@@ -11,6 +11,8 @@ export const AUDIT_EVENTS = Object.freeze({
     PASSWORD_CHANGED: 'password_changed',
     EMAIL_VERIFIED: 'email_verified',
     EMAIL_CHANGED: 'email_changed',
+    GOOGLE_ACCOUNT_LINKED: 'google_account_linked',
+    GOOGLE_IDENTITY_CONFIRMED: 'google_identity_confirmed',
     USERNAME_CHANGED: 'username_changed',
     DATA_EXPORTED: 'data_exported',
     ACCOUNT_DELETED_BY_SELF: 'account_deleted_by_self',

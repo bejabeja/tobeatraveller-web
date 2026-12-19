@@ -117,7 +117,16 @@
     "didntReceive": "Didn't receive it? Check your spam folder or",
     "tryAgain": "try again",
     "betaFounderNote": "Right now it's free, with everything included, and signing up now gets you a special price forever.",
-    "betaFounderLink": "See what it includes"
+    "betaFounderLink": "See what it includes",
+    "continueWithGoogle": "Continue with Google",
+    "orWithEmail": "or with your email",
+    "googleFailed": "Signing in with Google didn't work. Please try again.",
+    "googleSignupExpired": "Too much time has passed. Tap \"Continue with Google\" again.",
+    "googleSignupTitle": "One last step",
+    "googleSignupSubtitle": "Pick your username to finish creating your account.",
+    "googleSignupEmail": "With your Google account {{email}}",
+    "noPasswordYet": "Your account signs in with Google and has no password yet. Create one with \"Forgot your password?\" on the sign-in page.",
+    "googleUsePassword": "There's already an account with that email. Sign in with your password."
   },
   "nav": {
     "onTheRoad": "On the road",
@@ -723,7 +732,14 @@
     "language": "Language / Idioma",
     "alreadyTaken": "✗ Already taken",
     "settingsPointer": "Looking for your email, password, language or notifications?",
-    "settingsPointerLink": "They are in Settings"
+    "settingsPointerLink": "They are in Settings",
+    "setPassword": "Create a password",
+    "setPasswordHint": "You sign in with Google. To sign in with your email too, create a password.",
+    "confirmWithGoogle": "Confirm with Google",
+    "confirmWithGoogleDesc": "Your account signs in with Google and has no password. Confirm with Google that it's you, then come back here.",
+    "confirmedWithGoogle": "Confirmed with Google. You have 5 minutes to go on.",
+    "googleConfirmFailed": "We couldn't confirm with Google. Please try again.",
+    "googleConfirmExpired": "The confirmation with Google has run out. Please confirm again."
   },
   "itinerary": {
     "editSections": {
@@ -1861,6 +1877,7 @@
     "s2Intro": "We collect the following categories of personal data:",
     "s2Items": [
       "<strong>Account data:</strong> email address, username, and password (stored as a secure hash; we never store your password in plain text).",
+      "<strong>Signing in with Google:</strong> if you sign in with Google, we receive from your Google account your email (already confirmed), your name and an identifier for that account. We don't receive your Google password or access to anything else. An account created this way has no password until you create one.",
       "<strong>Profile data:</strong> display name, biography, location, profile photo, and \"about\" text that you optionally provide.",
       "<strong>Content you create:</strong> travel itineraries (title, destination, dates, places, budget, photos), comments, likes, saved trips, van expenses and diary entries.",
       "<strong>Social data:</strong> who you follow and who follows you.",
@@ -1890,6 +1907,7 @@
     "s4Title": "4. Third-party services",
     "s4Intro": "We use the following external services that may process your data:",
     "s4Items": [
+      "<strong>Google</strong>: if you choose \"Continue with Google\", Google confirms who you are and sends us your email, your name and an identifier for your Google account. See its <a href=\"https://policies.google.com/privacy\">Privacy Policy</a>.",
       "<strong>Cloudinary</strong>: used to store and serve profile photos and itinerary cover images. Images you upload are stored on Cloudinary's servers. See their <a href=\"https://cloudinary.com/privacy\">Privacy Policy</a>.",
       "<strong>Geoapify</strong>: used to search for destinations and places of interest when creating an itinerary. Search queries (place names) are sent to their API. See their <a href=\"https://www.geoapify.com/privacy-policy\">Privacy Policy</a>.",
       "<strong>AI itinerary generation</strong>: when you use the \"Generate with AI\" feature, the destination, trip duration, and category are sent to an AI service to generate place suggestions. No personally identifiable information is included in these requests.",

@@ -84,11 +84,16 @@ const PASSWORD_MIN_LENGTH = 8;
 const CAMPAIGN_PART_MAX_LENGTH = 100;
 const campaignPart = z.string().trim().toLowerCase().max(CAMPAIGN_PART_MAX_LENGTH).regex(/^[\w .+-]+$/).optional().catch(undefined);
 
+const usernameField = z.string()
+    .min(2, "validation.usernameMin")
+    .max(50, "validation.usernameMax")
+    .regex(/^\S+$/, "validation.usernameNoSpaces");
+const termsAcceptedField = z.literal(true, { error: "validation.termsRequired" });
+const ageConfirmedField = z.literal(true, { error: "validation.ageRequired" });
+const campaignField = z.object({ source: campaignPart, medium: campaignPart, campaign: campaignPart }).optional().catch(undefined);
+
 export const signupSchema = z.object({
-    username: z.string()
-        .min(2, "validation.usernameMin")
-        .max(50, "validation.usernameMax")
-        .regex(/^\S+$/, "validation.usernameNoSpaces"),
+    username: usernameField,
     email: z
         .string()
         .email("validation.emailInvalid")
@@ -100,20 +105,29 @@ export const signupSchema = z.object({
     // already installed still send it, and then it must still match.
     confirmPassword: z.string().optional(),
     location: z.string().max(50, "validation.tooLong").optional().or(z.literal("")),
-    termsAccepted: z.literal(true, { error: "validation.termsRequired" }),
-    ageConfirmed: z.literal(true, { error: "validation.ageRequired" }),
+    termsAccepted: termsAcceptedField,
+    ageConfirmed: ageConfirmedField,
     // A code is its owner's username (see ReferralService.codeFromUsername),
     // so it can be as long as one.
     referralCode: z.string().trim().max(50).optional().or(z.literal("")),
     // The app's language when signing up, for the welcome email and the
     // ones after it.
     language: z.enum(SUPPORTED_LANGUAGES).optional(),
-    campaign: z.object({ source: campaignPart, medium: campaignPart, campaign: campaignPart }).optional().catch(undefined),
+    campaign: campaignField,
 }).refine((data) => {
     return data.confirmPassword === undefined || data.password === data.confirmPassword;
 }, {
     message: "validation.passwordsMismatch",
     path: ["confirmPassword"],
+});
+
+// The rest of an account made with Google: the email comes from Google, and there is no password.
+export const googleSignupSchema = z.object({
+    username: usernameField,
+    termsAccepted: termsAcceptedField,
+    ageConfirmed: ageConfirmedField,
+    language: z.enum(SUPPORTED_LANGUAGES).optional(),
+    campaign: campaignField,
 });
 
 export const loginSchema = z.object({

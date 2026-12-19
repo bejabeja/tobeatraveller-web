@@ -68,6 +68,9 @@ export const signupSchema = z.object({
     referralCode: z.string().trim().max(50, "validation.tooLong").optional(),
 });
 
+// The rest of an account made with Google: the email comes from Google, and there is no password.
+export const googleSignupSchema = signupSchema.pick({ username: true });
+
 export const loginSchema = z.object({
     email: z.string().email("validation.emailInvalid").min(1, "validation.emailRequired"),
     password: z.string().min(1, "validation.passwordRequired"),

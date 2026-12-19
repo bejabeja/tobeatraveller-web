@@ -5,6 +5,7 @@ import { contactConfirmationTemplate } from '../emails/templates/contactConfirma
 import { contentRemovedTemplate } from '../emails/templates/contentRemoved.js';
 import { contentReinstatedTemplate } from '../emails/templates/contentReinstated.js';
 import { contactTemplate } from '../emails/templates/contact.js';
+import { googleLinkedTemplate } from '../emails/templates/googleLinked.js';
 import { passwordChangedTemplate } from '../emails/templates/passwordChanged.js';
 import { passwordResetTemplate } from '../emails/templates/passwordReset.js';
 import { referralRewardTemplate } from '../emails/templates/referralReward.js';
@@ -81,6 +82,11 @@ export class EmailService {
 
     async sendPasswordChanged({ username, email, language }) {
         const { subject, html } = passwordChangedTemplate({ username, language });
+        await this._send({ to: email, subject, html });
+    }
+
+    async sendGoogleLinked({ username, email, passwordRemoved, language }) {
+        const { subject, html } = googleLinkedTemplate({ username, passwordRemoved, language });
         await this._send({ to: email, subject, html });
     }
 

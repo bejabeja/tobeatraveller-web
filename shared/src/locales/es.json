@@ -117,7 +117,16 @@
     "didntReceive": "¿No lo recibiste? Revisa tu carpeta de spam o",
     "tryAgain": "inténtalo de nuevo",
     "betaFounderNote": "Ahora mismo es gratis, con todo incluido, y si te apuntas ya tendrás un precio especial para siempre.",
-    "betaFounderLink": "Ver qué incluye"
+    "betaFounderLink": "Ver qué incluye",
+    "continueWithGoogle": "Continuar con Google",
+    "orWithEmail": "o con tu email",
+    "googleFailed": "No se ha podido entrar con Google. Inténtalo otra vez.",
+    "googleSignupExpired": "Ha pasado demasiado tiempo. Vuelve a pulsar «Continuar con Google».",
+    "googleSignupTitle": "Un último paso",
+    "googleSignupSubtitle": "Elige tu nombre de usuario para terminar de crear tu cuenta.",
+    "googleSignupEmail": "Con tu cuenta de Google {{email}}",
+    "noPasswordYet": "Tu cuenta entra con Google y aún no tiene contraseña. Créala con «¿Has olvidado tu contraseña?» en la página de entrar.",
+    "googleUsePassword": "Ya hay una cuenta con ese email. Entra con tu contraseña."
   },
   "nav": {
     "onTheRoad": "En ruta",
@@ -735,7 +744,14 @@
     "language": "Idioma / Language",
     "alreadyTaken": "✗ Ya está en uso",
     "settingsPointer": "¿Buscas tu correo, tu contraseña, el idioma o las notificaciones?",
-    "settingsPointerLink": "Están en Ajustes"
+    "settingsPointerLink": "Están en Ajustes",
+    "setPassword": "Crear contraseña",
+    "setPasswordHint": "Entras con Google. Si quieres entrar también con tu email, crea una contraseña.",
+    "confirmWithGoogle": "Confirmar con Google",
+    "confirmWithGoogleDesc": "Tu cuenta entra con Google y no tiene contraseña. Confirma con Google que eres tú y vuelve aquí.",
+    "confirmedWithGoogle": "Confirmado con Google. Tienes 5 minutos para seguir.",
+    "googleConfirmFailed": "No se ha podido confirmar con Google. Inténtalo otra vez.",
+    "googleConfirmExpired": "La confirmación con Google ha caducado. Confírmalo otra vez."
   },
   "itinerary": {
     "editSections": {
@@ -1886,6 +1902,7 @@
     "s2Intro": "Recopilamos las siguientes categorías de datos personales:",
     "s2Items": [
       "<strong>Datos de cuenta:</strong> correo electrónico, nombre de usuario y contraseña (almacenada como hash seguro; nunca guardamos tu contraseña en texto plano).",
+      "<strong>Inicio de sesión con Google:</strong> si entras con Google, recibimos de tu cuenta de Google tu correo (ya confirmado), tu nombre y un identificador de esa cuenta. No recibimos tu contraseña de Google ni acceso a nada más. Una cuenta creada así no tiene contraseña hasta que creas una.",
       "<strong>Datos de perfil:</strong> nombre visible, biografía, ubicación, foto de perfil y el texto \"sobre mí\" que proporciones opcionalmente.",
       "<strong>Contenido que creas:</strong> itinerarios de viaje (título, destino, fechas, lugares, presupuesto, fotos), comentarios, me gusta, viajes guardados, gastos del registro de la furgoneta y entradas del diario.",
       "<strong>Datos sociales:</strong> a quién sigues y quién te sigue.",
@@ -1915,6 +1932,7 @@
     "s4Title": "4. Servicios de terceros",
     "s4Intro": "Usamos los siguientes servicios externos que pueden tratar tus datos:",
     "s4Items": [
+      "<strong>Google</strong>: si eliges «Continuar con Google», Google confirma quién eres y nos envía tu correo, tu nombre y un identificador de tu cuenta de Google. Consulta su <a href=\"https://policies.google.com/privacy\">Política de Privacidad</a>.",
       "<strong>Cloudinary</strong>: usado para almacenar y servir fotos de perfil e imágenes de portada de itinerarios. Las imágenes que subes se almacenan en los servidores de Cloudinary. Consulta su <a href=\"https://cloudinary.com/privacy\">Política de Privacidad</a>.",
       "<strong>Geoapify</strong>: usado para buscar destinos y lugares de interés al crear un itinerario. Las búsquedas (nombres de lugares) se envían a su API. Consulta su <a href=\"https://www.geoapify.com/privacy-policy\">Política de Privacidad</a>.",
       "<strong>Generación de itinerarios con IA</strong>: cuando usas la función \"Generar con IA\", el destino, la duración del viaje y la categoría se envían a un servicio de IA para generar sugerencias de lugares. No se incluye información personal identificable en estas peticiones.",

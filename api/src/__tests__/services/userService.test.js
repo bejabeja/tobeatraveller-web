@@ -256,6 +256,22 @@ describe('UserService.deleteUser()', () => {
             expect(userRepository.deleteUser).toHaveBeenCalledWith('user-1');
         });
 
+        it('deletes an account with no password once its owner confirmed with Google it is them', async () => {
+            userRepository.getUserById = async () => makeUser({ password: null });
+
+            await service.deleteUser('user-1', self, {}, undefined, { confirmedWithGoogle: true });
+
+            expect(userRepository.deleteUser).toHaveBeenCalledWith('user-1');
+        });
+
+        it('does not delete an account with no password without that confirmation', async () => {
+            userRepository.getUserById = async () => makeUser({ password: null });
+
+            await expect(service.deleteUser('user-1', self)).rejects.toMatchObject({ field: 'currentPassword' });
+
+            expect(userRepository.deleteUser).not.toHaveBeenCalled();
+        });
+
         it('does not ask an admin deleting someone else for a password', async () => {
             await service.deleteUser('user-1', { id: 'admin-1', username: 'root', role: 'admin' });
 
@@ -715,6 +731,62 @@ describe('UserService.create()', () => {
     });
 });
 
+describe('UserService.createWithGoogle()', () => {
+    const googleSignup = { googleId: 'google-123', email: 'jane@example.com', username: 'jane', termsAccepted: true, language: 'es' };
+    let userRepository;
+    let savedUser;
+    let emailService;
+    let emailVerificationService;
+    let referralService;
+    let service;
+
+    beforeEach(() => {
+        savedUser = undefined;
+        userRepository = {
+            findByName: async () => null,
+            findByEmail: async () => null,
+            isReferralCodeTakenByOther: async () => false,
+            save: async (user) => { savedUser = user; return makeUser({ ...user, id: 'new-user-id' }); },
+        };
+        emailService = { sendWelcome: vi.fn().mockResolvedValue(undefined) };
+        emailVerificationService = { issueToken: vi.fn().mockResolvedValue('token-abc') };
+        referralService = { registerSignup: vi.fn().mockResolvedValue(undefined), codeFromUsername: (username) => username };
+        service = new UserService(
+            userRepository, { findPublicByUserId: async () => [] }, {}, emailService,
+            null, null, null, null, null, null, null, referralService, null, null, null, null, null, emailVerificationService,
+        );
+    });
+
+    it('makes the account without a password, with the Google account and the email already confirmed', async () => {
+        await service.createWithGoogle(googleSignup, { ip: '8.8.8.8', userAgent: 'test-agent' });
+
+        expect(savedUser).toMatchObject({ googleId: 'google-123', email: 'jane@example.com', username: 'jane', password: null, language: 'es' });
+        expect(savedUser.emailVerifiedAt).toBeInstanceOf(Date);
+        expect(savedUser.termsAcceptedAt).toBeInstanceOf(Date);
+        expect(savedUser.signupCountryCode).toBe('US');
+    });
+
+    it('welcomes them without a link to confirm an email Google already confirmed', async () => {
+        await service.createWithGoogle(googleSignup);
+
+        expect(emailVerificationService.issueToken).not.toHaveBeenCalled();
+        expect(emailService.sendWelcome).toHaveBeenCalledWith({ username: 'jane', email: 'jane@example.com', language: 'es', verifyToken: undefined });
+    });
+
+    it('counts the invite they came with', async () => {
+        await service.createWithGoogle({ ...googleSignup, referralCode: 'friend' });
+
+        expect(referralService.registerSignup).toHaveBeenCalledWith('friend', 'new-user-id');
+    });
+
+    it('refuses a username somebody already has', async () => {
+        userRepository.findByName = async () => makeUser({ id: 'someone-else' });
+
+        await expect(service.createWithGoogle(googleSignup)).rejects.toBeInstanceOf(ConflictError);
+        expect(savedUser).toBeUndefined();
+    });
+});
+
 const NO_SIGNUP_METADATA = { countryCode: null, userAgent: null };
 
 describe('UserService.exportUserData()', () => {
@@ -762,6 +834,15 @@ describe('UserService.exportUserData()', () => {
             await expect(service.exportUserData('user-1', { id: 'user-1', username: 'jane' }))
                 .rejects.toMatchObject(WRONG_PASSWORD);
         });
+
+        it('gives everything to the owner of an account with no password who confirmed with Google it is them', async () => {
+            const userRepository = { getUserById: async () => accountWithPassword({ password: null }), findRetiredReferralCodes: async () => [], getSignupMetadata: async () => NO_SIGNUP_METADATA };
+            const service = buildService(userRepository);
+
+            const exported = await service.exportUserData('user-1', { id: 'user-1', username: 'jane' }, {}, undefined, { confirmedWithGoogle: true });
+
+            expect(exported.profile.id).toBe('user-1');
+        });
     });
 
     it('includes what the person sent from "Help us improve", without repeating who sent it', async () => {
@@ -783,6 +864,18 @@ describe('UserService.exportUserData()', () => {
         expect(exported.feedback).toEqual([{
             kind: 'wish', message: 'Offline maps', page: '/explore', device: 'ios_app', status: 'seen', createdAt: '2026-11-02T09:00:00Z',
         }]);
+    });
+
+    it('says whether the account signs in with Google, without giving the Google id', async () => {
+        const userRepository = { getUserById: async () => accountWithPassword({ googleId: 'google-123' }), findRetiredReferralCodes: async () => [], getSignupMetadata: async () => NO_SIGNUP_METADATA };
+        const service = new UserService(
+            userRepository, { findByUserId: async () => [] }, { getFollowers: async () => [], getFollowing: async () => [] }
+        );
+
+        const exported = await service.exportUserData('user-1', { id: 'user-1', username: 'jane' }, {}, 'correct-password');
+
+        expect(exported.profile.signsInWithGoogle).toBe(true);
+        expect(JSON.stringify(exported)).not.toContain('google-123');
     });
 
     it('includes the van profile and its maintenance reminders', async () => {

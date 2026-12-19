@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { AuthController } from "../controllers/authController.js";
+import { GoogleAuthController } from "../controllers/googleAuthController.js";
 import { authenticate } from "../middlewares/authenticate.js";
 import { requireCronSecret } from "../middlewares/requireCronSecret.js";
 import {
@@ -22,6 +23,7 @@ import { auditLogService } from "../services/sharedAuditLogService.js";
 import { AuthService } from "../services/authService.js";
 import { EmailService } from "../services/emailService.js";
 import { EmailVerificationService } from "../services/emailVerificationService.js";
+import { GoogleSignInService } from "../services/googleSignInService.js";
 import { NotificationsService } from "../services/notificationsService.js";
 import { PushNotificationsService } from "../services/pushNotificationsService.js";
 import { ReferralService } from "../services/referralService.js";
@@ -50,10 +52,15 @@ export const createAuthRouter = () => {
     );
     const authService = new AuthService(userRepository, emailService, passwordResetRepository, auditLogService, new AuthSessionRepository(), new RateLimitRepository());
     const authController = new AuthController(userService, authService, emailVerificationService);
+    const googleAuthController = new GoogleAuthController(new GoogleSignInService(userRepository, userService, auditLogService, emailService), authService);
 
     router.post("/create", signupPerIpRateLimit, authController.create.bind(authController));
     router.post("/login", failedLoginPerIpRateLimit, failedLoginPerAccountRateLimit, authController.login.bind(authController));
     router.post("/refresh", authController.refresh.bind(authController));
+    router.get("/google", googleAuthController.start.bind(googleAuthController));
+    router.get("/google/callback", googleAuthController.callback.bind(googleAuthController));
+    router.get("/google/pending", googleAuthController.pending.bind(googleAuthController));
+    router.post("/google/complete", signupPerIpRateLimit, googleAuthController.complete.bind(googleAuthController));
     router.get("/scheduled-purge", requireCronSecret, authController.purgeExpired.bind(authController));
     router.post("/logout", authController.logout.bind(authController));
     router.post("/forgot-password", passwordResetPerIpRateLimit, passwordResetPerAccountRateLimit, authController.forgotPassword.bind(authController));

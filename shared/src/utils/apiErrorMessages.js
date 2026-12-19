@@ -13,6 +13,7 @@ const API_ERROR_TRANSLATION_KEYS = {
     "Email already confirmed": "emailVerification.alreadyConfirmed",
     "Too many attempts, please try again later.": "auth.tooManyAttempts",
     "Current password is incorrect": "auth.wrongCurrentPassword",
+    "No password set": "auth.noPasswordYet",
     "Only image files are allowed": "apiErrors.imagesOnly",
     "A receipt photo file is required": "apiErrors.receiptPhotoRequired",
     "Itinerary not found": "errors.itineraryNotFoundOrPrivate",

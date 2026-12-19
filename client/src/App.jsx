@@ -53,6 +53,8 @@ const Home = lazyWithReload(() => import("./pages/home/Home"));
 const Login = lazyWithReload(() => import("./pages/auth/Login"));
 const Signup = lazyWithReload(() => import("./pages/auth/Signup"));
 const ForgotPassword = lazyWithReload(() => import("./pages/auth/ForgotPassword"));
+const GoogleSignedIn = lazyWithReload(() => import("./pages/auth/GoogleSignedIn"));
+const GoogleSignup = lazyWithReload(() => import("./pages/auth/GoogleSignup"));
 const ResetPassword = lazyWithReload(() => import("./pages/auth/ResetPassword"));
 const Explore = lazyWithReload(() => import("./pages/explore/Explore"));
 const Community = lazyWithReload(() => import("./pages/community/Community"));
@@ -182,7 +184,7 @@ const App = () => {
 
   const publicRoutes = ["/", "/explore", "/community", "/subscription", "/privacy-policy", "/terms", "/contact"];
 
-  const isAuthRoute = ["/login", "/register", "/forgot-password", "/reset-password"].includes(location.pathname);
+  const isAuthRoute = ["/login", "/register", "/register/google", "/google/signed-in", "/forgot-password", "/reset-password"].includes(location.pathname);
 
   const isPublicRoute = publicRoutes.some((route) => {
     const regex = new RegExp(`^${route.replace(/:[^\s/]+/g, "[^/]+")}$`);
@@ -215,6 +217,8 @@ const App = () => {
                 {/* public routes */}
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Signup />} />
+                <Route path="/register/google" element={<GoogleSignup />} />
+                <Route path="/google/signed-in" element={<GoogleSignedIn />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/" element={<Home />} />

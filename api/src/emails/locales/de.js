@@ -62,6 +62,17 @@ export const de = {
         footer: (contactUsLink) => `Du bekommst diese E-Mail, weil das Passwort deines ToBeATraveller-Kontos geändert wurde.<br/>
                  Wenn du das warst, musst du nichts tun. Andernfalls ${contactUsLink('schreib uns')} bitte sofort.`,
     },
+    googleLinked: {
+        subject: 'Du hast dich mit Google angemeldet',
+        title: 'Anmeldung mit Google',
+        preheader: 'Dein ToBeATraveller-Konto lässt sich jetzt mit Google öffnen',
+        headline: 'Du hast dich mit Google angemeldet',
+        intro: (username) => `Hallo ${username}, dein ToBeATraveller-Konto wurde gerade mit „Weiter mit Google“ geöffnet und lässt sich ab jetzt auch so öffnen.`,
+        passwordRemoved: 'Deine E-Mail-Adresse war noch nicht bestätigt. Zu deiner Sicherheit funktioniert das bisherige Passwort des Kontos nicht mehr, und wir haben es auf allen anderen Geräten abgemeldet. Ein neues kannst du jederzeit über „Passwort vergessen?“ anlegen.',
+        warning: (emailLink) => `Wenn du das nicht warst, hat vielleicht jemand Zugriff auf dein Google-Konto. Schreib uns sofort an ${emailLink}.`,
+        footer: (contactUsLink) => `Du erhältst diese E-Mail, weil dein ToBeATraveller-Konto zum ersten Mal mit Google geöffnet wurde.<br/>
+                 Wenn du das warst, musst du nichts tun. Andernfalls ${contactUsLink('schreib uns')} bitte sofort.`,
+    },
     accountDeleted: {
         subject: 'Dein Konto wurde gelöscht',
         title: 'Konto gelöscht',

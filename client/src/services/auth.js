@@ -62,3 +62,41 @@ export const logout = async () => {
 
     return response.json();
 }
+
+export const GOOGLE_CONFIRM_INTENT = 'confirm';
+// What the API says in `?google=` when it sends someone back from Google, as GOOGLE_RESULTS in
+// api/src/controllers/googleAuthController.js says it. `?to=` is where they were going.
+export const GOOGLE_RESULT_PARAM = 'google';
+export const GOOGLE_RETURN_PARAM = 'to';
+export const GOOGLE_RESULTS = { failed: 'failed', cancelled: 'cancelled', usePassword: 'use-password', confirmed: 'confirmed' };
+
+// A whole page change, not a request: Google's own pages show in between. `intent: "confirm"`
+// is someone already signed in proving it is them, for an account with no password.
+export const googleSignInUrl = ({ returnTo, referralCode, intent } = {}) => {
+    const params = new URLSearchParams();
+    if (returnTo) params.set('returnTo', returnTo);
+    if (referralCode) params.set('ref', referralCode);
+    if (intent) params.set('intent', intent);
+    const query = params.toString();
+    return `${getApiUrl()}/auth/google${query ? `?${query}` : ''}`;
+};
+
+// The Google account waiting for a username and the terms; null once that has run out.
+export const getPendingGoogleSignup = async () => {
+    const response = await fetch(`${getApiUrl()}/auth/google/pending`, { credentials: 'include' });
+    if (response.status === 404) return null;
+    if (!response.ok) await parseError(response, 'Google sign-up failed');
+    return response.json();
+};
+
+export const completeGoogleSignup = async (signup) => {
+    const response = await fetch(`${getApiUrl()}/auth/google/complete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(signup),
+        credentials: 'include',
+    });
+    if (!response.ok) await parseError(response, 'Google sign-up failed');
+    const data = await response.json();
+    return data.user;
+};

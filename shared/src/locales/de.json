@@ -117,7 +117,16 @@
     "didntReceive": "Nichts angekommen? Schau in deinem Spam-Ordner nach oder",
     "tryAgain": "versuche es erneut",
     "betaFounderNote": "Im Moment ist alles kostenlos und inklusive, und wer sich jetzt registriert, bekommt für immer einen Sonderpreis.",
-    "betaFounderLink": "Was enthalten ist"
+    "betaFounderLink": "Was enthalten ist",
+    "continueWithGoogle": "Weiter mit Google",
+    "orWithEmail": "oder mit deiner E-Mail",
+    "googleFailed": "Die Anmeldung mit Google hat nicht geklappt. Versuch es noch einmal.",
+    "googleSignupExpired": "Es ist zu viel Zeit vergangen. Tippe noch einmal auf „Weiter mit Google“.",
+    "googleSignupTitle": "Ein letzter Schritt",
+    "googleSignupSubtitle": "Wähle deinen Benutzernamen, um dein Konto fertig anzulegen.",
+    "googleSignupEmail": "Mit deinem Google-Konto {{email}}",
+    "noPasswordYet": "Dein Konto meldet sich mit Google an und hat noch kein Passwort. Lege eines über „Passwort vergessen?“ auf der Anmeldeseite an.",
+    "googleUsePassword": "Mit dieser E-Mail gibt es schon ein Konto. Melde dich mit deinem Passwort an."
   },
   "nav": {
     "onTheRoad": "Unterwegs",
@@ -723,7 +732,14 @@
     "language": "Sprache / Language",
     "alreadyTaken": "✗ Bereits vergeben",
     "settingsPointer": "Suchst du deine E-Mail, dein Passwort, die Sprache oder die Benachrichtigungen?",
-    "settingsPointerLink": "Sie sind in den Einstellungen"
+    "settingsPointerLink": "Sie sind in den Einstellungen",
+    "setPassword": "Passwort anlegen",
+    "setPasswordHint": "Du meldest dich mit Google an. Um dich auch mit deiner E-Mail anzumelden, lege ein Passwort an.",
+    "confirmWithGoogle": "Mit Google bestätigen",
+    "confirmWithGoogleDesc": "Dein Konto meldet sich mit Google an und hat kein Passwort. Bestätige mit Google, dass du es bist, und komm dann hierher zurück.",
+    "confirmedWithGoogle": "Mit Google bestätigt. Du hast 5 Minuten, um weiterzumachen.",
+    "googleConfirmFailed": "Die Bestätigung mit Google hat nicht geklappt. Versuch es noch einmal.",
+    "googleConfirmExpired": "Die Bestätigung mit Google ist abgelaufen. Bestätige es bitte noch einmal."
   },
   "itinerary": {
     "editSections": {
@@ -1861,6 +1877,7 @@
     "s2Intro": "Wir erheben die folgenden Kategorien personenbezogener Daten:",
     "s2Items": [
       "<strong>Kontodaten:</strong> E-Mail-Adresse, Benutzername und Passwort (als sicherer Hash gespeichert; wir speichern dein Passwort niemals im Klartext).",
+      "<strong>Anmeldung mit Google:</strong> Wenn du dich mit Google anmeldest, erhalten wir von deinem Google-Konto deine E-Mail-Adresse (bereits bestätigt), deinen Namen und eine Kennung dieses Kontos. Wir erhalten weder dein Google-Passwort noch Zugriff auf etwas anderes. Ein so angelegtes Konto hat kein Passwort, bis du eines anlegst.",
       "<strong>Profildaten:</strong> Anzeigename, Bio, Standort, Profilfoto und „Über mich“-Text, die du freiwillig angibst.",
       "<strong>Von dir erstellte Inhalte:</strong> Reisepläne (Titel, Reiseziel, Daten, Orte, Budget, Fotos), Kommentare, Likes, gespeicherte Reisen, Ausgaben für den Van und Tagebucheinträge.",
       "<strong>Soziale Daten:</strong> wem du folgst und wer dir folgt.",
@@ -1890,6 +1907,7 @@
     "s4Title": "4. Dienste Dritter",
     "s4Intro": "Wir nutzen die folgenden externen Dienste, die deine Daten verarbeiten können:",
     "s4Items": [
+      "<strong>Google</strong>: Wenn du „Weiter mit Google“ wählst, bestätigt Google, wer du bist, und sendet uns deine E-Mail-Adresse, deinen Namen und eine Kennung deines Google-Kontos. Siehe die <a href=\"https://policies.google.com/privacy\">Datenschutzerklärung</a> von Google.",
       "<strong>Cloudinary</strong>: zum Speichern und Ausliefern von Profilfotos und Titelbildern von Reiseplänen. Bilder, die du hochlädst, werden auf den Servern von Cloudinary gespeichert. Siehe deren <a href=\"https://cloudinary.com/privacy\">Datenschutzerklärung</a>.",
       "<strong>Geoapify</strong>: zur Suche nach Reisezielen und Sehenswürdigkeiten beim Erstellen eines Reiseplans. Suchanfragen (Ortsnamen) werden an deren API gesendet. Siehe deren <a href=\"https://www.geoapify.com/privacy-policy\">Datenschutzerklärung</a>.",
       "<strong>KI-Erstellung von Reiseplänen</strong>: Wenn du die Funktion „Mit KI erstellen“ nutzt, werden Reiseziel, Reisedauer und Kategorie an einen KI-Dienst gesendet, um Ortsvorschläge zu erstellen. Diese Anfragen enthalten keine personenbezogenen Daten, die dich identifizieren.",

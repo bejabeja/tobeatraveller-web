@@ -12,6 +12,7 @@ import { contentReinstatedTemplate } from '../../emails/templates/contentReinsta
 import { contentRemovedTemplate } from '../../emails/templates/contentRemoved.js';
 import { reportDecisionTemplate } from '../../emails/templates/reportDecision.js';
 import { reportReceivedTemplate } from '../../emails/templates/reportReceived.js';
+import { googleLinkedTemplate } from '../../emails/templates/googleLinked.js';
 import { passwordChangedTemplate } from '../../emails/templates/passwordChanged.js';
 import { passwordResetTemplate } from '../../emails/templates/passwordReset.js';
 import { referralRewardTemplate } from '../../emails/templates/referralReward.js';
@@ -25,6 +26,7 @@ const USER_EMAILS = {
     passwordReset: (language) => passwordResetTemplate({ username: 'ana', token: 'token-1', language }),
     passwordChanged: (language) => passwordChangedTemplate({ username: 'ana', language }),
     accountDeleted: (language) => accountDeletedTemplate({ username: 'ana', language }),
+    googleLinked: (language) => googleLinkedTemplate({ username: 'ana', language }),
     referralReward: (language) => referralRewardTemplate({ username: 'ana', friendUsername: 'bob', language }),
     contactConfirmation: (language) => contactConfirmationTemplate({ name: 'Ana', language }),
     trialEnding: (language) => trialEndingTemplate({ username: 'ana', endsAt: '2026-10-05T10:00:00Z', hasPaymentMethod: false, language }),
@@ -84,6 +86,13 @@ describe('user emails', () => {
 
         expect(html).toContain(copyOf(language).passwordChanged.sessionsEnded);
         expect(html).toContain('/forgot-password');
+    });
+
+    it.each(['en', 'es', 'fr', 'it', 'de'])('says the old password stopped working only when it did, in %s', (language) => {
+        const { passwordRemoved } = copyOf(language).googleLinked;
+
+        expect(googleLinkedTemplate({ username: 'ana', passwordRemoved: true, language }).html).toContain(passwordRemoved);
+        expect(googleLinkedTemplate({ username: 'ana', passwordRemoved: false, language }).html).not.toContain(passwordRemoved);
     });
 
     it.each(['en', 'es', 'fr', 'it', 'de'])('puts the confirmation link, for that token, in the email in %s', (language) => {

@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 import { MemoryRouter } from "react-router-dom";
 
 let mockMe = { id: "user-1", username: "jane", email: "jane@example.com" };
@@ -40,6 +41,7 @@ jest.mock("@tobeatraveller/shared", () => ({
   ...jest.requireActual("@tobeatraveller/shared/src/utils/schemasValidation.js"),
   ...jest.requireActual("@tobeatraveller/shared/src/utils/apiErrorMessages.js"),
   changeUnverifiedEmail: jest.fn(),
+  getApiUrl: () => "https://api.example.com",
   APP_LANGUAGES: [],
   fetchNotificationPreferences: jest.fn(),
   toAppLanguage: (language) => language,
@@ -271,6 +273,111 @@ describe("Settings: confirming with the password", () => {
     await userEvent.type(screen.getByLabelText("editProfile.currentPasswordLabel"), "wrong{Enter}");
 
     expect(await screen.findByRole("alert")).toHaveTextContent("auth.tooManyAttempts");
+  });
+});
+
+describe("Settings: an account made with Google, with no password", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockMe = { id: "user-1", username: "jane", email: "jane@gmail.com", hasPassword: false };
+    sessionStorage.clear();
+    fetchNotificationPreferences.mockResolvedValue({
+      pushEnabled: false, notifyOnComment: true, notifyOnLike: true, notifyOnFollow: true, notifyOnFriendStamps: false,
+    });
+  });
+  afterAll(() => { mockMe = { id: "user-1", username: "jane", email: "jane@example.com" }; });
+
+  const openDelete = async (path = "/settings") => {
+    render(<MemoryRouter initialEntries={[path]}><Settings /></MemoryRouter>);
+    await userEvent.click(await screen.findByRole("button", { name: /^editProfile.deleteAccount/ }));
+    await userEvent.type(screen.getByLabelText("editProfile.deleteAccountConfirmLabel"), "jane");
+  };
+  const deleteButton = () => screen.getAllByRole("button", { name: "editProfile.deleteAccount" }).at(-1);
+
+  // Regression: deleting the account asked for a password it never had.
+  it("asks to confirm with Google instead of a password before deleting the account", async () => {
+    await openDelete();
+
+    expect(screen.queryByLabelText("editProfile.currentPasswordLabel")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "editProfile.confirmWithGoogle" }).getAttribute("href"))
+      .toMatch(/\/auth\/google\?returnTo=%2Fsettings%3Fopen%3Ddelete&intent=confirm$/);
+    expect(deleteButton()).toBeDisabled();
+  });
+
+  // Regression: coming back from Google left the dialog closed, to be found and opened again.
+  it("opens the dialog again once back from confirming with Google, and deletes the account", async () => {
+    deleteMyAccount.mockResolvedValue({});
+    render(<StrictMode><MemoryRouter initialEntries={["/settings?open=delete&google=confirmed"]}><Settings /></MemoryRouter></StrictMode>);
+
+    await userEvent.type(await screen.findByLabelText("editProfile.deleteAccountConfirmLabel"), "jane");
+    expect(toast.success).toHaveBeenCalledTimes(1);
+    expect(toast.success).toHaveBeenCalledWith("editProfile.confirmedWithGoogle");
+    await userEvent.click(deleteButton());
+
+    await waitFor(() => expect(deleteMyAccount).toHaveBeenCalled());
+  });
+
+  it("still counts the confirmation after reloading the page, while it lasts", async () => {
+    sessionStorage.setItem("googleConfirmed", JSON.stringify({ userId: "user-1", until: Date.now() + 60 * 1000 }));
+
+    await openDelete();
+
+    expect(screen.queryByRole("link", { name: "editProfile.confirmWithGoogle" })).not.toBeInTheDocument();
+    expect(deleteButton()).toBeEnabled();
+  });
+
+  it("asks again once the confirmation has run out", async () => {
+    sessionStorage.setItem("googleConfirmed", JSON.stringify({ userId: "user-1", until: Date.now() - 1000 }));
+
+    await openDelete();
+
+    expect(screen.getByRole("link", { name: "editProfile.confirmWithGoogle" })).toBeInTheDocument();
+  });
+
+  // Regression guard: another account signed in later on the same tab was shown as confirmed.
+  it("does not count a confirmation another account made on this tab", async () => {
+    sessionStorage.setItem("googleConfirmed", JSON.stringify({ userId: "user-2", until: Date.now() + 60 * 1000 }));
+
+    await openDelete();
+
+    expect(screen.getByRole("link", { name: "editProfile.confirmWithGoogle" })).toBeInTheDocument();
+    expect(deleteButton()).toBeDisabled();
+  });
+
+  // Regression: with the dialog left open past the confirmation, it asked for a password the account does not have.
+  it("says the confirmation ran out, and offers it again, when the API no longer takes it", async () => {
+    sessionStorage.setItem("googleConfirmed", JSON.stringify({ userId: "user-1", until: Date.now() + 60 * 1000 }));
+    deleteMyAccount.mockRejectedValue(refusedWith(400, "validation.currentPasswordRequired"));
+    await openDelete();
+
+    await userEvent.click(deleteButton());
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("editProfile.googleConfirmExpired");
+    expect(screen.getByRole("link", { name: "editProfile.confirmWithGoogle" })).toBeInTheDocument();
+  });
+
+  it("says what went wrong, keeping the confirmation, when something else failed", async () => {
+    sessionStorage.setItem("googleConfirmed", JSON.stringify({ userId: "user-1", until: Date.now() + 60 * 1000 }));
+    deleteMyAccount.mockRejectedValue(refusedWith(503, "Service unavailable"));
+    await openDelete();
+
+    await userEvent.click(deleteButton());
+
+    expect(await screen.findByRole("alert")).not.toHaveTextContent("editProfile.googleConfirmExpired");
+    expect(screen.queryByRole("link", { name: "editProfile.confirmWithGoogle" })).not.toBeInTheDocument();
+  });
+
+  it("says so when confirming with Google did not work", async () => {
+    render(<MemoryRouter initialEntries={["/settings?google=failed"]}><Settings /></MemoryRouter>);
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("editProfile.googleConfirmFailed"));
+  });
+
+  it("offers to create a password instead of changing one", async () => {
+    render(<MemoryRouter><Settings /></MemoryRouter>);
+
+    expect(await screen.findByRole("link", { name: /editProfile.setPassword/ })).toHaveAttribute("href", "/forgot-password");
+    expect(screen.queryByRole("button", { name: /^editProfile.changePassword/ })).not.toBeInTheDocument();
   });
 });
 

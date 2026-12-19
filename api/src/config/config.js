@@ -23,6 +23,9 @@ const config = {
     contactRecipientEmail: process.env.CONTACT_RECIPIENT_EMAIL || process.env.BREVO_SENDER_EMAIL || 'tobeatravellercompany@gmail.com',
     appUrl: process.env.APP_URL || 'http://localhost:5173',
 
+    googleClientId: process.env.GOOGLE_CLIENT_ID,
+    googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
+
     cronSecret: process.env.CRON_SECRET,
 
     expoAccessToken: process.env.EXPO_ACCESS_TOKEN,

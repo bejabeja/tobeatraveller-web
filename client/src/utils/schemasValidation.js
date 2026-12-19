@@ -1,6 +1,7 @@
 export {
     updateUserSchema,
     signupSchema,
+    googleSignupSchema,
     loginSchema,
     forgotPasswordSchema,
     resetPasswordSchema,

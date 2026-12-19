@@ -117,7 +117,16 @@
     "didntReceive": "Rien reçu ? Vérifie tes spams ou",
     "tryAgain": "réessaie",
     "betaFounderNote": "Pour l'instant c'est gratuit, tout inclus, et en t'inscrivant maintenant tu auras un prix spécial pour toujours.",
-    "betaFounderLink": "Voir ce qu'elle inclut"
+    "betaFounderLink": "Voir ce qu'elle inclut",
+    "continueWithGoogle": "Continuer avec Google",
+    "orWithEmail": "ou avec ton e-mail",
+    "googleFailed": "La connexion avec Google n'a pas fonctionné. Réessaie.",
+    "googleSignupExpired": "Trop de temps s'est écoulé. Appuie à nouveau sur « Continuer avec Google ».",
+    "googleSignupTitle": "Une dernière étape",
+    "googleSignupSubtitle": "Choisis ton nom d'utilisateur pour finir de créer ton compte.",
+    "googleSignupEmail": "Avec ton compte Google {{email}}",
+    "noPasswordYet": "Ton compte se connecte avec Google et n'a pas encore de mot de passe. Crée-le avec « Mot de passe oublié ? » sur la page de connexion.",
+    "googleUsePassword": "Il existe déjà un compte avec cet e-mail. Connecte-toi avec ton mot de passe."
   },
   "nav": {
     "onTheRoad": "En route",
@@ -735,7 +744,14 @@
     "language": "Langue / Language",
     "alreadyTaken": "✗ Déjà pris",
     "settingsPointer": "Tu cherches ton e-mail, ton mot de passe, la langue ou les notifications ?",
-    "settingsPointerLink": "Ils sont dans les Paramètres"
+    "settingsPointerLink": "Ils sont dans les Paramètres",
+    "setPassword": "Créer un mot de passe",
+    "setPasswordHint": "Tu te connectes avec Google. Pour te connecter aussi avec ton e-mail, crée un mot de passe.",
+    "confirmWithGoogle": "Confirmer avec Google",
+    "confirmWithGoogleDesc": "Ton compte se connecte avec Google et n'a pas de mot de passe. Confirme avec Google que c'est toi, puis reviens ici.",
+    "confirmedWithGoogle": "Confirmé avec Google. Tu as 5 minutes pour continuer.",
+    "googleConfirmFailed": "La confirmation avec Google n'a pas fonctionné. Réessaie.",
+    "googleConfirmExpired": "La confirmation avec Google a expiré. Confirme à nouveau."
   },
   "itinerary": {
     "editSections": {
@@ -1886,6 +1902,7 @@
     "s2Intro": "Nous collectons les catégories de données personnelles suivantes :",
     "s2Items": [
       "<strong>Données de compte :</strong> adresse e-mail, nom d'utilisateur et mot de passe (stocké sous forme de hachage sécurisé ; nous ne stockons jamais ton mot de passe en clair).",
+      "<strong>Connexion avec Google :</strong> si tu te connectes avec Google, nous recevons de ton compte Google ton e-mail (déjà confirmé), ton nom et un identifiant de ce compte. Nous ne recevons ni ton mot de passe Google ni l'accès à quoi que ce soit d'autre. Un compte créé ainsi n'a pas de mot de passe tant que tu n'en crées pas un.",
       "<strong>Données de profil :</strong> nom affiché, biographie, localisation, photo de profil et texte « À propos », que tu fournis de manière facultative.",
       "<strong>Contenu que tu crées :</strong> itinéraires de voyage (titre, destination, dates, lieux, budget, photos), commentaires, j'aime, voyages enregistrés, dépenses du van et entrées du journal.",
       "<strong>Données sociales :</strong> les personnes que tu suis et celles qui te suivent.",
@@ -1915,6 +1932,7 @@
     "s4Title": "4. Services tiers",
     "s4Intro": "Nous utilisons les services externes suivants, qui peuvent traiter tes données :",
     "s4Items": [
+      "<strong>Google</strong> : si tu choisis « Continuer avec Google », Google confirme qui tu es et nous envoie ton e-mail, ton nom et un identifiant de ton compte Google. Consulte sa <a href=\"https://policies.google.com/privacy\">Politique de confidentialité</a>.",
       "<strong>Cloudinary</strong> : utilisé pour stocker et diffuser les photos de profil et les images de couverture des itinéraires. Les images que tu mets en ligne sont stockées sur les serveurs de Cloudinary. Consulte leur <a href=\"https://cloudinary.com/privacy\">Politique de confidentialité</a>.",
       "<strong>Geoapify</strong> : utilisé pour rechercher des destinations et des lieux d'intérêt lors de la création d'un itinéraire. Les requêtes de recherche (noms de lieux) sont envoyées à leur API. Consulte leur <a href=\"https://www.geoapify.com/privacy-policy\">Politique de confidentialité</a>.",
       "<strong>Génération d'itinéraires par IA</strong> : lorsque tu utilises la fonction « Générer avec l'IA », la destination, la durée du voyage et la catégorie sont envoyées à un service d'IA pour générer des suggestions de lieux. Aucune information permettant de t'identifier personnellement n'est incluse dans ces requêtes.",

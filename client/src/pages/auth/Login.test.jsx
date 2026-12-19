@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
@@ -13,7 +14,9 @@ jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: mockT }) }));
 jest.mock("../../store/auth/authActions", () => ({ loginUser: jest.fn(), setImageAuthLoaded: jest.fn() }));
 jest.mock("../../utils/preloadImg", () => ({ preloadImg: jest.fn() }));
 jest.mock("../../utils/devBuild", () => ({ IS_DEV_BUILD: false }));
+jest.mock("react-hot-toast", () => ({ toast: { error: jest.fn() } }));
 
+import { toast } from "react-hot-toast";
 import { loginUser } from "../../store/auth/authActions";
 import { returnToState } from "../../utils/returnTo";
 import Login from "./Login";
@@ -133,4 +136,62 @@ it("leaves no sign-in page behind when they switch to creating an account", () =
   fireEvent.click(screen.getByRole("button", { name: "back from sign-up" }));
 
   expect(screen.getByText("the trip")).toBeInTheDocument();
+});
+
+describe("Login with Google", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it("offers to continue with Google, coming back to the page that needed an account", () => {
+    renderLogin(returnToState({ pathname: "/itinerary/abc" }, "like"));
+
+    expect(screen.getByRole("link", { name: "auth.continueWithGoogle" }).getAttribute("href"))
+      .toMatch(/\/auth\/google\?returnTo=%2Fitinerary%2Fabc$/);
+  });
+
+  // StrictMode runs the effect twice, as development does: the notice still shows once.
+  it("says once that it did not work when Google sent them back without signing in", () => {
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={["/login?google=failed"]}>
+          <Routes><Route path="/login" element={<Login />} /></Routes>
+        </MemoryRouter>
+      </StrictMode>
+    );
+
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(toast.error).toHaveBeenCalledWith("auth.googleFailed");
+  });
+
+  it("says nothing when they come to log in as usual", () => {
+    renderLogin();
+
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  const renderBackFromGoogle = (search) => render(
+    <MemoryRouter initialEntries={[`/login${search}`]}>
+      <Routes><Route path="/login" element={<Login />} /></Routes>
+    </MemoryRouter>
+  );
+
+  it("asks for the password when the email has an account Google cannot open", () => {
+    renderBackFromGoogle("?google=use-password");
+
+    expect(toast.error).toHaveBeenCalledWith("auth.googleUsePassword");
+  });
+
+  // Regression: cancelling at Google lost the page that needed an account.
+  it("says nothing when they cancelled at Google, and still offers to go back where they were", () => {
+    renderBackFromGoogle("?google=cancelled&to=%2Fitinerary%2Fabc");
+
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(screen.getByRole("link", { name: "auth.continueWithGoogle" }).getAttribute("href"))
+      .toMatch(/returnTo=%2Fitinerary%2Fabc$/);
+  });
+
+  it("does not take them to another site from the address", () => {
+    renderBackFromGoogle("?google=cancelled&to=%2F%2Fevil.example.com");
+
+    expect(screen.getByRole("link", { name: "auth.continueWithGoogle" }).getAttribute("href")).not.toMatch(/evil/);
+  });
 });

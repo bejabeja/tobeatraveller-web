@@ -9,6 +9,8 @@ export const CURRENT_PASSWORD_FIELD = "currentPassword";
 // expired session, renew it and send the same request again, spending two attempts on
 // each mistake.
 export const assertCurrentPassword = async (user, currentPassword) => {
+    // An account made with Google: its owner sets one first, with "forgot password".
+    if (!user.password) throw new ValidationError("No password set", CURRENT_PASSWORD_FIELD);
     const isCurrentPasswordValid = typeof currentPassword === "string"
         && await bcrypt.compare(currentPassword, user.password);
     if (!isCurrentPasswordValid) throw new ValidationError("Current password is incorrect", CURRENT_PASSWORD_FIELD);

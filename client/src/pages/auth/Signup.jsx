@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { usePageMeta } from "../../hooks/usePageMeta";
@@ -8,7 +8,10 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { InputForm } from "../../components/form/InputForm";
 import { PasswordInputForm } from "../../components/form/PasswordInputForm";
 import SubmitButton from "../../components/form/SubmitButton";
-import { checkUsernameAvailable } from "../../services/users";
+import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
+import SignupConsent from "../../components/auth/SignupConsent";
+import { useSignupConsent } from "../../hooks/useSignupConsent";
+import { useUsernameAvailability } from "../../hooks/useUsernameAvailability";
 import { createUser, setImageAuthLoaded } from "../../store/auth/authActions";
 import {
   selectAuthError,
@@ -40,7 +43,6 @@ const Signup = () => {
   const imageAuthLoaded = useSelector(selectimageAuthLoaded);
   const errorInAuth = useSelector(selectAuthError);
   const isBetaFree = !useSelector(selectBillingConfirmedOn);
-  const [usernameStatus, setUsernameStatus] = useState(null); // null | "checking" | "available" | "taken"
   // Most people come without one: the field waits behind a link, open when the invite link brought it.
   const [referralOpen, setReferralOpen] = useState(Boolean(linkReferralCode));
 
@@ -51,12 +53,7 @@ const Signup = () => {
     });
   }, [dispatch, imageAuthLoaded]);
 
-  const [termsAccepted, setTermsAccepted] = useState(false);
-  const [ageConfirmed, setAgeConfirmed] = useState(false);
-  const [consentErrors, setConsentErrors] = useState({});
-  const consentRef = useRef(null);
-  const ageCheckboxRef = useRef(null);
-  const termsCheckboxRef = useRef(null);
+  const consent = useSignupConsent();
 
   const {
     control,
@@ -69,8 +66,7 @@ const Signup = () => {
     defaultValues: { email: "", username: "", password: "", referralCode: linkReferralCode },
   });
 
-  const usernameValue = useWatch({ control, name: "username" });
-  const latestUsernameRef = useRef("");
+  const usernameStatus = useUsernameAvailability(useWatch({ control, name: "username" }));
 
   useEffect(() => {
     if (errorInAuth?.status !== CONFLICT_STATUS) return;
@@ -81,40 +77,15 @@ const Signup = () => {
     }
   }, [errorInAuth, setError, t]);
 
-  useEffect(() => {
-    if (!usernameValue || usernameValue.length < 2 || /\s/.test(usernameValue)) {
-      setUsernameStatus(null);
-      return;
-    }
-    setUsernameStatus("checking");
-    const requestedUsername = usernameValue;
-    latestUsernameRef.current = requestedUsername;
-    const timer = setTimeout(async () => {
-      const available = await checkUsernameAvailable(requestedUsername);
-      if (latestUsernameRef.current !== requestedUsername) return;
-      if (available === null) { setUsernameStatus(null); return; }
-      setUsernameStatus(available ? "available" : "taken");
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [usernameValue]);
-
-  const validateConsent = () => {
-    const e = {};
-    if (!ageConfirmed)   e.ageConfirmed   = t("errors.ageConfirmRequired");
-    if (!termsAccepted)  e.termsAccepted  = t("errors.termsRequired");
-    setConsentErrors(e);
-    return e;
-  };
-
   const onSubmit = (e) => {
     e.preventDefault();
-    const cErrors = validateConsent();
+    const missingConsent = consent.check();
     handleSubmit((data) => {
-      if (Object.keys(cErrors).length > 0) {
-        consentRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-        (cErrors.ageConfirmed ? ageCheckboxRef : termsCheckboxRef).current?.focus();
+      if (Object.keys(missingConsent).length > 0) {
+        consent.showFirstMissing(missingConsent);
         return;
       }
+      const { termsAccepted, ageConfirmed } = consent;
       const referralCode = data.referralCode?.trim() || undefined;
       return dispatch(createUser({ ...data, referralCode, termsAccepted, ageConfirmed, language: i18n.resolvedLanguage, campaign: getRememberedCampaign() }, () => {
         trackEvent(ANALYTICS_EVENTS.USER_SIGNED_UP, { source: signupSource ?? null, referred: Boolean(referralCode) });
@@ -163,6 +134,8 @@ const Signup = () => {
           {linkReferralCode && (
             <p className="auth__form-referral-banner">{t("referral.signupBannerTitle")}</p>
           )}
+
+          <GoogleSignInButton returnTo={location.state?.redirectTo} referralCode={linkReferralCode || undefined} />
 
           <InputForm name="email" label={t("auth.emailLabel")} type="email" control={control} error={errors.email} autoComplete="email" />
 
@@ -219,34 +192,7 @@ const Signup = () => {
             </button>
           )}
 
-          <div className="auth__consent" ref={consentRef}>
-            <label className={`auth__consent-label${consentErrors.ageConfirmed ? " auth__consent-label--error" : ""}`}>
-              <input
-                ref={ageCheckboxRef}
-                type="checkbox"
-                checked={ageConfirmed}
-                onChange={(e) => { setAgeConfirmed(e.target.checked); setConsentErrors(p => ({ ...p, ageConfirmed: undefined })); }}
-              />
-              <span dangerouslySetInnerHTML={{ __html: t("auth.ageConfirm") }} />
-            </label>
-            {consentErrors.ageConfirmed && <p className="auth__consent-error">{consentErrors.ageConfirmed}</p>}
-
-            <label className={`auth__consent-label${consentErrors.termsAccepted ? " auth__consent-label--error" : ""}`}>
-              <input
-                ref={termsCheckboxRef}
-                type="checkbox"
-                checked={termsAccepted}
-                onChange={(e) => { setTermsAccepted(e.target.checked); setConsentErrors(p => ({ ...p, termsAccepted: undefined })); }}
-              />
-              <span dangerouslySetInnerHTML={{
-                __html: t("auth.termsAccept", {
-                  terms: `<a href="/terms" target="_blank" rel="noopener noreferrer">${t("auth.termsOfService")}</a>`,
-                  privacy: `<a href="/privacy-policy" target="_blank" rel="noopener noreferrer">${t("auth.privacyPolicy")}</a>`,
-                }),
-              }} />
-            </label>
-            {consentErrors.termsAccepted && <p className="auth__consent-error">{consentErrors.termsAccepted}</p>}
-          </div>
+          <SignupConsent consent={consent} />
 
           <div className="auth__form-link">
             <SubmitButton label={t("auth.createAccount")} loading={isSubmitting} disabled={usernameStatus === "taken" || usernameStatus === "checking"} />

@@ -186,3 +186,11 @@ describe("Signup while nothing is charged", () => {
     expect(screen.queryByText(/auth.betaFounderNote/)).not.toBeInTheDocument();
   });
 });
+
+describe("Signup with Google", () => {
+  it("passes on the invite of the link it came from", () => {
+    renderSignup("/register?ref=paula");
+
+    expect(screen.getByRole("link", { name: "auth.continueWithGoogle" }).getAttribute("href")).toMatch(/\/auth\/google\?ref=paula$/);
+  });
+});

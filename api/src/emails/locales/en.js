@@ -64,6 +64,17 @@ export const en = {
         footer: (contactUsLink) => `This email was sent because the password on your ToBeATraveller account was changed.<br/>
                  If this was you, no further action is needed. Otherwise, please ${contactUsLink('contact us')} right away.`,
     },
+    googleLinked: {
+        subject: 'You signed in with Google',
+        title: 'Signed in with Google',
+        preheader: 'Your ToBeATraveller account can now be opened with Google',
+        headline: 'You signed in with Google',
+        intro: (username) => `Hi ${username}, your ToBeATraveller account was just opened with "Continue with Google", and from now on Google can open it too.`,
+        passwordRemoved: 'Your email had not been confirmed yet, so for your security the password the account had no longer works and we signed it out everywhere else. You can set a new one whenever you like with "Forgot your password?".',
+        warning: (emailLink) => `If this wasn't you, someone may have access to your Google account. Contact us right away at ${emailLink}.`,
+        footer: (contactUsLink) => `This email was sent because your ToBeATraveller account was opened with Google for the first time.<br/>
+                 If this was you, no further action is needed. Otherwise, please ${contactUsLink('contact us')} right away.`,
+    },
     accountDeleted: {
         subject: 'Your account has been deleted',
         title: 'Account deleted',

@@ -46,7 +46,10 @@ export class AuthService {
             throw new NotFoundError("User not found");
         }
 
-        const isPasswordValid = await bcrypt.compare(password, user.password);
+        // An account made with Google has no password until its owner sets one: checked at the same
+        // cost as one that does, so the timing does not tell them apart.
+        const isPasswordValid = await bcrypt.compare(password, user.password ?? NO_ACCOUNT_PASSWORD_HASH)
+            && Boolean(user.password);
         if (!isPasswordValid) {
             this.auditLogService?.log({
                 actorId: user.id, actorUsername: user.username,

@@ -76,19 +76,40 @@ export class UserService {
         this.feedbackRepository = feedbackRepository;
     }
 
-    async create(userData, { ip, userAgent } = {}) {
-        const { password, username, email, location, termsAccepted, referralCode, language, campaign } = userData;
+    async create(userData, context = {}) {
+        await this._ensureUsernameAvailable(userData.username);
+        await this._ensureEmailAvailable(userData.email);
 
-        await this._ensureUsernameAvailable(username);
-        await this._ensureEmailAvailable(email);
+        const hashedPassword = await bcrypt.hash(userData.password, 10);
+        const savedUser = await this._saveNewUser({ ...userData, password: hashedPassword }, context);
 
-        const hashedPassword = await bcrypt.hash(password, 10);
+        const verifyToken = await this._issueVerificationToken(savedUser.id);
+        this._welcomeNewUser(savedUser, { verifyToken, referralCode: userData.referralCode });
+        return savedUser;
+    }
 
-        const userToSave = {
+    // Google has confirmed the email is theirs, so there is nothing to confirm, and no password
+    // until they set one.
+    async createWithGoogle(userData, context = {}) {
+        await this._ensureUsernameAvailable(userData.username);
+        await this._ensureEmailAvailable(userData.email);
+
+        const savedUser = await this._saveNewUser(
+            { ...userData, password: null, googleId: userData.googleId, emailVerifiedAt: new Date() }, context
+        );
+        this._welcomeNewUser(savedUser, { verifyToken: undefined, referralCode: userData.referralCode });
+        return savedUser;
+    }
+
+    async _saveNewUser(userData, { ip, userAgent } = {}) {
+        const { password, username, email, location, termsAccepted, language, campaign, googleId, emailVerifiedAt } = userData;
+        return this.userRepository.save({
             uuid: uuidv4(),
             username,
             email,
-            password: hashedPassword,
+            password,
+            googleId: googleId ?? null,
+            emailVerifiedAt: emailVerifiedAt ?? null,
             location: location || null,
             avatarUrl: generateAvatar(username),
             termsAcceptedAt: termsAccepted ? new Date() : null,
@@ -101,20 +122,18 @@ export class UserService {
             // `referralCode` they may have signed up *with*, handled below).
             referralCode: this.referralService?.codeFromUsername(username) ?? null,
             language: language ?? null,
-        };
+        });
+    }
 
-        const savedUser = await this.userRepository.save(userToSave);
-
-        const verifyToken = await this._issueVerificationToken(savedUser.id);
-        this.emailService?.sendWelcome({ username, email, verifyToken, language: savedUser.language })
+    _welcomeNewUser(savedUser, { verifyToken, referralCode }) {
+        const { username, email, language } = savedUser;
+        this.emailService?.sendWelcome({ username, email, verifyToken, language })
             .catch(err => logger.error('[email] welcome failed:', err));
 
         if (referralCode) {
             this.referralService?.registerSignup(referralCode, savedUser.id)
                 .catch(err => logger.error('[referral] register signup failed:', err));
         }
-
-        return savedUser;
     }
 
     // Not being able to issue it must not stop the signup: the notice in the app
@@ -427,10 +446,11 @@ export class UserService {
         return users.map(u => u.toFeaturedDTO());
     }
 
-    async deleteUser(id, actingUser = null, { ip, userAgent } = {}, currentPassword = undefined) {
+    // `confirmedWithGoogle`: the owner proved it is them with Google instead of the password.
+    async deleteUser(id, actingUser = null, { ip, userAgent } = {}, currentPassword = undefined, { confirmedWithGoogle = false } = {}) {
         const user = await this.userRepository.getUserById(id);
         if (!user) throw new NotFoundError("User not found");
-        if (actingUser?.id === id) await assertCurrentPassword(user, currentPassword);
+        if (actingUser?.id === id && !confirmedWithGoogle) await assertCurrentPassword(user, currentPassword);
         else if (actingUser) assertCanActOnAccount(user, actingUser);
 
         // Collected before the delete cascades, since itinerary/diary rows
@@ -460,10 +480,10 @@ export class UserService {
         return { user, imagePublicIds: [...itineraryImagePublicIds, ...lifeDiaryImagePublicIds, ...receiptPhotoPublicIds] };
     }
 
-    async exportUserData(id, actingUser, { ip, userAgent } = {}, currentPassword = undefined) {
+    async exportUserData(id, actingUser, { ip, userAgent } = {}, currentPassword = undefined, { confirmedWithGoogle = false } = {}) {
         const user = await this.userRepository.getUserById(id);
         if (!user) throw new NotFoundError("User not found");
-        await assertCurrentPassword(user, currentPassword);
+        if (!confirmedWithGoogle) await assertCurrentPassword(user, currentPassword);
 
         const [
             itineraries, followers, following, commentsResult, likesResult, favoritesResult,
@@ -551,6 +571,7 @@ export class UserService {
                 previousReferralCodes,
                 language: user.language,
                 emailVerifiedAt: user.emailVerifiedAt ?? null,
+                signsInWithGoogle: Boolean(user.googleId),
                 createdAt: user.createdAt,
                 // Where the account was created from: the country (worked out from the address,
                 // which is not kept), the browser or device and the campaign link it came through.

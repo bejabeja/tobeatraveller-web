@@ -62,6 +62,17 @@ export const es = {
         footer: (contactUsLink) => `Recibes este email porque se ha cambiado la contraseña de tu cuenta de ToBeATraveller.<br/>
                  Si has sido tú, no tienes que hacer nada. Si no, ${contactUsLink('escríbenos')} cuanto antes.`,
     },
+    googleLinked: {
+        subject: 'Has entrado con Google',
+        title: 'Entrada con Google',
+        preheader: 'Tu cuenta de ToBeATraveller ya se puede abrir con Google',
+        headline: 'Has entrado con Google',
+        intro: (username) => `Hola, ${username}: se acaba de entrar en tu cuenta de ToBeATraveller con «Continuar con Google», y a partir de ahora también se podrá abrir así.`,
+        passwordRemoved: 'Tu email aún no estaba confirmado, así que, por seguridad, la contraseña que tenía la cuenta ya no sirve y hemos cerrado la sesión en los demás dispositivos. Puedes crear una nueva cuando quieras con «¿Has olvidado tu contraseña?».',
+        warning: (emailLink) => `Si no has sido tú, puede que alguien tenga acceso a tu cuenta de Google. Escríbenos cuanto antes a ${emailLink}.`,
+        footer: (contactUsLink) => `Recibes este email porque se ha entrado por primera vez en tu cuenta de ToBeATraveller con Google.<br/>
+                 Si has sido tú, no tienes que hacer nada. Si no, ${contactUsLink('escríbenos')} cuanto antes.`,
+    },
     accountDeleted: {
         subject: 'Tu cuenta se ha eliminado',
         title: 'Cuenta eliminada',

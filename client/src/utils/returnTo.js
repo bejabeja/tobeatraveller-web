@@ -31,3 +31,7 @@ export const goToReturnPage = (navigate, state) => {
   if (state?.pagesBack) navigate(-state.pagesBack);
   else navigate(state?.redirectTo || "/", { replace: true });
 };
+
+// A page of this web from an address someone could have written: "//other.site" would leave it.
+export const ownPagePath = (value) =>
+  typeof value === "string" && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\") ? value : "/";
