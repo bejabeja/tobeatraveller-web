@@ -1,7 +1,7 @@
 // Lets the site open without a connection once it has been visited. Only its own files are kept:
 // what the API answers, the photos and the map are never stored here, as they are personal or
 // change all the time. Raising the version drops every copy kept by the one before.
-const VERSION = "v2";
+const VERSION = "v3";
 const PAGE_CACHE = `page-${VERSION}`;
 const FILES_CACHE = `files-${VERSION}`;
 const PAGE_URL = "/";
