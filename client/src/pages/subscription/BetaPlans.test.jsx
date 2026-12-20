@@ -15,10 +15,9 @@ import BetaPlans from "./BetaPlans";
 const renderPage = () => render(<MemoryRouter><BetaPlans /></MemoryRouter>);
 
 describe("BetaPlans", () => {
-  it("says it is free right now with everything included, with beta only as a small label", () => {
+  it("says it is free right now with everything included", () => {
     renderPage();
 
-    expect(screen.getByText("subscription.betaBadge")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "subscription.betaTitle" })).toBeInTheDocument();
     expect(screen.getByText("subscription.betaSubtitle")).toBeInTheDocument();
   });

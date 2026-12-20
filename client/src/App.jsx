@@ -234,6 +234,8 @@ const App = () => {
 
                 {/* routes to decide if private or not */}
                 <Route path="/friend-profile/:id" element={<Profile />} />
+                {/* Seen by guests too, as the Terms (section 2) say: following and the rest ask for an account. */}
+                <Route path="/profile/:id" element={<Profile />} />
                 {/* /@username. One segment, so it also catches unknown addresses and says so. */}
                 <Route path="/:handle" element={<ProfileByHandle />} />
                 <Route path="/itinerary/:id" element={<Itinerary />} />
@@ -264,7 +266,6 @@ const App = () => {
                   <Route path="/packing-checklist" element={<PackingLists />} />
                   <Route path="/packing-checklist/:listId" element={<PackingList />} />
                   <Route path="/life-diary" element={<LifeDiary />} />
-                  <Route path="/profile/:id" element={<Profile />} />
                   <Route path="/profile/edit/:id" element={<EditProfile />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/create-itinerary" element={<CreateItinerary />} />

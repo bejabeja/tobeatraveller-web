@@ -553,7 +553,7 @@ it('shows neither the beta plans nor the purchase screen until it is known wheth
   mockAppConfigLoaded = false;
   renderScreen();
 
-  expect(screen.queryByText('subscription.betaBadge')).toBeNull();
+  expect(screen.queryByText('subscription.betaTitle')).toBeNull();
   expect(screen.queryByText('subscription.ctaStartTrial')).toBeNull();
 });
 
@@ -569,10 +569,9 @@ describe('while billing is off (public beta)', () => {
     getMySubscription.mockResolvedValue(null);
   });
 
-  it('says it is free right now with everything included, with beta only as a small label', async () => {
+  it('says it is free right now with everything included', async () => {
     await renderBeta();
 
-    expect(screen.getByText('subscription.betaBadge')).toBeTruthy();
     expect(screen.getByText('subscription.betaTitle')).toBeTruthy();
     expect(screen.getByText('subscription.betaSubtitle')).toBeTruthy();
   });
@@ -600,7 +599,7 @@ describe('while billing is off (public beta)', () => {
     mockUser = { ...mockUser, isPremium: true };
     await renderBeta();
 
-    expect(screen.getByText('subscription.betaBadge')).toBeTruthy();
+    expect(screen.getByText('subscription.betaTitle')).toBeTruthy();
     expect(screen.getByText('subscription.betaFounderPerk')).toBeTruthy();
     expect(screen.queryByText('subscription.monthlyPriceAmount')).toBeNull();
     expect(screen.queryByText('subscription.annualPriceAmount')).toBeNull();
@@ -616,7 +615,7 @@ describe('while billing is off (public beta)', () => {
     getMySubscription.mockResolvedValue({ status: 'trialing', currentPeriodEnd: mockUser.premiumUntil, cancelAtPeriodEnd: false });
     await renderBeta();
 
-    expect(screen.getByText('subscription.betaBadge')).toBeTruthy();
+    expect(screen.getByText('subscription.betaTitle')).toBeTruthy();
     expect(screen.queryByText('subscription.manageLink')).toBeNull();
   });
 

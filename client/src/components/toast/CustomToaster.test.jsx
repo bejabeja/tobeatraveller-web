@@ -27,11 +27,20 @@ describe("CustomToaster", () => {
 
   // Regression: errors came in three looks; the dark one with an emoji did not look like the
   // red ones under the fields.
-  it("shows an error in the red of the errors under a field, without an emoji", () => {
+  it("marks an error in the red of the errors under a field, without an emoji", () => {
     render(<CustomToaster />);
 
     const { error } = toasterProps().toastOptions;
-    expect(error.style.color).toBe("var(--error-color)");
+    expect(error.style.borderLeft).toContain("var(--error-color)");
+    expect(error.iconTheme.primary).toBe("var(--error-color)");
     expect(error.icon).toBeUndefined();
+  });
+
+  // Regression: red text on a pink background was hard to read.
+  it("writes every message in the dark text colour, whatever its kind", () => {
+    render(<CustomToaster />);
+
+    const { style, success, error } = toasterProps().toastOptions;
+    expect([style.color, success.style.color, error.style.color]).toEqual(Array(3).fill("var(--toast-text)"));
   });
 });

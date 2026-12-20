@@ -5,7 +5,7 @@ import { useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { checkIsLiked, toggleLike } from "../services/likes";
 import { selectIsAuthenticated } from "../store/auth/authSelectors";
-import { LOGIN_REASONS, returnToState } from "../utils/returnTo";
+import { LOGIN_REASONS, openAfterSignInState, returnToState } from "../utils/returnTo";
 import { trackEvent } from "../utils/analytics";
 import { ANALYTICS_EVENTS } from "../utils/analyticsEvents";
 
@@ -43,7 +43,12 @@ export const useLike = (itineraryId, initialLikesCount = 0) => {
 
         if (!isAuthenticated) {
             // To creating an account, not to "Welcome back": whoever likes a route signed out is mostly new here.
-            navigate("/register", { state: returnToState(location, LOGIN_REASONS.like) });
+            // Then to the trip they liked: from its card in a list that is another page, not the one behind.
+            const tripPath = `/itinerary/${itineraryId}`;
+            const state = location.pathname === tripPath
+                ? returnToState(location, LOGIN_REASONS.like)
+                : { ...openAfterSignInState(tripPath), reason: LOGIN_REASONS.like };
+            navigate("/register", { state });
             return;
         }
         if (isToggling) return;

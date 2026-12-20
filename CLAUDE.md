@@ -60,6 +60,21 @@ Stack: React 19, Redux Toolkit-style con **thunks manuales** (no slices de RTK, 
 - **Componentes**: funcionales, un componente por carpeta bajo `components/<área>/` o `pages/<página>/`. Estilos en Sass co-ubicados.
 - Errores de usuario visibles vía `react-hot-toast`, no `alert`.
 
+## Flujos de usuario (web y mobile)
+
+Todo flujo nuevo o modificado tiene que sentirse natural y amable, sin callejones sin salida. Antes de darlo por cerrado, recórrelo como lo haría la persona por todas sus ramas (vacío, error, sin conexión, sin permiso o sin plan, recién creado, a medias) y comprueba:
+
+- **Siempre hay un paso siguiente**: cada pantalla de error, estado vacío o aviso ofrece una acción concreta (reintentar, añadir, completar, volver). Nunca solo un mensaje.
+- **No ofrecer lo que va a fallar**: si a la acción le falta algo (p. ej. publicar un viaje sin lugares), el botón lleva a completarlo en vez de dejar que la API lo rechace.
+- **Llevar al sitio exacto**: un enlace para completar algo abre esa parte (p. ej. `#edit-places`), no el principio de un formulario largo.
+- **Retomar lo que quería hacer**: cuando completa lo que faltaba, se le vuelve a ofrecer la acción original en un toque.
+- **Decir pronto lo que ya se sabe**: si ya se sabe que no puede (plan, permisos), se le dice al pulsar, no después de varios pasos.
+- **Mensajes que explican y orientan**: qué ha pasado y qué puede hacer, en su idioma, traducidos en los 5 locales. "Algo ha ido mal" solo cuando de verdad no se sabe la causa.
+- **Un aspecto para cada tipo de error**: avisos con los toasts de `CustomToaster`, fallos al cargar una lista con `LoadError`, página que falla con `Error`. No inventar estilos nuevos por pantalla.
+- **Una sola llamada a la acción por cosa**: no repetir el mismo botón dos veces en la misma pantalla.
+- **La regla también en la API**: si el cliente impide algo, la API lo rechaza igual en todas sus entradas (crear, editar, atajos).
+- **Web y mobile**: si el flujo existe en las dos, revisa las dos o di explícitamente cuál queda pendiente.
+
 ## Código compartido (`shared/`)
 
 - `@tobeatraveller/shared` centraliza `services/`, `utils/` (incluye `schemasValidation.js`, `parseError.js`, `authFetch.js`) y `store/store.js` usados por `client` y `mobile`.

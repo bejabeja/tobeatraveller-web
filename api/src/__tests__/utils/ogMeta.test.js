@@ -23,19 +23,26 @@ describe('buildItineraryOgMeta()', () => {
     it('falls back to a generic title when the itinerary has none', () => {
         const itinerary = { title: null, tripTotalDays: 5, location: { name: 'Lisbon' } };
 
-        expect(buildItineraryOgMeta(itinerary, APP_URL).title).toBe('Trip on ToBeATraveller');
+        expect(buildItineraryOgMeta(itinerary, APP_URL).title).toBe('Viaje en ToBeATraveller');
     });
 
-    it('builds a description from days and destination when there is none', () => {
-        const itinerary = { title: 'Trip', description: null, tripTotalDays: 5, location: { name: 'Lisbon' } };
+    // Regression: the previews in WhatsApp and Instagram were in English for a site in Spanish.
+    it('builds a description in Spanish from days and destination when there is none', () => {
+        const itinerary = { title: 'Trip', description: null, tripTotalDays: 5, location: { name: 'Lisboa' } };
 
-        expect(buildItineraryOgMeta(itinerary, APP_URL).description).toBe('A 5-day trip to Lisbon');
+        expect(buildItineraryOgMeta(itinerary, APP_URL).description).toBe('Un viaje de 5 días a Lisboa');
     });
 
-    it('falls back to "an amazing destination" when there is no location', () => {
+    it('says a one-day trip in the singular', () => {
+        const itinerary = { title: 'Trip', description: null, tripTotalDays: 1, location: { name: 'Lisboa' } };
+
+        expect(buildItineraryOgMeta(itinerary, APP_URL).description).toBe('Un viaje de 1 día a Lisboa');
+    });
+
+    it('falls back to "un destino increíble" when there is no location', () => {
         const itinerary = { title: 'Trip', description: null, tripTotalDays: 5, location: null };
 
-        expect(buildItineraryOgMeta(itinerary, APP_URL).description).toBe('A 5-day trip to an amazing destination');
+        expect(buildItineraryOgMeta(itinerary, APP_URL).description).toBe('Un viaje de 5 días a un destino increíble');
     });
 
     it('truncates a long description to 160 characters', () => {
@@ -71,7 +78,7 @@ describe('buildUserOgMeta()', () => {
     it('falls back to a generic description when there is neither bio nor about', () => {
         const user = { username: 'ana', bio: null, about: null };
 
-        expect(buildUserOgMeta(user).description).toBe("ana's travel itineraries on ToBeATraveller");
+        expect(buildUserOgMeta(user).description).toBe('Los viajes de ana en ToBeATraveller');
     });
 
     it('optimizes a Cloudinary avatar URL', () => {
@@ -101,19 +108,19 @@ describe('buildPassportOgMeta()', () => {
     it('shows whose passport it is and how many countries it has', () => {
         const meta = buildPassportOgMeta(passport(['ES', 'FR', 'IT']), APP_URL);
 
-        expect(meta.title).toBe("@jane's travel passport: 3 countries");
+        expect(meta.title).toBe('Pasaporte viajero de @jane: 3 países');
         expect(meta.description).toMatch(/^🇪🇸 🇫🇷 🇮🇹 /);
         expect(meta.imageUrl).toBe(`${APP_URL}/images/hero.jpg`);
     });
 
     it('uses the singular for one country', () => {
-        expect(buildPassportOgMeta(passport(['ES']), APP_URL).title).toBe("@jane's travel passport: 1 country");
+        expect(buildPassportOgMeta(passport(['ES']), APP_URL).title).toBe('Pasaporte viajero de @jane: 1 país');
     });
 
     it('does not claim any country when there is none public yet', () => {
         const meta = buildPassportOgMeta(passport([]), APP_URL);
 
-        expect(meta.title).toBe("@jane's travel passport");
+        expect(meta.title).toBe('Pasaporte viajero de @jane');
         expect(meta.description).not.toMatch(/\p{Regional_Indicator}/u);
     });
 
@@ -132,8 +139,9 @@ describe('buildDefaultOgMeta()', () => {
     it('describes the app with its own image', () => {
         const meta = buildDefaultOgMeta(APP_URL);
 
-        expect(meta.title).toBe('ToBeATraveller');
-        expect(meta.description.length).toBeGreaterThan(0);
+        expect(meta.title).toBe('ToBeATraveller: tu vida en ruta');
+        expect(meta.description).toMatch(/^Para la vida en furgo o autocaravana/);
+        expect(meta.description.length).toBeLessThanOrEqual(160);
         expect(meta.imageUrl).toBe(`${APP_URL}/images/hero.jpg`);
     });
 });

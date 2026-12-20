@@ -71,6 +71,7 @@ export const createItinerariesRouter = () => {
     router.post("/",            authenticate, upload.fields([{ name: 'file', maxCount: 1 }, { name: 'images', maxCount: 6 }]), itineraryController.createItinerary.bind(itineraryController));
     router.post("/generate-smart", authenticate, requirePremium(userRepository), globalAiRateLimit, perUserAiRateLimit, itineraryController.generateSmartItinerary.bind(itineraryController));
     router.patch("/:id",        authenticate, upload.fields([{ name: 'file', maxCount: 1 }, { name: 'images', maxCount: 6 }]), itineraryController.updateItinerary.bind(itineraryController));
+    router.patch("/:id/visibility", authenticate, itineraryController.updateVisibility.bind(itineraryController));
     router.delete("/:id",       authenticate, itineraryController.deleteItinerary.bind(itineraryController));
     router.post("/:id/clone",   authenticate, itineraryController.cloneItinerary.bind(itineraryController));
 

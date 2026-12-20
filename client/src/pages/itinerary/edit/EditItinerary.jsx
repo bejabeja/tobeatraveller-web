@@ -4,11 +4,12 @@ import { useFieldArray, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ownCoverPhotoUrl, pickableTripCategory, tripSaveError } from "@tobeatraveller/shared";
 import FormSkeleton from "../../../components/pageSkeleton/FormSkeleton";
 import "../create/CreateItinerary.scss";
 import EditSectionIndex from "./EditSectionIndex";
+import { EDIT_SECTIONS } from "./editSections";
 import Modal from "../../../components/modal/Modal";
 import { useGoBack } from "../../../hooks/useGoBack";
 import { getItineraryById, updateItinerary } from "../../../services/itinerary";
@@ -28,21 +29,13 @@ import PlacesForm from "../sectionsForm/PlacesForm";
 import TravellersForm from "../sectionsForm/TravellersForm";
 import VisibilityForm from "../sectionsForm/VisibilityForm";
 
-const EDIT_SECTIONS = [
-  { id: "edit-basic", labelKey: "basic" },
-  { id: "edit-dates", labelKey: "dates" },
-  { id: "edit-photos", labelKey: "photos" },
-  { id: "edit-places", labelKey: "places" },
-  { id: "edit-budget", labelKey: "budget" },
-  { id: "edit-visibility", labelKey: "visibility" },
-];
-
 const EditItinerary = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const { id } = useParams();
+  const { hash } = useLocation();
   const userMe = useSelector(selectMe);
   const authUser = useSelector(selectAuthUser);
   // Your trips live in your profile.
@@ -166,6 +159,16 @@ const EditItinerary = () => {
     fetchItineraryData();
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps -- loaded once per trip; reloading would undo the person's edits
 
+  // Opened on one part, such as "Add places" from a trip without any: it goes there once the trip has loaded.
+  useEffect(() => {
+    if (!itineraryData) return;
+    const sectionId = hash.slice(1);
+    if (!EDIT_SECTIONS.some((section) => section.id === sectionId)) return;
+    const section = document.getElementById(sectionId);
+    section?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    section?.focus({ preventScroll: true });
+  }, [itineraryData, hash]);
+
   const editItinerary = async (data) => {
     if (data.isPublic) {
       const emptyDays = days.filter(
@@ -226,7 +229,9 @@ const EditItinerary = () => {
     });
     dispatch(setUserInfo(userMe.id));
     dispatch(loadMyUserInfo(userMe.id));
-    navigate(`/itinerary/${id}`);
+    // A private trip that just got its first places can be published now: the trip offers it in one tap.
+    const gotItsFirstPlaces = !data.isPublic && itineraryData.places.length === 0 && data.places.length > 0;
+    navigate(`/itinerary/${id}`, gotItsFirstPlaces ? { state: { justPublished: true } } : undefined);
   };
 
   const galleryChanged = () => {

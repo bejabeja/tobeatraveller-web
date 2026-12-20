@@ -30,6 +30,7 @@ import {
 } from "@tobeatraveller/shared";
 
 import "./Explore.scss";
+import LoadError from "../../components/loadError/LoadError";
 
 // Marks the address changes this page makes itself. The router can show one a moment after the
 // filters have moved on (typing fast), and it must not be taken for a destination chosen elsewhere.
@@ -243,14 +244,7 @@ const Explore = () => {
         </div>
 
         {error ? (
-          <div className="explore__error">
-            <p className="error-message">
-              {t("explore.errorMsg")}
-            </p>
-            <button className="btn btn--ghost" onClick={handleRetry}>
-              {t("explore.tryAgain")}
-            </button>
-          </div>
+          <LoadError message={t("explore.errorMsg")} onRetry={handleRetry} retryLabel={t("explore.tryAgain")} />
         ) : itineraries.length === 0 && !loading ? (
           <div className="explore__no-results">
             <div className="explore__no-results-icon">

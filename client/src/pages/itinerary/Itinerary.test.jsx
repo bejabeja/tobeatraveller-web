@@ -11,7 +11,7 @@ jest.mock("../../hooks/usePackingListProgress", () => ({ usePackingListProgress:
 let mockMe = null;
 jest.mock("../../store/user/userInfoSelectors.js", () => ({ selectMe: () => mockMe }));
 jest.mock("../../store/user/userInfoActions.js", () => ({ setUserInfo: jest.fn(), setUserInfoItineraries: jest.fn() }));
-jest.mock("../../services/itinerary.js", () => ({ getItineraryById: jest.fn(), cloneItinerary: jest.fn(), deleteItinerary: jest.fn() }));
+jest.mock("../../services/itinerary.js", () => ({ getItineraryById: jest.fn(), cloneItinerary: jest.fn(), deleteItinerary: jest.fn(), setItineraryVisibility: jest.fn() }));
 jest.mock("../../services/users.js", () => ({ getUserById: jest.fn(() => Promise.resolve({ id: "u2", username: "ana" })) }));
 jest.mock("../../services/favorites.js", () => ({ addFavorite: jest.fn(), removeFavorite: jest.fn(), checkIsFavorite: jest.fn() }));
 jest.mock("../../hooks/useLike.js", () => ({ useLike: () => ({ isLiked: false, likesCount: 0, handleToggleLike: jest.fn() }) }));
@@ -24,7 +24,7 @@ let mockHeroImages;
 jest.mock("../../components/itineraries/HeroCarousel.jsx", () => ({ images }) => { mockHeroImages = images; return null; });
 jest.mock("../../components/seo/JsonLd.jsx", () => () => null);
 
-import { cloneItinerary, deleteItinerary, getItineraryById } from "../../services/itinerary.js";
+import { cloneItinerary, deleteItinerary, getItineraryById, setItineraryVisibility } from "../../services/itinerary.js";
 import toast from "react-hot-toast";
 import { getUserById } from "../../services/users.js";
 import { shareTrip } from "../../utils/shareTrip";
@@ -196,6 +196,8 @@ it("shows the name of copying someone else's trip, not only an icon", async () =
   expect(await screen.findByRole("button", { name: "itinerary.cloneToMyTrips" })).toHaveTextContent("itinerary.cloneToMyTrips");
 });
 
+const PRIVATE_TRIP_WITH_A_PLACE = { ...TRIP, isPublic: false, places: [{ name: "Sagres", dayNumber: 1 }] };
+
 describe("right after publishing a trip", () => {
   const renderJustPublished = (trip = TRIP) => {
     getItineraryById.mockResolvedValue(trip);
@@ -224,12 +226,42 @@ describe("right after publishing a trip", () => {
     expect(trackEvent).toHaveBeenCalledWith("trip_shared", { source: "published_prompt", method: "native" });
   });
 
-  it("says a private trip is only theirs, and offers to change that instead of sharing it", async () => {
-    renderJustPublished({ ...TRIP, isPublic: false });
+  it("says a private trip is only theirs, and offers to publish it instead of sharing it", async () => {
+    renderJustPublished(PRIVATE_TRIP_WITH_A_PLACE);
 
     expect(await screen.findByText("itinerary.createdPrivateTitle")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "itinerary.publishedShare" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "itinerary.createdPrivateEdit" })).toHaveAttribute("href", "/itinerary/edit/t1");
+    expect(screen.getByRole("button", { name: "itinerary.createdPrivatePublish" })).toBeInTheDocument();
+  });
+
+  // Regression: making it public sent them to the whole form of the trip again.
+  it("publishes a private trip in one tap, and then offers to share it", async () => {
+    setItineraryVisibility.mockResolvedValue({ isPublic: true });
+    renderJustPublished(PRIVATE_TRIP_WITH_A_PLACE);
+
+    fireEvent.click(await screen.findByRole("button", { name: "itinerary.createdPrivatePublish" }));
+
+    expect(await screen.findByText("itinerary.publishedTitle")).toBeInTheDocument();
+    expect(setItineraryVisibility).toHaveBeenCalledWith("t1", true);
+    expect(screen.getByRole("button", { name: "itinerary.publishedShare" })).toBeInTheDocument();
+  });
+
+  // Regression: a private trip without places was offered "Publish", which the API turns down.
+  it("asks for the places of a private trip without any, instead of offering to publish it", async () => {
+    renderJustPublished({ ...TRIP, isPublic: false, places: [] });
+
+    expect(await screen.findByText("itinerary.createdEmptyText")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "itinerary.createdPrivatePublish" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "itinerary.addPlaces" })).toHaveAttribute("href", "/itinerary/edit/t1#edit-places");
+  });
+
+  it("asks only once for the places, in the notice, not again further down the trip", async () => {
+    renderJustPublished({ ...TRIP, isPublic: false, places: [] });
+
+    await screen.findByText("itinerary.createdEmptyText");
+
+    expect(screen.getAllByRole("link", { name: "itinerary.addPlaces" })).toHaveLength(1);
+    expect(screen.queryByText("itinerary.noPlacesYet")).not.toBeInTheDocument();
   });
 
   it("goes away when dismissed", async () => {
@@ -274,6 +306,37 @@ describe("the places of a trip", () => {
     expect(link).toHaveAttribute("href", "https://www.google.com/maps/dir/?api=1&destination=37.0194,-7.9322");
     expect(link.closest('[role="button"]')).toBeNull();
     expect(within(screen.getByRole("button", { name: /Faro/ })).queryByRole("link")).toBeNull();
+  });
+
+  it("invites its owner to add the places of a trip without any", async () => {
+    mockMe = { id: "u2" };
+    renderTrip([]);
+
+    expect(await screen.findByText("itinerary.noPlacesYet")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "itinerary.addPlaces" })).toHaveAttribute("href", "/itinerary/edit/t1#edit-places");
+    mockMe = null;
+  });
+
+  // Regression: it opened the editor of route trips for an experience, which has its own.
+  it("takes the owner of an experience without places to the editor of experiences", async () => {
+    mockMe = { id: "u2" };
+    getItineraryById.mockResolvedValue({ ...TRIP, source: "experience", places: [] });
+    render(
+      <MemoryRouter initialEntries={["/itinerary/t1"]}>
+        <Routes><Route path="/itinerary/:id" element={<Itinerary />} /></Routes>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole("link", { name: "itinerary.addPlaces" })).toHaveAttribute("href", "/experience/edit/t1");
+    mockMe = null;
+  });
+
+  it("shows nothing about missing places to someone else", async () => {
+    renderTrip([]);
+
+    await screen.findByText("Algarve");
+
+    expect(screen.queryByText("itinerary.noPlacesYet")).not.toBeInTheDocument();
   });
 
   it("offers no directions for a place without coordinates", async () => {

@@ -46,6 +46,19 @@ describe('ItineraryTranslationService', () => {
         expect(repository.findByItineraryIds).toHaveBeenCalledWith(['trip-1'], ['es', 'en']);
     });
 
+    // Regression: the cards in Home, Explore and the search showed "Pyrenees" on the Spanish site,
+    // as only the long label of the place was translated, not the short name they show.
+    it('shows the short name of the place in the language asked for, for the cards', async () => {
+        const pyrenees = { ...trip(), location: { name: 'Pyrenees', label: 'Aragon and Catalonia Pyrenees, Spain' } };
+        repository.findByItineraryIds.mockResolvedValue([
+            { ...SPANISH_TRIP, locationName: 'Pirineo', locationLabel: 'Pirineo de Aragón y Cataluña, España' },
+        ]);
+
+        const [translated] = await service.translateItineraries([pyrenees], 'es', VISITOR);
+
+        expect(translated.location).toEqual({ name: 'Pirineo', label: 'Pirineo de Aragón y Cataluña, España' });
+    });
+
     it('leaves a trip without a translation as it was written', async () => {
         repository.findByItineraryIds.mockResolvedValue([]);
 

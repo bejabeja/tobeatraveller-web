@@ -6,7 +6,7 @@ import { ValidationError } from "../errors/ValidationError.js";
 import { assertNotBlockedWith } from "../utils/blockAccess.js";
 import { assertItineraryOwner, assertItineraryVisible } from "../utils/itineraryAccess.js";
 import { AUDIT_EVENTS } from "../utils/auditEvents.js";
-import { dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm } from "../utils/dayDrivingDistance.js";
+import { PLACE_TO_SLEEP_CATEGORY, dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm, withDaysInVisitingOrder } from "../utils/dayDrivingDistance.js";
 import { logger } from "../utils/logger.js";
 import { toCalendarDay, tripLengthInDays } from "../utils/date.js";
 import { ITINERARY_SOURCES } from "../utils/itinerarySources.js";
@@ -25,8 +25,14 @@ const withTripLength = (data) => (data.startDate
     ? { ...data, totalDays: tripLengthInDays(data.startDate, data.endDate) }
     : { ...data, startDate: null, endDate: null });
 
+// A public trip without places shows empty in Explore: it needs at least one, however it is saved.
+const assertPublicTripHasPlaces = (isPublic, placeCount) => {
+    if (isPublic && placeCount === 0) {
+        throw new ValidationError("validation.tripWithoutPlaces", "isPublic");
+    }
+};
+
 const FALLBACK_PLACE_CATEGORY = "other";
-const PLACE_TO_SLEEP_CATEGORY = "camping";
 // A few at a time: one after another a week's route waited seconds more, all at once Geoapify can refuse them.
 const PLACES_CHECKED_AT_ONCE = 4;
 
@@ -149,6 +155,7 @@ export class ItineraryService {
             photoPublicId: imagePublicId,
             isPublic: data.isPublic ?? true,
         };
+        assertPublicTripHasPlaces(itineraryData.isPublic, itineraryData.places?.length ?? 0);
 
         const itinerary = await this.itinerariesRepository.create(itineraryData);
         if (!itinerary) {
@@ -300,6 +307,7 @@ export class ItineraryService {
         if (!itineraryData.startDate && itinerary.source !== ITINERARY_SOURCES.EXPERIENCE) {
             throw new ValidationError("validation.dateRequired");
         }
+        assertPublicTripHasPlaces(itineraryData.isPublic, itineraryData.places?.length ?? 0);
         Object.assign(itineraryData, withTripLength(itineraryData));
         itineraryData.clonedFromItineraryId = this._keepsClonedDates(itinerary, itineraryData) ? itinerary.clonedFromItineraryId : null;
 
@@ -381,6 +389,25 @@ export class ItineraryService {
         this.badgeService?.evaluateUserInBackground(userId);
     }
 
+    // Only who can see the trip, from the notice shown once it is saved: the rest of it is left as it is.
+    async setVisibility(id, isPublic, userId) {
+        const itinerary = await this.itinerariesRepository.findById(id);
+        if (!itinerary) {
+            throw new NotFoundError("Itinerary not found");
+        }
+        assertItineraryOwner(itinerary, userId);
+        if (itinerary.moderationHiddenAt && isPublic) {
+            throw new ConflictError("validation.tripHiddenByModeration", "isPublic");
+        }
+        if (isPublic) {
+            const places = await this.placesRepository.getPlacesByItineraryId(id);
+            assertPublicTripHasPlaces(isPublic, places.length);
+        }
+        await this.itinerariesRepository.updateVisibility(id, isPublic);
+        // Making a trip public can earn a badge.
+        this.badgeService?.evaluateUserInBackground(userId);
+    }
+
     async generateSmartItinerary(destination, totalDays, context = {}, actingUser = null) {
         if (actingUser && this.auditLogService) {
             const startOfMonth = new Date();
@@ -417,7 +444,10 @@ export class ItineraryService {
         }
 
         const withPlacesWhereTheyAre = await this._withPlacesWhereTheyAre(withEstimatedBudget(withKnownPlaceCategories(itinerary)));
-        const withRealPlacesToSleep = await this._withRealPlacesToSleep(withPlacesWhereTheyAre);
+        const inVisitingOrder = Array.isArray(withPlacesWhereTheyAre?.places)
+            ? { ...withPlacesWhereTheyAre, places: withDaysInVisitingOrder(withPlacesWhereTheyAre.places) }
+            : withPlacesWhereTheyAre;
+        const withRealPlacesToSleep = await this._withRealPlacesToSleep(inVisitingOrder);
         return this._withNightsDescribedByDistance(withRealPlacesToSleep, context.language);
     }
 

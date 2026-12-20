@@ -23,8 +23,16 @@ describe('ItineraryService', () => {
       title: 'Updated Trip',
       startDate: '2026-05-01',
       endDate: '2026-05-10',
+      isPublic: false,
       places: [],
     };
+
+    it('refuses to save a public trip with no places left, which would show empty in Explore', async () => {
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ isPublic: true }));
+
+      await expect(service.updateItinerary('itin-1', { ...baseUpdateData, isPublic: true }, null, [], 'user-1')).rejects.toBeInstanceOf(ValidationError);
+      expect(itinerariesRepository.update).not.toHaveBeenCalled();
+    });
 
     it('checks for new badges after the update (it can make a trip public or change its country)', async () => {
       const badgeService = { evaluateUserInBackground: vi.fn() };
@@ -129,16 +137,18 @@ describe('ItineraryService', () => {
     // a private trip and lifted the moderation hide.
     it('does not publish a trip the team hid when the edit leaves isPublic out', async () => {
       itinerariesRepository.findById.mockResolvedValue(makeItinerary({ isPublic: true, moderationHiddenAt: new Date('2026-10-01') }));
+      const { isPublic, ...withoutVisibility } = baseUpdateData;
 
-      await expect(service.updateItinerary('itin-1', { ...baseUpdateData }, null, [], 'user-1'))
+      await expect(service.updateItinerary('itin-1', withoutVisibility, null, [], 'user-1'))
         .rejects.toBeInstanceOf(ConflictError);
     });
 
     it('keeps a private trip private when the edit leaves isPublic out', async () => {
       itinerariesRepository.findById.mockResolvedValue(makeItinerary({ isPublic: false }));
       itinerariesRepository.update.mockResolvedValue(makeItinerary({ isPublic: false }));
+      const { isPublic, ...withoutVisibility } = baseUpdateData;
 
-      await service.updateItinerary('itin-1', { ...baseUpdateData }, null, [], 'user-1');
+      await service.updateItinerary('itin-1', withoutVisibility, null, [], 'user-1');
 
       expect(itinerariesRepository.update).toHaveBeenCalledWith('itin-1', expect.objectContaining({ isPublic: false }));
     });

@@ -55,14 +55,14 @@ export const getFeaturedItineraries = async () => {
     return response.json();
 }
 
-export const generateSmartItinerary = async ({ destination, destinationCoordinates, days, category, numberOfTravellers, budget, currency, intention, language, pace }) => {
+export const generateSmartItinerary = async ({ destination, destinationCoordinates, days, category, numberOfTravellers, budget, currency, intention, language, pace, keepPlaces }) => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), GENERATE_TIMEOUT_MS);
     try {
         const response = await authFetch(`${baseUrl()}/generate-smart`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ destination, destinationCoordinates, days, category, numberOfTravellers, budget, currency, intention, language, pace }),
+            body: JSON.stringify({ destination, destinationCoordinates, days, category, numberOfTravellers, budget, currency, intention, language, pace, keepPlaces }),
             signal: controller.signal,
         });
         if (!response.ok) await parseError(response, 'Failed to generate itinerary');

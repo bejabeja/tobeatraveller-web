@@ -207,6 +207,17 @@ describe('GoogleAuthController', () => {
             expect(googleSignInService.createAccount).not.toHaveBeenCalled();
         });
 
+        // The Google button comes before the two boxes on the sign-up page: whoever creates an
+        // account with it must still say they are 16 or older.
+        it('refuses it without the age confirmed', async () => {
+            const next = vi.fn();
+
+            await controller.complete(makeRequest({ body: { ...chosen, ageConfirmed: undefined }, cookies: { [PENDING_COOKIE]: pendingCookie() } }), makeResponse(), next);
+
+            expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 400, message: 'validation.ageRequired' }));
+            expect(googleSignInService.createAccount).not.toHaveBeenCalled();
+        });
+
         it('refuses it once the sign-up in progress has run out', async () => {
             const next = vi.fn();
 

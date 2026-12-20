@@ -1,4 +1,12 @@
 const mockDispatch = jest.fn();
+// Coming back to the screen, as from its edit, is what this stands for.
+let mockFocusAgain = () => {};
+jest.mock('@react-navigation/native', () => {
+  const { useEffect } = jest.requireActual('react');
+  return {
+    useFocusEffect: (callback) => { useEffect(() => { callback(); mockFocusAgain = callback; }, [callback]); },
+  };
+});
 let mockIsAuthenticated = true;
 const mockPromptSignIn = jest.fn();
 jest.mock('../../components/SignInPrompt', () => ({
@@ -19,7 +27,8 @@ jest.mock('@tobeatraveller/shared', () => ({
   cloneItinerary: jest.fn(), deleteItinerary: jest.fn(() => Promise.resolve()), getCommentsPage: jest.fn(() => Promise.resolve({ comments: [], totalCount: 0 })), COMMENTS_PAGE_SIZE: 50,
   isNotFoundError: (error) => error?.status === 404,
   getItineraryById: jest.fn(), getUserById: jest.fn(() => Promise.resolve({ id: 'u1', username: 'tbat' })),
-  removeFavorite: jest.fn(), toggleLike: jest.fn(),
+  removeFavorite: jest.fn(), toggleLike: jest.fn(), setItineraryVisibility: jest.fn(),
+  userFacingError: (t, error, fallback) => fallback, placeDirectionsUrl: () => null,
   selectIsAuthenticated: () => mockIsAuthenticated, selectMe: () => (mockIsAuthenticated ? { id: 'u1', username: 'tbat' } : null),
   MAX_COMMENT_LENGTH: 500, updateCommentsCount: jest.fn(),
   setUserInfo: (id) => ({ type: 'load-me', id }), setUserInfoItineraries: () => ({ type: 'load-my-trips' }),
@@ -34,7 +43,7 @@ import { Alert, Share } from 'react-native';
 import { trackEvent } from '../../utils/analytics';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { cloneItinerary, deleteItinerary, getCommentsPage, getItineraryById } from '@tobeatraveller/shared';
+import { cloneItinerary, deleteItinerary, getCommentsPage, getItineraryById, setItineraryVisibility } from '@tobeatraveller/shared';
 import ItineraryScreen from '../../screens/itinerary/ItineraryScreen';
 
 const INITIAL_METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
@@ -207,13 +216,72 @@ describe('right after publishing a trip', () => {
     expect(trackEvent).not.toHaveBeenCalledWith('trip_shared', expect.anything());
   });
 
-  it('says a private trip is only theirs and offers to edit it instead of sharing', async () => {
-    const navigation = await renderJustPublished({ ...TRIP, isPublic: false });
+  const PRIVATE_TRIP_WITH_A_PLACE = { ...TRIP, isPublic: false, places: [{ name: 'Sagres', dayNumber: 1 }] };
+
+  // Regression: making it public sent them to the whole form of the trip again.
+  it('publishes a private trip in one tap, and then offers to share it', async () => {
+    setItineraryVisibility.mockResolvedValue({ isPublic: true });
+    await renderJustPublished(PRIVATE_TRIP_WITH_A_PLACE);
 
     expect(screen.getByText('itinerary.createdPrivateTitle')).toBeTruthy();
-    expect(screen.queryByText('itinerary.publishedShare')).toBeNull();
-    fireEvent.press(screen.getByText('itinerary.createdPrivateEdit'));
-    expect(navigation.navigate).toHaveBeenCalledWith('EditItinerary', { id: 't1' });
+    await act(async () => { fireEvent.press(screen.getByText('itinerary.createdPrivatePublish')); });
+
+    expect(setItineraryVisibility).toHaveBeenCalledWith('t1', true);
+    expect(screen.getByText('itinerary.publishedShare')).toBeTruthy();
+  });
+
+  it('says why when the trip could not be published, and leaves it private', async () => {
+    setItineraryVisibility.mockRejectedValue(new Error('offline'));
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderJustPublished(PRIVATE_TRIP_WITH_A_PLACE);
+
+    await act(async () => { fireEvent.press(screen.getByText('itinerary.createdPrivatePublish')); });
+
+    expect(alertSpy).toHaveBeenCalledWith('errors.somethingWrong', 'itinerary.publishFailed');
+    expect(screen.getByText('itinerary.createdPrivatePublish')).toBeTruthy();
+    alertSpy.mockRestore();
+  });
+
+  // Regression: a private trip without places was offered to be made public, which the API turns down.
+  it('asks for the places of a private trip without any, and opens the edit on them', async () => {
+    const navigation = await renderJustPublished({ ...TRIP, isPublic: false, places: [] });
+
+    expect(screen.getByText('itinerary.createdEmptyText')).toBeTruthy();
+    expect(screen.queryByText('itinerary.createdPrivatePublish')).toBeNull();
+    expect(screen.getAllByText('itinerary.addPlaces')).toHaveLength(1);
+    fireEvent.press(screen.getByText('itinerary.addPlaces'));
+    expect(navigation.navigate).toHaveBeenCalledWith('EditItinerary', { id: 't1', focus: 'places' });
+  });
+
+  // Regression: back from adding the places, the trip was still the one loaded before, and asked for places again.
+  it('offers to publish it once back from adding its first places', async () => {
+    await renderJustPublished({ ...TRIP, isPublic: false, places: [] });
+    getItineraryById.mockResolvedValue(PRIVATE_TRIP_WITH_A_PLACE);
+
+    await act(async () => { mockFocusAgain(); });
+
+    expect(screen.getByText('itinerary.createdPrivatePublish')).toBeTruthy();
+    expect(screen.getByText('Sagres')).toBeTruthy();
+  });
+
+  // Regression: the profile kept showing the trip as private until it was loaded again.
+  it('refreshes your own trips once it is published', async () => {
+    setItineraryVisibility.mockResolvedValue({ isPublic: true });
+    mockDispatch.mockClear();
+    await renderJustPublished(PRIVATE_TRIP_WITH_A_PLACE);
+
+    await act(async () => { fireEvent.press(screen.getByText('itinerary.createdPrivatePublish')); });
+
+    expect(mockDispatch).toHaveBeenCalledWith({ type: 'load-me', id: 'u1' });
+    expect(mockDispatch).toHaveBeenCalledWith({ type: 'load-my-trips' });
+  });
+
+  it('opens the editor of experiences for an experience without places', async () => {
+    const navigation = await renderJustPublished({ ...TRIP, isPublic: false, places: [], source: 'experience' });
+
+    fireEvent.press(screen.getByText('itinerary.addPlaces'));
+
+    expect(navigation.navigate).toHaveBeenCalledWith('EditExperience', { id: 't1' });
   });
 
   it('asks the screen to drop it when dismissed', async () => {
@@ -222,6 +290,16 @@ describe('right after publishing a trip', () => {
     fireEvent.press(screen.getByText('itinerary.publishedDismiss'));
 
     expect(navigation.setParams).toHaveBeenCalledWith({ justPublished: undefined });
+  });
+});
+
+describe('a trip of yours without places', () => {
+  it('invites you to add them, once the notice after creating it is gone', async () => {
+    const navigation = await renderTrip();
+
+    expect(screen.getByText('itinerary.noPlacesYet')).toBeTruthy();
+    fireEvent.press(screen.getByText('itinerary.addPlaces'));
+    expect(navigation.navigate).toHaveBeenCalledWith('EditItinerary', { id: 't1', focus: 'places' });
   });
 });
 

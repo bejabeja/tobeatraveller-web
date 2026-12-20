@@ -632,6 +632,16 @@ describe('values the database would refuse', () => {
         expect(vanLogEntrySchema.safeParse({ ...validEntry, amount: 1e9 }).success).toBe(false);
     });
 
+    // Regression: an expense of 0 was saved, then showed with no amount in the list and as "0.00"
+    // with no currency in the month.
+    it('rejects an expense of zero, and still takes one with no amount', () => {
+        const result = vanLogEntrySchema.safeParse({ ...validEntry, amount: 0 });
+
+        expect(result.success).toBe(false);
+        expect(result.error.issues[0].message).toBe('validation.amountPositive');
+        expect(vanLogEntrySchema.safeParse({ ...validEntry, amount: null }).success).toBe(true);
+    });
+
     it('rejects coordinates outside the globe', () => {
         expect(createItineraryDataSchema.safeParse({ ...validTrip, location: { name: 'X', lat: 1000, lon: 0 } }).success).toBe(false);
         expect(createItineraryDataSchema.safeParse({ ...validTrip, location: { name: 'X', lat: 0, lon: 181 } }).success).toBe(false);
@@ -654,6 +664,25 @@ describe('values the database would refuse', () => {
 });
 
 describe('generateSmartItinerarySchema', () => {
+    it('takes the places already in the plan, with their day, for the AI to plan around', () => {
+        const result = generateSmartItinerarySchema.safeParse({ destination: 'Asturias', days: 4, keepPlaces: [{ name: 'Lagos de Covadonga', dayNumber: 2 }] });
+
+        expect(result.success).toBe(true);
+        expect(result.data.keepPlaces).toEqual([{ name: 'Lagos de Covadonga', dayNumber: 2 }]);
+    });
+
+    it('puts a kept place name on one line, so it cannot break the list of places the AI reads', () => {
+        const result = generateSmartItinerarySchema.safeParse({ destination: 'Asturias', days: 4, keepPlaces: [{ name: 'Lagos\nde   Covadonga', dayNumber: 2 }] });
+
+        expect(result.data.keepPlaces[0].name).toBe('Lagos de Covadonga');
+    });
+
+    it('turns down a plan with more places kept than a route can hold', () => {
+        const keepPlaces = Array.from({ length: 101 }, (_, index) => ({ name: `Place ${index}`, dayNumber: 1 }));
+
+        expect(generateSmartItinerarySchema.safeParse({ destination: 'Asturias', days: 4, keepPlaces }).success).toBe(false);
+    });
+
     it('accepts what the apps send', () => {
         expect(generateSmartItinerarySchema.safeParse({ destination: 'Lisbon', days: 5, pace: 'normal', category: 'city' }).success).toBe(true);
     });

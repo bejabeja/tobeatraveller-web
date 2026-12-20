@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
@@ -19,12 +19,13 @@ import { PlacesSection } from './PlacesSection';
 import { shadow } from '../../utils/styles';
 import { FormSkeleton } from '../../components/Skeleton';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
+import { EDIT_FOCUS_PLACES } from './editFocus';
 
 // What the form holds, as one string to compare with what was loaded: edited means different.
 const formSnapshot = (form) => JSON.stringify(form);
 
 const EditItineraryScreen = ({ route, navigation }) => {
-  const { id } = route.params;
+  const { id, focus } = route.params;
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
@@ -33,6 +34,8 @@ const EditItineraryScreen = ({ route, navigation }) => {
   const me = meDetail ?? authUser;
 
   const [loading, setLoading] = useState(true);
+  const scrollRef = useRef(null);
+  const scrolledToFocus = useRef(false);
   const [saving, setSaving] = useState(false);
   const [itinerary, setItinerary] = useState(null);
   const [photoUri, setPhotoUri] = useState(null);
@@ -165,10 +168,20 @@ const EditItineraryScreen = ({ route, navigation }) => {
       if (me?.id) dispatch(setUserInfo(me.id));
       dispatch(setUserInfoItineraries());
       leaveWithoutAsking();
-      navigation.goBack();
+      // A private trip that just got its first places can be published now: the trip offers it in one tap.
+      const gotItsFirstPlaces = !isPublic && (itinerary?.places ?? []).length === 0 && places.length > 0;
+      if (gotItsFirstPlaces) navigation.popTo('Itinerary', { id, justPublished: true });
+      else navigation.goBack();
     } catch (err) {
       Alert.alert(t('errors.somethingWrong'), err?.message || t('editItinerary.errorSave'));
     } finally { setSaving(false); }
+  };
+
+  // Opened from "Add places" on a trip without any: it lands on the places, not on the cover photo.
+  const scrollToFocus = (focusName) => (event) => {
+    if (focus !== focusName || scrolledToFocus.current) return;
+    scrolledToFocus.current = true;
+    scrollRef.current?.scrollTo({ y: event.nativeEvent.layout.y, animated: true });
   };
 
   // The guard asks only when something changed, whichever way they leave; this used to ask every time.
@@ -211,6 +224,7 @@ const EditItineraryScreen = ({ route, navigation }) => {
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={[ls.scroll, { paddingBottom: insets.bottom + 40 }]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -275,17 +289,19 @@ const EditItineraryScreen = ({ route, navigation }) => {
             errors={errors}
           />
 
-          <PlacesSection
-            places={places} days={days}
-            setPlaces={setPlaces} setDays={setDays}
-            isPublic={isPublic}
-            tripDays={tripDays}
-            destination={itinerary?.location}
-            category={category}
-            travellers={travellers}
-            budget={budget}
-            currency={currency}
-          />
+          <View onLayout={scrollToFocus(EDIT_FOCUS_PLACES)}>
+            <PlacesSection
+              places={places} days={days}
+              setPlaces={setPlaces} setDays={setDays}
+              isPublic={isPublic}
+              tripDays={tripDays}
+              destination={itinerary?.location}
+              category={category}
+              travellers={travellers}
+              budget={budget}
+              currency={currency}
+            />
+          </View>
 
           <BudgetSection
             budget={budget} setBudget={setBudget}

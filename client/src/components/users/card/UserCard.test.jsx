@@ -38,10 +38,12 @@ describe("UserCard", () => {
     expect(screen.queryByRole("button", { name: "community.follow" })).not.toBeInTheDocument();
   });
 
-  it("sends a signed-out visitor to log in, both to see and to follow", () => {
+  // Regression: a signed-out visitor was sent to log in to see a profile, while the Terms
+  // (section 2) say guests can see them. Following still needs an account.
+  it("opens the profile to a signed-out visitor, and asks them to log in only to follow", () => {
     renderCard({ isAuthenticated: false });
 
-    expect(screen.getByRole("link", { name: /@ana/ })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: /@ana/ })).toHaveAttribute("href", "/friend-profile/user-2");
     expect(screen.getByRole("link", { name: "community.follow" })).toHaveAttribute("href", "/login");
   });
 
@@ -82,20 +84,10 @@ describe("UserCard", () => {
       expect(screen.getByText("sign in, back to /community")).toBeInTheDocument();
     });
 
-    it("brings them to the person's profile after signing in from their card", () => {
+    it("opens the person's profile from their card without signing in", () => {
       renderVisitorCard();
 
       fireEvent.click(screen.getByRole("link", { name: /@ana/ }));
-
-      expect(screen.getByText("sign in, back to /friend-profile/user-2")).toBeInTheDocument();
-    });
-
-    // Regression: going back once signed in took them to the list, not to the profile they picked.
-    it("opens the person's profile once they are signed in, not the list they were on", () => {
-      renderVisitorCard();
-      fireEvent.click(screen.getByRole("link", { name: /@ana/ }));
-
-      fireEvent.click(screen.getByRole("button", { name: "signed in" }));
 
       expect(screen.getByText("ana's profile")).toBeInTheDocument();
     });

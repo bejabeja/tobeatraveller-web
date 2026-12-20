@@ -1,13 +1,24 @@
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key, vars) => (vars?.day ? `${key}:${vars.day}` : key), i18n: { language: "es-ES" } }),
 }));
-jest.mock("../../../components/form/AutocompletePlaceInput", () => ({ name }) => <input aria-label={name} />);
+jest.mock("../../../components/form/AutocompletePlaceInput", () => ({ name, onPlaceChosen }) => (
+  <>
+    <input aria-label={name} />
+    <button type="button" onClick={() => onPlaceChosen?.({ name: "Playa de Torimbia", suggestedCategory: "beach" })}>pick from the map</button>
+  </>
+));
 jest.mock("../../../components/aiGenerationUpsell/AiGenerationUpsell", () => () => null);
-jest.mock("../../../components/modal/Modal", () => () => null);
+jest.mock("../../../components/modal/Modal", () => ({ isOpen, title, description, confirmText, onConfirm, children }) => (isOpen ? (
+  <div role="dialog" aria-label={title}>
+    <p>{description}</p>
+    <button type="button" onClick={onConfirm}>{confirmText}</button>
+    {children}
+  </div>
+) : null));
 jest.mock("../../../utils/analytics", () => ({ trackEvent: jest.fn() }));
 jest.mock("../../../services/itineraries", () => ({ generateSmartItinerary: jest.fn(), GENERATE_TIMEOUT_MESSAGE: "timeout" }));
 
@@ -46,7 +57,7 @@ const TripForm = ({ places, days, errors = {}, onEstimatedBudget }) => {
 };
 
 // Like the edit page: the form only appears once the trip has loaded.
-const LoadedTripForm = ({ places, days }) => {
+const LoadedTripForm = ({ places, days, ...planWithAI }) => {
   const { control } = useForm({ defaultValues: { places } });
   const { fields, append, remove, replace, move } = useFieldArray({ control, name: "places" });
   const [tripDays, setTripDays] = useState(days);
@@ -56,6 +67,7 @@ const LoadedTripForm = ({ places, days }) => {
       append={append} remove={remove} replace={replace} move={move}
       destination={{ name: "Barcelona" }} days={tripDays} setDays={setTripDays}
       isPublic={false} tripDays={tripDays.length}
+      {...planWithAI}
     />
   );
 };
@@ -133,6 +145,52 @@ describe("PlacesForm days", () => {
 });
 
 describe("PlacesForm generating with AI", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  // "Plan it with AI" from the first step lands here with the dates and the wishes already given.
+  it("starts making the route on its own, once, when coming from the shortcut to plan it with AI", () => {
+    generateSmartItinerary.mockReturnValue(new Promise(() => {}));
+    const onAutoGenerateStarted = jest.fn();
+
+    render(<LoadedTripForm places={[]} days={[1, 2, 3]} autoGenerate onAutoGenerateStarted={onAutoGenerateStarted} />);
+
+    expect(generateSmartItinerary).toHaveBeenCalledTimes(1);
+    expect(generateSmartItinerary).toHaveBeenCalledWith(expect.objectContaining({ destination: "Barcelona", days: 3 }));
+    expect(onAutoGenerateStarted).toHaveBeenCalled();
+  });
+
+  // Regression: asking the AI with places already in the plan threw them away for a whole new route.
+  it("keeps the places already in the plan and asks the AI only for the rest", async () => {
+    generateSmartItinerary.mockResolvedValue({ places: [
+      { title: "Montjuïc", dayNumber: 1, category: "nature", latitude: 41.36, longitude: 2.16 },
+      { title: "Sagrada Família", dayNumber: 2, category: "culture", latitude: 41.4, longitude: 2.17 },
+    ] });
+    render(<LoadedTripForm places={[place("Sagrada Família", 1)]} days={[1, 2]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /itineraryForm.generateWithAI/ }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "itineraryForm.completeRoute" })); });
+
+    expect(generateSmartItinerary).toHaveBeenCalledWith(expect.objectContaining({ keepPlaces: [{ name: "Sagrada Família", dayNumber: 1 }] }));
+    expect(screen.getAllByLabelText(/places\.\d+\.infoPlace/)).toHaveLength(2);
+  });
+
+  it("starts the route from nothing when the person asks for it", async () => {
+    generateSmartItinerary.mockResolvedValue({ places: [{ title: "Montjuïc", dayNumber: 1, latitude: 41.36, longitude: 2.16 }] });
+    render(<LoadedTripForm places={[place("Sagrada Família", 1)]} days={[1]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /itineraryForm.generateWithAI/ }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "itineraryForm.startRouteOver" })); });
+
+    expect(generateSmartItinerary).toHaveBeenCalledWith(expect.not.objectContaining({ keepPlaces: expect.anything() }));
+    expect(screen.getAllByLabelText(/places\.\d+\.infoPlace/)).toHaveLength(1);
+  });
+
+  it("does not make a route on its own when the person arrives step by step", () => {
+    render(<LoadedTripForm places={[]} days={[1]} />);
+
+    expect(generateSmartItinerary).not.toHaveBeenCalled();
+  });
+
   // Regression: with the web in Spanish the generated route came back in English.
   it("asks for the route in the language of the web", () => {
     generateSmartItinerary.mockReturnValue(new Promise(() => {}));
@@ -141,6 +199,17 @@ describe("PlacesForm generating with AI", () => {
     fireEvent.click(screen.getByRole("button", { name: /itineraryForm.generateWithAI/ }));
 
     expect(generateSmartItinerary).toHaveBeenCalledWith(expect.objectContaining({ language: "es-ES" }));
+  });
+
+  // Regression: the route takes about 20 seconds and only the text of the button changed, so it
+  // looked stuck.
+  it("says in view that the route is being made and how long it takes, while it is", () => {
+    generateSmartItinerary.mockReturnValue(new Promise(() => {}));
+    render(<TripForm places={[]} days={[1]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /itineraryForm.generateWithAI/ }));
+
+    expect(screen.getByRole("status")).toHaveTextContent("itineraryForm.generatingNotice");
   });
 
   // Planning with AI had a form of its own to say what the route was for; it is now this step.
@@ -168,8 +237,11 @@ describe("PlacesForm generating with AI", () => {
 // Regression: the types of place were icons with no name to read on a phone, and a route in a
 // van offered "Flight" and "Vineyard".
 describe("the type of a place", () => {
+  const openTypes = () => fireEvent.click(screen.getByRole("button", { name: /itineraryForm.placeType/ }));
+
   it("shows each type with its name, without a flight or a vineyard", () => {
     render(<LoadedTripForm places={[place("Cangas de Onís", 1)]} days={[1]} />);
+    openTypes();
 
     expect(screen.getByRole("button", { name: "placeCategories.camping" })).toHaveTextContent("placeCategories.camping");
     expect(screen.queryByRole("button", { name: "placeCategories.flight" })).not.toBeInTheDocument();
@@ -178,7 +250,39 @@ describe("the type of a place", () => {
 
   it("keeps a flight on a place that already has it, chosen", () => {
     render(<LoadedTripForm places={[{ ...place("Aeropuerto de Asturias", 1), category: "flight" }]} days={[1]} />);
+    openTypes();
 
     expect(screen.getByRole("button", { name: "placeCategories.flight" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  // Regression: 13 buttons under every place made a trip of ten places a very long page.
+  it("shows only the chosen type until the person opens the list, and closes it once one is picked", () => {
+    render(<LoadedTripForm places={[place("Cangas de Onís", 1)]} days={[1]} />);
+
+    expect(screen.queryByRole("button", { name: "placeCategories.beach" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /itineraryForm.placeType/ })).toHaveTextContent("placeCategories.other");
+
+    openTypes();
+    fireEvent.click(screen.getByRole("button", { name: "placeCategories.beach" }));
+
+    expect(screen.queryByRole("button", { name: "placeCategories.camping" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /itineraryForm.placeType/ })).toHaveTextContent("placeCategories.beach");
+  });
+
+  // Regression: a place added by hand stayed as "Other", and almost nobody changed it.
+  it("takes the type of the place picked on the map", () => {
+    render(<LoadedTripForm places={[place("", 1)]} days={[1]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "pick from the map" }));
+
+    expect(screen.getByRole("button", { name: /itineraryForm.placeType/ })).toHaveTextContent("placeCategories.beach");
+  });
+
+  it("does not change a type the person already picked", () => {
+    render(<LoadedTripForm places={[{ ...place("", 1), category: "nature" }]} days={[1]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "pick from the map" }));
+
+    expect(screen.getByRole("button", { name: /itineraryForm.placeType/ })).toHaveTextContent("placeCategories.nature");
   });
 });

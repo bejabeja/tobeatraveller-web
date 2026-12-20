@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 jest.mock("react-redux", () => ({ useSelector: (selector) => selector(), useDispatch: () => jest.fn() }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }) }));
@@ -33,7 +33,13 @@ jest.mock("../sectionsForm/ImageUpload", () => ({
   __esModule: true,
   default: ({ onUpload }) => require("react").createElement("button", { type: "button", onClick: () => onUpload(null) }, "itineraryForm.removePhoto"),
 }));
-jest.mock("../sectionsForm/PlacesForm", () => ({ __esModule: true, default: () => null }));
+jest.mock("../sectionsForm/PlacesForm", () => ({
+  __esModule: true,
+  default: ({ append }) => require("react").createElement("button", {
+    type: "button",
+    onClick: () => append({ infoPlace: { name: "Sagres", label: "Sagres, Portugal", coordinates: { lat: 37, lon: -8.9 } }, dayNumber: 1, category: "beach" }),
+  }, "add a place"),
+}));
 jest.mock("../sectionsForm/TravellersForm", () => ({ __esModule: true, default: () => null }));
 
 import { getItineraryById, updateItinerary } from "../../../services/itinerary";
@@ -47,14 +53,19 @@ const TRIP = {
   budget: 500, currency: "EUR", numberOfPeople: 2, category: "adventure", isPublic: false, places: [], images: [],
 };
 
-const renderPage = (trip) => {
+const TripPage = () => {
+  const { state } = useLocation();
+  return <p>{state?.justPublished ? "the trip page, offering to publish" : "the trip page"}</p>;
+};
+
+const renderPage = (trip, path = "/itinerary/edit/t1") => {
   getItineraryById.mockResolvedValue(trip);
   updateItinerary.mockResolvedValue({});
   render(
-    <MemoryRouter initialEntries={["/itinerary/edit/t1"]}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/itinerary/edit/:id" element={<EditItinerary />} />
-        <Route path="/itinerary/:id" element={<p>the trip page</p>} />
+        <Route path="/itinerary/:id" element={<TripPage />} />
       </Routes>
     </MemoryRouter>
   );
@@ -104,6 +115,24 @@ describe("EditItinerary: after saving", () => {
 
   it("shows the trip that was just edited, not the profile", async () => {
     renderPage(TRIP);
+
+    await save();
+
+    expect(await screen.findByText("the trip page")).toBeInTheDocument();
+  });
+
+  // Regression-in-waiting: a private trip without places could not be published; once it has them, it can in one tap.
+  it("offers to publish a private trip that just got its first places", async () => {
+    renderPage(TRIP);
+
+    fireEvent.click(await screen.findByRole("button", { name: "add a place" }));
+    await save();
+
+    expect(await screen.findByText("the trip page, offering to publish")).toBeInTheDocument();
+  });
+
+  it("does not offer it again when the trip already had places", async () => {
+    renderPage({ ...TRIP, places: [{ id: "0b8f3c1e-2a4d-4e6f-9a1b-3c5d7e9f1a2b", name: "Faro", label: "Faro", latitude: 37, longitude: -8, dayNumber: 1, category: "beach" }] });
 
     await save();
 
@@ -165,6 +194,17 @@ describe("EditItinerary: the way to each part", () => {
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
     expect(scrollIntoView.mock.contexts[0]).toContainElement(screen.getByText("visibility section"));
     expect(document.activeElement).toBe(scrollIntoView.mock.contexts[0]);
+    delete window.HTMLElement.prototype.scrollIntoView;
+  });
+
+  // "Add places" from a trip without any lands on the places, not at the top of a long form.
+  it("opens on the part named in the address", async () => {
+    const scrollIntoView = jest.fn();
+    window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    renderPage(TRIP, "/itinerary/edit/t1#edit-places");
+
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+    expect(scrollIntoView.mock.contexts[0]).toContainElement(screen.getByRole("button", { name: "add a place" }));
     delete window.HTMLElement.prototype.scrollIntoView;
   });
 });

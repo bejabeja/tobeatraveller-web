@@ -30,6 +30,7 @@ const WorldMap = lazyWithReload(() => import("../../components/home/WorldMap.jsx
 import LoadingButton from "../../components/LoadingButton.jsx";
 import { FEATURES } from "../../utils/constants/constants.js";
 import "./Home.scss";
+import LoadError from "../../components/loadError/LoadError";
 
 const Home = () => {
   const { t, i18n } = useTranslation();
@@ -191,12 +192,11 @@ const Home = () => {
               </div>
               {/* Failing to load is not the same as having no trips to show: it says so and asks again. */}
               {featuredItinerariesError && !featuredItinerariesLoading && !featuredItineraries?.length ? (
-                <div className="home__featured-error" role="alert">
-                  <p>{t("explore.errorMsg")}</p>
-                  <button type="button" className="btn btn--ghost" onClick={() => dispatch(initFeaturedItineraries())}>
-                    {t("explore.tryAgain")}
-                  </button>
-                </div>
+                <LoadError
+                  message={t("explore.errorMsg")}
+                  onRetry={() => dispatch(initFeaturedItineraries())}
+                  retryLabel={t("explore.tryAgain")}
+                />
               ) : (
                 <ItinerariesSection
                   itineraries={featuredNotOnVanShelf}

@@ -3,6 +3,8 @@ const EARTH_RADIUS_KM = 6371;
 const ROAD_DISTANCE_FACTOR = 1.3;
 const KM_ROUNDING_STEP = 5;
 const PLACES_IN_A_DRIVE = 2;
+// The category of the last place of a day on a route by van: where the van sleeps.
+export const PLACE_TO_SLEEP_CATEGORY = 'camping';
 
 const DAY_DISTANCE_SENTENCES = {
     es: (day, km) => `Día ${day}: unos ${km} km.`,
@@ -48,4 +50,37 @@ export const roundedKm = (km) => Math.max(KM_ROUNDING_STEP, Math.round(km / KM_R
 export const dayDistanceSentence = (language, day, km) => {
     const sentence = DAY_DISTANCE_SENTENCES[language?.split('-')[0]] ?? englishDayDistanceSentence;
     return sentence(day, km);
+};
+
+const nearestTo = (from, candidates) => candidates.reduce((nearest, candidate) => (
+    straightLineKm(from, candidate) < straightLineKm(from, nearest) ? candidate : nearest
+));
+
+// The model lists a day's visits in any order, and a day goes east and back west to sleep: each
+// day after the first goes from where the van slept to the nearest visit, then to the nearest
+// next, and ends where it sleeps. A day with a place without coordinates is left as it came.
+export const withDaysInVisitingOrder = (places) => {
+    const ordered = [];
+    let lastNight = null;
+    for (const day of new Set(places.map((place) => place.dayNumber))) {
+        const stops = places.filter((place) => place.dayNumber === day);
+        const night = stops.at(-1)?.category === PLACE_TO_SLEEP_CATEGORY ? stops.at(-1) : null;
+        const visits = night ? stops.slice(0, -1) : stops;
+
+        if (lastNight && hasCoordinates(lastNight) && visits.every(hasCoordinates)) {
+            let from = lastNight;
+            const left = [...visits];
+            while (left.length) {
+                const next = nearestTo(from, left);
+                ordered.push(next);
+                left.splice(left.indexOf(next), 1);
+                from = next;
+            }
+        } else {
+            ordered.push(...visits);
+        }
+        if (night) ordered.push(night);
+        lastNight = stops.at(-1);
+    }
+    return ordered;
 };

@@ -828,6 +828,29 @@
 }
 
 // Save button: teal, matching mobile saveFullBtn
+.cexp__publish-needs {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--primary-color);
+  border-radius: 12px;
+
+  p {
+    margin: 0 0 0.75rem;
+    color: var(--text-secondary-color);
+  }
+
+  &-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    .btn {
+      width: auto;
+    }
+  }
+}
+
 .cexp__save {
   width: 100%;
   padding: 1.1rem;

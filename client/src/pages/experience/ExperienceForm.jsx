@@ -39,6 +39,8 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
   const dayNumbers = Object.keys(dayMap).map(Number).sort((a, b) => a - b);
   const isMultiDay = dayNumbers.length > 1;
   const dayUnit = days === 1 ? ce("day") : ce("days");
+  // A public experience without moments would show empty in Explore, and the API turns it down.
+  const needsMomentToPublish = form.isPublic && !steps.some((step) => step.name.trim());
 
   return (
     <div className="cexp section__container">
@@ -283,8 +285,18 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
             buttonClassName="cexp__pace-opt"
           />
 
+          {needsMomentToPublish && (
+            <div className="cexp__publish-needs" role="status">
+              <p>{ce("publishNeedsMoment")}</p>
+              <div className="cexp__publish-needs-actions">
+                <button type="button" className="btn btn--primary" onClick={form.addStep}>{ce("addMoment")}</button>
+                <button type="button" className="btn btn--ghost" onClick={() => form.setIsPublic(false)}>{ce("keepPrivate")}</button>
+              </div>
+            </div>
+          )}
+
           {canSave && (
-            <button type="button" className="cexp__save" onClick={onSave} disabled={saving}>
+            <button type="button" className="cexp__save" onClick={onSave} disabled={saving || needsMomentToPublish}>
               {saving ? ce("saving") : ce("saveExperience")}
             </button>
           )}

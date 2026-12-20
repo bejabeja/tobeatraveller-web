@@ -16,6 +16,7 @@ import {
 import NotificationItem, { NotificationItemSkeleton } from "../../components/notifications/NotificationItem";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import "./Notifications.scss";
+import LoadError from "../../components/loadError/LoadError";
 
 const Notifications = () => {
   const { t } = useTranslation();
@@ -56,12 +57,7 @@ const Notifications = () => {
           ))}
         </div>
       ) : error ? (
-        <div className="notifications__error">
-          <p className="error-message">{t("notifications.errorMsg")}</p>
-          <button className="btn btn--ghost" onClick={() => dispatch(openNotifications())}>
-            {t("common.retry")}
-          </button>
-        </div>
+        <LoadError message={t("notifications.errorMsg")} onRetry={() => dispatch(openNotifications())} />
       ) : notifications.length === 0 ? (
         <div className="notifications__empty">
           <IoNotificationsOutline className="notifications__empty-icon" />

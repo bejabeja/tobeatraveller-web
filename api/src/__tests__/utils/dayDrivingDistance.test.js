@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm } from '../../utils/dayDrivingDistance.js';
+import { dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm, withDaysInVisitingOrder } from '../../utils/dayDrivingDistance.js';
 
 const stop = (dayNumber, latitude, longitude) => ({ dayNumber, latitude, longitude });
 
@@ -51,5 +51,42 @@ describe('dayDistanceSentence', () => {
         [undefined, 'Day 2: about 80 km.'],
     ])('writes the day and its km in %s', (language, sentence) => {
         expect(dayDistanceSentence(language, 2, 80)).toBe(sentence);
+    });
+});
+
+// Regression: a Picos de Europa route went east to La Hermida and El Soplao on day 4 and then back
+// west to sleep at Ponga: each day's visits now go from where the van slept, the nearest next.
+describe('withDaysInVisitingOrder', () => {
+    const place = (title, dayNumber, longitude, category = 'nature') => ({ title, dayNumber, latitude: 43.3, longitude, category });
+
+    it('visits each day nearest first from where the van slept, and keeps the night last', () => {
+        const route = [
+            place('Cangas de Onís', 1, -5.12),
+            place('Camping Cangas', 1, -5.12, 'camping'),
+            place('El Soplao', 2, -4.43),
+            place('Arenas de Cabrales', 2, -4.82),
+            place('La Hermida', 2, -4.61),
+            place('Camping La Hermida', 2, -4.61, 'camping'),
+        ];
+
+        const titles = withDaysInVisitingOrder(route).map(({ title }) => title);
+
+        expect(titles).toEqual(['Cangas de Onís', 'Camping Cangas', 'Arenas de Cabrales', 'La Hermida', 'El Soplao', 'Camping La Hermida']);
+    });
+
+    it('leaves the first day as the model gave it, with no night before to start from', () => {
+        const route = [place('El Soplao', 1, -4.43), place('Cangas de Onís', 1, -5.12), place('Camping', 1, -5.1, 'camping')];
+
+        expect(withDaysInVisitingOrder(route).map(({ title }) => title)).toEqual(['El Soplao', 'Cangas de Onís', 'Camping']);
+    });
+
+    it('leaves a day as it is when one of its places has no coordinates', () => {
+        const route = [
+            place('Camping Cangas', 1, -5.12, 'camping'),
+            place('El Soplao', 2, -4.43),
+            { title: 'Somewhere', dayNumber: 2, latitude: null, longitude: null, category: 'nature' },
+        ];
+
+        expect(withDaysInVisitingOrder(route).map(({ title }) => title)).toEqual(['Camping Cangas', 'El Soplao', 'Somewhere']);
     });
 });

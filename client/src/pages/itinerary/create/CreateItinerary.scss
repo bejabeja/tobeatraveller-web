@@ -105,11 +105,46 @@ button.ci-wizard__dot {
   padding-top: 0.5rem;
 }
 
+.ci-wizard__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  // On the phone the next step must not hide under the bottom nav: tapping it
+  // there opened "Me" and left the trip half made.
+  @media (max-width: 767px) {
+    position: sticky;
+    bottom: var(--app-bottom-bar-height);
+    z-index: 20;
+    background: var(--background-color, #f8fafc);
+    border-top: 1px solid var(--border-color, #e2e8f0);
+    padding: 0.25rem 0 0.75rem;
+  }
+}
+
 .ci-wizard__nav-hint {
   margin: 0;
   font-size: 0.82rem;
   color: var(--text-secondary-color);
   text-align: right;
+}
+
+.ci-wizard__ai-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--primary-color);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--primary-color) 6%, transparent);
+}
+
+.ci-wizard__ai-shortcut-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-color);
 }
 
 .ci-wizard__publish-notice {
@@ -160,7 +195,7 @@ button.ci-wizard__dot {
   }
 }
 
-.form__container > div:not(.ci-wizard__nav),
+.form__container > div:not(.ci-wizard__footer),
 .form__container > .edit-section > div {
   display: flex;
   flex-direction: column;
@@ -169,7 +204,7 @@ button.ci-wizard__dot {
 }
 
 // When editing, the parts are grouped in sections to jump to: the card is still each part.
-.form__container > div:not(.form__cta):not(.ci-wizard__nav):not(.edit-section),
+.form__container > div:not(.form__cta):not(.ci-wizard__footer):not(.edit-section),
 .form__container > .edit-section > div {
   background: var(--white-color, #fff);
   border: 1px solid var(--border-color, #e2e8f0);
@@ -464,6 +499,33 @@ button.ci-wizard__dot {
   color: var(--text-secondary-color);
 }
 
+.form__ai-generating {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.875rem 1rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--primary-color) 8%, transparent);
+  color: var(--text-color);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.form__ai-generating-spinner {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 2px solid color-mix(in srgb, var(--primary-color) 25%, transparent);
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  animation: form-ai-generating-spin 0.8s linear infinite;
+}
+
+@keyframes form-ai-generating-spin {
+  to { transform: rotate(360deg); }
+}
+
 .form__section-check {
   color: #22c55e;
   font-size: 0.95rem;
@@ -537,6 +599,31 @@ button.ci-wizard__dot {
 
     .form__icon-group--compact {
       margin: 0.25rem 0;
+    }
+
+    .form__place-type {
+      margin: 0.35rem 0;
+    }
+
+    .form__place-type-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.65rem;
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-color);
+      font-size: 0.85rem;
+      cursor: pointer;
+
+      svg {
+        font-size: 1rem;
+      }
+    }
+
+    .form__place-type-arrow--open {
+      transform: rotate(180deg);
     }
 
     // Each type with its name under the icon: the icons alone could not be told apart on a phone,

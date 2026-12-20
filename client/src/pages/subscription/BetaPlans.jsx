@@ -22,7 +22,6 @@ const BetaPlans = () => {
       <header className={`subscription__hero${imageHeroLoaded ? " loaded" : ""}`}>
         <div className="subscription__hero-overlay" />
         <div className="subscription__hero-content">
-          <span className="subscription__beta-badge">{t("subscription.betaBadge")}</span>
           <h1 className="subscription__title">{t("subscription.betaTitle")}</h1>
           <p className="subscription__subtitle">{t("subscription.betaSubtitle")}</p>
           {/* Only "free, all included" while nothing is charged: no prices or limits, which confused

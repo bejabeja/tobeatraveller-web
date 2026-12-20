@@ -1,4 +1,4 @@
-import { createItineraryDataSchema, generateSmartItinerarySchema, itineraryIdParamSchema, updateItineraryDataSchema } from "../utils/schemasValidation.js";
+import { createItineraryDataSchema, generateSmartItinerarySchema, itineraryIdParamSchema, itineraryVisibilitySchema, updateItineraryDataSchema } from "../utils/schemasValidation.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { ValidationError } from "../errors/ValidationError.js";
 import { contentLanguageOf } from "../utils/contentLanguage.js";
@@ -84,6 +84,22 @@ export class ItineraryController {
             await this.itineraryService.updateItinerary(id, validation.data, file, images, req.user.id);
             res.status(200).json({ message: "Itinerary updated successfully" });
 
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async updateVisibility(req, res, next) {
+        if (!itineraryIdParamSchema.safeParse(req.params.id).success) return next(new NotFoundError("Itinerary not found"));
+        const validation = itineraryVisibilitySchema.safeParse(req.body);
+        if (!validation.success) {
+            const firstError = validation.error.issues[0];
+            return next(new ValidationError(firstError?.message || "Visibility validation failed", firstError?.path?.[0]));
+        }
+
+        try {
+            await this.itineraryService.setVisibility(req.params.id, validation.data.isPublic, req.user.id);
+            res.status(200).json({ isPublic: validation.data.isPublic });
         } catch (error) {
             next(error);
         }

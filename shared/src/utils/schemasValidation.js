@@ -214,7 +214,10 @@ export const vanLogEntrySchema = z.object({
     amount: z.string()
         .optional()
         .refine(isDecimalTextOrEmpty, "validation.numberInvalid")
-        .refine(val => !(parseDecimalInput(val) < 0), "validation.amountNotNegative")
+        .refine(val => {
+            const amount = parseDecimalInput(val);
+            return amount === null || amount > 0;
+        }, "validation.amountPositive")
         .transform(parseDecimalInput),
     currency: z.string().max(3, "validation.currencyInvalid").optional().or(z.literal("")),
     pricePerLiter: z.string()

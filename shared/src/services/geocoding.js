@@ -1,5 +1,6 @@
 import { getContentLanguage } from "../utils/apiConfig.js";
 import { countryName } from "../utils/constants/countries.js";
+import { guessPlaceCategory } from "../utils/placeCategoryGuess.js";
 
 const GEOAPIFY_AUTOCOMPLETE_URL = "https://api.geoapify.com/v1/geocode/autocomplete";
 const GEOAPIFY_REVERSE_URL = "https://api.geoapify.com/v1/geocode/reverse";
@@ -62,10 +63,12 @@ const mapDestination = (feature) => {
 
 const mapPlace = (feature) => {
     const p = feature.properties;
+    const name = p.name ?? p.formatted;
     return {
-        name: p.name ?? p.formatted,
+        name,
         label: p.formatted,
         coordinates: { lat: p.lat, lon: p.lon },
+        suggestedCategory: guessPlaceCategory({ name, mapCategory: p.category }),
     };
 };
 

@@ -1,0 +1,28 @@
+.load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 420px;
+  margin: 2rem auto;
+  padding: 2.5rem 1rem;
+  text-align: center;
+
+  &__icon {
+    font-size: 2.5rem;
+    color: var(--error-color);
+  }
+
+  &__message {
+    margin: 0;
+    color: var(--text-secondary-color);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  &__retry {
+    width: auto;
+    margin-top: 0.5rem;
+  }
+}

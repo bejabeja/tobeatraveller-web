@@ -66,7 +66,7 @@ describe("VanLogEntryModal: leaving", () => {
 
 // Regression: a negative amount was refused by the API with nothing shown next to the field,
 // and the browser's own check stopped the form first, so the message never showed either.
-it("says an amount cannot be negative, next to the amount", async () => {
+it("says an amount has to be above zero, next to the amount", async () => {
   renderModal();
   const amount = document.getElementById("van-log-entry-amount");
   fireEvent.change(amount, { target: { value: "-5" } });
@@ -74,7 +74,7 @@ it("says an amount cannot be negative, next to the amount", async () => {
 
   fireEvent.submit(amount.closest("form"));
 
-  expect(await screen.findByText("validation.amountNotNegative")).toBeInTheDocument();
+  expect(await screen.findByText("validation.amountPositive")).toBeInTheDocument();
   await waitFor(() => expect(amount).toHaveAttribute("aria-invalid", "true"));
 });
 

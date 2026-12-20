@@ -228,3 +228,27 @@ describe("EditExperience: the cover photo", () => {
     expect(savedBody().removePhoto).toBeUndefined();
   });
 });
+
+// Regression: a public experience could lose all its moments and be saved, for the API to turn it down.
+describe("EditExperience: a public experience without moments", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const PUBLIC_WITHOUT_MOMENTS = { ...TRIP, isPublic: true, places: [] };
+
+  it("says it needs a moment to be published, instead of letting it be saved for nothing", async () => {
+    await renderPage(PUBLIC_WITHOUT_MOMENTS);
+
+    expect(screen.getByText("createExperience.publishNeedsMoment")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "createExperience.saveExperience" })).toBeDisabled();
+  });
+
+  it("can be kept private in one tap, and then saved", async () => {
+    await renderPage(PUBLIC_WITHOUT_MOMENTS);
+
+    fireEvent.click(screen.getByRole("button", { name: "createExperience.keepPrivate" }));
+    await save();
+
+    expect(savedBody().isPublic).toBe(false);
+    expect(screen.queryByText("createExperience.publishNeedsMoment")).not.toBeInTheDocument();
+  });
+});

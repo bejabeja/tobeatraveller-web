@@ -244,6 +244,14 @@ const EditExperienceScreen = ({ navigation, route }) => {
   const handleSave = async () => {
     if (!title.trim()) { Alert.alert(ce('addTitleError'), ce('namePlaceholder')); return; }
     if (startDateText && !isCalendarDay(startDateText)) { Alert.alert(ce('invalidDate')); return; }
+    // A public experience without moments would show empty in Explore, and the API turns it down: two ways on.
+    if (isPublic && !steps.some(s => s.name.trim())) {
+      Alert.alert(ce('publishNeedsMoment'), undefined, [
+        { text: ce('keepPrivate'), onPress: () => setIsPublic(false) },
+        { text: ce('addMoment'), onPress: addStep },
+      ]);
+      return;
+    }
     setSaving(true);
     try {
       const body = {

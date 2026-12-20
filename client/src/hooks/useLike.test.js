@@ -25,4 +25,15 @@ describe("useLike for a visitor", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/register", { state: { redirectTo: "/itinerary/abc?from=home", pagesBack: 1, reason: "like" } });
     expect(toggleLike).not.toHaveBeenCalled();
   });
+
+  // Regression: liking a trip from its card on Home and creating an account brought them back to
+  // Home, not to the trip they liked.
+  it("opens the trip they liked once they have an account, when they liked it from its card", async () => {
+    mockPath = { pathname: "/", search: "" };
+    const { result } = renderHook(() => useLike("abc", 3));
+
+    await act(async () => { await result.current.handleToggleLike({ preventDefault: jest.fn(), stopPropagation: jest.fn() }); });
+
+    expect(mockNavigate).toHaveBeenLastCalledWith("/register", { state: { redirectTo: "/itinerary/abc", reason: "like" } });
+  });
 });

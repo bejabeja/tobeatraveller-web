@@ -16,6 +16,7 @@ const AutocompletePlaceInput = ({
   error,
   disabled = false,
   destination,
+  onPlaceChosen,
 }) => {
   const { t } = useTranslation();
   const [suggestions, setSuggestions] = useState([]);
@@ -74,8 +75,9 @@ const AutocompletePlaceInput = ({
   const handleSuggestionClick = useCallback((place, onChange) => {
     debouncedSearch.cancel();
     onChange(place);
+    onPlaceChosen?.(place);
     setSuggestions([]);
-  }, [debouncedSearch]);
+  }, [debouncedSearch, onPlaceChosen]);
 
   const handleUseCurrentLocation = useCallback(async (onChange) => {
     let coords;

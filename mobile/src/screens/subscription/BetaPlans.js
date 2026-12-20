@@ -33,9 +33,6 @@ const BetaPlans = ({ navigation }) => {
       >
         <View style={styles.hero}>
           <Ionicons name="sparkles" size={40} color="#B5501B" style={styles.heroIcon} />
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{t('subscription.betaBadge')}</Text>
-          </View>
           <Text style={styles.title}>{t('subscription.betaTitle')}</Text>
           <Text style={styles.subtitle}>{t('subscription.betaSubtitle')}</Text>
           <Text style={styles.founderPerk}>{t('subscription.betaFounderPerk')}</Text>
@@ -77,8 +74,6 @@ const styles = StyleSheet.create({
 
   hero: { alignItems: 'center', paddingTop: 12, paddingBottom: 8 },
   heroIcon: { marginBottom: 12 },
-  badge: { backgroundColor: '#FFF0E8', borderRadius: 999, paddingVertical: 4, paddingHorizontal: 12, marginBottom: 10 },
-  badgeText: { fontSize: 12, fontWeight: '700', color: '#B5501B', textTransform: 'uppercase', letterSpacing: 0.5 },
   title: { fontSize: 24, fontWeight: '800', color: '#111827', textAlign: 'center', marginBottom: 8 },
   subtitle: { fontSize: 14, color: '#6b7280', textAlign: 'center', lineHeight: 20, paddingHorizontal: 8 },
   founderPerk: { fontSize: 14, fontWeight: '600', color: '#B5501B', textAlign: 'center', lineHeight: 20, paddingHorizontal: 8, marginTop: 10 },

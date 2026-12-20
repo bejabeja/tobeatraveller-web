@@ -14,3 +14,24 @@ export const dayPlacesPreview = (placeNames) => {
 export const daysToFold = (days, placeCount) => (
     days.length > 1 && placeCount >= FOLD_DAYS_FROM_PLACES ? days.slice(1) : []
 );
+
+const FIRST_DAY = 1;
+const nameKey = (name) => (name ?? '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const dayOf = (place) => place.dayNumber ?? FIRST_DAY;
+
+// The places already in the plan, as the AI is told to keep them.
+export const keptPlacesForAI = (places) => places
+    .filter((place) => place.infoPlace?.name?.trim())
+    .map((place) => ({ name: place.infoPlace.name.trim(), dayNumber: dayOf(place) }));
+
+// The person's places stay as they were, first on their day; the AI's ones fill the rest of each
+// day, ending with where to sleep. A place the AI made again anyway is left out.
+export const withKeptPlaces = (keptPlaces, generatedPlaces) => {
+    const keptNames = new Set(keptPlaces.map((place) => nameKey(place.infoPlace?.name)));
+    const newPlaces = generatedPlaces.filter((place) => !keptNames.has(nameKey(place.infoPlace?.name)));
+    const days = [...new Set([...keptPlaces, ...newPlaces].map(dayOf))].sort((a, b) => a - b);
+    return days.flatMap((day) => [
+        ...keptPlaces.filter((place) => dayOf(place) === day),
+        ...newPlaces.filter((place) => dayOf(place) === day),
+    ]);
+};

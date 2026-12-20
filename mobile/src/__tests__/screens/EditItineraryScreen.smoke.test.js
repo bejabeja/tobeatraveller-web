@@ -2,7 +2,12 @@ jest.mock('react-redux', () => ({ useDispatch: () => jest.fn(), useSelector: (se
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }) }));
 jest.mock('expo-image-picker', () => ({ requestMediaLibraryPermissionsAsync: jest.fn(), launchImageLibraryAsync: jest.fn() }));
 // The sections are other tests' business; the kind of vehicle is the one thing needed here.
-jest.mock('../../screens/itinerary/PlacesSection', () => ({ PlacesSection: () => null }));
+jest.mock('../../screens/itinerary/PlacesSection', () => ({
+  PlacesSection: ({ setPlaces }) => {
+    const { Text } = require('react-native');
+    return <Text onPress={() => setPlaces([{ _key: 'new', name: 'Sagres', label: 'Sagres', category: 'beach', dayNumber: 1, lat: 37, lon: -8.9 }])}>add a place</Text>;
+  },
+}));
 jest.mock('../../screens/itinerary/ItineraryFormShared', () => {
   const none = () => null;
   return {
@@ -49,6 +54,7 @@ let beforeRemoveListener;
 const navigation = {
   goBack: jest.fn(),
   navigate: jest.fn(),
+  popTo: jest.fn(),
   dispatch: jest.fn(),
   addListener: jest.fn((event, listener) => {
     if (event === 'beforeRemove') beforeRemoveListener = listener;
@@ -159,6 +165,30 @@ describe('leaving a trip being edited', () => {
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(alertSpy).not.toHaveBeenCalled();
     expect(navigation.goBack).toHaveBeenCalled();
+  });
+});
+
+describe('a private trip that gets its first places', () => {
+  beforeEach(() => { navigation.goBack.mockClear(); navigation.popTo.mockClear(); });
+
+  // Regression-in-waiting: a private trip without places could not be published; once it has them, it can in one tap.
+  it('goes back to the trip offering to publish it', async () => {
+    await renderScreen(TRIP);
+    fireEvent.press(screen.getByText('add a place'));
+
+    await save();
+
+    expect(navigation.popTo).toHaveBeenCalledWith('Itinerary', { id: 't1', justPublished: true });
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it('just goes back when the trip already had places', async () => {
+    await renderScreen({ ...TRIP, places: [{ id: 'p1', name: 'Faro', label: 'Faro', latitude: 37, longitude: -8, dayNumber: 1, category: 'beach' }] });
+
+    await save();
+
+    expect(navigation.goBack).toHaveBeenCalled();
+    expect(navigation.popTo).not.toHaveBeenCalled();
   });
 });
 

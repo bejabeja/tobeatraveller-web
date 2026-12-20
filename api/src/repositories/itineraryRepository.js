@@ -155,6 +155,10 @@ export class ItineraryRepository {
     return Itinerary.fromDb(result.rows[0]);
   }
 
+  async updateVisibility(itineraryId, isPublic) {
+    await client.query(`UPDATE itineraries SET is_public = $2, updated_at = NOW() WHERE id = $1`, [itineraryId, isPublic]);
+  }
+
   async delete(itineraryId) {
     await client.query(`DELETE FROM itineraries WHERE id = $1`, [itineraryId]);
   }

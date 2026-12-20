@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConflictError } from '../../errors/ConflictError.js';
 import { NotFoundError } from '../../errors/NotFoundError.js';
+import { ValidationError } from '../../errors/ValidationError.js';
 import { ItineraryService } from '../../services/itineraryService.js';
 import { Itinerary } from '../../models/itinerary.js';
 import { buildItineraryServiceWithMocks, makeItinerary, makePlace } from './itineraryServiceTestSetup.js';
@@ -247,8 +248,20 @@ describe('ItineraryService', () => {
     const baseData = {
       userId: 'user-1',
       title: 'New Trip',
+      isPublic: false,
       places: [],
     };
+
+    it('refuses a public trip without places, which would show empty in Explore', async () => {
+      await expect(service.createItinerary({ ...baseData, isPublic: true }, null, [], 'user-1')).rejects.toBeInstanceOf(ValidationError);
+      expect(itinerariesRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('takes a trip as public when it does not say, so one without places is refused too', async () => {
+      const { isPublic, ...withoutVisibility } = baseData;
+
+      await expect(service.createItinerary(withoutVisibility, null, [], 'user-1')).rejects.toBeInstanceOf(ValidationError);
+    });
 
     it('checks for new badges once the trip is created', async () => {
       const badgeService = { evaluateUserInBackground: vi.fn() };

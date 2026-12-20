@@ -4,7 +4,7 @@ jest.mock('react-redux', () => ({
 
 // One message comes back written, to see that the form shows the text and not its key.
 jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key) => (key === 'validation.amountNotNegative' ? 'La cantidad no puede ser negativa' : key), i18n: { language: 'es' } }),
+  useTranslation: () => ({ t: (key) => (key === 'validation.amountPositive' ? 'La cantidad tiene que ser mayor que cero' : key), i18n: { language: 'es' } }),
 }));
 
 jest.mock('expo-image-picker', () => ({
@@ -182,14 +182,14 @@ describe('VanLogEntryFormScreen odometer and errors', () => {
     }));
   });
 
-  // Regression: the form showed the key of the message ("validation.amountNotNegative") instead of its text.
+  // Regression: the form showed the key of the message ("validation.amountPositive") instead of its text.
   it('says in words why an amount cannot be saved', async () => {
     renderForm({ ...existingEntry, receiptPhotoUrl: null });
 
     fireEvent.changeText(screen.getByDisplayValue('40'), '-5');
     fireEvent.press(screen.getByText('common.save'));
 
-    expect(await screen.findByText('La cantidad no puede ser negativa')).toBeTruthy();
-    expect(screen.queryByText('validation.amountNotNegative')).toBeNull();
+    expect(await screen.findByText('La cantidad tiene que ser mayor que cero')).toBeTruthy();
+    expect(screen.queryByText('validation.amountPositive')).toBeNull();
   });
 });

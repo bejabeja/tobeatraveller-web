@@ -64,6 +64,39 @@ describe('AIService.generateTextPrompt', () => {
         expect(prompt).toMatch(/where to sleep: a real campsite[^.]*near the day's last visit/);
     });
 
+    // Regression: asked for "short walks, cheeses and quiet nights" in the Picos de Europa, the route
+    // took them up the Naranjo de Bulnes.
+    // Regression: asking the AI with places already in the plan threw them away for a whole new route.
+    it('plans around the places the traveler already picked, on their days, without repeating them', async () => {
+        const prompt = await capturePrompt({ keepPlaces: [{ name: 'Lagos de Covadonga', dayNumber: 2 }, { name: 'Ruta del Cares', dayNumber: 3 }] });
+
+        expect(prompt).toMatch(/already picked these places/);
+        expect(prompt).toContain('- Day 2: Lagos de Covadonga');
+        expect(prompt).toContain('- Day 3: Ruta del Cares');
+        expect(prompt).toMatch(/Do not include them again/);
+    });
+
+    it('asks only for the places still missing when some are already picked', async () => {
+        const prompt = await capturePrompt({ keepPlaces: [{ name: 'Lagos de Covadonga', dayNumber: 2 }] });
+
+        expect(prompt).toContain('Generate exactly 8 places total');
+    });
+
+    it('keeps to every limit the traveler sets, not only to the places they name', async () => {
+        const prompt = await capturePrompt({ intention: 'rutas a pie cortas, quesos y dormir tranquilo' });
+
+        expect(prompt).toMatch(/Respect every limit in the wishes/);
+    });
+
+    // Regression: the same route slept twice at one campsite, and did not say the road up to the
+    // Lagos de Covadonga closes to vans in high season.
+    it('moves on to a new place to sleep each night, and warns of roads and places closed to a van', async () => {
+        const prompt = await capturePrompt({});
+
+        expect(prompt).toMatch(/different campsite or motorhome area each night[^.]*unless the traveler asks/);
+        expect(prompt).toMatch(/access limits[^.]*say so in its description/);
+    });
+
     // Regression: a weekend in Cabrales went to the Lagos de Somiedo, 100 km away, and "Cabrales"
     // alone does not say which one: the route is drawn around where the destination is.
     it('keeps a short trip around where the destination is on the map', async () => {

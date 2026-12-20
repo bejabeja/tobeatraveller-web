@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { IoAlertCircleOutline, IoLockClosedOutline } from "react-icons/io5";
+import { IoLockClosedOutline } from "react-icons/io5";
 import { PREMIUM_FEATURES } from "@tobeatraveller/shared";
 import { selectMe } from "../../store/user/userInfoSelectors";
+import LoadError from "../loadError/LoadError";
 import "./FeatureLoadState.scss";
 
 // Shown instead of a feature's normal empty/error state when the list failed
@@ -34,17 +35,7 @@ const FeatureLoadState = ({ status, feature, onRetry }) => {
     );
   }
 
-  return (
-    <div className="feature-load-state">
-      <IoAlertCircleOutline className="feature-load-state__icon" />
-      <p className="feature-load-state__title">{t("premium.loadErrorDesc")}</p>
-      {onRetry && (
-        <button type="button" className="btn btn--secondary" onClick={onRetry}>
-          {t("common.retry")}
-        </button>
-      )}
-    </div>
-  );
+  return <LoadError message={t("premium.loadErrorDesc")} onRetry={onRetry} />;
 };
 
 export default FeatureLoadState;

@@ -36,6 +36,14 @@ describe('generateSmartItinerary', () => {
         expect(JSON.parse(global.fetch.mock.calls[0][1].body).destinationCoordinates).toEqual({ lat: 43.3, lon: -4.82 });
     });
 
+    it('sends the places already in the plan, for the AI to plan around them', async () => {
+        global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ places: [] }) });
+
+        await generateSmartItinerary({ destination: 'Asturias', days: 4, keepPlaces: [{ name: 'Lagos de Covadonga', dayNumber: 2 }] });
+
+        expect(JSON.parse(global.fetch.mock.calls[0][1].body).keepPlaces).toEqual([{ name: 'Lagos de Covadonga', dayNumber: 2 }]);
+    });
+
     it('falls back to a generic message when the backend sends none', async () => {
         global.fetch = vi.fn().mockResolvedValue({
             ok: false,

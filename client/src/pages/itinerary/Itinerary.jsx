@@ -18,6 +18,8 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { getCategoryIcon } from "../../assets/icons.js";
 import Modal from "../../components/modal/Modal.jsx";
 import PublishedNotice from "../../components/itineraries/PublishedNotice.jsx";
+import { usePublishTrip } from "../../hooks/usePublishTrip";
+import { EDIT_PLACES_SECTION_ID } from "./edit/editSections";
 import TripActionsMenu from "../../components/itineraries/TripActionsMenu.jsx";
 import ReportModal from "../../components/report/ReportModal.jsx";
 import TripLists from "../../components/itineraries/TripLists.jsx";
@@ -156,6 +158,11 @@ const Itinerary = () => {
     url: itinerary && window.location.href,
   });
 
+  const { publish: publishTrip, isPublishing } = usePublishTrip(
+    itinerary?.id,
+    () => setItinerary((current) => ({ ...current, isPublic: true })),
+  );
+
   if (loading) return <ItinerarySkeleton />;
   if (error) {
     // Asking again cannot bring back a trip that does not exist or is private.
@@ -165,6 +172,11 @@ const Itinerary = () => {
 
   const isMyItinerary = userMe?.id === itinerary?.userId;
   const justPublished = isMyItinerary && Boolean(location.state?.justPublished);
+  const hasPlaces = Boolean(itinerary.places?.length);
+  // An experience has its own editor, made of steps, with no places part to jump to.
+  const addPlacesPath = itinerary.source === "experience"
+    ? `/experience/edit/${itinerary.id}`
+    : `/itinerary/edit/${itinerary.id}#${EDIT_PLACES_SECTION_ID}`;
 
   const handleShare = async (source) => {
     try {
@@ -200,7 +212,10 @@ const Itinerary = () => {
         {justPublished && (
           <PublishedNotice
             isPublic={itinerary.isPublic !== false}
-            editPath={itinerary.source === "experience" ? `/experience/edit/${itinerary.id}` : `/itinerary/edit/${itinerary.id}`}
+            hasPlaces={hasPlaces}
+            addPlacesPath={addPlacesPath}
+            onPublish={publishTrip}
+            isPublishing={isPublishing}
             onShare={() => handleShare(TRIP_SHARE_SOURCES.PUBLISHED_PROMPT)}
             onDismiss={dismissPublishedNotice}
           />
@@ -216,6 +231,13 @@ const Itinerary = () => {
 
             <Stats itinerary={itinerary} hasDescription={!!itinerary.description} t={t} />
             {isMyItinerary && <TripLists itineraryId={itinerary.id} />}
+            {isMyItinerary && !hasPlaces && !justPublished && (
+              <div className="itinerary__places-empty">
+                <h2 className="itinerary__section-title">{t("itinerary.noPlacesYet")}</h2>
+                <p>{t("itinerary.noPlacesYetText")}</p>
+                <Link to={addPlacesPath} className="btn btn--primary">{t("itinerary.addPlaces")}</Link>
+              </div>
+            )}
             <Places itinerary={itinerary} onHoverPlace={setHoveredPlaceIndex} onPlaceClick={handlePlaceClick} selectedPlaceIndex={selectedPlaceIndex} t={t} />
           </div>
 

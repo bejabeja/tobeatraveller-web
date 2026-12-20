@@ -29,13 +29,15 @@ export class AIService {
   }
 
   async generateTextPrompt(destination, totalDays, context = {}) {
-    const { category, numberOfTravellers, budget, currency, intention, language, pace, destinationCoordinates } = context;
+    const { category, numberOfTravellers, budget, currency, intention, language, pace, destinationCoordinates, keepPlaces = [] } = context;
     const placesPerDay = PLACES_PER_DAY_BY_PACE[pace] ?? PLACES_PER_DAY_BY_PACE[DEFAULT_PACE];
     // Cap the place count itself (not just max_tokens) on very long trips, so the
     // prompt's own "generate exactly N places" instruction never asks for more than the
     // token budget can hold; that mismatch is what silently truncates the JSON response.
     const maxPlaceCountForCeiling = Math.floor((MAX_TOKENS_CEILING - BASE_PROMPT_OVERHEAD_TOKENS - REASONING_TOKENS_ALLOWANCE) / TOKENS_PER_PLACE);
-    const placeCount = Math.min(totalDays * placesPerDay, maxPlaceCountForCeiling);
+    const placeCountWithoutKeptPlaces = Math.min(totalDays * placesPerDay, maxPlaceCountForCeiling);
+    // Every day still needs at least its place to sleep, whatever the traveler already picked.
+    const placeCount = Math.max(Math.min(totalDays, placeCountWithoutKeptPlaces), placeCountWithoutKeptPlaces - keepPlaces.length);
     const maxTokens = BASE_PROMPT_OVERHEAD_TOKENS + REASONING_TOKENS_ALLOWANCE + placeCount * TOKENS_PER_PLACE;
     const placesPerDayForPrompt = totalDays > 0 ? Math.max(1, Math.round(placeCount / totalDays)) : placesPerDay;
 
@@ -53,6 +55,13 @@ You MUST:
 1. If the traveler mentioned specific places, landmarks, or activities, include them EXACTLY (e.g. "Santa Claus Village" → include it; "snowmobile" → include a snowmobile activity; "ferry to Mallorca" → include the ferry as a transport step).
 2. Build the remaining places around those specific requests.
 3. Never substitute or ignore what the traveler explicitly asked for.
+4. Respect every limit in the wishes, not only the places named: if they ask for short walks, easy days or quiet nights, never include a long or hard hike, a summit or a busy spot that goes against it.
+` : '';
+
+    const keptPlacesBlock = keepPlaces.length > 0 ? `
+The traveler already picked these places, on these days, and keeps them:
+${keepPlaces.map(({ name, dayNumber }) => `- Day ${dayNumber}: ${name}`).join('\n')}
+Do not include them again. Plan the other places of each day around them, so the route passes by each one on its day.
 ` : '';
 
     // A browser can say "es-ES"; the language is what comes before the region.
@@ -72,7 +81,7 @@ Your most important job is to read the traveler's specific wishes and satisfy th
 Output ONLY valid raw JSON. No markdown, no explanation, no extra text.`;
 
     const userPrompt = `Create a ${totalDays}-day route by camper van or motorhome for ${destination}.${whereTheDestinationIs}
-${intentionBlock}
+${intentionBlock}${keptPlacesBlock}
 ${contextLines ? `Trip context:\n${contextLines}` : ''}
 ${languageInstruction}
 
@@ -84,11 +93,12 @@ Plan it as a road trip by stages:
 - List the places in the order they are visited. Each day starts a short drive from the campsite where the day before ended, and the drive in a day, counted from that campsite, stays under about ${MAX_DRIVING_KM_PER_DAY} km.
 - The last place of every day is where to sleep: a real campsite or motorhome area near the day's last visit, never back toward places already visited, with the category "camping".
 - For that last place, leave its description empty (""): it is swapped on a map for the nearest real campsite, and the app writes the day's km itself.
+- Sleep at a different campsite or motorhome area each night, moving on along the route, unless the traveler asks to stay in one place.
 - Use only real, well-known places that exist where you put them, with their real coordinates. Never invent a place or move one from another region.
 
 Each place must be a JSON object with:
 - title: the name of the place as it appears on a map (string): "Ruta del Cares", never a sentence like "Start of the Ruta del Cares at Poncebos"
-- description: 1-2 engaging sentences (string), stating only what you are sure of about that place: no distances, and no beach, view or town it is near unless it really is
+- description: 1-2 engaging sentences (string), stating only what you are sure of about that place: no distances, and no beach, view or town it is near unless it really is. If the place or the road to it has access limits a van must know (closed to private vehicles in high season with a shuttle bus instead, a permit, a height or weight limit), say so in its description.
 - label: very short label, max 3 words (string)
 - latitude: real decimal coordinate (number)
 - longitude: real decimal coordinate (number)

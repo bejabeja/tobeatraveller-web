@@ -11,19 +11,25 @@ const GAP_BELOW_THE_APP_BAR = "0.75rem";
 // again (the diary's, "Create trip"'s), on a wide screen as on a phone.
 const TOASTER_POSITION = "top-center";
 
-// An error in the colour of the errors under a field, so every error looks the same; the rest
-// light as well, the messages with an undo button included.
-const toastStyle = (color, background, border = color) => ({
+// A light card that reads the same for every kind: the kind shows in its icon and the stripe on
+// its left, in the colour of the errors under a field for an error, and the text stays dark.
+const TOAST_MAX_WIDTH = "min(420px, calc(100vw - 2rem))";
+
+const toastStyle = (accentColor) => ({
   display: "flex",
   alignItems: "center",
-  fontWeight: 600,
-  padding: "12px 20px",
-  borderRadius: "8px",
+  gap: "4px",
+  fontWeight: 500,
+  lineHeight: 1.45,
+  padding: "12px 16px",
+  borderRadius: "12px",
   fontSize: "15px",
-  width: "fit-content",
-  color,
-  background,
-  border: `1px solid ${border}`,
+  maxWidth: TOAST_MAX_WIDTH,
+  color: "var(--toast-text)",
+  background: "var(--toast-bg)",
+  border: "1px solid var(--border-color)",
+  borderLeft: `4px solid ${accentColor}`,
+  boxShadow: "0 8px 24px rgba(15, 23, 42, 0.12)",
 });
 
 const CustomToaster = () => {
@@ -35,13 +41,13 @@ const CustomToaster = () => {
       position={TOASTER_POSITION}
       containerStyle={{ top: `calc(var(--app-bar-height) + ${GAP_BELOW_THE_APP_BAR})` }}
       toastOptions={{
-        style: toastStyle("var(--toast-text)", "var(--toast-bg)", "var(--border-color)"),
+        style: toastStyle("var(--border-color)"),
         success: {
-          style: toastStyle("var(--success-color)", "var(--success-light)"),
+          style: toastStyle("var(--success-color)"),
           iconTheme: { primary: "var(--success-color)", secondary: "var(--white-color)" },
         },
         error: {
-          style: toastStyle("var(--error-color)", "var(--error-light)"),
+          style: toastStyle("var(--error-color)"),
           iconTheme: { primary: "var(--error-color)", secondary: "var(--white-color)" },
         },
         loading: {

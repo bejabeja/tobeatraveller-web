@@ -153,19 +153,6 @@
     padding-bottom: 88px;
   }
 
-  &__beta-badge {
-    display: inline-block;
-    margin-bottom: 16px;
-    background: var(--primary-color);
-    color: var(--white-color);
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 5px 14px;
-    border-radius: 999px;
-  }
-
   &__plans {
     display: flex;
     flex-wrap: wrap;

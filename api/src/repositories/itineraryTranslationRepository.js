@@ -4,7 +4,7 @@ export class ItineraryTranslationRepository {
     async findByItineraryIds(itineraryIds, languages) {
         if (!itineraryIds.length) return [];
         const result = await client.query(
-            `SELECT itinerary_id, language, title, description, location_label
+            `SELECT itinerary_id, language, title, description, location_name, location_label
              FROM itinerary_translations
              WHERE itinerary_id = ANY($1::uuid[]) AND language = ANY($2::varchar[])`,
             [itineraryIds, languages]
@@ -14,6 +14,7 @@ export class ItineraryTranslationRepository {
             language: row.language,
             title: row.title,
             description: row.description,
+            locationName: row.location_name,
             locationLabel: row.location_label,
         }));
     }

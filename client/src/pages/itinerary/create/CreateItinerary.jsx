@@ -5,8 +5,9 @@ import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
-import { DEFAULT_AI_PACE, DEFAULT_TRIP_CURRENCY, DEFAULT_TRIP_VEHICLE_TYPE, isNetworkError, ITINERARY_DRAFT_KINDS, localCalendarDay, NO_TRIP_CATEGORY, pickableTripCategory, translateApiError, tripSaveError } from "@tobeatraveller/shared";
+import { ADMIN_ROLES, DEFAULT_AI_PACE, DEFAULT_TRIP_CURRENCY, DEFAULT_TRIP_VEHICLE_TYPE, isNetworkError, ITINERARY_DRAFT_KINDS, localCalendarDay, NO_TRIP_CATEGORY, pickableTripCategory, selectBillingConfirmedOn, translateApiError, tripSaveError } from "@tobeatraveller/shared";
 import Modal from "../../../components/modal/Modal";
+import AiGenerationUpsell from "../../../components/aiGenerationUpsell/AiGenerationUpsell";
 import ItineraryDraftPrompt from "../../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../../hooks/useItineraryDraft";
 import { useGoBack } from "../../../hooks/useGoBack";
@@ -23,6 +24,7 @@ import DatesForm from "../sectionsForm/DatesForm";
 import GalleryUpload from "../sectionsForm/GalleryUpload";
 import ImageUpload from "../sectionsForm/ImageUpload";
 import PlacesForm from "../sectionsForm/PlacesForm";
+import AiIntentionField from "../sectionsForm/AiIntentionField";
 import TravellersForm from "../sectionsForm/TravellersForm";
 import VisibilityForm from "../sectionsForm/VisibilityForm";
 import { trackEvent } from "../../../utils/analytics";
@@ -42,6 +44,8 @@ const STEP_META = [
   { emoji: "🗺️", titleKey: "step3Title", hintKey: "step3Hint" },
   { emoji: "✨", titleKey: "step4Title", hintKey: "step4Hint" },
 ];
+
+const PLACES_STEP = 3;
 
 const STEP_OF_FIELD = {
   title: 0, destination: 0, description: 0, category: 0,
@@ -70,6 +74,9 @@ const CreateItinerary = () => {
   const resumeRequested = useLocation().state?.resumeDraft === true;
 
   const [step, setStep] = useState(0);
+  const [planningWithAI, setPlanningWithAI] = useState(false);
+  const [autoGenerate, setAutoGenerate] = useState(false);
+  const [aiUpsellShown, setAiUpsellShown] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [galleryImages, setGalleryImages] = useState([]);
   const [days, setDays] = useState([1]);
@@ -82,6 +89,11 @@ const CreateItinerary = () => {
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const userMe = useSelector(selectMe);
   const authUser = useSelector(selectAuthUser);
+  const billingConfirmedOn = useSelector(selectBillingConfirmedOn);
+  const sessionUser = userMe ?? authUser;
+  // Only a "no" the API already gave: while the plan or the profile is unknown, the shortcut goes on
+  // and the places step answers with the same offer if the AI turns out to be out of reach.
+  const knownWithoutAI = Boolean(billingConfirmedOn && userMe && !userMe.isPremium && !ADMIN_ROLES.includes(sessionUser?.role));
   // Your trips live in your profile.
   const myTripsPath = `/profile/${authUser?.id}`;
   // Leaving without creating goes back where the person was; their trips only when there is nowhere to go back to.
@@ -324,11 +336,31 @@ const CreateItinerary = () => {
   const meta = STEP_META[step];
   // A step's own fields are checked before going on, so a wrong value (a budget of -50) is shown
   // where it was written instead of only when saving the trip.
+  const isStepValid = () => trigger(Object.keys(STEP_OF_FIELD).filter((field) => STEP_OF_FIELD[field] === step));
   const goToNextStep = async () => {
     if (!canAdvance) return;
-    const fieldsOfStep = Object.keys(STEP_OF_FIELD).filter((field) => STEP_OF_FIELD[field] === step);
-    if (await trigger(fieldsOfStep)) setStep((current) => current + 1);
+    if (!(await isStepValid())) return;
+    if (step === 0) setPlanningWithAI(false);
+    setStep((current) => current + 1);
   };
+
+  // The shortcut for someone who only wants the route made: the dates and what they want, then
+  // the AI, leaving the travellers and the budget as they come.
+  const startPlanningWithAI = async () => {
+    if (knownWithoutAI) {
+      setAiUpsellShown(true);
+      return;
+    }
+    if (!isBasicInfoComplete || !(await isStepValid())) return;
+    setPlanningWithAI(true);
+    setStep(1);
+  };
+  const planWithAI = async () => {
+    if (!canAdvance || !(await isStepValid())) return;
+    setAutoGenerate(true);
+    setStep(PLACES_STEP);
+  };
+  const isPlanWithAIStep = planningWithAI && step === 1;
 
   const incompleteHintKey = !canAdvance ? `itinerary.step${step}Incomplete` : null;
 
@@ -389,8 +421,20 @@ const CreateItinerary = () => {
             onSaveVehicleToProfile={canSaveToProfile ? saveVehicleToProfile : undefined}
           />
         )}
+        {step === 0 && (
+          <div className="ci-wizard__ai-shortcut">
+            <p className="ci-wizard__ai-shortcut-text">{t("itinerary.planWithAIText")}</p>
+            <button type="button" className="btn btn--secondary" onClick={startPlanningWithAI} disabled={!isBasicInfoComplete}>
+              ✨ {t("itinerary.planWithAI")}
+            </button>
+            {aiUpsellShown && <AiGenerationUpsell onDismiss={() => setAiUpsellShown(false)} />}
+          </div>
+        )}
         {step === 1 && (
           <DatesForm control={control} errors={errors} watch={watch} setValue={setValue} isComplete={isDatesComplete} />
+        )}
+        {isPlanWithAIStep && (
+          <AiIntentionField intention={intention} setIntention={setIntention} destinationName={destVal?.name} />
         )}
         {step === 2 && (
           <>
@@ -398,7 +442,7 @@ const CreateItinerary = () => {
             <BudgetForm control={control} errors={errors} isComplete={isBudgetComplete} tripDays={tripDays} setValue={setValue} />
           </>
         )}
-        {step === 3 && (
+        {step === PLACES_STEP && (
           <PlacesForm
             control={control} errors={errors}
             fields={fields} append={append} remove={remove} replace={replace} move={move}
@@ -412,6 +456,7 @@ const CreateItinerary = () => {
             pace={pace} setPace={setPace}
             intention={intention} setIntention={setIntention}
             onEstimatedBudget={keepEstimatedBudget}
+            autoGenerate={autoGenerate} onAutoGenerateStarted={() => setAutoGenerate(false)}
           />
         )}
         {step === 4 && (
@@ -431,31 +476,42 @@ const CreateItinerary = () => {
         )}
 
         {/* ── Navigation ───────────────────────────────────────────── */}
-        <div className="ci-wizard__nav">
-          {step > 0 ? (
-            <button type="button" className="btn btn--ghost ci-wizard__back" onClick={() => setStep(s => s - 1)}>
-              ← {t("itinerary.backStep")}
-            </button>
-          ) : (
-            <button type="button" className="btn btn--ghost" onClick={handleCancel}>
-              {t("common.cancel")}
-            </button>
-          )}
+        <div className="ci-wizard__footer">
+          <div className="ci-wizard__nav">
+            {step > 0 ? (
+              <button type="button" className="btn btn--ghost ci-wizard__back" onClick={() => setStep(s => s - 1)}>
+                ← {t("itinerary.backStep")}
+              </button>
+            ) : (
+              <button type="button" className="btn btn--ghost" onClick={handleCancel}>
+                {t("common.cancel")}
+              </button>
+            )}
 
-          {step < TOTAL_STEPS - 1 ? (
-            <button
-              type="button"
-              className="btn btn--primary ci-wizard__next"
-              onClick={goToNextStep}
-              disabled={!canAdvance}
-            >
-              {t("itinerary.nextStep")} →
-            </button>
-          ) : (
-            <SubmitButton label={t("itinerary.createItineraryBtn")} />
-          )}
+            {isPlanWithAIStep ? (
+              <button
+                type="button"
+                className="btn btn--primary ci-wizard__next"
+                onClick={planWithAI}
+                disabled={!canAdvance}
+              >
+                ✨ {t("itinerary.planWithAIGo")}
+              </button>
+            ) : step < TOTAL_STEPS - 1 ? (
+              <button
+                type="button"
+                className="btn btn--primary ci-wizard__next"
+                onClick={goToNextStep}
+                disabled={!canAdvance}
+              >
+                {t("itinerary.nextStep")} →
+              </button>
+            ) : (
+              <SubmitButton label={t("itinerary.createItineraryBtn")} />
+            )}
+          </div>
+          {incompleteHintKey && <p className="ci-wizard__nav-hint" role="status">{t(incompleteHintKey)}</p>}
         </div>
-        {incompleteHintKey && <p className="ci-wizard__nav-hint" role="status">{t(incompleteHintKey)}</p>}
 
       </form>
 

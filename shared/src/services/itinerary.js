@@ -47,6 +47,19 @@ export const deleteItinerary = async (id) => {
     return null;
 };
 
+// Only who can see the trip: the "Publish" button of a trip saved as private.
+export const setItineraryVisibility = async (id, isPublic) => {
+    const response = await authFetch(`${baseUrl()}/${id}/visibility`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isPublic }),
+    });
+    if (!response.ok) {
+        await parseError(response, "Failed to change who can see the itinerary");
+    }
+    return response.json();
+};
+
 export const updateItinerary = async (id, formData) => {
     const response = await authFetch(`${baseUrl()}/${id}`, {
         method: "PATCH",

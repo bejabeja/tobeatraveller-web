@@ -279,6 +279,10 @@ export const updateItineraryDataSchema = z.object({
     removePhoto: z.boolean().optional(),
 }).superRefine(validateItineraryDates);
 
+export const itineraryVisibilitySchema = z.object({
+    isPublic: z.boolean({ error: "validation.invalid" }),
+});
+
 // Keep in sync with shared/src/utils/schemasValidation.js's contactSchema and
 // shared/src/utils/constants/constants.js#MAX_COMMENT_LENGTH (api/ has no dependency on
 // shared/, so these limits are duplicated by necessity, not oversight).
@@ -376,7 +380,7 @@ const vanLogLocationSchema = z.object({
 const vanLogEntryFields = z.object({
     category: z.enum(VAN_LOG_CATEGORIES, { error: "validation.chooseCategory" }),
     title: z.string().max(255, "validation.tooLong").nullable().optional(),
-    amount: z.number().nonnegative("validation.amountNotNegative").max(MAX_MONEY_AMOUNT, "validation.tooLong").nullable().optional(),
+    amount: z.number().positive("validation.amountPositive").max(MAX_MONEY_AMOUNT, "validation.tooLong").nullable().optional(),
     currency: z.string().regex(CURRENCY_CODE_PATTERN, "validation.currencyInvalid").transform((code) => code.toUpperCase()).nullable().optional(),
     pricePerLiter: z.number().positive("validation.pricePositive").max(MAX_PRICE_PER_LITER, "validation.tooLong").nullable().optional(),
     odometerKm: z.number().int("validation.odometerWholeKm").nonnegative("validation.odometerNotNegative").max(MAX_ODOMETER_KM, "validation.tooLong").nullable().optional(),
@@ -510,6 +514,8 @@ export const createPackingItemSchema = packingItemSchema.extend(clientGeneratedI
 const GENERATE_MAX_DAYS = 90;
 const GENERATE_DESTINATION_MAX_LENGTH = 100;
 const GENERATE_INTENTION_MAX_LENGTH = 500;
+const GENERATE_MAX_KEPT_PLACES = 100;
+const GENERATE_PLACE_NAME_MAX_LENGTH = 200;
 const GENERATE_SHORT_FIELD_MAX_LENGTH = 50;
 const GENERATE_MAX_TRAVELLERS = 100;
 const GENERATE_PACES = Object.keys(PLACES_PER_DAY_BY_PACE);
@@ -537,6 +543,12 @@ export const generateSmartItinerarySchema = z.object({
         lat: latitudeSchema,
         lon: longitudeSchema,
     }).nullable().optional(),
+    keepPlaces: z.array(z.object({
+        // The names go into the AI prompt one per line: a line break inside one would break that list.
+        name: z.string().trim().min(1).max(GENERATE_PLACE_NAME_MAX_LENGTH, "validation.tooLong")
+            .transform((name) => name.replace(/\s+/g, " ")),
+        dayNumber: z.number().int().min(1).max(GENERATE_MAX_DAYS),
+    })).max(GENERATE_MAX_KEPT_PLACES).optional(),
 });
 
 const FILTER_TEXT_MAX_LENGTH = 200;

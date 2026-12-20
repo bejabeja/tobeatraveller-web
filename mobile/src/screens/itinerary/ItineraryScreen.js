@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   Alert, findNodeHandle, Image, KeyboardAvoidingView, Linking, Platform, ScrollView, Share,
   StyleSheet, Text, TextInput, TouchableOpacity, View,
@@ -24,11 +25,12 @@ import { WEB_URL } from '../../utils/config';
 import {
   addComment, addFavorite, checkIsFavorite, checkIsLiked, cloneItinerary, deleteComment,
   deleteItinerary, getCommentsPage, COMMENTS_PAGE_SIZE,
-  getItineraryById, getUserById, isNotFoundError, removeFavorite, toggleLike,
+  getItineraryById, getUserById, isNotFoundError, removeFavorite, setItineraryVisibility, toggleLike, userFacingError,
   selectIsAuthenticated, selectMe, MAX_COMMENT_LENGTH, updateCommentsCount, setUserInfo, setUserInfoItineraries,
   COMMENT_HIGHLIGHT_DURATION_MS, formatBudgetAmount, formatTimeAgo, formatTripDates, placeDirectionsUrl, tripCategoryLabelKey, ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES, VEHICLE_TYPE_EMOJI,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
+import { EDIT_FOCUS_PLACES } from './editFocus';
 
 
 // "Other" says nothing about the trip, so it gets no badge.
@@ -55,6 +57,7 @@ const ItineraryScreen = ({ route, navigation }) => {
   const [isLiked, setIsLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(0);
   const [isLikeToggling, setIsLikeToggling] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
   const [comments, setComments] = useState([]);
   const [commentsFailed, setCommentsFailed] = useState(false);
   const [commentsTotal, setCommentsTotal] = useState(0);
@@ -92,6 +95,16 @@ const ItineraryScreen = ({ route, navigation }) => {
       finally { setLoading(false); }
     })();
   }, [id, loadAttempt]);
+
+  // Back from editing it, the trip is asked for again: it showed what it was before the edit, places included.
+  const focusedBefore = useRef(false);
+  useFocusEffect(useCallback(() => {
+    if (!focusedBefore.current) {
+      focusedBefore.current = true;
+      return;
+    }
+    getItineraryById(id).then(setItinerary).catch(() => {});
+  }, [id]));
 
   const syncCommentsCount = (count) => {
     setCommentsTotal(count);
@@ -192,6 +205,26 @@ const ItineraryScreen = ({ route, navigation }) => {
   const editRoute = itinerary.source === 'experience' ? 'EditExperience' : 'EditItinerary';
   // Asked for once: dropped from the params so coming back to the screen does not show it again.
   const dismissPublishedNotice = () => navigation.setParams({ justPublished: undefined });
+  const hasPlaces = Boolean(itinerary.places?.length);
+  // An experience has its own editor, made of steps, with no places part to scroll to.
+  const addPlaces = () => navigation.navigate(editRoute, editRoute === 'EditItinerary'
+    ? { id: itinerary.id, focus: EDIT_FOCUS_PLACES }
+    : { id: itinerary.id });
+
+  const publishTrip = async () => {
+    setIsPublishing(true);
+    try {
+      await setItineraryVisibility(itinerary.id, true);
+      setItinerary((current) => ({ ...current, isPublic: true }));
+      // The profile keeps its own list of the person's trips, as creating or editing one does.
+      if (me?.id) dispatch(setUserInfo(me.id));
+      dispatch(setUserInfoItineraries());
+    } catch (error) {
+      Alert.alert(t('errors.somethingWrong'), userFacingError(t, error, t('itinerary.publishFailed')));
+    } finally {
+      setIsPublishing(false);
+    }
+  };
 
   const handleShare = async (source) => {
     const url = `${WEB_URL}/itinerary/${itinerary.id}`;
@@ -435,8 +468,11 @@ const ItineraryScreen = ({ route, navigation }) => {
         {justPublished && (
           <PublishedNotice
             isPublic={itinerary.isPublic !== false}
+            hasPlaces={hasPlaces}
+            isPublishing={isPublishing}
             onShare={() => handleShare(TRIP_SHARE_SOURCES.PUBLISHED_PROMPT)}
-            onEdit={() => navigation.navigate(editRoute, { id: itinerary.id })}
+            onPublish={publishTrip}
+            onAddPlaces={addPlaces}
             onDismiss={dismissPublishedNotice}
           />
         )}
@@ -473,6 +509,16 @@ const ItineraryScreen = ({ route, navigation }) => {
         </View>
 
         {isMyItinerary && <TripListsSection itineraryId={itinerary.id} navigation={navigation} />}
+
+        {isMyItinerary && !hasPlaces && !justPublished && (
+          <View style={[styles.section, styles.placesEmpty]}>
+            <Text style={styles.sectionTitle}>{t('itinerary.noPlacesYet')}</Text>
+            <Text style={styles.placesEmptyText}>{t('itinerary.noPlacesYetText')}</Text>
+            <TouchableOpacity style={styles.placesEmptyButton} onPress={addPlaces} accessibilityRole="button">
+              <Text style={styles.placesEmptyButtonText}>{t('itinerary.addPlaces')}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {/* Places: timeline */}
         {itinerary.places?.length > 0 && (() => {
@@ -919,6 +965,10 @@ const styles = StyleSheet.create({
   body: { padding: 20 },
   section: { marginBottom: 28 },
   sectionTitle: { fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 12 },
+  placesEmpty: { padding: 16, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: '#d1d5db', alignItems: 'flex-start' },
+  placesEmptyText: { fontSize: 13, color: '#6b7280', lineHeight: 18, marginBottom: 12 },
+  placesEmptyButton: { backgroundColor: '#B5501B', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 18 },
+  placesEmptyButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
   description: { fontSize: 14, color: '#374151', lineHeight: 22 },
 
   // Stats

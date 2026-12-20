@@ -11,6 +11,11 @@ jest.mock("react-redux", () => ({
 jest.mock("../../../store/auth/authSelectors", () => ({ selectAuthUser: () => mockAuthUser }));
 let mockMe = { id: "user-1" };
 jest.mock("../../../store/user/userInfoSelectors", () => ({ selectMe: () => mockMe }));
+let mockBillingOn = false;
+jest.mock("@tobeatraveller/shared", () => ({
+  ...jest.requireActual("@tobeatraveller/shared"),
+  selectBillingConfirmedOn: () => mockBillingOn,
+}));
 jest.mock("../../../store/user/userInfoActions", () => ({ setUserInfo: jest.fn(), setUserInfoItineraries: jest.fn() }));
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -67,10 +72,11 @@ jest.mock("../../../utils/itineraryDraftPhotos", () => ({
 }));
 jest.mock("../sectionsForm/PlacesForm", () => ({
   __esModule: true,
-  default: ({ onEstimatedBudget, days }) => (
+  default: ({ onEstimatedBudget, days, autoGenerate }) => (
     <>
       <button type="button" onClick={() => onEstimatedBudget(640)}>AI estimate</button>
       <p>days:{days.join(",")}</p>
+      {autoGenerate && <p>making the route with AI</p>}
     </>
   ),
 }));
@@ -579,5 +585,70 @@ describe("CreateItinerary: the budget the AI estimates", () => {
     generateOnPlacesStep({ budget: "300", currency: "USD" });
 
     expect(storedDraftOf("user-1").values).toEqual(expect.objectContaining({ budget: "300", currency: "USD" }));
+  });
+});
+
+describe("CreateItinerary: plan it with AI from the first step", () => {
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
+    localStorage.clear();
+    mockAuthUser = { id: "user-1" };
+    mockMe = { id: "user-1" };
+    mockBillingOn = false;
+  });
+  afterEach(() => jest.useRealTimers());
+
+  const openDraftOnFirstStep = () => {
+    storeDraft("user-1");
+    localStorage.setItem(itineraryDraftKey("user-1"), JSON.stringify({
+      ...storedDraftOf("user-1"),
+      values: {
+        ...storedDraftOf("user-1").values,
+        destination: { name: "Lisboa", label: "Lisboa, Portugal", coordinates: { lat: 38.72, lon: -9.14 } },
+        startDate: "2026-10-01", endDate: "2026-10-05",
+      },
+    }));
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+  };
+
+  // Regression: the AI was only reached on the fourth step, after the travellers and the budget.
+  it("asks only for the dates and what the person wants, then makes the route on the places step", async () => {
+    openDraftOnFirstStep();
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /itinerary\.planWithAI$/ })); });
+    fireEvent.change(screen.getByLabelText("createExperience.lookingFor"), { target: { value: "Playas tranquilas" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /itinerary\.planWithAIGo/ })); });
+
+    expect(screen.getByText("making the route with AI")).toBeInTheDocument();
+    expect(screen.getByText("itinerary.step3Title")).toBeInTheDocument();
+  });
+
+  it("goes step by step, without the AI, when the person presses Next", async () => {
+    openDraftOnFirstStep();
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /itinerary\.nextStep/ })); });
+
+    expect(screen.getByText("itinerary.step1Title")).toBeInTheDocument();
+    expect(screen.queryByLabelText("createExperience.lookingFor")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /itinerary\.planWithAIGo/ })).not.toBeInTheDocument();
+  });
+
+  // Regression: someone without the AI went through the dates and the wishes to meet the offer only on the places step.
+  it("shows the offer to upgrade right away to someone known not to have the AI, and stays on the first step", async () => {
+    mockBillingOn = true;
+    mockMe = { id: "user-1", isPremium: false, role: "user" };
+    openDraftOnFirstStep();
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /itinerary\.planWithAI$/ })); });
+
+    expect(screen.getByText("premium.requiredTitle")).toBeInTheDocument();
+    expect(screen.queryByLabelText("createExperience.lookingFor")).not.toBeInTheDocument();
+  });
+
+  it("cannot be pressed before the trip has a title and a destination", () => {
+    renderPage();
+
+    expect(screen.getByRole("button", { name: /itinerary\.planWithAI$/ })).toBeDisabled();
   });
 });

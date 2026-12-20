@@ -94,6 +94,22 @@ describe('searchDestinations', () => {
 });
 
 describe('searchPOIs', () => {
+    it('says what kind of place each one is, for its stop to start with the right icon', async () => {
+        global.fetch = vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({
+                features: [
+                    { properties: { name: 'Camping Covadonga', category: 'camping.camp_site', formatted: 'Camping Covadonga, Spain', lat: 43.3, lon: -5.05 } },
+                    { properties: { name: 'Catedral de Burgos', category: 'commercial.tickets_and_lottery', formatted: 'Catedral de Burgos, Spain', lat: 42.34, lon: -3.7 } },
+                ],
+            }),
+        });
+
+        const result = await searchPOIs('cov', { apiKey: 'key-1' });
+
+        expect(result.map(({ suggestedCategory }) => suggestedCategory)).toEqual(['camping', 'monument']);
+    });
+
     it('filters by amenity and maps to {name, label, coordinates}', async () => {
         global.fetch = vi.fn().mockResolvedValue({
             ok: true,
@@ -108,6 +124,7 @@ describe('searchPOIs', () => {
         expect(result).toEqual([{
             name: 'Gas station', label: 'Gas station, Madrid',
             coordinates: { lat: 40.4, lon: -3.7 },
+            suggestedCategory: null,
         }]);
     });
 });

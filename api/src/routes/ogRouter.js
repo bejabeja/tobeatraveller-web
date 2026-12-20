@@ -3,10 +3,12 @@ import config from '../config/config.js';
 import { BadgeRepository } from '../repositories/badgeRepository.js';
 import { FollowRepository } from '../repositories/followRepository.js';
 import { ItineraryRepository } from '../repositories/itineraryRepository.js';
+import { ItineraryTranslationRepository } from '../repositories/itineraryTranslationRepository.js';
 import { PlacesRepository } from '../repositories/placesRepository.js';
 import { UserRepository } from '../repositories/userRepository.js';
 import { BadgeService } from '../services/badgeService.js';
 import { ItineraryService } from '../services/itineraryService.js';
+import { ItineraryTranslationService } from '../services/itineraryTranslationService.js';
 import { UserService } from '../services/userService.js';
 import { buildDefaultOgMeta, buildItineraryOgMeta, buildPassportOgMeta, buildUserOgMeta } from '../utils/ogMeta.js';
 import { itineraryIdParamSchema, userIdParamSchema } from '../utils/schemasValidation.js';
@@ -16,8 +18,12 @@ import { escapeXml as esc } from '../utils/xmlEscape.js';
 // "</script>" in the value from ending the script and starting markup of its own.
 const scriptString = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
+// Link-preview bots don't say which language they want: the previews are in Spanish, like the
+// texts of utils/ogMeta.js, and so is a trip that has a translation.
+const PREVIEW_LANGUAGE = 'es';
+
 const ogHtml = ({ title, description, imageUrl, pageUrl, redirectUrl, type }) => `<!DOCTYPE html>
-<html lang="en">
+<html lang="${PREVIEW_LANGUAGE}">
 <head>
   <meta charset="UTF-8">
   <title>${esc(title)} - ToBeATraveller</title>
@@ -81,7 +87,10 @@ export const createOgRouter = () => {
 
     const itineraryRepository = new ItineraryRepository();
     const placesRepository = new PlacesRepository();
-    const itineraryService = new ItineraryService(itineraryRepository, placesRepository);
+    const itineraryTranslationService = new ItineraryTranslationService(new ItineraryTranslationRepository());
+    const itineraryService = new ItineraryService(
+        itineraryRepository, placesRepository, null, null, null, null, null, null, null, null, itineraryTranslationService
+    );
 
     const userRepository = new UserRepository();
     const followRepository = new FollowRepository();
@@ -102,7 +111,7 @@ export const createOgRouter = () => {
         const redirectUrl = `${appUrl}/itinerary/${id}`;
 
         try {
-            const itinerary = await itineraryService.getItineraryById(id);
+            const itinerary = await itineraryService.getItineraryById(id, null, PREVIEW_LANGUAGE);
             sendOgPage(res, buildItineraryOgMeta(itinerary, appUrl), { pageUrl: redirectUrl, redirectUrl, type: 'article' });
         } catch {
             sendOgPage(res, buildDefaultOgMeta(appUrl), { pageUrl: redirectUrl, redirectUrl, type: 'website' });

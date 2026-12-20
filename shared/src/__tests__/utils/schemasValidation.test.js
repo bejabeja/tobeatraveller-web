@@ -94,15 +94,23 @@ describe('vanLogEntrySchema pricePerLiter', () => {
 describe('vanLogEntrySchema amount', () => {
     const baseEntry = { title: '', category: 'parking', currency: 'EUR', entryDate: '2026-08-27' };
 
-    it('rejects a negative amount, saying it cannot be negative', () => {
+    it('rejects a negative amount, saying it has to be above zero', () => {
         const result = vanLogEntrySchema.safeParse({ ...baseEntry, amount: '-5' });
 
         expect(result.success).toBe(false);
-        expect(result.error.issues[0].message).toBe('validation.amountNotNegative');
+        expect(result.error.issues[0].message).toBe('validation.amountPositive');
     });
 
-    it('accepts zero and a positive amount', () => {
-        expect(vanLogEntrySchema.safeParse({ ...baseEntry, amount: '0' }).success).toBe(true);
+    // Regression: an expense of 0 was saved, then showed with no amount in the list and as "0.00"
+    // with no currency in the month.
+    it('rejects an amount of zero, saying it has to be above zero', () => {
+        const result = vanLogEntrySchema.safeParse({ ...baseEntry, amount: '0,00' });
+
+        expect(result.success).toBe(false);
+        expect(result.error.issues[0].message).toBe('validation.amountPositive');
+    });
+
+    it('accepts a positive amount', () => {
         expect(vanLogEntrySchema.safeParse({ ...baseEntry, amount: '12.5' }).data.amount).toBe(12.5);
     });
 
@@ -129,10 +137,10 @@ describe('amounts typed with a decimal comma', () => {
         expect(result.error.issues[0].message).toBe('validation.numberInvalid');
     });
 
-    it('still says a negative amount written with a comma cannot be negative', () => {
+    it('still says a negative amount written with a comma has to be above zero', () => {
         const result = vanLogEntrySchema.safeParse({ ...baseEntry, amount: '-1,5' });
 
-        expect(result.error.issues[0].message).toBe('validation.amountNotNegative');
+        expect(result.error.issues[0].message).toBe('validation.amountPositive');
     });
 
     it('reads a supply amount written with a comma', () => {

@@ -20,7 +20,11 @@ const applyTripTranslation = (itinerary, translation) => {
     if (!translation) return;
     itinerary.title = translation.title;
     itinerary.description = translation.description ?? itinerary.description;
-    itinerary.location = { ...itinerary.location, label: translation.locationLabel ?? itinerary.location.label };
+    itinerary.location = {
+        ...itinerary.location,
+        name: translation.locationName ?? itinerary.location.name,
+        label: translation.locationLabel ?? itinerary.location.label,
+    };
 };
 
 export class ItineraryTranslationService {

@@ -177,3 +177,31 @@ describe('leaving an AI trip being edited', () => {
     expect(navigation.navigate).toHaveBeenCalledWith('Itinerary', { id: 't1' });
   });
 });
+
+// Regression: a public experience could lose all its moments and be sent, for the API to turn it down.
+describe('a public experience without moments', () => {
+  it('offers to add a moment or keep it private, instead of sending it', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderScreen({ ...TRIP, isPublic: true, places: [] });
+
+    await save();
+
+    expect(updateItinerary).not.toHaveBeenCalled();
+    const [title, , buttons] = alertSpy.mock.calls.at(-1);
+    expect(title).toBe('createExperience.publishNeedsMoment');
+    expect(buttons.map((button) => button.text)).toEqual(['createExperience.keepPrivate', 'createExperience.addMoment']);
+    alertSpy.mockRestore();
+  });
+
+  it('is saved as private once that is chosen', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderScreen({ ...TRIP, isPublic: true, places: [] });
+    await save();
+
+    await act(async () => { alertSpy.mock.calls.at(-1)[2][0].onPress(); });
+    await save();
+
+    expect(savedBody().isPublic).toBe(false);
+    alertSpy.mockRestore();
+  });
+});
