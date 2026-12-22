@@ -7,7 +7,7 @@ import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-r
 import {
   BADGE_EMOJI, BADGE_FAMILY_ORDER, MOMENT_KINDS, findPassportMoment, PASSPORT_MOMENT_BADGE_PARAM, PASSPORT_MOMENT_COUNTRY_PARAM, PASSPORT_SHARE_MOMENT,
   PASSPORT_SHARE_ON_PHONE, PASSPORT_SHARE_PARAM, PASSPORT_SHARE_WITH_ACHIEVEMENTS,
-  countryFlag, countryName, isPassportUnstarted, passportStampStyle, RECAP_SOURCES, signupUrlFromPassport,
+  countryFlag, countryName, isPassportUnstarted, passportStampStyle, RECAP_SOURCES, signupUrlFromPassport, stampsLine,
 } from "@tobeatraveller/shared";
 import CountryPickerDialog from "../../components/passport/CountryPickerDialog";
 import MomentShareDialog from "../../components/passport/MomentShareDialog";
@@ -496,7 +496,7 @@ const Passport = () => {
         <span className="passport__cover-kicker">{t("passport.title")} · ToBeATraveller</span>
         <h1 className="passport__cover-title">{title}</h1>
         <p className="passport__cover-stats">
-          {t("passport.collected", { earned: earnedCount, total: passport.achievements.length })}
+          {stampsLine(t, earnedCount, passport.achievements.length, isOwner)}
           {" · "}
           {t("passport.countriesCount", { count: passport.countries.length })}
         </p>

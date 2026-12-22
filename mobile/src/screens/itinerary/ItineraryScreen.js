@@ -16,6 +16,7 @@ const Marker  = Platform.OS !== 'web' ? require('react-native-maps').Marker  : n
 import { ItineraryDetailSkeleton } from '../../components/Skeleton';
 import PublishedNotice from '../../components/PublishedNotice';
 import TripPhoto from '../../components/TripPhoto';
+import CoverCredit from '../../components/CoverCredit';
 import { SIGN_IN_REASONS, useSignInPrompt } from '../../components/SignInPrompt';
 import TripListsSection from '../../components/TripListsSection';
 import ReportModal from '../../components/ReportModal';
@@ -461,6 +462,7 @@ const ItineraryScreen = ({ route, navigation }) => {
               <Text style={styles.heroDate}>📅 {formatTripDates(itinerary.startDate, itinerary.endDate, i18n.language)}</Text>
             )}
           </View>
+          <CoverCredit credit={itinerary.photoCredit} />
         </View>
       </View>
 

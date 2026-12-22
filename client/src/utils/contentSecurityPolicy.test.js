@@ -30,6 +30,11 @@ describe("the web's Content Security Policy", () => {
     expect(directive("frame-ancestors")).toEqual(["'none'"]);
   });
 
+  // A trip saved without a cover gets a photo of its destination from Wikimedia Commons.
+  it("shows the destination photos from Wikimedia Commons", () => {
+    expect(directive("img-src")).toContain("https://upload.wikimedia.org");
+  });
+
   // The web would not reach its API at all, and nobody could sign in.
   it("lets the web talk to its API", () => {
     expect(directive("connect-src")).toContain("https://api.tobeatraveller.com");

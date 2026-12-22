@@ -106,13 +106,24 @@ describe('ItineraryService', () => {
 
         const result = await withCampsites(findCampsiteNear).generateSmartItinerary('Asturias', 2);
 
-        expect(findCampsiteNear).toHaveBeenNthCalledWith(1, { lat: 43.54, lon: -5.66 });
+        expect(findCampsiteNear).toHaveBeenNthCalledWith(1, expect.objectContaining({ lat: 43.54, lon: -5.66 }));
         expect(result.places[1]).toMatchObject({
           title: 'Camping Deva', label: 'Camping Deva, Gijón, España', latitude: 43.51, longitude: -5.61,
           category: 'camping', dayNumber: 1,
         });
         expect(result.places[3].title).toBe('Camping Ribadesella');
         expect(result.places[0].title).toBe('Gijón');
+      });
+
+      // Regression: three nights of a route near Cartagena were at the same Camping La Manga.
+      it('moves on to a campsite not slept at yet when there is one near', async () => {
+        aiService.generateTextPrompt.mockResolvedValue(route());
+        const findCampsiteNear = vi.fn().mockResolvedValue({ name: 'Camping Deva', label: 'Camping Deva, Gijón', lat: 43.51, lon: -5.61 });
+
+        await withCampsites(findCampsiteNear).generateSmartItinerary('Asturias', 2);
+
+        expect(findCampsiteNear).toHaveBeenNthCalledWith(1, expect.objectContaining({ alreadyUsed: [] }));
+        expect(findCampsiteNear).toHaveBeenNthCalledWith(2, expect.objectContaining({ alreadyUsed: ['Camping Deva'] }));
       });
 
       // Regression: a real campsite kept what the model wrote about its own ("near Poo beach, with
@@ -230,6 +241,202 @@ describe('ItineraryService', () => {
         expect(result.places.map((place) => place.latitude)).toEqual([43.35, 43.13, 43.3]);
       });
 
+      describe('when the map does not know a place', () => {
+        const picos = () => JSON.stringify({ places: [
+          { title: 'Lagos de Covadonga', category: 'nature', dayNumber: 1, latitude: 43.27, longitude: -4.98 },
+          { title: 'Ruta del Cares', category: 'activity', dayNumber: 1, latitude: 43.2, longitude: -4.85 },
+          { title: 'Camping Covadonga', category: 'camping', dayNumber: 1, latitude: 43.3, longitude: -5.05 },
+        ] });
+        const onlyTheLakesOnTheMap = vi.fn(async ({ name, lat, lon }) => (name === 'Lagos de Covadonga' ? { lat, lon } : null));
+        const withWikidata = (findOnWikidata) => new ItineraryService(
+          itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
+          null, null, null, null,
+          { findPlaceNear: onlyTheLakesOnTheMap, findCampsiteNear: vi.fn().mockResolvedValue(null), drivingKm: vi.fn().mockResolvedValue(null) },
+          null, null, { findPlaceNear: findOnWikidata },
+        );
+
+        // Regression: the Ruta del Cares, which the map's geocoder does not know, was left out of a route in the Picos.
+        it('keeps a well-known place Wikidata has near there, where Wikidata puts it', async () => {
+          aiService.generateTextPrompt.mockResolvedValue(picos());
+          const findOnWikidata = vi.fn().mockResolvedValue({ lat: 43.239, lon: -4.89 });
+
+          const result = await withWikidata(findOnWikidata).generateSmartItinerary('Picos de Europa', 1, { language: 'es-ES' });
+
+          expect(findOnWikidata).toHaveBeenCalledWith({ name: 'Ruta del Cares', lat: 43.2, lon: -4.85, language: 'es' });
+          expect(result.places.find((place) => place.title === 'Ruta del Cares')).toMatchObject({ latitude: 43.239, longitude: -4.89 });
+        });
+
+        // Regression: "Ruta del Cares (tramo corto)" was looked for with its note and not found.
+        it('looks for a place by its name without the note the model added in brackets, and keeps the title', async () => {
+          aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+            { title: 'Ruta del Cares (tramo corto)', category: 'activity', dayNumber: 1, latitude: 43.2, longitude: -4.85 },
+            { title: 'Camping Covadonga', category: 'camping', dayNumber: 1, latitude: 43.3, longitude: -5.05 },
+          ] }));
+          const findOnWikidata = vi.fn().mockResolvedValue({ lat: 43.239, lon: -4.89 });
+
+          const result = await withWikidata(findOnWikidata).generateSmartItinerary('Picos de Europa', 1);
+
+          expect(onlyTheLakesOnTheMap).toHaveBeenCalledWith(expect.objectContaining({ name: 'Ruta del Cares' }));
+          expect(findOnWikidata).toHaveBeenCalledWith(expect.objectContaining({ name: 'Ruta del Cares' }));
+          expect(result.places[0].title).toBe('Ruta del Cares (tramo corto)');
+        });
+
+        // Regression: the AI put the Faro de Águilas in Cartagena, 60 km off, and it was left out.
+        it('looks for a place around its town when it is not where the AI put it', async () => {
+          aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+            { title: 'Faro de Águilas', town: 'Águilas', category: 'nature', dayNumber: 1, latitude: 37.58, longitude: -0.99 },
+            { title: 'Camping Águilas', category: 'camping', dayNumber: 1, latitude: 37.58, longitude: -0.99 },
+          ] }));
+          const findPlaceNear = vi.fn(async ({ name, lat }) => {
+            if (name === 'Águilas') return { lat: 37.41, lon: -1.58 };
+            return name === 'Faro de Águilas' && lat === 37.41 ? { lat: 37.405, lon: -1.574 } : null;
+          });
+          const service = new ItineraryService(
+            itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService, null, null, null, null,
+            { findPlaceNear, findCampsiteNear: vi.fn().mockResolvedValue(null), drivingKm: vi.fn().mockResolvedValue(null) },
+          );
+
+          const result = await service.generateSmartItinerary('Cartagena', 1, { destinationCoordinates: { lat: 37.6, lon: -0.98 } });
+
+          expect(findPlaceNear).toHaveBeenCalledWith(expect.objectContaining({ name: 'Águilas', lat: 37.6, lon: -0.98 }));
+          expect(result.places[0]).toMatchObject({ title: 'Faro de Águilas', latitude: 37.405, longitude: -1.574 });
+        });
+
+        it('keeps a place as it came when the map cannot be asked where its town is', async () => {
+          aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+            { title: 'Faro de Águilas', town: 'Águilas', category: 'nature', dayNumber: 1, latitude: 37.58, longitude: -0.99 },
+            { title: 'Cala Cortina', category: 'beach', dayNumber: 1, latitude: 37.57, longitude: -0.97 },
+            { title: 'Camping Águilas', category: 'camping', dayNumber: 1, latitude: 37.58, longitude: -0.99 },
+          ] }));
+          const findPlaceNear = vi.fn(async ({ name }) => {
+            if (name === 'Águilas') throw new Error('Geoapify answered 503');
+            return name === 'Cala Cortina' ? { lat: 37.571, lon: -0.972 } : null;
+          });
+          const service = new ItineraryService(
+            itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService, null, null, null, null,
+            { findPlaceNear, findCampsiteNear: vi.fn().mockResolvedValue(null), drivingKm: vi.fn().mockResolvedValue(null) },
+          );
+
+          const result = await service.generateSmartItinerary('Cartagena', 1, { destinationCoordinates: { lat: 37.6, lon: -0.98 } });
+
+          expect(result.places.map(({ title }) => title)).toContain('Faro de Águilas');
+        });
+
+        describe('the spare of each day', () => {
+          const withMap = (findPlaceNear) => new ItineraryService(
+            itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService, null, null, null, null,
+            { findPlaceNear, findCampsiteNear: vi.fn().mockResolvedValue(null), drivingKm: vi.fn().mockResolvedValue(null) },
+          );
+          const day = [
+            { title: 'Cala Cortina', category: 'beach', dayNumber: 1, latitude: 37.57, longitude: -0.97 },
+            { title: 'Cala del Pinar', category: 'beach', dayNumber: 1, latitude: 37.6, longitude: -0.95 },
+            { title: 'Faro de Cabo de Palos', category: 'nature', dayNumber: 1, latitude: 37.63, longitude: -0.69, spare: true },
+            { title: 'Camping La Manga', category: 'camping', dayNumber: 1, latitude: 37.63, longitude: -0.74 },
+          ];
+          const foundWhereTheAIPut = async ({ name, lat, lon }) => (name === 'Cala del Pinar' ? null : { lat, lon });
+
+          // Regression: invented coves near Cartagena were left out and left their days with a single visit.
+          it('takes the turn of a place of its day that is not found', async () => {
+            aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: day }));
+
+            const result = await withMap(vi.fn(foundWhereTheAIPut)).generateSmartItinerary('Cartagena', 1);
+
+            expect(result.places.map(({ title }) => title).sort()).toEqual(['Cala Cortina', 'Camping La Manga', 'Faro de Cabo de Palos']);
+            expect(result.places.some((place) => 'spare' in place)).toBe(false);
+          });
+
+          it('is left out, without looking for it, when its day lost nothing', async () => {
+            aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: day.filter(({ title }) => title !== 'Cala del Pinar') }));
+            const findPlaceNear = vi.fn(foundWhereTheAIPut);
+
+            const result = await withMap(findPlaceNear).generateSmartItinerary('Cartagena', 1);
+
+            expect(result.places.map(({ title }) => title)).toEqual(['Cala Cortina', 'Camping La Manga']);
+            expect(findPlaceNear).not.toHaveBeenCalledWith(expect.objectContaining({ name: 'Faro de Cabo de Palos' }));
+          });
+
+          it('never takes the place of the night, even marked as spare', async () => {
+            aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+              day[0], { ...day[3], spare: true },
+            ] }));
+
+            const result = await withMap(vi.fn(foundWhereTheAIPut)).generateSmartItinerary('Cartagena', 1);
+
+            expect(result.places.map(({ title }) => title)).toEqual(['Cala Cortina', 'Camping La Manga']);
+          });
+
+          // Regression: "Cala del Pino" and "Cala del Pino (Los Alcázares)" were days 1 and 2 of a route.
+          it('keeps once a place the AI named twice', async () => {
+            aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+              day[0], day[3],
+              { ...day[0], title: 'Cala Cortina (Cartagena)', dayNumber: 2 }, { ...day[3], dayNumber: 2, title: 'Camping Águilas' },
+            ] }));
+            const findPlaceNear = vi.fn(async () => ({ lat: 37.571, lon: -0.972 }));
+
+            const result = await withMap(findPlaceNear).generateSmartItinerary('Cartagena', 2);
+
+            expect(result.places.filter(({ category }) => category !== 'camping').map(({ title }) => title)).toEqual(['Cala Cortina']);
+          });
+
+          it('takes the turn of a place the AI named twice, so its day keeps a visit', async () => {
+            aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+              day[0], day[3],
+              { ...day[0], title: 'Cala Cortina (Cartagena)', dayNumber: 2 },
+              { ...day[2], dayNumber: 2 },
+              { ...day[3], dayNumber: 2, title: 'Camping Águilas' },
+            ] }));
+            const findPlaceNear = vi.fn(async ({ name, lat, lon }) => (name === 'Cala Cortina' ? { lat: 37.571, lon: -0.972 } : { lat, lon }));
+
+            const result = await withMap(findPlaceNear).generateSmartItinerary('Cartagena', 2);
+
+            expect(result.places.filter(({ category }) => category !== 'camping').map(({ title, dayNumber }) => `${dayNumber} ${title}`))
+              .toEqual(['1 Cala Cortina', '2 Faro de Cabo de Palos']);
+          });
+
+          it('is left out when the map cannot be asked', async () => {
+            aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: day }));
+            const service = new ItineraryService(itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService);
+
+            const result = await service.generateSmartItinerary('Cartagena', 1);
+
+            expect(result.places.map(({ title }) => title)).not.toContain('Faro de Cabo de Palos');
+          });
+        });
+
+        // Regression: the "Cañón del Cares" was left out; the map has it as the "Garganta del Cares".
+        it('looks for a place by the other names the AI gives it', async () => {
+          aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+            { title: 'Cañón del Cares', otherNames: ['Garganta del Cares'], category: 'nature', dayNumber: 1, latitude: 43.26, longitude: -4.84 },
+            { title: 'Camping Cain', category: 'camping', dayNumber: 1, latitude: 43.21, longitude: -4.9 },
+          ] }));
+          const findPlaceNear = vi.fn(async ({ name }) => (name === 'Garganta del Cares' ? { lat: 43.257, lon: -4.833 } : null));
+          const service = new ItineraryService(
+            itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService, null, null, null, null,
+            { findPlaceNear, findCampsiteNear: vi.fn().mockResolvedValue(null), drivingKm: vi.fn().mockResolvedValue(null) },
+          );
+
+          const result = await service.generateSmartItinerary('Picos de Europa', 1);
+
+          expect(result.places[0]).toMatchObject({ title: 'Cañón del Cares', latitude: 43.257, longitude: -4.833 });
+        });
+
+        it('still leaves it out when Wikidata does not know it either', async () => {
+          aiService.generateTextPrompt.mockResolvedValue(picos());
+
+          const result = await withWikidata(vi.fn().mockResolvedValue(null)).generateSmartItinerary('Picos de Europa', 1);
+
+          expect(result.places.map((place) => place.title)).toEqual(['Lagos de Covadonga', 'Camping Covadonga']);
+        });
+
+        it('leaves it out, as before, when Wikidata cannot be asked', async () => {
+          aiService.generateTextPrompt.mockResolvedValue(picos());
+
+          const result = await withWikidata(vi.fn().mockRejectedValue(new Error('Wikimedia answered 429'))).generateSmartItinerary('Picos de Europa', 1);
+
+          expect(result.places.map((place) => place.title)).toEqual(['Lagos de Covadonga', 'Camping Covadonga']);
+        });
+      });
+
       // Regression: one lookup that timed out stopped the check of every other place, and a
       // "Quesería La Fuentona" the map does not know was proposed in the Picos de Europa.
       it('still leaves out a place the map cannot find when the lookup of another place fails', async () => {
@@ -281,6 +488,27 @@ describe('ItineraryService', () => {
 
         expect(result.places[0]).toMatchObject({ title: 'Quesería Demués', latitude: 43.31, longitude: -4.93 });
         expect(findPlaceNear).not.toHaveBeenCalled();
+      });
+
+      // Regression: a route through the Picos with no wish for food had a cheese dairy or a winery every day.
+      it('keeps two producers in a route at most, unless one is all a day has', async () => {
+        const producers = ['Quesería Demués', 'Quesería Santa Cruz', 'Bodega Cayo', 'Quesería Vega de Ario']
+          .map((name, index) => ({ name, lat: 43.3 + index / 100, lon: -4.9 }));
+        aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+          { title: 'Ruta del Cares', category: 'nature', dayNumber: 1, latitude: 43.2, longitude: -4.9 },
+          { title: 'Quesería Demués', category: 'local_tip', dayNumber: 1, latitude: 43.3, longitude: -4.9 },
+          { title: 'Fuente Dé', category: 'nature', dayNumber: 2, latitude: 43.15, longitude: -4.8 },
+          { title: 'Quesería Santa Cruz', category: 'local_tip', dayNumber: 2, latitude: 43.31, longitude: -4.9 },
+          { title: 'Covadonga', category: 'nature', dayNumber: 3, latitude: 43.27, longitude: -5.05 },
+          { title: 'Bodega Cayo', category: 'local_tip', dayNumber: 3, latitude: 43.32, longitude: -4.9 },
+          { title: 'Quesería Vega de Ario', category: 'local_tip', dayNumber: 4, latitude: 43.33, longitude: -4.9 },
+        ] }));
+
+        const result = await withProducers(vi.fn().mockResolvedValue(producers)).generateSmartItinerary('Picos de Europa', 4, { destinationCoordinates: picos });
+
+        expect(result.places.map(({ title }) => title).sort()).toEqual([
+          'Covadonga', 'Fuente Dé', 'Quesería Demués', 'Quesería Santa Cruz', 'Quesería Vega de Ario', 'Ruta del Cares',
+        ]);
       });
 
       it('still plans the route when the producers cannot be looked for', async () => {

@@ -102,6 +102,17 @@ describe('ItineraryService', () => {
       expect(result).toEqual({ id: 'itin-1', title: 'My trip', places: [] });
     });
 
+    it('keeps who took the destination photo of the original, as the clone shows the same photo', async () => {
+      const credit = { author: 'Someone', license: 'CC BY-SA 2.5', licenseUrl: null, sourceUrl: 'https://commons.wikimedia.org/wiki/File:Lamedo.jpg' };
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ userId: 'owner-1', photoUrl: 'https://upload.wikimedia.org/Lamedo.jpg', photoPublicId: null, photoCredit: credit }));
+      placesRepository.getPlacesByItineraryId.mockResolvedValue([]);
+      itinerariesRepository.create.mockResolvedValue(makeItinerary({ id: 'itin-2', userId: 'cloner-1' }));
+
+      await service.cloneItinerary('itin-1', 'cloner-1');
+
+      expect(itinerariesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ photoUrl: 'https://upload.wikimedia.org/Lamedo.jpg', photoCredit: credit }));
+    });
+
     it('does not give a clone of a trip without a photo the logo as its cover', async () => {
       const { photoUrl } = new Itinerary({ photoUrl: '' });
       itinerariesRepository.findById.mockResolvedValue(makeItinerary({ id: 'itin-1', userId: 'owner-1', isPublic: true, photoUrl, photoPublicId: null }));
@@ -261,6 +272,59 @@ describe('ItineraryService', () => {
       const { isPublic, ...withoutVisibility } = baseData;
 
       await expect(service.createItinerary(withoutVisibility, null, [], 'user-1')).rejects.toBeInstanceOf(ValidationError);
+    });
+
+    describe('the cover of a trip saved without a photo', () => {
+      const picos = { name: 'Picos de Europa', label: 'Picos de Europa, España', lat: 43.2, lon: -4.85 };
+      const lamedo = {
+        url: 'https://upload.wikimedia.org/Lamedo.jpg',
+        credit: { author: 'Someone', license: 'CC BY-SA 2.5', licenseUrl: null, sourceUrl: 'https://commons.wikimedia.org/wiki/File:Lamedo.jpg' },
+      };
+      const withPhotos = (findPhotoOf) => new ItineraryService(
+        itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
+        null, null, null, null, null, null, { findPhotoOf },
+      );
+
+      beforeEach(() => itinerariesRepository.create.mockResolvedValue(makeItinerary()));
+
+      it('is a free photo of its destination, saved with its author and licence', async () => {
+        const findPhotoOf = vi.fn().mockResolvedValue(lamedo);
+
+        await withPhotos(findPhotoOf).createItinerary({ ...baseData, location: picos }, null, [], 'user-1', 'es');
+
+        expect(findPhotoOf).toHaveBeenCalledWith({ name: 'Picos de Europa', lat: 43.2, lon: -4.85, language: 'es' });
+        expect(itinerariesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ photoUrl: lamedo.url, photoPublicId: '', photoCredit: lamedo.credit }));
+      });
+
+      it('looks for the photo in the default language when none is given', async () => {
+        const findPhotoOf = vi.fn().mockResolvedValue(null);
+
+        await withPhotos(findPhotoOf).createItinerary({ ...baseData, location: picos }, null, [], 'user-1');
+
+        expect(findPhotoOf.mock.calls[0][0].language).toBeUndefined();
+      });
+
+      it('is the drawn one when no photo of the destination is found', async () => {
+        await withPhotos(vi.fn().mockResolvedValue(null)).createItinerary({ ...baseData, location: picos }, null, [], 'user-1');
+
+        expect(itinerariesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ photoUrl: '', photoCredit: null }));
+      });
+
+      it('is the drawn one when the photos cannot be looked for, and the trip is still saved', async () => {
+        await withPhotos(vi.fn().mockRejectedValue(new Error('Wikimedia answered 429'))).createItinerary({ ...baseData, location: picos }, null, [], 'user-1');
+
+        expect(itinerariesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ photoUrl: '', photoCredit: null }));
+      });
+
+      it('is never looked for when the trip comes with its own photo', async () => {
+        const findPhotoOf = vi.fn();
+        cloudinaryService.uploadImageFromBuffer = vi.fn().mockResolvedValue({ secure_url: 'https://res.cloudinary.com/own.jpg', public_id: 'own' });
+
+        await withPhotos(findPhotoOf).createItinerary({ ...baseData, location: picos }, { buffer: Buffer.from('x') }, [], 'user-1');
+
+        expect(findPhotoOf).not.toHaveBeenCalled();
+        expect(itinerariesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ photoUrl: 'https://res.cloudinary.com/own.jpg', photoCredit: null }));
+      });
     });
 
     it('checks for new badges once the trip is created', async () => {

@@ -242,6 +242,39 @@ describe('ItineraryService', () => {
       );
     });
 
+    describe('the credit of a cover taken from Wikimedia', () => {
+      const credit = { author: 'Someone', license: 'CC BY-SA 2.5', licenseUrl: null, sourceUrl: 'https://commons.wikimedia.org/wiki/File:Lamedo.jpg' };
+      const withDestinationPhoto = () => {
+        itinerariesRepository.findById.mockResolvedValue(makeItinerary({ photoUrl: 'https://upload.wikimedia.org/Lamedo.jpg', photoPublicId: null, photoCredit: credit }));
+        placesRepository.getPlacesByItineraryId.mockResolvedValue([]);
+      };
+
+      it('stays with the photo while it is kept', async () => {
+        withDestinationPhoto();
+
+        await service.updateItinerary('itin-1', { ...baseUpdateData }, null, [], 'user-1');
+
+        expect(itinerariesRepository.update).toHaveBeenCalledWith('itin-1', expect.objectContaining({ photoUrl: 'https://upload.wikimedia.org/Lamedo.jpg', photoCredit: credit }));
+      });
+
+      it('goes when the owner uploads their own photo, which is not that author\'s', async () => {
+        withDestinationPhoto();
+        cloudinaryService.uploadImageFromBuffer.mockResolvedValue({ secure_url: 'https://res.cloudinary.com/own.jpg', public_id: 'own' });
+
+        await service.updateItinerary('itin-1', { ...baseUpdateData }, { buffer: Buffer.from('x') }, [], 'user-1');
+
+        expect(itinerariesRepository.update).toHaveBeenCalledWith('itin-1', expect.objectContaining({ photoUrl: 'https://res.cloudinary.com/own.jpg', photoCredit: null }));
+      });
+
+      it('goes when the cover is removed', async () => {
+        withDestinationPhoto();
+
+        await service.updateItinerary('itin-1', { ...baseUpdateData, removePhoto: true }, null, [], 'user-1');
+
+        expect(itinerariesRepository.update).toHaveBeenCalledWith('itin-1', expect.objectContaining({ photoUrl: '', photoCredit: null }));
+      });
+    });
+
     // Regression: "Remove" on the cover only cleared the form; saved, the trip kept its photo.
     it('removes the cover when asked to, and deletes its file only once the trip is saved', async () => {
       itinerariesRepository.findById.mockResolvedValue(makeItinerary({ photoPublicId: 'old-public-id' }));

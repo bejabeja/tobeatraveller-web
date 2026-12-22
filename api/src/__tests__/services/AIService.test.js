@@ -131,6 +131,39 @@ describe('AIService.generateTextPrompt', () => {
         expect(await capturePrompt({ localProducers: [] })).not.toContain('Real local producers');
     });
 
+    // The model knows which town a place is in better than its coordinates: the town is where it is looked for next.
+    it('asks for the town each place is in', async () => {
+        expect(await capturePrompt({})).toMatch(/town: the town or village the place is in or next to/);
+    });
+
+    // Regression: a route through the Picos with no wish for food had a cheese dairy or a winery every day.
+    it('asks for at most one local producer when the wishes do not ask for food or drink', async () => {
+        const prompt = await capturePrompt({ localProducers: [{ name: 'Quesería Demués', kind: 'cheese', lat: 43.32, lon: -4.99 }] });
+
+        expect(prompt).toMatch(/with no wish for local food or drink at most one in the whole route/);
+    });
+
+    // Regression: invented coves near Cartagena were left out and left their days with a single visit.
+    it('asks for one spare place a day', async () => {
+        const prompt = await capturePrompt({});
+
+        expect(prompt).toMatch(/add one spare a day, 12 places in all: a real place to visit on that day's way, with "spare": true/);
+        expect(prompt).toContain('Each day still has its 3 places without counting its spare');
+    });
+
+    it('asks for no spare when the token budget cannot hold one for every day', async () => {
+        expect(await capturePrompt({}, 30)).not.toMatch(/spare/);
+    });
+
+    it('asks for the other names each place goes by on maps', async () => {
+        expect(await capturePrompt({})).toMatch(/otherNames: up to 2 other names the same place goes by on maps/);
+    });
+
+    // Regression: asked for lighthouses near Cartagena, it called the Torre de los Caballos one.
+    it('asks to call a place the kind the traveler wants only when it is one', async () => {
+        expect(await capturePrompt({ intention: 'calas y faros' })).toMatch(/a watchtower is not a lighthouse/);
+    });
+
     it('leaves out where the destination is when it is not known', async () => {
         expect(await capturePrompt({})).not.toContain('on the map at');
     });

@@ -17,7 +17,7 @@ const englishDayDistanceSentence = (day, km) => `Day ${day}: about ${km} km.`;
 const toRadians = (degrees) => (degrees * Math.PI) / 180;
 const hasCoordinates = (place) => Number.isFinite(place?.latitude) && Number.isFinite(place?.longitude);
 
-const straightLineKm = (from, to) => {
+export const straightLineKm = (from, to) => {
     const latitudeDelta = toRadians(to.latitude - from.latitude);
     const longitudeDelta = toRadians(to.longitude - from.longitude);
     const a = Math.sin(latitudeDelta / 2) ** 2
@@ -83,4 +83,76 @@ export const withDaysInVisitingOrder = (places) => {
         lastNight = stops.at(-1);
     }
     return ordered;
+};
+
+const routeKm = (stops) => stops.slice(1).reduce((total, stop, index) => total + straightLineKm(stops[index], stop), 0);
+
+const centreOf = (stops) => ({
+    latitude: stops.reduce((total, stop) => total + stop.latitude, 0) / stops.length,
+    longitude: stops.reduce((total, stop) => total + stop.longitude, 0) / stops.length,
+});
+
+const farthestFrom = (from, candidates) => candidates.reduce((farthest, candidate) => (
+    straightLineKm(from, candidate) > straightLineKm(from, farthest) ? candidate : farthest
+));
+
+// One line through every visit: it starts at the end of the route nearest to where the trip
+// starts (or at either end), then goes each time to the nearest visit left.
+const oneWayRoute = (visits, startNear) => {
+    const oneEnd = farthestFrom(centreOf(visits), visits);
+    const otherEnd = farthestFrom(oneEnd, visits);
+    let from = startNear && straightLineKm(startNear, otherEnd) < straightLineKm(startNear, oneEnd) ? otherEnd : oneEnd;
+    const route = [from];
+    const left = visits.filter((visit) => visit !== from);
+    while (left.length) {
+        from = nearestTo(from, left);
+        route.push(from);
+        left.splice(left.indexOf(from), 1);
+    }
+    return route;
+};
+
+// The model spreads the visits over the days in any order: a 4-day route by the coast near
+// Cartagena went to Águilas on day 2 and back to La Manga on day 3. The visits are put in one
+// line, and each day keeps as many as it had, in that order. Each day sleeps at the model's night
+// nearest to its new last visit: where no real campsite is found, that night stays, and the one
+// the model put for another day could be at the other end of the route. When that line is no
+// shorter than the model's order, or a visit has no coordinates, the route is left as it came.
+export const withVisitsAlongOneRoute = (places, startNear = null) => {
+    const days = [...new Set(places.map((place) => place.dayNumber))];
+    const nightOfDay = new Map();
+    const visitsPerDay = [];
+    const visits = [];
+    for (const day of days) {
+        const stops = places.filter((place) => place.dayNumber === day);
+        const night = stops.at(-1)?.category === PLACE_TO_SLEEP_CATEGORY ? stops.at(-1) : null;
+        const dayVisits = night ? stops.slice(0, -1) : stops;
+        nightOfDay.set(day, night);
+        visitsPerDay.push(dayVisits.length);
+        visits.push(...dayVisits);
+    }
+    if (visits.length < PLACES_IN_A_DRIVE || !visits.every(hasCoordinates)) return places;
+
+    const route = oneWayRoute(visits, startNear);
+    if (routeKm(route) >= routeKm(visits)) return places;
+
+    const nightsLeft = [...nightOfDay.values()].filter((night) => night && hasCoordinates(night));
+    const reordered = [];
+    let next = 0;
+    days.forEach((day, index) => {
+        const dayVisits = route.slice(next, next + visitsPerDay[index]).map((visit) => ({ ...visit, dayNumber: day }));
+        next += visitsPerDay[index];
+        reordered.push(...dayVisits);
+        const ownNight = nightOfDay.get(day);
+        if (!ownNight) return;
+        const lastVisit = dayVisits.at(-1);
+        if (!lastVisit || !hasCoordinates(ownNight) || nightsLeft.length === 0) {
+            reordered.push(ownNight);
+            return;
+        }
+        const night = nearestTo(lastVisit, nightsLeft);
+        nightsLeft.splice(nightsLeft.indexOf(night), 1);
+        reordered.push({ ...night, dayNumber: day });
+    });
+    return reordered;
 };

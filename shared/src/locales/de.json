@@ -855,7 +855,8 @@
     "errorLike": "Das Like konnte nicht aktualisiert werden. Bitte versuche es erneut.",
     "backToStep": "Zurück zu Schritt {{step}}",
     "cloneConfirmTitle": "Diese Reise zu deinen Reisen kopieren?",
-    "cloneConfirmDesc": "Eine private Kopie wird zu deinen Reisen hinzugefügt, damit du sie an deine Route anpassen kannst. Die ursprüngliche Reise bleibt unverändert."
+    "cloneConfirmDesc": "Eine private Kopie wird zu deinen Reisen hinzugefügt, damit du sie an deine Route anpassen kannst. Die ursprüngliche Reise bleibt unverändert.",
+    "coverCredit": "Titelfoto: {{credit}} (Wikimedia Commons)"
   },
   "myItineraries": {
     "title": "Meine Reisen",
@@ -1717,6 +1718,7 @@
     "intentionHint": "Optional · Die KI nutzt das, damit deine Reise wirklich zu dir passt und nicht nur das Übliche zeigt",
     "buildExperience": "Mein Erlebnis erstellen",
     "building": "Dein Erlebnis in {{destination}} wird erstellt…",
+    "generatingNotice": "Dein Erlebnis wird vorbereitet: Das dauert meist etwa 20 Sekunden. Wir suchen die echten Orte auf der Karte und für jede Nacht einen Schlafplatz.",
     "enterDest": "Gib ein Reiseziel ein, um loszulegen",
     "experienceName": "Name der Reise",
     "namePlaceholder": "Gib deinem Erlebnis einen Namen…",

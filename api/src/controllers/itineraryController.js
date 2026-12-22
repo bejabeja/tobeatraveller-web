@@ -40,7 +40,7 @@ export class ItineraryController {
         try {
             const file = req.files?.file?.[0];
             const images = req.files?.images || [];
-            const newItinerary = await this.itineraryService.createItinerary(validation.data, file, images, req.user.id);
+            const newItinerary = await this.itineraryService.createItinerary(validation.data, file, images, req.user.id, contentLanguageOf(req));
             res.status(201).json(newItinerary);
         } catch (error) {
             next(error);

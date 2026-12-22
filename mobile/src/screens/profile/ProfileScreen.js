@@ -9,7 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import {
-  BADGE_EMOJI, countryFlag, filterItineraries, summarizePassport,
+  BADGE_EMOJI, countryFlag, filterItineraries, stampsLine, summarizePassport,
   blockUser, followUser, getBlockStatus, getItinerariesByUserId, getUserById, getUserFavorites, unblockUser,
   selectAuthUser, selectIsAuthenticated, selectMe, selectMyItineraries,
   PASSPORT_SHARE_SOURCES, RECAP_SOURCES, setUserInfo, unfollowUser, selectMyItinerariesLoaded,
@@ -468,7 +468,7 @@ const ProfileScreen = ({ route, navigation }) => {
                   ? `${passportSummary.flagCodes.map(countryFlag).join(' ')}${passportSummary.hiddenCountries > 0 ? `  ${t('passport.moreCountries', { count: passportSummary.hiddenCountries })}` : ''}`
                   : t('passport.noCountriesYet')}
                 {'  ·  '}
-                {t('passport.collected', { earned: passportSummary.earnedCount, total: passportSummary.totalCount })}
+                {stampsLine(t, passportSummary.earnedCount, passportSummary.totalCount, isOwnProfile)}
               </Text>
               {passportSummary.nextGoal && (
                 <Text style={styles.passportCardGoal}>

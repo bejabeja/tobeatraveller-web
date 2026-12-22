@@ -9,7 +9,7 @@ const CAMPSITE_CANDIDATES = 5;
 const REQUEST_TIMEOUT_MS = 5000;
 // The model puts a place it names a few km off (the Lagos de Covadonga about 15 km south):
 // it is looked for by that name around where it was put, never farther than this.
-const PLACE_SEARCH_RADIUS_METERS = 40000;
+const PLACE_SEARCH_RADIUS_KM = 40;
 // Below this Geoapify is guessing: a name it did not find comes back as some other
 // viewpoint or a street nearby, with a confidence of 0.
 const MIN_PLACE_CONFIDENCE = 0.8;
@@ -46,7 +46,9 @@ export class GeoapifyService {
         this.apiKey = apiKey;
     }
 
-    async findCampsiteNear({ lat, lon }) {
+    // The nearest one, other than those named in alreadyUsed when another is near enough: a route
+    // moves on to a new place to sleep each night.
+    async findCampsiteNear({ lat, lon, alreadyUsed = [] }) {
         if (!this.apiKey) return null;
 
         const url = new URL(PLACES_URL);
@@ -60,17 +62,18 @@ export class GeoapifyService {
         if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
 
         const { features = [] } = await response.json();
-        const forAVan = features.map((feature) => feature.properties).find((properties) => properties?.name && !TENT_ONLY_SPOT.test(properties.name));
+        const forAVanNearby = features.map((feature) => feature.properties).filter((properties) => properties?.name && !TENT_ONLY_SPOT.test(properties.name));
+        const forAVan = forAVanNearby.find((properties) => !alreadyUsed.includes(nameWithItsTown(properties))) ?? forAVanNearby[0];
         if (!forAVan) return null;
         return { name: nameWithItsTown(forAVan), label: forAVan.formatted ?? forAVan.name, lat: forAVan.lat, lon: forAVan.lon };
     }
 
-    async findPlaceNear({ name, lat, lon }) {
+    async findPlaceNear({ name, lat, lon, radiusKm = PLACE_SEARCH_RADIUS_KM }) {
         if (!this.apiKey || !name) return null;
 
         const url = new URL(GEOCODE_URL);
         url.searchParams.set('text', name);
-        url.searchParams.set('filter', `circle:${lon},${lat},${PLACE_SEARCH_RADIUS_METERS}`);
+        url.searchParams.set('filter', `circle:${lon},${lat},${radiusKm * METERS_PER_KM}`);
         url.searchParams.set('bias', `proximity:${lon},${lat}`);
         url.searchParams.set('limit', '1');
         url.searchParams.set('format', 'json');

@@ -24,6 +24,8 @@ jest.mock('@tobeatraveller/shared', () => {
     ...badges,
     ...countries,
     ...recap,
+    ...jest.requireActual('../../../../shared/src/utils/passportStampsLine.js'),
+    getMyRecap: jest.fn(() => Promise.resolve({ available: true, hasActivity: false })),
     getUserPassport: jest.fn(),
     getMyPassportLeaderboard: jest.fn(),
     selectAuthUser: jest.fn(),

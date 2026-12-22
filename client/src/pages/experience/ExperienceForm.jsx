@@ -20,6 +20,7 @@ import StepEditSheet from "./StepEditSheet";
 import VisibilityPicker from "./VisibilityPicker";
 import { CATEGORY_EMOJI } from "./experienceSteps";
 import { MAX_DAYS, MAX_TRAVELERS, MIN_DAYS, MIN_TRAVELERS } from "./useExperienceForm";
+import AiGeneratingNotice from "../../components/aiGeneratingNotice/AiGeneratingNotice";
 import "./CreateExperience.scss";
 
 // The most the budget column (DECIMAL(10,2)) holds; past it the trip could not be saved.
@@ -199,6 +200,7 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
             )}
           </button>
           {!destination && <p className="cexp__generate-hint">{ce("enterDest")}</p>}
+          {form.generating && <AiGeneratingNotice>{ce("generatingNotice")}</AiGeneratingNotice>}
           {generateNotice}
         </div>
 

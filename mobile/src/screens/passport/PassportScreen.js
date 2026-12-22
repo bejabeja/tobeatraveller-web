@@ -8,7 +8,7 @@ import {
   ANALYTICS_EVENTS, BADGE_EMOJI, BADGE_FAMILY_ORDER, MOMENT_KINDS, PASSPORT_SHARE_MOMENT, PASSPORT_SHARE_SOURCES,
   PASSPORT_SHARE_WITH_ACHIEVEMENTS, PASSPORT_START_STEPS, PASSPORT_VIEWERS, RECAP_SOURCES, isPassportUnstarted,
   findPassportMoment,
-  countryFlag, countryName, passportStampStyle, selectAuthUser,
+  countryFlag, countryName, passportStampStyle, selectAuthUser, stampsLine,
 } from '@tobeatraveller/shared';
 import CountryPickerModal from '../../components/CountryPickerModal';
 import MomentShareModal from '../../components/MomentShareModal';
@@ -350,7 +350,7 @@ const PassportScreen = ({ navigation, route }) => {
             <Text style={styles.coverKicker}>{t('passport.title').toUpperCase()} · TOBEATRAVELLER</Text>
             <Text style={styles.coverTitle}>{title}</Text>
             <Text style={styles.coverStats}>
-              {t('passport.collected', { earned: earnedCount, total: passport.achievements.length })}
+              {stampsLine(t, earnedCount, passport.achievements.length, isOwner)}
               {' · '}
               {t('passport.countriesCount', { count: passport.countries.length })}
             </Text>

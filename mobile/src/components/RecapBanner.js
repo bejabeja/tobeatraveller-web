@@ -1,12 +1,17 @@
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { recapYear } from '@tobeatraveller/shared';
+import { useSelector } from 'react-redux';
+import { recapYear, selectAuthUser } from '@tobeatraveller/shared';
+import { useRecapHasActivity } from '../hooks/useRecapHasActivity';
 
-// The way into the yearly recap, only while it's in season (December and January).
+// The way into the yearly recap, only while it's in season (December and
+// January) and once the year has something in it: "your year is ready" over
+// a year without trips or nights would lead to an empty recap.
 const RecapBanner = ({ onPress }) => {
   const { t } = useTranslation();
   const year = recapYear();
-  if (year === null) return null;
+  const hasActivity = useRecapHasActivity(useSelector(selectAuthUser)?.id);
+  if (year === null || !hasActivity) return null;
 
   return (
     <TouchableOpacity style={styles.banner} onPress={onPress} accessibilityRole="button">

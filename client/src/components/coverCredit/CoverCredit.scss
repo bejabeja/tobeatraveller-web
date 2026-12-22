@@ -1,0 +1,12 @@
+.cover-credit {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: white;
+    text-decoration: underline;
+  }
+}

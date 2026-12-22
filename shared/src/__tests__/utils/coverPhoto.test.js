@@ -1,20 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { ownCoverPhotoUrl } from '../../utils/coverPhoto.js';
+import { coverPhotoCredit } from '../../utils/coverPhoto.js';
 
-const PLACEHOLDER = 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=';
+const credit = { author: 'Hervé Simon', license: 'CC BY-SA 2.0', licenseUrl: null, sourceUrl: 'https://commons.wikimedia.org/wiki/File:Tuscany.jpg' };
 
-describe('ownCoverPhotoUrl', () => {
-    it('gives the cover photo the trip has of its own', () => {
-        expect(ownCoverPhotoUrl({ photoUrl: 'https://res.cloudinary.com/x/cover.jpg', hasPhoto: true })).toBe('https://res.cloudinary.com/x/cover.jpg');
+describe('coverPhotoCredit', () => {
+    it('names who took the photo and its licence, with the photo page to link to', () => {
+        expect(coverPhotoCredit(credit)).toEqual({ who: 'Hervé Simon, CC BY-SA 2.0', sourceUrl: credit.sourceUrl });
     });
 
-    // Regression: the placeholder's logo showed behind the trip's title, and in the edit page
-    // as a cover that could be changed or removed.
-    it('gives nothing for a trip shown with the placeholder', () => {
-        expect(ownCoverPhotoUrl({ photoUrl: PLACEHOLDER, hasPhoto: false })).toBeNull();
+    it('gives the licence alone when the photo does not say who took it', () => {
+        expect(coverPhotoCredit({ ...credit, author: null }).who).toBe('CC BY-SA 2.0');
     });
 
-    it('gives nothing while the trip has not loaded', () => {
-        expect(ownCoverPhotoUrl(null)).toBeNull();
+    it('has nothing to credit for a cover the owner uploaded', () => {
+        expect(coverPhotoCredit(null)).toBeNull();
+    });
+
+    it('links nowhere but Commons', () => {
+        expect(coverPhotoCredit({ ...credit, sourceUrl: 'javascript:alert(1)' })).toBeNull();
     });
 });

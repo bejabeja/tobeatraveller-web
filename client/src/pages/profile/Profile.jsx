@@ -19,7 +19,7 @@ import { optimizedImageUrl } from "../../utils/imageUrl";
 import { generateAvatar } from "../../utils/constants/constants";
 import { returnToState } from "../../utils/returnTo";
 import { buildProfileJsonLd } from "../../utils/jsonLd";
-import { BADGE_EMOJI, countryFlag, filterItineraries, profileShareUrl, RECAP_SOURCES, summarizePassport } from "@tobeatraveller/shared";
+import { BADGE_EMOJI, countryFlag, filterItineraries, profileShareUrl, RECAP_SOURCES, stampsLine, summarizePassport } from "@tobeatraveller/shared";
 import { getMyReferralInfo } from "../../services/referral";
 import FollowsModal from "../../components/follows/FollowsModal";
 import ReportModal from "../../components/report/ReportModal";
@@ -593,7 +593,7 @@ const ProfilePassportCard = ({ userId, isOwnProfile, t }) => {
               <span>{t("passport.noCountriesYet")}</span>
             )}
             <span aria-hidden="true">·</span>
-            <span>{t("passport.collected", { earned: summary.earnedCount, total: summary.totalCount })}</span>
+            <span>{stampsLine(t, summary.earnedCount, summary.totalCount, isOwnProfile)}</span>
           </span>
           {summary.nextGoal && (
             <span className="profile__passport-card-goal">

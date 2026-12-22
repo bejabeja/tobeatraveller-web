@@ -31,7 +31,7 @@ const localProducersBlockOf = (localProducers) => {
   return `
 Real local producers on the map around the destination (cheese, wine, beer, crafts), with where they are:
 ${listed.join('\n')}
-To include a local producer, take it from this list with its exact name and coordinates. Never invent a shop, farm, cheese dairy, winery or restaurant that is not in it. Include producers only as often as the wishes need: a wish for cheese is one or two cheese dairies on the route, not one every day.
+To include a local producer, take it from this list with its exact name and coordinates. Never invent a shop, farm, cheese dairy, winery or restaurant that is not in it. Include producers only as often as the wishes need: a wish for cheese is one or two cheese dairies on the route, not one every day, and with no wish for local food or drink at most one in the whole route.
 `;
 };
 
@@ -50,8 +50,12 @@ export class AIService {
     const placeCountWithoutKeptPlaces = Math.min(totalDays * placesPerDay, maxPlaceCountForCeiling);
     // Every day still needs at least its place to sleep, whatever the traveler already picked.
     const placeCount = Math.max(Math.min(totalDays, placeCountWithoutKeptPlaces), placeCountWithoutKeptPlaces - keepPlaces.length);
-    const maxTokens = BASE_PROMPT_OVERHEAD_TOKENS + REASONING_TOKENS_ALLOWANCE + placeCount * TOKENS_PER_PLACE;
+    // One spare a day, only when the token budget still holds one for every day.
+    const withSpares = totalDays > 0 && placeCount + totalDays <= maxPlaceCountForCeiling;
+    const maxTokens = BASE_PROMPT_OVERHEAD_TOKENS + REASONING_TOKENS_ALLOWANCE + (placeCount + (withSpares ? totalDays : 0)) * TOKENS_PER_PLACE;
     const placesPerDayForPrompt = totalDays > 0 ? Math.max(1, Math.round(placeCount / totalDays)) : placesPerDay;
+    const sparesLine = withSpares ? `
+On top of those ${placeCount}, add one spare a day, ${placeCount + totalDays} places in all: a real place to visit on that day's way, with "spare": true, listed right before that day's place to sleep. Each day still has its ${placesPerDayForPrompt} places without counting its spare. It is shown only if one of that day's other places cannot be found on the map, so it must be a different place from every other one of the route.` : '';
 
     const contextLines = [
       category && category !== 'other' ? `- Trip style: ${category}` : null,
@@ -68,6 +72,7 @@ You MUST:
 2. Build the remaining places around those specific requests.
 3. Never substitute or ignore what the traveler explicitly asked for.
 4. Respect every limit in the wishes, not only the places named: if they ask for short walks, easy days or quiet nights, never include a long or hard hike, a summit or a busy spot that goes against it.
+5. When they ask for a kind of place (lighthouses, coves, castles), include only places that really are one, and call a place that kind only if it is: a watchtower is not a lighthouse. Fewer of them is better than one that is not.
 ` : '';
 
     const keptPlacesBlock = keepPlaces.length > 0 ? `
@@ -97,7 +102,7 @@ ${intentionBlock}${keptPlacesBlock}${localProducersBlockOf(localProducers)}
 ${contextLines ? `Trip context:\n${contextLines}` : ''}
 ${languageInstruction}
 
-Generate exactly ${placeCount} places total: ${placesPerDayForPrompt} per day, days 1 to ${totalDays}.
+Generate exactly ${placeCount} places total: ${placesPerDayForPrompt} per day, days 1 to ${totalDays}.${sparesLine}
 
 Plan it as a road trip by stages:
 - The travelers already travel in their own camper van or motorhome and arrive at the start of the route driving it. Never start the route at an airport, a train station, a ferry port or a van rental, unless the traveler asked for it. Day 1 starts at the first place worth visiting.
@@ -112,10 +117,12 @@ Each place must be a JSON object with:
 - title: the name of the place as it appears on a map (string): "Ruta del Cares", never a sentence like "Start of the Ruta del Cares at Poncebos"
 - description: 1-2 engaging sentences (string), stating only what you are sure of about that place: no distances, and no beach, view or town it is near unless it really is. If the place or the road to it has access limits a van must know (closed to private vehicles in high season with a shuttle bus instead, a permit, a height or weight limit), say so in its description.
 - label: very short label, max 3 words (string)
+- town: the town or village the place is in or next to, as it appears on a map (string): "Águilas" for the "Faro de Águilas"
+- otherNames: up to 2 other names the same place goes by on maps, [] if none (array of strings): ["Garganta del Cares"] for the "Desfiladero del Cares"
 - latitude: real decimal coordinate (number)
 - longitude: real decimal coordinate (number)
 - category: exactly one of [${PLACE_CATEGORIES_FOR_AI.join(', ')}]
-- dayNumber: which day, 1 to ${totalDays} (number)
+- dayNumber: which day, 1 to ${totalDays} (number)${withSpares ? '\n- spare: true only for the spare of a day (boolean)' : ''}
 
 Also estimate what the whole trip costs: a realistic total in ${budgetCurrency} for all ${travelersForBudget} traveler(s) and all ${totalDays} days, adding up the fuel for the km driven, the campsites or motorhome areas, food, tolls and the paid activities you included.
 

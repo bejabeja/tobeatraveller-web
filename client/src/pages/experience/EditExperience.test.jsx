@@ -25,6 +25,7 @@ jest.mock("../itinerary/sectionsForm/ImageUpload", () => ({ onUpload }) =>
 jest.mock("./ExperienceStartDate", () => () => null);
 
 import { getItineraryById, updateItinerary } from "../../services/itinerary";
+import { generateSmartItinerary } from "../../services/itineraries";
 import toast from "react-hot-toast";
 import EditExperience from "./EditExperience";
 
@@ -250,5 +251,20 @@ describe("EditExperience: a public experience without moments", () => {
 
     expect(savedBody().isPublic).toBe(false);
     expect(screen.queryByText("createExperience.publishNeedsMoment")).not.toBeInTheDocument();
+  });
+});
+
+describe("EditExperience: planning it with AI", () => {
+  afterEach(() => jest.clearAllMocks());
+
+  // Regression: the wait of about 20 seconds only changed the button, and looked stuck.
+  it("says in view that the plan is being made and how long it takes, while it is", async () => {
+    generateSmartItinerary.mockReturnValue(new Promise(() => {}));
+    await renderPage({ ...TRIP, places: [] });
+    fireEvent.click(screen.getByRole("button", { name: /createExperience.editBtn/ }));
+
+    fireEvent.click(screen.getByRole("button", { name: /createExperience.buildExperience/ }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("createExperience.generatingNotice");
   });
 });

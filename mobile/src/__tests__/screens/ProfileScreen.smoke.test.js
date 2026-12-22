@@ -55,6 +55,8 @@ jest.mock('@tobeatraveller/shared', () => {
     ...languages,
     ...countries,
     ...recap,
+    ...jest.requireActual('../../../../shared/src/utils/passportStampsLine.js'),
+    getMyRecap: jest.fn(() => Promise.resolve({ available: true, hasActivity: false })),
     filterItineraries,
     ...jest.requireActual('../../../../shared/src/utils/profileLinks.js'),
     ...jest.requireActual('../../../../shared/src/utils/constants/premiumFeatures.js'),

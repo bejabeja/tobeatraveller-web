@@ -94,6 +94,26 @@ describe('GeoapifyService.findCampsiteNear()', () => {
     });
 });
 
+describe('GeoapifyService.findCampsiteNear() with campsites already slept at', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('gives the nearest one not slept at yet', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(placesResponse([campsite('Camping La Manga', 37.63, -0.74), campsite('Area Narejos', 37.76, -0.83)])));
+
+        const found = await new GeoapifyService('key').findCampsiteNear({ lat: 37.64, lon: -0.73, alreadyUsed: ['Camping La Manga'] });
+
+        expect(found.name).toBe('Area Narejos');
+    });
+
+    it('gives the one slept at when it is the only one near', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(placesResponse([campsite('Camping La Manga', 37.63, -0.74)])));
+
+        const found = await new GeoapifyService('key').findCampsiteNear({ lat: 37.64, lon: -0.73, alreadyUsed: ['Camping La Manga'] });
+
+        expect(found.name).toBe('Camping La Manga');
+    });
+});
+
 describe('GeoapifyService.findPlaceNear()', () => {
     let fetchMock;
     const geocodeResponse = (results, ok = true) => ({ ok, status: ok ? 200 : 429, json: async () => ({ results }) });

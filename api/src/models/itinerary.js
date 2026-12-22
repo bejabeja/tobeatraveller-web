@@ -29,7 +29,7 @@ const PLACEHOLDER_IMAGE = `data:image/svg+xml;base64,${Buffer.from(PLACEHOLDER_S
 export const storedPhotoUrl = (photoUrl) => (photoUrl === PLACEHOLDER_IMAGE ? '' : photoUrl);
 
 export class Itinerary {
-    constructor({ id, userId, title, description, location, startDate, endDate, totalDays, createdAt, updatedAt, photoUrl, photoPublicId, budget, numberOfPeople, likesCount, commentsCount, category, currency, isPublic, vehicleType, source, clonedFromItineraryId, moderationHiddenAt }) {
+    constructor({ id, userId, title, description, location, startDate, endDate, totalDays, createdAt, updatedAt, photoUrl, photoPublicId, photoCredit, budget, numberOfPeople, likesCount, commentsCount, category, currency, isPublic, vehicleType, source, clonedFromItineraryId, moderationHiddenAt }) {
         this.id = id;
         this.userId = userId;
         this.title = title;
@@ -42,6 +42,7 @@ export class Itinerary {
         this.updatedAt = updatedAt;
         this.photoUrl = photoUrl || this.getPlaceholderImage();
         this.photoPublicId = photoPublicId;
+        this.photoCredit = photoCredit ?? null;
         this.budget = budget;
         this.numberOfPeople = numberOfPeople;
         this.likesCount = likesCount;
@@ -77,6 +78,7 @@ export class Itinerary {
             updatedAt: row.updated_at,
             photoUrl: row.photo_url,
             photoPublicId: row.photo_public_id,
+            photoCredit: row.photo_credit,
             budget: row.budget,
             numberOfPeople: row.number_of_people,
             likesCount: row.likes_count,
@@ -115,6 +117,7 @@ export class Itinerary {
             photoUrl: this.photoUrl,
             hasPhoto: this.photoUrl !== PLACEHOLDER_IMAGE,
             photoPublicId: this.photoPublicId,
+            photoCredit: this.photoCredit,
             images: this.images,
             budget: this.budget,
             numberOfPeople: this.numberOfPeople,

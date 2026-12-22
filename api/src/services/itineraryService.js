@@ -6,7 +6,7 @@ import { ValidationError } from "../errors/ValidationError.js";
 import { assertNotBlockedWith } from "../utils/blockAccess.js";
 import { assertItineraryOwner, assertItineraryVisible } from "../utils/itineraryAccess.js";
 import { AUDIT_EVENTS } from "../utils/auditEvents.js";
-import { PLACE_TO_SLEEP_CATEGORY, dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm, withDaysInVisitingOrder } from "../utils/dayDrivingDistance.js";
+import { PLACE_TO_SLEEP_CATEGORY, dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm, straightLineKm, withDaysInVisitingOrder, withVisitsAlongOneRoute } from "../utils/dayDrivingDistance.js";
 import { logger } from "../utils/logger.js";
 import { toCalendarDay, tripLengthInDays } from "../utils/date.js";
 import { ITINERARY_SOURCES } from "../utils/itinerarySources.js";
@@ -39,6 +39,15 @@ const LOOKUP_FAILED = Symbol('lookup failed');
 // The local producers the model chooses from are looked for around the destination, where a route
 // starts. Over a wider area the map takes too long to answer.
 const LOCAL_PRODUCERS_RADIUS_KM = 30;
+// Asked for cheese the model is told one or two dairies, and with no wish for food at most one
+// producer, but it still put one every day: past this many in a route, the rest are left out.
+const MAX_LOCAL_PRODUCERS_IN_A_ROUTE = 2;
+// The model knows the names of places and their towns better than where they are (it put the Faro
+// de Águilas in Cartagena, 60 km off): one not found near where it was put is looked for around its
+// town, which is looked for in the trip's area. Searching that whole area for the place itself
+// took a "Cala del Puerto" in Alicante for the one in Cartagena.
+const TRIP_AREA_RADIUS_KM = 150;
+const AROUND_ITS_TOWN_KM = 15;
 
 // The model sometimes answers with a category the app does not have (a "museum"), and the
 // generated trip then failed to save on it.
@@ -48,6 +57,33 @@ const isCategoryForGeneratedPlace = (category) => PLACE_CATEGORIES.includes(cate
 // The model copies a name from the list with another case, spacing or accent now and then:
 // "Quesería Toriello" for the "Queseria Toriello" of the map.
 const nameToMatch = (name) => (typeof name === 'string' ? name.normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase() : '');
+
+// The model adds notes to a name the map knows ("Ruta del Cares (tramo corto)"): the place is
+// looked for by the name alone.
+const nameToLookUp = (title) => title.replace(/\s*\([^)]*\)/g, '').trim() || title;
+
+// The model gives a spare place for each day, used only when one of that day's places is not
+// found: an invented cove left a day near Cartagena with a single visit.
+const isSpare = (place) => place?.spare === true && place.category !== PLACE_TO_SLEEP_CATEGORY;
+const withoutSpareMark = ({ spare, ...place }) => place;
+
+// Two names the model gave, found on the map at the same spot, are one place: "Cala del Pino" and
+// "Cala del Pino (Los Alcázares)" were days 1 and 2 of a route.
+const SAME_SPOT_KM = 0.1;
+const isAtTheSameSpot = (place, other) => Number.isFinite(place.latitude) && Number.isFinite(other.latitude)
+    && straightLineKm(other, place) <= SAME_SPOT_KM;
+const withoutRepeatedVisits = (places) => places.filter((place, index) => place.category === PLACE_TO_SLEEP_CATEGORY
+    || !places.slice(0, index).some((earlier) => earlier.category !== PLACE_TO_SLEEP_CATEGORY && isAtTheSameSpot(place, earlier)));
+
+// The model often names a place as people say it ("Cañón del Cares") rather than as the map has it
+// ("Garganta del Cares"): the other names it gives are tried after the title, once each.
+const MAX_OTHER_NAMES = 2;
+const namesToLookUp = (place) => {
+    const otherNames = Array.isArray(place.otherNames)
+        ? place.otherNames.filter((name) => typeof name === 'string' && name.trim()).slice(0, MAX_OTHER_NAMES).map(nameToLookUp)
+        : [];
+    return [...new Set([nameToLookUp(place.title), ...otherNames])];
+};
 
 const withKnownPlaceCategories = (itinerary) => {
     if (!Array.isArray(itinerary?.places)) return itinerary;
@@ -101,8 +137,11 @@ export class ItineraryService {
     constructor(
         itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
         auditLogService = null, referralService = null, badgeService = null, blocksRepository = null,
-        geoapifyService = null, itineraryTranslationService = null
+        geoapifyService = null, itineraryTranslationService = null, destinationPhotoService = null,
+        wikidataPlacesService = null
     ) {
+        this.destinationPhotoService = destinationPhotoService;
+        this.wikidataPlacesService = wikidataPlacesService;
         this.itinerariesRepository = itinerariesRepository;
         this.placesRepository = placesRepository;
         this.userRepository = userRepository;
@@ -146,14 +185,19 @@ export class ItineraryService {
         return itinerary.toDTO();
     }
 
-    async createItinerary(data, file, images, userId) {
+    async createItinerary(data, file, images, userId, language) {
         let imageUrl = "";
         let imagePublicId = "";
+        let photoCredit = null;
 
         if (file) {
             const result = await this.cloudinaryService.uploadImageFromBuffer(file.buffer);
             imageUrl = result.secure_url;
             imagePublicId = result.public_id;
+        } else {
+            const destinationPhoto = await this._destinationPhotoOf(data.location, language);
+            imageUrl = destinationPhoto?.url ?? "";
+            photoCredit = destinationPhoto?.credit ?? null;
         }
 
         const itineraryData = {
@@ -161,6 +205,7 @@ export class ItineraryService {
             userId,
             photoUrl: imageUrl,
             photoPublicId: imagePublicId,
+            photoCredit,
             isPublic: data.isPublic ?? true,
         };
         assertPublicTripHasPlaces(itineraryData.isPublic, itineraryData.places?.length ?? 0);
@@ -201,6 +246,18 @@ export class ItineraryService {
         return Boolean(itinerary.clonedFromItineraryId)
             && toCalendarDay(itinerary.startDate) === toCalendarDay(itineraryData.startDate)
             && toCalendarDay(itinerary.endDate) === toCalendarDay(itineraryData.endDate);
+    }
+
+    // A trip saved without a cover gets a free photo of its destination; without one, it is saved
+    // with the drawn cover as before.
+    async _destinationPhotoOf(location, language) {
+        if (!this.destinationPhotoService || !location) return null;
+        try {
+            return await this.destinationPhotoService.findPhotoOf({ name: location.name, lat: location.lat, lon: location.lon, language });
+        } catch (error) {
+            logger.warn(`Could not look for a photo of "${location.name}": ${error.message}`);
+            return null;
+        }
     }
 
     // The clone gets its own copy of an uploaded cover: sharing the file made the clone's cover
@@ -244,6 +301,7 @@ export class ItineraryService {
             currency: source.currency,
             photoUrl: cover.photoUrl,
             photoPublicId: cover.photoPublicId,
+            photoCredit: source.photoCredit,
             isPublic: false,
             vehicleType: source.vehicleType,
             source: source.source,
@@ -326,12 +384,15 @@ export class ItineraryService {
             const result = await this.cloudinaryService.uploadImageFromBuffer(file.buffer);
             itineraryData.photoUrl = result.secure_url;
             itineraryData.photoPublicId = result.public_id;
+            itineraryData.photoCredit = null;
         } else if (itineraryData.removePhoto) {
             itineraryData.photoUrl = '';
             itineraryData.photoPublicId = null;
+            itineraryData.photoCredit = null;
         } else {
             itineraryData.photoUrl = storedPhotoUrl(itinerary.photoUrl);
             itineraryData.photoPublicId = itinerary.photoPublicId;
+            itineraryData.photoCredit = itinerary.photoCredit;
         }
 
         const currentPlaces = await this.placesRepository.getPlacesByItineraryId(itinerary.id);
@@ -452,9 +513,9 @@ export class ItineraryService {
             });
         }
 
-        const withPlacesWhereTheyAre = await this._withPlacesWhereTheyAre(withEstimatedBudget(withKnownPlaceCategories(itinerary)), localProducers);
+        const withPlacesWhereTheyAre = await this._withPlacesWhereTheyAre(withEstimatedBudget(withKnownPlaceCategories(itinerary)), localProducers, context);
         const inVisitingOrder = Array.isArray(withPlacesWhereTheyAre?.places)
-            ? { ...withPlacesWhereTheyAre, places: withDaysInVisitingOrder(withPlacesWhereTheyAre.places) }
+            ? { ...withPlacesWhereTheyAre, places: withDaysInVisitingOrder(this._alongOneRoute(withPlacesWhereTheyAre.places, context)) }
             : withPlacesWhereTheyAre;
         const withRealPlacesToSleep = await this._withRealPlacesToSleep(inVisitingOrder);
         return this._withNightsDescribedByDistance(withRealPlacesToSleep, context.language);
@@ -484,54 +545,160 @@ export class ItineraryService {
         }
     }
 
+    // Where a place the model named really is: on the map, or on Wikidata for a trail or a lake the
+    // map does not know; first near where the model put it, then around its town. LOOKUP_FAILED when
+    // the map cannot be asked. Wikidata failing leaves the place as not found there, as it was
+    // before Wikidata was asked.
+    async _whereIs(place, { language, destinationCoordinates } = {}, townsFound = new Map()) {
+        const names = namesToLookUp(place);
+        const nearWhereItWasPut = await this._findAnyNameIn(place, names, { lat: place.latitude, lon: place.longitude }, language);
+        if (nearWhereItWasPut) return nearWhereItWasPut;
+
+        let town;
+        try {
+            town = await this._whereTownIs(place.town, destinationCoordinates, townsFound);
+        } catch (error) {
+            logger.warn(`Could not check where the town of "${place.title}" is, keeping its coordinates: ${error.message}`);
+            return LOOKUP_FAILED;
+        }
+        return town ? this._findAnyNameIn(place, names, { ...town, radiusKm: AROUND_ITS_TOWN_KM }, language) : null;
+    }
+
+    async _findAnyNameIn(place, names, area, language) {
+        for (const name of names) {
+            const found = await this._findPlaceIn(place, name, area, language);
+            if (found) return found;
+        }
+        return null;
+    }
+
+    async _findPlaceIn(place, name, area, language) {
+        try {
+            const onTheMap = await this.geoapifyService.findPlaceNear({ name, ...area });
+            if (onTheMap) return onTheMap;
+        } catch (error) {
+            logger.warn(`Could not check where "${place.title}" is, keeping its coordinates: ${error.message}`);
+            return LOOKUP_FAILED;
+        }
+        if (!this.wikidataPlacesService) return null;
+        try {
+            return await this.wikidataPlacesService.findPlaceNear({ name, ...area, language: language?.split('-')[0] });
+        } catch (error) {
+            logger.warn(`Could not look for "${place.title}" on Wikidata: ${error.message}`);
+            return null;
+        }
+    }
+
+    // The places the traveler picked are on the days they chose, which the model planned around:
+    // moving the others to other days would leave those out of the way.
+    _alongOneRoute(places, { keepPlaces = [], destinationCoordinates } = {}) {
+        if (keepPlaces.length > 0) return places;
+        const startNear = destinationCoordinates ? { latitude: destinationCoordinates.lat, longitude: destinationCoordinates.lon } : null;
+        return withVisitsAlongOneRoute(places, startNear);
+    }
+
+    // Several places of a route share a town: each town is looked for once.
+    async _whereTownIs(town, destinationCoordinates, townsFound) {
+        if (typeof town !== 'string' || !town.trim() || !destinationCoordinates) return null;
+        if (!townsFound.has(town)) {
+            townsFound.set(town, this.geoapifyService.findPlaceNear({ name: town, ...destinationCoordinates, radiusKm: TRIP_AREA_RADIUS_KM }));
+        }
+        return townsFound.get(town);
+    }
+
     // The model puts real places a few km from where they are, and invents some. A local producer
-    // it took from the list goes where the list says. Each other one is looked for on the
-    // map by its name, near where the model put it, moved there when the map is sure, and left out
-    // when the map does not find it, unless that would leave its day with nothing to visit.
-    // Campsites are left to _withRealPlacesToSleep. A place the map cannot be asked about stays as
-    // it came, and only that one: the others are still checked.
-    async _withPlacesWhereTheyAre(itinerary, localProducers = []) {
-        if (!this.geoapifyService || !Array.isArray(itinerary?.places)) return itinerary;
+    // it took from the list goes where the list says. Each other one is looked for by its name,
+    // near where the model put it (see _whereIs), moved there when found, and left out when it is
+    // not, unless that would leave its day with nothing to visit. Campsites are left to
+    // _withRealPlacesToSleep. A place the map cannot be asked about stays as it came, and only
+    // that one: the others are still checked. Each day's spare is looked for only when its day
+    // lost a place, and takes that place's turn; the others are left out.
+    async _withPlacesWhereTheyAre(itinerary, localProducers = [], context = {}) {
+        if (!Array.isArray(itinerary?.places)) return itinerary;
+        if (!this.geoapifyService) return { ...itinerary, places: itinerary.places.filter((place) => !isSpare(place)).map(withoutSpareMark) };
 
         const places = [...itinerary.places];
-        const notOnTheMap = new Set();
-        const daysWithAVisitOnTheMap = new Set();
-        const producersByName = new Map(localProducers.map((producer) => [nameToMatch(producer.name), producer]));
-        const toCheck = [];
+        const leftOut = new Set();
+        const kept = new Set();
+        const check = {
+            places, leftOut, kept, context, townsFound: new Map(), producersTaken: 0,
+            producersByName: new Map(localProducers.map((producer) => [nameToMatch(producer.name), producer])),
+        };
+        const visits = [];
+        const spares = [];
         places.forEach((place, index) => {
             if (place.category === PLACE_TO_SLEEP_CATEGORY) return;
+            (isSpare(place) ? spares : visits).push({ place, index });
+        });
+
+        await this._lookUpPlaces(visits, check);
+        // A repeat is lost like a place not found, so its day's spare can take its turn.
+        visits.forEach(({ index }, position) => {
+            if (!kept.has(index)) return;
+            const isRepeat = visits.slice(0, position).some((earlier) => kept.has(earlier.index) && isAtTheSameSpot(places[index], places[earlier.index]));
+            if (!isRepeat) return;
+            kept.delete(index);
+            leftOut.add(index);
+        });
+        const placesLostPerDay = new Map();
+        visits.forEach(({ place, index }) => {
+            if (leftOut.has(index)) placesLostPerDay.set(place.dayNumber, (placesLostPerDay.get(place.dayNumber) ?? 0) + 1);
+        });
+        const sparesNeeded = spares.filter(({ place }) => placesLostPerDay.has(place.dayNumber));
+        await this._lookUpPlaces(sparesNeeded, check);
+
+        const sparesTaken = new Set();
+        sparesNeeded.forEach(({ place, index }) => {
+            const lost = placesLostPerDay.get(place.dayNumber);
+            if (!kept.has(index) || lost === 0) return;
+            sparesTaken.add(index);
+            placesLostPerDay.set(place.dayNumber, lost - 1);
+        });
+        const daysWithAVisitFound = new Set([...kept]
+            .filter((index) => !isSpare(places[index]) || sparesTaken.has(index))
+            .map((index) => places[index].dayNumber));
+        return {
+            ...itinerary,
+            places: withoutRepeatedVisits(places
+                .filter((place, index) => (isSpare(place)
+                    ? sparesTaken.has(index)
+                    : !leftOut.has(index) || !daysWithAVisitFound.has(place.dayNumber)))
+                .map(withoutSpareMark)),
+        };
+    }
+
+    // Moves each candidate where it is, and marks it kept or left out in `check`; a local producer
+    // past the most a route takes is left out.
+    async _lookUpPlaces(candidates, check) {
+        const { places, leftOut, kept, producersByName, context, townsFound } = check;
+        const toCheck = [];
+        candidates.forEach(({ place, index }) => {
             const fromTheList = producersByName.get(nameToMatch(place.title));
             if (!fromTheList) {
                 toCheck.push({ place, index });
                 return;
             }
             places[index] = { ...place, latitude: fromTheList.lat, longitude: fromTheList.lon };
-            daysWithAVisitOnTheMap.add(place.dayNumber);
+            if (check.producersTaken >= MAX_LOCAL_PRODUCERS_IN_A_ROUTE) {
+                leftOut.add(index);
+                return;
+            }
+            check.producersTaken += 1;
+            kept.add(index);
         });
         for (let start = 0; start < toCheck.length; start += PLACES_CHECKED_AT_ONCE) {
             const batch = toCheck.slice(start, start + PLACES_CHECKED_AT_ONCE);
-            const found = await Promise.all(batch.map(async ({ place }) => {
-                try {
-                    return await this.geoapifyService.findPlaceNear({ name: place.title, lat: place.latitude, lon: place.longitude });
-                } catch (error) {
-                    logger.warn(`Could not check where "${place.title}" is, keeping its coordinates: ${error.message}`);
-                    return LOOKUP_FAILED;
-                }
-            }));
+            const found = await Promise.all(batch.map(({ place }) => this._whereIs(place, context, townsFound)));
             batch.forEach(({ place, index }, position) => {
                 if (found[position] === LOOKUP_FAILED) return;
                 if (found[position]) {
                     places[index] = { ...place, latitude: found[position].lat, longitude: found[position].lon };
-                    daysWithAVisitOnTheMap.add(place.dayNumber);
+                    kept.add(index);
                 } else {
-                    notOnTheMap.add(index);
+                    leftOut.add(index);
                 }
             });
         }
-        return {
-            ...itinerary,
-            places: places.filter((place, index) => !notOnTheMap.has(index) || !daysWithAVisitOnTheMap.has(place.dayNumber)),
-        };
     }
 
     // What the model wrote about a night's stop was about its own campsite, which may not exist and
@@ -570,6 +737,7 @@ export class ItineraryService {
         if (!this.geoapifyService || !Array.isArray(itinerary?.places)) return itinerary;
 
         const places = [...itinerary.places];
+        const alreadyUsed = [];
         for (const [index, place] of places.entries()) {
             const isLastOfItsDay = places[index + 1]?.dayNumber !== place.dayNumber;
             if (place.category !== PLACE_TO_SLEEP_CATEGORY || !isLastOfItsDay) continue;
@@ -578,13 +746,14 @@ export class ItineraryService {
             const dayLastStop = previous?.dayNumber === place.dayNumber ? previous : place;
             let campsite;
             try {
-                campsite = await this.geoapifyService.findCampsiteNear({ lat: dayLastStop.latitude, lon: dayLastStop.longitude });
+                campsite = await this.geoapifyService.findCampsiteNear({ lat: dayLastStop.latitude, lon: dayLastStop.longitude, alreadyUsed: [...alreadyUsed] });
             } catch (error) {
                 logger.warn(`Could not look for real campsites, keeping the AI ones: ${error.message}`);
                 break;
             }
             if (campsite) {
                 places[index] = { ...place, title: campsite.name, label: campsite.label, latitude: campsite.lat, longitude: campsite.lon };
+                alreadyUsed.push(campsite.name);
             }
         }
         return { ...itinerary, places };

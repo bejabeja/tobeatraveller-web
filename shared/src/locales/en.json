@@ -855,7 +855,8 @@
     "errorLike": "Could not update like. Please try again.",
     "backToStep": "Back to step {{step}}",
     "cloneConfirmTitle": "Copy this trip to your trips?",
-    "cloneConfirmDesc": "A private copy is added to your trips for you to adapt to your route. The original trip does not change."
+    "cloneConfirmDesc": "A private copy is added to your trips for you to adapt to your route. The original trip does not change.",
+    "coverCredit": "Cover photo: {{credit}} (Wikimedia Commons)"
   },
   "myItineraries": {
     "title": "My trips",
@@ -1717,6 +1718,7 @@
     "intentionHint": "Optional · The AI will use this to make your trip truly yours, not just popular",
     "buildExperience": "Build my experience",
     "building": "Building your experience in {{destination}}…",
+    "generatingNotice": "Preparing your experience: it usually takes about 20 seconds. We look for the real places on the map and somewhere to sleep each night.",
     "enterDest": "Enter a destination to get started",
     "experienceName": "Trip name",
     "namePlaceholder": "Give your experience a name…",

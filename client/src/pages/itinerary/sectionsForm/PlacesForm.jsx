@@ -15,6 +15,7 @@ import { placeCategoriesToPick } from "../../../utils/constants/constants";
 import { GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary } from "../../../services/itineraries";
 import { trackEvent } from "../../../utils/analytics";
 import { ANALYTICS_EVENTS, TRIP_KINDS } from "../../../utils/analyticsEvents";
+import AiGeneratingNotice from "../../../components/aiGeneratingNotice/AiGeneratingNotice";
 
 const UNPICKED_PLACE_CATEGORY = "other";
 
@@ -222,10 +223,7 @@ const PlacesForm = ({
       />
 
       {isGenerating && (
-        <div className="form__ai-generating" role="status">
-          <span className="form__ai-generating-spinner" aria-hidden="true" />
-          {f("generatingNotice")}
-        </div>
+        <AiGeneratingNotice>{f("generatingNotice")}</AiGeneratingNotice>
       )}
 
       {aiPremiumRequired && (

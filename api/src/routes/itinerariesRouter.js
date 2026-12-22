@@ -26,6 +26,8 @@ import { NotificationsService } from "../services/notificationsService.js";
 import { PushTokensRepository } from "../repositories/pushTokensRepository.js";
 import { PushNotificationsService } from "../services/pushNotificationsService.js";
 import { ReferralService } from "../services/referralService.js";
+import { DestinationPhotoService } from "../services/destinationPhotoService.js";
+import { WikidataPlacesService } from "../services/wikidataPlacesService.js";
 import { publicCache } from "../middlewares/publicCache.js";
 
 const SLOW_CHANGING_CACHE_SECONDS = 300;
@@ -49,7 +51,7 @@ export const createItinerariesRouter = () => {
     const badgeService = new BadgeService(new BadgeRepository(), notificationsService);
     const blocksRepository = new BlocksRepository();
     const itineraryTranslationService = new ItineraryTranslationService(new ItineraryTranslationRepository());
-    const itineraryService = new ItineraryService(itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService, auditLogService, referralService, badgeService, blocksRepository, new GeoapifyService(), itineraryTranslationService);
+    const itineraryService = new ItineraryService(itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService, auditLogService, referralService, badgeService, blocksRepository, new GeoapifyService(), itineraryTranslationService, new DestinationPhotoService(), new WikidataPlacesService());
     const itinerariesService = new ItinerariesService(itinerariesRepository, userRepository, placesRepository, blocksRepository, itineraryTranslationService);
 
     const itineraryController = new ItineraryController(itineraryService);

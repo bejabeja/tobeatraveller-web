@@ -64,7 +64,7 @@ export {
 } from './utils/parseError.js';
 export { normalizeSearchText } from './utils/normalizeSearchText.js';
 export { decimalPlaceholder, parseDecimalInput } from './utils/decimalInput.js';
-export { ownCoverPhotoUrl } from './utils/coverPhoto.js';
+export { coverPhotoCredit, ownCoverPhotoUrl } from './utils/coverPhoto.js';
 export { getPremiumView, isIndefinitePremium, isLiveSubscription } from './utils/subscriptionView.js';
 export { findSupplyByName, groupSuppliesByCategory, guessSupplyCategory, quickAddCategory, resolveQuickAddSupply, suggestSupplies } from './utils/supplies.js';
 export { initialVanLogTripId, vanLogEntryToFormValues, vanLogFormValuesToPayload } from './utils/vanLogEntryForm.js';
@@ -91,6 +91,7 @@ export * from './utils/dayPlaces.js';
 export * from './utils/nextTrip.js';
 export * from './utils/unfinishedDraft.js';
 export * from './utils/greetingName.js';
+export { stampsLine } from './utils/passportStampsLine.js';
 export * from './utils/contentReports.js';
 export * from './utils/feedback.js';
 export * from './utils/latestRequest.js';

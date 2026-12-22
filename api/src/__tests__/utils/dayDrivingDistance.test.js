@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm, withDaysInVisitingOrder } from '../../utils/dayDrivingDistance.js';
+import { dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm, withDaysInVisitingOrder, withVisitsAlongOneRoute } from '../../utils/dayDrivingDistance.js';
 
 const stop = (dayNumber, latitude, longitude) => ({ dayNumber, latitude, longitude });
 
@@ -88,5 +88,60 @@ describe('withDaysInVisitingOrder', () => {
         ];
 
         expect(withDaysInVisitingOrder(route).map(({ title }) => title)).toEqual(['Camping Cangas', 'El Soplao', 'Somewhere']);
+    });
+});
+
+describe('withVisitsAlongOneRoute', () => {
+    const place = (title, dayNumber, longitude, category = 'nature') => ({ title, dayNumber, latitude: 37.6, longitude, category });
+    const cartagena = { latitude: 37.6, longitude: -0.98 };
+
+    // Regression: a route along the coast from Cartagena went to Águilas on day 2 and back to La Manga on day 3.
+    it('puts the visits in one line from the end nearest the start, each day keeping as many as it had', () => {
+        const route = [
+            place('La Manga', 1, -0.72),
+            place('Camping 1', 1, -0.72, 'camping'),
+            place('Águilas', 2, -1.58),
+            place('Camping 2', 2, -1.58, 'camping'),
+            place('Cabo de Palos', 3, -0.69),
+            place('Cartagena', 3, -0.98),
+            place('Camping 3', 3, -0.98, 'camping'),
+        ];
+
+        const reordered = withVisitsAlongOneRoute(route, cartagena);
+
+        expect(reordered.map(({ title, dayNumber }) => `${dayNumber} ${title}`)).toEqual([
+            '1 Cabo de Palos', '1 Camping 1', '2 La Manga', '2 Camping 3', '3 Cartagena', '3 Águilas', '3 Camping 2',
+        ]);
+    });
+
+    // Regression: a day whose visits moved kept the model's night of that day, at the other end of
+    // the route, when no real campsite was found near its new last visit.
+    it('gives each day the model\'s night nearest to its new last visit', () => {
+        const route = [
+            place('La Manga', 1, -0.72),
+            place('Camping La Manga', 1, -0.73, 'camping'),
+            place('Águilas', 2, -1.58),
+            place('Camping Águilas', 2, -1.59, 'camping'),
+            place('Cabo de Palos', 3, -0.69),
+            place('Camping Cabo de Palos', 3, -0.70, 'camping'),
+        ];
+
+        const reordered = withVisitsAlongOneRoute(route, cartagena);
+
+        expect(reordered.map(({ title, dayNumber }) => `${dayNumber} ${title}`)).toEqual([
+            '1 Cabo de Palos', '1 Camping Cabo de Palos', '2 La Manga', '2 Camping La Manga', '3 Águilas', '3 Camping Águilas',
+        ]);
+    });
+
+    it('leaves a route that already goes one way as it came', () => {
+        const route = [place('Cartagena', 1, -0.98), place('Mazarrón', 2, -1.25), place('Águilas', 3, -1.58)];
+
+        expect(withVisitsAlongOneRoute(route, cartagena)).toBe(route);
+    });
+
+    it('leaves the route as it came when a visit has no coordinates', () => {
+        const route = [place('La Manga', 1, -0.72), place('Águilas', 2, -1.58), { title: 'Somewhere', dayNumber: 3, category: 'nature' }];
+
+        expect(withVisitsAlongOneRoute(route, cartagena)).toBe(route);
     });
 });

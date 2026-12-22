@@ -58,6 +58,7 @@ import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES } from "../../utils/analyticsEvents";
 import NotFound from "../error/NotFound.jsx";
 import Error from "../error/Error.jsx";
+import CoverCredit from "../../components/coverCredit/CoverCredit";
 import "./Itinerary.scss";
 
 // "Other" says nothing about the trip, so it gets no badge.
@@ -404,6 +405,7 @@ const Hero = ({
             {t("itinerary.cloneToMyTrips")}
           </button>
         )}
+        <CoverCredit credit={itinerary.photoCredit} />
       </div>
 
       <div className="itinerary__hero-actions">
