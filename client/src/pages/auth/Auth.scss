@@ -13,6 +13,17 @@
     min-height: var(--container-whitout-navbar);
   }
 
+  // There is no menu on these pages: without this, someone whose browser is in another
+  // language has no way to read them in theirs.
+  &__lang {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+  }
+
   &__bg {
     position: absolute;
     inset: 0;
@@ -177,6 +188,38 @@
 
     &:hover { background: #f8f9fa; box-shadow: 0 1px 3px rgba(60, 64, 67, 0.2); }
     &:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+  }
+
+  // Which Google account a new account is for: a plain fact, not a warning.
+  &__google-account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--surface-color);
+    color: var(--text-color);
+    font-size: 0.85rem;
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  &__google-account-email {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__google-account-switch {
+    color: var(--accent-color);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   &__divider {

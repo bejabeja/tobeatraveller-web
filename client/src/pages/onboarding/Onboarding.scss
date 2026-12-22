@@ -6,10 +6,19 @@
 
   // ── Hero ───────────────────────────────────────────────────────
   &__hero {
+    position: relative;
     background: linear-gradient(135deg, #1A535C 0%, #B5501B 100%);
     padding: 3rem 1.5rem 3.5rem;
     text-align: center;
     animation: ob-fadeIn 0.5s ease both;
+  }
+
+  &__lang {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
   }
 
   &__hero-emoji {
@@ -56,6 +65,10 @@
     align-items: center;
     gap: 0.6rem;
     animation: ob-fadeIn 0.5s ease 0.15s both;
+  }
+
+  &__follow-all {
+    min-width: 200px;
   }
 
   &__progress-label {
@@ -301,10 +314,22 @@
     border-color: var(--primary-color);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
   }
+
+  &--primary {
+    border-color: var(--primary-color);
+    background: var(--primary-light);
+  }
 }
 
-.onboarding__start-emoji {
-  font-size: 1.8rem;
+.onboarding__start-icon {
+  flex-shrink: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--accent-color);
+
+  .onboarding__start-action--primary & {
+    color: var(--primary-color);
+  }
 }
 
 .onboarding__start-text {

@@ -43,6 +43,14 @@
   /* outline: 1px solid rgba(255, 0, 0, 0.2); */
 }
 
+// Browsers give buttons and fields their own system font instead of the page's.
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 // `clip`, not `hidden`: both stop sideways scrolling, but `hidden` makes the
 // element a scroll container that never scrolls, and then nothing inside the
 // page can stick (position: sticky) to the window as it scrolls.

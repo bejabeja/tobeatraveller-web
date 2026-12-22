@@ -51,6 +51,13 @@
     gap: 0.5rem;
   }
 
+  &__hint {
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--text-secondary-color);
+  }
+
   &__error {
     font-size: 0.85rem;
     color: var(--error-color);

@@ -118,6 +118,19 @@ describe('AIService.generateTextPrompt', () => {
         expect(await capturePrompt({})).toMatch(/title: the name of the place as it appears on a map/);
     });
 
+    // Regression: asked for cheese in the Picos de Europa, the model proposed a "Quesería La Cabra"
+    // and a "Quesería El Picos" that do not exist, while the map knows real ones nearby.
+    it('gives the real local producers on the map to choose from, and forbids inventing one', async () => {
+        const prompt = await capturePrompt({ localProducers: [{ name: 'Quesería Demués', lat: 43.31234, lon: -4.93456 }] });
+
+        expect(prompt).toContain('- Quesería Demués (43.312, -4.935)');
+        expect(prompt).toContain('Never invent a shop, farm, cheese dairy, winery or restaurant that is not in it');
+    });
+
+    it('leaves out the list of local producers when the map gave none', async () => {
+        expect(await capturePrompt({ localProducers: [] })).not.toContain('Real local producers');
+    });
+
     it('leaves out where the destination is when it is not known', async () => {
         expect(await capturePrompt({})).not.toContain('on the map at');
     });

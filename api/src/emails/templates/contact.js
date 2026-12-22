@@ -1,8 +1,7 @@
 import { escapeXml as escapeHtml } from '../../utils/xmlEscape.js';
 import { layout } from '../layout.js';
+import { BRAND, MUTED } from '../brand.js';
 
-const BRAND = '#0077b6';
-const MUTED = '#9ca3af';
 
 const REASON_LABELS = {
     payment: 'Payment',

@@ -23,6 +23,7 @@ import { PushTokensRepository } from "../repositories/pushTokensRepository.js";
 import { ReferralRepository } from "../repositories/referralRepository.js";
 import { FeedbackRepository } from "../repositories/feedbackRepository.js";
 import { UserRepository } from "../repositories/userRepository.js";
+import { ItineraryTranslationRepository } from "../repositories/itineraryTranslationRepository.js";
 import { AuthSessionRepository } from "../repositories/authSessionRepository.js";
 import { VanLogRepository } from "../repositories/vanLogRepository.js";
 import { auditLogService } from "../services/sharedAuditLogService.js";
@@ -36,6 +37,7 @@ import { ReferralService } from "../services/referralService.js";
 import { stripeClient } from "../services/stripeClient.js";
 import { SubscriptionService } from "../services/subscriptionService.js";
 import { UserService } from "../services/userService.js";
+import { ItineraryTranslationService } from "../services/itineraryTranslationService.js";
 
 export const createUsersRouter = () => {
     const router = Router();
@@ -64,7 +66,8 @@ export const createUsersRouter = () => {
         subscriptionRepository, new ReferralService(new ReferralRepository(), userRepository, auditLogService),
         pushTokensRepository, badgeRepository, packingListRepository, notificationsService,
         new SubscriptionService(subscriptionRepository, userRepository, auditLogService, stripeClient),
-        null, new FeedbackRepository(), new VanLevelsRepository(), new VehicleRepository()
+        null, new FeedbackRepository(), new VanLevelsRepository(), new VehicleRepository(),
+        new ItineraryTranslationService(new ItineraryTranslationRepository())
     );
     const cloudinaryService = new CloudinaryService();
     const userController = new UserController(userService, cloudinaryService, new AuthService(userRepository, null, null, null, new AuthSessionRepository()));

@@ -22,6 +22,18 @@ const CAR_PARK_CATEGORY = 'parking.cars';
 const CAR_PARK_SEARCH_RADIUS_METERS = 15000;
 // What the router answers when a stop has no road next to it (a peak, the middle of a park).
 const NO_ROAD_NEARBY_STATUS = 400;
+// The model invents small businesses it cannot remember by name ("Quesería La Cabra"): it is given
+// the real ones on the map to choose from.
+const LOCAL_PRODUCER_CATEGORIES = 'production.cheese,production.winery,production.brewery,production.pottery';
+const LOCAL_PRODUCER_CANDIDATES = 40;
+const LOCAL_PRODUCERS_KEPT = 20;
+// A search over a wide area takes from 2 to more than 20 s: past this the route is planned without
+// the list rather than keep the traveler waiting.
+const LOCAL_PRODUCERS_TIMEOUT_MS = 8000;
+// Anyone can edit the map, and the names go into what the model is told: a name longer than any
+// real producer's, or over several lines, is left out.
+const LOCAL_PRODUCER_NAME_MAX_LENGTH = 80;
+const LINE_BREAK = /[\r\n]/;
 
 // Many places to sleep are only called "Área de autocaravanas": the town says which one it is.
 const nameWithItsTown = ({ name, city, town, village }) => {
@@ -71,6 +83,28 @@ export class GeoapifyService {
         const [best] = results;
         const isThePlace = best && best.rank?.confidence >= MIN_PLACE_CONFIDENCE && !NOT_A_PLACE_RESULT_TYPES.includes(best.result_type);
         return isThePlace ? { lat: best.lat, lon: best.lon } : null;
+    }
+
+    async findLocalProducersNear({ lat, lon, radiusKm }) {
+        if (!this.apiKey) return [];
+
+        const url = new URL(PLACES_URL);
+        url.searchParams.set('categories', LOCAL_PRODUCER_CATEGORIES);
+        url.searchParams.set('filter', `circle:${lon},${lat},${radiusKm * METERS_PER_KM}`);
+        url.searchParams.set('limit', String(LOCAL_PRODUCER_CANDIDATES));
+        url.searchParams.set('apiKey', this.apiKey);
+
+        const response = await fetch(url.toString(), { signal: AbortSignal.timeout(LOCAL_PRODUCERS_TIMEOUT_MS) });
+        if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
+
+        const { features = [] } = await response.json();
+        const producersByName = new Map();
+        for (const { properties } of features) {
+            const name = properties?.name?.trim();
+            if (!name || name.length > LOCAL_PRODUCER_NAME_MAX_LENGTH || LINE_BREAK.test(name) || producersByName.has(name)) continue;
+            producersByName.set(name, { name, lat: properties.lat, lon: properties.lon });
+        }
+        return [...producersByName.values()].slice(0, LOCAL_PRODUCERS_KEPT);
     }
 
     // The km of the drive by road through the stops, in order; null when there is no road between them.

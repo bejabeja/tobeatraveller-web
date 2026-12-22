@@ -20,7 +20,7 @@ export const en = {
             { emoji: '🗺️', title: 'Plan and share your routes', description: 'Build them day by day, with or without AI' },
             { emoji: '👥', title: 'Meet other travellers', description: 'Follow people whose routes inspire yours' },
         ],
-        cta: 'Open my account →',
+        cta: 'Plan your first route →',
         verifyIntro: 'One more step: confirm your email address so we can reach you about your account.',
         verifyCta: 'Confirm my email →',
         questions: (contactLink) => `Have questions? Reply to this email or visit our ${contactLink('contact page')}.`,

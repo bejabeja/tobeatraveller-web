@@ -18,7 +18,7 @@ export const de = {
             { emoji: '🗺️', title: 'Plane und teile deine Routen', description: 'Baue sie Tag für Tag, mit oder ohne KI' },
             { emoji: '👥', title: 'Lerne andere Reisende kennen', description: 'Folge Menschen, deren Routen dich inspirieren' },
         ],
-        cta: 'Mein Konto öffnen →',
+        cta: 'Plane deine erste Route →',
         verifyIntro: 'Noch ein Schritt: Bestätige deine E-Mail-Adresse, damit wir dich zu deinem Konto erreichen können.',
         verifyCta: 'Meine E-Mail bestätigen →',
         questions: (contactLink) => `Fragen? Antworte auf diese E-Mail oder besuche unsere ${contactLink('Kontaktseite')}.`,

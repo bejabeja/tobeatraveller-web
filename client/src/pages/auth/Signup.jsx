@@ -17,7 +17,7 @@ import {
   selectAuthError,
   selectimageAuthLoaded,
 } from "../../store/auth/authSelectors";
-import { selectBillingConfirmedOn, SIGNUP_SOURCE_PARAM } from "@tobeatraveller/shared";
+import { selectBillingConfirmedOn, SIGNUP_SOURCE_PARAM, USERNAME_CHANGE_COOLDOWN_DAYS, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@tobeatraveller/shared";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
 import { getRememberedCampaign } from "../../utils/campaignAttribution";
@@ -25,6 +25,7 @@ import { authImage } from "../../utils/constants/constants";
 import { preloadImg } from "../../utils/preloadImg";
 import { LOGIN_REASONS, passReturnTo } from "../../utils/returnTo";
 import { signupSchema } from "../../utils/schemasValidation";
+import LanguageSwitcher from "../../components/navbar/LanguageSwitcher";
 import "./Auth.scss";
 
 const CONFLICT_STATUS = 409;
@@ -96,6 +97,7 @@ const Signup = () => {
 
   return (
     <section className="auth">
+      <div className="auth__lang"><LanguageSwitcher /></div>
       <div className={`auth__bg ${imageAuthLoaded ? "loaded" : ""}`} />
 
       <div className={`auth__visual ${imageAuthLoaded ? "auth__visual--loaded" : ""}`}>
@@ -146,6 +148,7 @@ const Signup = () => {
             control={control}
             error={errors.username}
             autoComplete="username"
+            hint={t("auth.usernameHint", { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH, days: USERNAME_CHANGE_COOLDOWN_DAYS })}
             right={
               usernameStatus && (
                 <span

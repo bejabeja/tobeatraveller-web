@@ -229,6 +229,67 @@ describe('ItineraryService', () => {
 
         expect(result.places.map((place) => place.latitude)).toEqual([43.35, 43.13, 43.3]);
       });
+
+      // Regression: one lookup that timed out stopped the check of every other place, and a
+      // "Quesería La Fuentona" the map does not know was proposed in the Picos de Europa.
+      it('still leaves out a place the map cannot find when the lookup of another place fails', async () => {
+        aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+          { title: 'Cangas de Onís', category: 'city', dayNumber: 1, latitude: 43.35, longitude: -5.12 },
+          { title: 'Lagos de Covadonga', category: 'nature', dayNumber: 1, latitude: 43.13, longitude: -4.99 },
+          { title: 'Quesería La Fuentona', category: 'local_tip', dayNumber: 1, latitude: 43.2, longitude: -4.9 },
+          { title: 'Camping Covadonga', category: 'camping', dayNumber: 1, latitude: 43.3, longitude: -5.05 },
+        ] }));
+        const findPlaceNear = vi.fn(async ({ name, lat, lon }) => {
+          if (name === 'Cangas de Onís') throw new Error('The operation was aborted due to timeout');
+          return name === 'Quesería La Fuentona' ? null : { lat, lon };
+        });
+
+        const result = await withMap(findPlaceNear).generateSmartItinerary('Asturias', 1);
+
+        expect(result.places.map((place) => place.title)).toEqual(['Cangas de Onís', 'Lagos de Covadonga', 'Camping Covadonga']);
+      });
+    });
+
+    describe('the real local producers the AI chooses from', () => {
+      const picos = { lat: 43.22, lon: -4.85 };
+      const demues = { name: 'Queseria Demués', lat: 43.31, lon: -4.93 };
+      const withProducers = (findLocalProducersNear, findPlaceNear = vi.fn(async ({ lat, lon }) => ({ lat, lon }))) => new ItineraryService(
+        itinerariesRepository, placesRepository, userRepository, cloudinaryService, aiService,
+        null, null, null, null,
+        { findLocalProducersNear, findPlaceNear, findCampsiteNear: vi.fn().mockResolvedValue(null), drivingKm: vi.fn().mockResolvedValue(null) },
+      );
+
+      // Regression: asked for cheese in the Picos de Europa, the AI proposed cheese dairies that do not exist.
+      it('gives the AI the producers on the map around the destination', async () => {
+        aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [] }));
+        const findLocalProducersNear = vi.fn().mockResolvedValue([demues]);
+
+        await withProducers(findLocalProducersNear).generateSmartItinerary('Picos de Europa', 3, { destinationCoordinates: picos });
+
+        expect(findLocalProducersNear).toHaveBeenCalledWith(expect.objectContaining(picos));
+        expect(aiService.generateTextPrompt).toHaveBeenCalledWith('Picos de Europa', 3, { destinationCoordinates: picos, localProducers: [demues] });
+      });
+
+      it('puts a producer taken from the list where the map has it, also when its name comes with another accent', async () => {
+        aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [
+          { title: 'Quesería Demués', category: 'local_tip', dayNumber: 1, latitude: 43.4, longitude: -5 },
+          { title: 'Camping Picos', category: 'camping', dayNumber: 1, latitude: 43.3, longitude: -4.9 },
+        ] }));
+        const findPlaceNear = vi.fn().mockResolvedValue(null);
+
+        const result = await withProducers(vi.fn().mockResolvedValue([demues]), findPlaceNear).generateSmartItinerary('Picos de Europa', 1, { destinationCoordinates: picos });
+
+        expect(result.places[0]).toMatchObject({ title: 'Quesería Demués', latitude: 43.31, longitude: -4.93 });
+        expect(findPlaceNear).not.toHaveBeenCalled();
+      });
+
+      it('still plans the route when the producers cannot be looked for', async () => {
+        aiService.generateTextPrompt.mockResolvedValue(JSON.stringify({ places: [] }));
+
+        await withProducers(vi.fn().mockRejectedValue(new Error('The operation was aborted due to timeout'))).generateSmartItinerary('Picos de Europa', 3, { destinationCoordinates: picos });
+
+        expect(aiService.generateTextPrompt).toHaveBeenCalledWith('Picos de Europa', 3, { destinationCoordinates: picos });
+      });
     });
 
     it('throws descriptive error when AI returns invalid JSON', async () => {

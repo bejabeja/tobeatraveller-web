@@ -1,6 +1,6 @@
 import { layout } from '../layout.js';
+import { MUTED } from '../brand.js';
 
-const MUTED = '#6b7280';
 const DANGER = '#dc2626';
 
 export const auditLogFailureTemplate = ({ action, errorMessage, occurredAt }) => ({

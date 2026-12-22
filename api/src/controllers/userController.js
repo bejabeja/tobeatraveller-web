@@ -3,6 +3,7 @@ import { adminNoticeSchema, changePasswordSchema, confirmPasswordSchema, updateL
 import { getRequestContext } from "../utils/requestContext.js";
 import { GOOGLE_IDENTITY_CONFIRMED_COOKIE, isIdentityConfirmedWithGoogle } from "../utils/googleSignInTokens.js";
 import { pageNumberFrom, pageSizeFrom } from '../utils/pagination.js';
+import { contentLanguageOf } from '../utils/contentLanguage.js';
 
 const DEFAULT_USERS_PAGE_SIZE = 9;
 const DEFAULT_ADMIN_USERS_PAGE_SIZE = 20;
@@ -220,7 +221,7 @@ export class UserController {
 
     async getSuggestedUsers(req, res, next) {
         try {
-            const users = await this.userService.getSuggestedUsers(req.user.id);
+            const users = await this.userService.getSuggestedUsers(req.user.id, contentLanguageOf(req));
             res.status(200).json(users);
         } catch (error) {
             next(error);

@@ -1,8 +1,8 @@
 import { escapeXml as escapeHtml } from '../../utils/xmlEscape.js';
 import { emailCopy } from '../copy.js';
 import { layout } from '../layout.js';
+import { MUTED } from '../brand.js';
 
-const MUTED = '#6b7280';
 
 // The other half of the removal notice: when the team looks again and gives content back, its
 // author is told, with no mention of who reported it.

@@ -56,6 +56,14 @@ describe('buildItineraryOgMeta()', () => {
 
         expect(buildItineraryOgMeta(itinerary, APP_URL).imageUrl).toBe(`${APP_URL}/images/hero.jpg`);
     });
+
+    // Regression: a trip without its own photo is served with an inline SVG placeholder, which
+    // WhatsApp and Facebook can't show, so its link was previewed without any picture.
+    it('falls back to the site hero image when the trip only has the inline placeholder', () => {
+        const itinerary = { title: 'Trip', photoUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' };
+
+        expect(buildItineraryOgMeta(itinerary, APP_URL).imageUrl).toBe(`${APP_URL}/images/hero.jpg`);
+    });
 });
 
 describe('buildUserOgMeta()', () => {

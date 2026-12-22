@@ -52,6 +52,7 @@
     "createAccountSubtitle": "Werde Teil der Vanlife-Community",
     "emailLabel": "E-Mail",
     "usernameLabel": "Benutzername",
+    "usernameHint": "Er steht auf deinem Profil und ist für alle sichtbar. {{min}} bis {{max}} Zeichen, ohne Leerzeichen. Du kannst ihn alle {{days}} Tage einmal ändern.",
     "passwordLabel": "Passwort",
     "confirmPasswordLabel": "Passwort bestätigen",
     "newPasswordLabel": "Neues Passwort",
@@ -125,6 +126,7 @@
     "googleSignupTitle": "Ein letzter Schritt",
     "googleSignupSubtitle": "Wähle deinen Benutzernamen, um dein Konto fertig anzulegen.",
     "googleSignupEmail": "Mit deinem Google-Konto {{email}}",
+    "useAnotherGoogleAccount": "Anderes Konto verwenden",
     "noPasswordYet": "Dein Konto meldet sich mit Google an und hat noch kein Passwort. Lege eines über „Passwort vergessen?“ auf der Anmeldeseite an.",
     "googleUsePassword": "Mit dieser E-Mail gibt es schon ein Konto. Melde dich mit deinem Passwort an."
   },
@@ -143,7 +145,7 @@
     "vanLog": "Ausgaben",
     "supplies": "Vorräte",
     "packingChecklist": "Reiselisten",
-    "lifeDiary": "Tagebuch",
+    "lifeDiary": "Reisetagebuch",
     "subscription": "Abo",
     "collapse": "Einklappen",
     "expandSidebar": "Seitenleiste ausklappen",
@@ -367,7 +369,7 @@
     "featureSuppliesDesc": "Halte Vorrat und Einkaufsliste unterwegs immer synchron.",
     "featurePackingChecklistTitle": "Reiselisten",
     "featurePackingChecklistDesc": "Listen fürs Packen und für vor der Abfahrt, nach Kategorie.",
-    "featureLifeDiaryTitle": "Tagebuch",
+    "featureLifeDiaryTitle": "Reisetagebuch",
     "featureLifeDiaryDesc": "Halte Erinnerungen, Fotos und Highlights von jedem Stopp fest.",
     "featureOfflineEditingTitle": "Offline speichern",
     "featureOfflineEditingDesc": "Erfasse Ausgaben, Vorräte, dein Tagebuch und deine Listen ohne Empfang, auch auf der Website, die du auf deinem Handy installiert hast. Alles synchronisiert sich von selbst, sobald du wieder Netz hast.",
@@ -1175,7 +1177,7 @@
   "lifeDiary": {
     "purpose": "Ein Tagebuch deiner Tage unterwegs: wo du warst, dein schönster Moment und ob du wieder hinfahren würdest.",
     "loadMoreError": "Weitere Einträge konnten nicht geladen werden. Bitte versuche es erneut.",
-    "title": "Tagebuch",
+    "title": "Reisetagebuch",
     "addEntry": "Eintrag hinzufügen",
     "editEntry": "Eintrag bearbeiten",
     "dateLabel": "Datum",
@@ -1667,7 +1669,7 @@
   },
   "onboarding": {
     "welcomeTitle": "Du bist jetzt Teil der Community!",
-    "subtitle": "Folge ein paar Vanlifern, damit dein Feed voller Routen ist",
+    "subtitle": "Ihre neuen Routen erscheinen in deinem Feed.",
     "subtitleStart": "Fang mit dem an, was du jeden Tag unterwegs machst.",
     "startTitle": "Womit fängst du an?",
     "startTrip": "Plane deine erste Route",
@@ -1675,8 +1677,9 @@
     "follow": "Folgen",
     "following": "Gefolgt ✓",
     "continue": "Weiter →",
-    "skip": "Jetzt überspringen",
+    "skip": "Weiter",
     "followPrompt": "Folge ein paar Vanlifern, um deinen Feed zu füllen",
+    "followAll": "Allen folgen",
     "followedCount": "{{count}} gefolgt ✓",
     "startExpense": "Erfasse deine erste Ausgabe",
     "startExpenseHint": "Sprit, Maut, Einkäufe: unterwegs läuft das zusammen.",
@@ -2059,7 +2062,7 @@
     "logoutLosesChanges_other": "Du hast {{count}} nicht synchronisierte Änderungen. Wenn du dich jetzt abmeldest, gehen sie verloren.",
     "collection": {
       "vanLog": "Ausgaben",
-      "lifeDiary": "Tagebuch",
+      "lifeDiary": "Reisetagebuch",
       "packingChecklist": "Reiselisten",
       "shoppingList": "Einkaufsliste",
       "inventory": "Vorrat"
@@ -2259,7 +2262,7 @@
       "countries": "Länder",
       "followers": "Community",
       "vanLog": "Ausgaben",
-      "lifeDiary": "Tagebuch"
+      "lifeDiary": "Reisetagebuch"
     },
     "moreCountries": "+{{count}}",
     "noCountriesYet": "Noch keine Länder",

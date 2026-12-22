@@ -35,11 +35,19 @@ const assertPublicTripHasPlaces = (isPublic, placeCount) => {
 const FALLBACK_PLACE_CATEGORY = "other";
 // A few at a time: one after another a week's route waited seconds more, all at once Geoapify can refuse them.
 const PLACES_CHECKED_AT_ONCE = 4;
+const LOOKUP_FAILED = Symbol('lookup failed');
+// The local producers the model chooses from are looked for around the destination, where a route
+// starts. Over a wider area the map takes too long to answer.
+const LOCAL_PRODUCERS_RADIUS_KM = 30;
 
 // The model sometimes answers with a category the app does not have (a "museum"), and the
 // generated trip then failed to save on it.
 // The AI is not offered the retired ones; one it still gives is taken as any other unknown.
 const isCategoryForGeneratedPlace = (category) => PLACE_CATEGORIES.includes(category) && !RETIRED_PLACE_CATEGORIES.includes(category);
+
+// The model copies a name from the list with another case, spacing or accent now and then:
+// "Quesería Toriello" for the "Queseria Toriello" of the map.
+const nameToMatch = (name) => (typeof name === 'string' ? name.normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase() : '');
 
 const withKnownPlaceCategories = (itinerary) => {
     if (!Array.isArray(itinerary?.places)) return itinerary;
@@ -427,7 +435,8 @@ export class ItineraryService {
             }
         }
 
-        const rawText = await this.aiService.generateTextPrompt(destination, totalDays, context)
+        const localProducers = await this._localProducersNear(context.destinationCoordinates);
+        const rawText = await this.aiService.generateTextPrompt(destination, totalDays, localProducers.length > 0 ? { ...context, localProducers } : context)
         let itinerary;
         try {
             itinerary = JSON.parse(rawText)
@@ -443,7 +452,7 @@ export class ItineraryService {
             });
         }
 
-        const withPlacesWhereTheyAre = await this._withPlacesWhereTheyAre(withEstimatedBudget(withKnownPlaceCategories(itinerary)));
+        const withPlacesWhereTheyAre = await this._withPlacesWhereTheyAre(withEstimatedBudget(withKnownPlaceCategories(itinerary)), localProducers);
         const inVisitingOrder = Array.isArray(withPlacesWhereTheyAre?.places)
             ? { ...withPlacesWhereTheyAre, places: withDaysInVisitingOrder(withPlacesWhereTheyAre.places) }
             : withPlacesWhereTheyAre;
@@ -464,30 +473,53 @@ export class ItineraryService {
         }
     }
 
-    // The model puts real places a few km from where they are, and invents some: each one is
-    // looked for on the map by its name, near where the model put it, moved there when the map is
-    // sure, and left out when the map does not find it, unless that would leave its day with nothing
-    // to visit. Campsites are left to _withRealPlacesToSleep. If the map cannot be asked, the places
-    // stay as they came.
-    async _withPlacesWhereTheyAre(itinerary) {
+    // Without the list the route is still planned, as the model alone would plan it.
+    async _localProducersNear(destinationCoordinates) {
+        if (!this.geoapifyService || !destinationCoordinates) return [];
+        try {
+            return await this.geoapifyService.findLocalProducersNear({ ...destinationCoordinates, radiusKm: LOCAL_PRODUCERS_RADIUS_KM });
+        } catch (error) {
+            logger.warn(`Could not look for local producers near the destination: ${error.message}`);
+            return [];
+        }
+    }
+
+    // The model puts real places a few km from where they are, and invents some. A local producer
+    // it took from the list goes where the list says. Each other one is looked for on the
+    // map by its name, near where the model put it, moved there when the map is sure, and left out
+    // when the map does not find it, unless that would leave its day with nothing to visit.
+    // Campsites are left to _withRealPlacesToSleep. A place the map cannot be asked about stays as
+    // it came, and only that one: the others are still checked.
+    async _withPlacesWhereTheyAre(itinerary, localProducers = []) {
         if (!this.geoapifyService || !Array.isArray(itinerary?.places)) return itinerary;
 
         const places = [...itinerary.places];
         const notOnTheMap = new Set();
         const daysWithAVisitOnTheMap = new Set();
-        const toCheck = places.map((place, index) => ({ place, index })).filter(({ place }) => place.category !== PLACE_TO_SLEEP_CATEGORY);
+        const producersByName = new Map(localProducers.map((producer) => [nameToMatch(producer.name), producer]));
+        const toCheck = [];
+        places.forEach((place, index) => {
+            if (place.category === PLACE_TO_SLEEP_CATEGORY) return;
+            const fromTheList = producersByName.get(nameToMatch(place.title));
+            if (!fromTheList) {
+                toCheck.push({ place, index });
+                return;
+            }
+            places[index] = { ...place, latitude: fromTheList.lat, longitude: fromTheList.lon };
+            daysWithAVisitOnTheMap.add(place.dayNumber);
+        });
         for (let start = 0; start < toCheck.length; start += PLACES_CHECKED_AT_ONCE) {
             const batch = toCheck.slice(start, start + PLACES_CHECKED_AT_ONCE);
-            let found;
-            try {
-                found = await Promise.all(batch.map(({ place }) => (
-                    this.geoapifyService.findPlaceNear({ name: place.title, lat: place.latitude, lon: place.longitude })
-                )));
-            } catch (error) {
-                logger.warn(`Could not check where the AI places are, keeping its coordinates: ${error.message}`);
-                break;
-            }
+            const found = await Promise.all(batch.map(async ({ place }) => {
+                try {
+                    return await this.geoapifyService.findPlaceNear({ name: place.title, lat: place.latitude, lon: place.longitude });
+                } catch (error) {
+                    logger.warn(`Could not check where "${place.title}" is, keeping its coordinates: ${error.message}`);
+                    return LOOKUP_FAILED;
+                }
+            }));
             batch.forEach(({ place, index }, position) => {
+                if (found[position] === LOOKUP_FAILED) return;
                 if (found[position]) {
                     places[index] = { ...place, latitude: found[position].lat, longitude: found[position].lon };
                     daysWithAVisitOnTheMap.add(place.dayNumber);

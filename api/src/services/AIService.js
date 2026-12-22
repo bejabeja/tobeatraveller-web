@@ -22,6 +22,18 @@ const BASE_PROMPT_OVERHEAD_TOKENS = 300;
 const REASONING_TOKENS_ALLOWANCE = 1500;
 const MAX_TOKENS_CEILING = 8000;
 const CUT_SHORT_FINISH_REASON = 'length';
+// Enough to tell one place from another nearby, and short: every place costs tokens.
+const LOCAL_PRODUCER_COORDINATE_DECIMALS = 3;
+
+const localProducersBlockOf = (localProducers) => {
+  if (localProducers.length === 0) return '';
+  const listed = localProducers.map(({ name, lat, lon }) => `- ${name} (${lat.toFixed(LOCAL_PRODUCER_COORDINATE_DECIMALS)}, ${lon.toFixed(LOCAL_PRODUCER_COORDINATE_DECIMALS)})`);
+  return `
+Real local producers on the map around the destination (cheese, wine, beer, crafts), with where they are:
+${listed.join('\n')}
+To include a local producer, take it from this list with its exact name and coordinates. Never invent a shop, farm, cheese dairy, winery or restaurant that is not in it. Include producers only as often as the wishes need: a wish for cheese is one or two cheese dairies on the route, not one every day.
+`;
+};
 
 export class AIService {
   constructor() {
@@ -29,7 +41,7 @@ export class AIService {
   }
 
   async generateTextPrompt(destination, totalDays, context = {}) {
-    const { category, numberOfTravellers, budget, currency, intention, language, pace, destinationCoordinates, keepPlaces = [] } = context;
+    const { category, numberOfTravellers, budget, currency, intention, language, pace, destinationCoordinates, keepPlaces = [], localProducers = [] } = context;
     const placesPerDay = PLACES_PER_DAY_BY_PACE[pace] ?? PLACES_PER_DAY_BY_PACE[DEFAULT_PACE];
     // Cap the place count itself (not just max_tokens) on very long trips, so the
     // prompt's own "generate exactly N places" instruction never asks for more than the
@@ -81,7 +93,7 @@ Your most important job is to read the traveler's specific wishes and satisfy th
 Output ONLY valid raw JSON. No markdown, no explanation, no extra text.`;
 
     const userPrompt = `Create a ${totalDays}-day route by camper van or motorhome for ${destination}.${whereTheDestinationIs}
-${intentionBlock}${keptPlacesBlock}
+${intentionBlock}${keptPlacesBlock}${localProducersBlockOf(localProducers)}
 ${contextLines ? `Trip context:\n${contextLines}` : ''}
 ${languageInstruction}
 

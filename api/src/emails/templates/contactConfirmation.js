@@ -2,8 +2,8 @@ import config from '../../config/config.js';
 import { escapeXml as escapeHtml } from '../../utils/xmlEscape.js';
 import { emailCopy } from '../copy.js';
 import { layout } from '../layout.js';
+import { BRAND, MUTED } from '../brand.js';
 
-const MUTED = '#6b7280';
 
 export const contactConfirmationTemplate = ({ name, language }) => {
     const copy = emailCopy(language);
@@ -40,7 +40,7 @@ export const contactConfirmationTemplate = ({ name, language }) => {
 
               <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                 <tr>
-                  <td style="border-radius:8px;background-color:#0077b6;">
+                  <td style="border-radius:8px;background-color:${BRAND};">
                     <a href="${config.appUrl}/explore" target="_blank"
                        style="display:inline-block;padding:13px 28px;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;border-radius:8px;">
                       ${text.cta}

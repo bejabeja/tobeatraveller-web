@@ -11,7 +11,8 @@
   display: flex;
   flex-direction: column;
   padding-top: 56px;    // mobile top header
-  padding-bottom: 60px; // mobile bottom nav
+  // The mobile bottom nav, which grows by the iPhone's home bar.
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
 }
 
 .side-content--hidden {

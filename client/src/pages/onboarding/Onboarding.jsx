@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { IoBookOutline, IoBriefcaseOutline, IoCartOutline, IoMapOutline } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -8,17 +9,20 @@ import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
 import { generateAvatar } from "../../utils/constants/constants";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import { goToReturnPage } from "../../utils/returnTo";
+import LanguageSwitcher from "../../components/navbar/LanguageSwitcher";
 import "./Onboarding.scss";
 
 const STEPS = { START: "start", FOLLOW: "follow" };
 
 // What the day on the road starts with, and where each first step leads on the web.
 // Planning a route by hand is free; with AI it can need Premium, so that is not the first step offered.
+// The icons are the menu's own, so each tool is recognised there afterwards.
+const PRIMARY_START_ACTION = "startTrip";
 const START_ACTIONS = {
-  startTrip: { emoji: "🗺️", path: "/create-itinerary" },
-  startExpense: { emoji: "⛽", path: "/van-log", state: { quickAdd: true } },
-  startSupplies: { emoji: "🛒", path: "/supplies" },
-  startChecklist: { emoji: "✅", path: "/packing-checklist" },
+  startTrip: { Icon: IoMapOutline, path: "/create-itinerary" },
+  startExpense: { Icon: IoBookOutline, path: "/van-log", state: { quickAdd: true } },
+  startSupplies: { Icon: IoCartOutline, path: "/supplies" },
+  startChecklist: { Icon: IoBriefcaseOutline, path: "/packing-checklist" },
 };
 
 const Onboarding = () => {
@@ -73,6 +77,13 @@ const Onboarding = () => {
     }
   };
 
+  const notFollowedYet = users.filter((user) => !following.has(user.id));
+  // The button goes once everyone is followed: the focus moves to the count, so it is not lost.
+  const followAll = () => {
+    notFollowedYet.forEach((user) => toggleFollow(user.id));
+    stepHeadingRef.current?.focus();
+  };
+
   // Whoever they followed shows from here on.
   const refreshUser = () => {
     if (authUser?.id) dispatch(setUserInfo(authUser.id));
@@ -92,10 +103,13 @@ const Onboarding = () => {
     : t("onboarding.followedCount", { count });
 
   const subtitle = step === STEPS.START ? t("onboarding.subtitleStart") : t("onboarding.subtitle");
+  // Someone who signed up to do something (see the plans, like a trip) carries on with it.
+  const leaveStartLabel = location.state?.redirectTo ? t("onboarding.continue") : t("onboarding.skip");
 
   return (
     <div className="onboarding">
       <div className="onboarding__hero">
+        <div className="onboarding__lang"><LanguageSwitcher /></div>
         <span className="onboarding__hero-emoji">🌍</span>
         <h1 className="onboarding__title">{t("onboarding.welcomeTitle")}</h1>
         <p className="onboarding__subtitle">{subtitle}</p>
@@ -107,19 +121,19 @@ const Onboarding = () => {
             <section className="onboarding__start" aria-labelledby="onboarding-start">
               <h2 id="onboarding-start" className="onboarding__start-title" ref={stepHeadingRef} tabIndex={-1}>{t("onboarding.startTitle")}</h2>
               <ul className="onboarding__start-list">
-                {Object.entries(START_ACTIONS).map(([key, { emoji, path, state }]) => (
+                {Object.entries(START_ACTIONS).map(([key, { Icon, path, state }]) => (
                   <li key={key}>
                     <Link
                       to={path}
                       state={state}
                       replace
-                      className="onboarding__start-action"
+                      className={`onboarding__start-action${key === PRIMARY_START_ACTION ? " onboarding__start-action--primary" : ""}`}
                       onClick={() => {
                         trackEvent(ANALYTICS_EVENTS.ONBOARDING_START_STEP_CLICKED, { step: key });
                         refreshUser();
                       }}
                     >
-                      <span className="onboarding__start-emoji" aria-hidden="true">{emoji}</span>
+                      <Icon className="onboarding__start-icon" aria-hidden="true" />
                       <span className="onboarding__start-text">
                         <strong>{t(`onboarding.${key}`)}</strong>
                         <span>{t(`onboarding.${key}Hint`)}</span>
@@ -131,7 +145,7 @@ const Onboarding = () => {
             </section>
             <div className="onboarding__footer">
               <button type="button" className="onboarding__skip" onClick={leaveStart} disabled={loading}>
-                {t("onboarding.skip")}
+                {leaveStartLabel}
               </button>
             </div>
           </>
@@ -141,6 +155,11 @@ const Onboarding = () => {
           <>
             <div className="onboarding__progress">
               <p className="onboarding__progress-label" ref={stepHeadingRef} tabIndex={-1}>{progressLabel}</p>
+              {notFollowedYet.length > 1 && (
+                <button type="button" className="btn btn--primary onboarding__follow-all" onClick={followAll}>
+                  {t("onboarding.followAll")}
+                </button>
+              )}
             </div>
             <div className="onboarding__grid">
               {users.map((user, i) => (

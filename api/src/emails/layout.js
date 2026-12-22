@@ -1,13 +1,12 @@
 import config from '../config/config.js';
+import { BRAND_ACCENT, BRAND_ACCENT_DARK, MUTED, PAGE_BACKGROUND as BG } from './brand.js';
 import { emailCopy } from './copy.js';
 
-const BRAND   = '#0077b6';
-const BRAND_D = '#005f91';
-const BG      = '#f0f4f8';
 const CARD    = '#ffffff';
 const TEXT    = '#374151';
-const MUTED   = '#9ca3af';
 const BORDER  = '#e5e7eb';
+// The logo of the header is the app icon as a PNG: Gmail and Outlook show no SVG.
+const LOGO_SIZE_PX = 36;
 
 // `language` defaults to the default one: the team's own emails (contact
 // form, audit alerts) go without it.
@@ -39,11 +38,12 @@ export const layout = ({ title, preheader = '', content, footerNote, language })
               <!-- Header stripe -->
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
-                  <td style="background:linear-gradient(135deg,${BRAND} 0%,${BRAND_D} 100%);padding:0;">
+                  <td style="background-color:${BRAND_ACCENT};background:linear-gradient(135deg,${BRAND_ACCENT} 0%,${BRAND_ACCENT_DARK} 100%);padding:0;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="padding:28px 40px 24px;text-align:center;">
                           <a href="${config.appUrl}" style="text-decoration:none;display:inline-block;">
+                            <img src="${config.appUrl}/icon-192.png" width="${LOGO_SIZE_PX}" height="${LOGO_SIZE_PX}" alt="" style="display:block;margin:0 auto 10px;border:0;border-radius:8px;" />
                             <p style="margin:0;line-height:1;">
                               <span style="display:block;font-size:10px;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,0.6);text-transform:uppercase;font-family:Arial,Helvetica,sans-serif;">TO BE A</span>
                               <span style="display:block;font-size:20px;font-weight:800;letter-spacing:-0.3px;color:#ffffff;font-family:Arial,Helvetica,sans-serif;margin-top:3px;">TRAVELLER</span>
@@ -74,7 +74,7 @@ export const layout = ({ title, preheader = '', content, footerNote, language })
                 </tr>
                 <tr>
                   <td style="padding:20px 40px;text-align:center;">
-                    <p style="margin:0;font-size:12px;color:${MUTED};line-height:1.6;">${footerNote}</p>
+                    <p style="margin:0;font-size:13px;color:${MUTED};line-height:1.6;">${footerNote}</p>
                   </td>
                 </tr>
               </table>
@@ -88,15 +88,15 @@ export const layout = ({ title, preheader = '', content, footerNote, language })
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td align="center" style="padding-bottom:10px;">
-                    <a href="${config.appUrl}/explore" style="font-size:12px;color:${MUTED};text-decoration:none;margin:0 10px;">${copy.layout.explore}</a>
-                    <a href="${config.appUrl}/community" style="font-size:12px;color:${MUTED};text-decoration:none;margin:0 10px;">${copy.layout.community}</a>
-                    <a href="${config.appUrl}/privacy-policy" style="font-size:12px;color:${MUTED};text-decoration:none;margin:0 10px;">${copy.layout.privacy}</a>
-                    <a href="${config.appUrl}/contact" style="font-size:12px;color:${MUTED};text-decoration:none;margin:0 10px;">${copy.layout.contact}</a>
+                    <a href="${config.appUrl}/explore" style="font-size:13px;color:${MUTED};text-decoration:none;margin:0 10px;">${copy.layout.explore}</a>
+                    <a href="${config.appUrl}/community" style="font-size:13px;color:${MUTED};text-decoration:none;margin:0 10px;">${copy.layout.community}</a>
+                    <a href="${config.appUrl}/privacy-policy" style="font-size:13px;color:${MUTED};text-decoration:none;margin:0 10px;">${copy.layout.privacy}</a>
+                    <a href="${config.appUrl}/contact" style="font-size:13px;color:${MUTED};text-decoration:none;margin:0 10px;">${copy.layout.contact}</a>
                   </td>
                 </tr>
                 <tr>
                   <td align="center">
-                    <p style="margin:0;font-size:11px;color:${MUTED};">${copy.layout.rights(new Date().getFullYear())}</p>
+                    <p style="margin:0;font-size:12px;color:${MUTED};">${copy.layout.rights(new Date().getFullYear())}</p>
                   </td>
                 </tr>
               </table>

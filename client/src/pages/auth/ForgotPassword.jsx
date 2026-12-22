@@ -15,6 +15,7 @@ import { selectimageAuthLoaded } from "../../store/auth/authSelectors";
 import { authImage } from "../../utils/constants/constants";
 import { preloadImg } from "../../utils/preloadImg";
 import { forgotPasswordSchema } from "../../utils/schemasValidation";
+import LanguageSwitcher from "../../components/navbar/LanguageSwitcher";
 import "./Auth.scss";
 
 const ForgotPassword = () => {
@@ -55,6 +56,7 @@ const ForgotPassword = () => {
 
   return (
     <section className="auth">
+      <div className="auth__lang"><LanguageSwitcher /></div>
       <div className={`auth__bg ${imageAuthLoaded ? "loaded" : ""}`} />
 
       <div className={`auth__visual ${imageAuthLoaded ? "auth__visual--loaded" : ""}`}>

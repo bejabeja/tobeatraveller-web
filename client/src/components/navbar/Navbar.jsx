@@ -21,7 +21,8 @@ import {
 import { useSelector } from "react-redux";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { APP_LANGUAGES, selectBillingConfirmedOn, selectUnreadCount, toAppLanguage } from "@tobeatraveller/shared";
+import { selectBillingConfirmedOn, selectUnreadCount } from "@tobeatraveller/shared";
+import LanguageSwitcher from "./LanguageSwitcher";
 import { selectIsAuthenticated } from "../../store/auth/authSelectors";
 import { selectMe } from "../../store/user/userInfoSelectors";
 import { generateAvatar } from "../../utils/constants/constants";
@@ -46,57 +47,6 @@ const ROAD_TOOLS = [
   { to: "/life-diary", Icon: IoJournalOutline, labelKey: "nav.lifeDiary" },
   { to: "/vehicle", Icon: IoCarOutline, labelKey: "nav.vehicle" },
 ];
-
-// Self-contained (not lifted into Navbar's own state) so it can be mounted
-// twice at once without cross-talk: once in the marketing top nav (desktop/
-// tablet) and once in the mobile header (<480px, see .mobile-header__lang),
-// which previously had no way to switch language at all.
-const LanguageSwitcher = () => {
-  const { t, i18n } = useTranslation();
-  const location = useLocation();
-  const [isOpen, setIsOpen] = useState(false);
-  const currentLanguage = APP_LANGUAGES.find((lang) => lang.code === toAppLanguage(i18n.language));
-
-  useEffect(() => setIsOpen(false), [location]);
-
-  return (
-    <div className="lang-switcher">
-      <button
-        type="button"
-        className="lang-switcher__trigger"
-        onClick={() => setIsOpen((v) => !v)}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        aria-label={t("settings.language")}
-      >
-        <span aria-hidden="true">{currentLanguage.flag}</span>
-        <IoChevronDownOutline className="lang-switcher__chevron" aria-hidden="true" />
-      </button>
-
-      {isOpen && (
-        <>
-          <div className="lang-switcher__backdrop" onClick={() => setIsOpen(false)} />
-          <ul className="lang-switcher__menu" role="listbox">
-            {APP_LANGUAGES.map((lang) => (
-              <li key={lang.code}>
-                <button
-                  type="button"
-                  className={`lang-switcher__option${lang.code === currentLanguage.code ? " lang-switcher__option--active" : ""}`}
-                  role="option"
-                  aria-selected={lang.code === currentLanguage.code}
-                  onClick={() => { i18n.changeLanguage(lang.code); setIsOpen(false); }}
-                >
-                  <span aria-hidden="true">{lang.flag}</span>
-                  <span>{lang.name}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </div>
-  );
-};
 
 // Below this, the sidebar auto-collapses to its icon-only rail (tablet-width
 // viewports get a persistent-but-compact nav instead of the full 240px one,

@@ -51,8 +51,9 @@ export class UserService {
         subscriptionRepository = null, referralService = null, pushTokensRepository = null,
         badgeRepository = null, packingListRepository = null, notificationsService = null,
         subscriptionService = null, emailVerificationService = null, feedbackRepository = null,
-        vanLevelsRepository = null, vehicleRepository = null
+        vanLevelsRepository = null, vehicleRepository = null, itineraryTranslationService = null
     ) {
+        this.itineraryTranslationService = itineraryTranslationService;
         this.userRepository = userRepository;
         this.itinerariesRepository = itinerariesRepository;
         this.followRepository = followRepository;
@@ -433,16 +434,21 @@ export class UserService {
         return users.map(user => user.toFeaturedDTO());
     }
 
-    async getSuggestedUsers(currentUserId) {
+    async getSuggestedUsers(currentUserId, language = null) {
         const users = await this.userRepository.findSuggested(currentUserId);
-        await Promise.all(users.map(async (user) => {
+        const lastItineraries = await Promise.all(users.map(async (user) => {
             const [total, lastItinerary] = await Promise.all([
                 this.itinerariesRepository.getTotalByUserId(user.id),
                 this.itinerariesRepository.findLastByUserId(user.id),
             ]);
             user.totalItineraries = total;
-            user.lastItinerary = lastItinerary ? lastItinerary.toSimpleDTO() : null;
+            return lastItinerary;
         }));
+        const found = lastItineraries.filter(Boolean);
+        if (found.length) await this.itineraryTranslationService?.translateItineraries(found, language, currentUserId);
+        users.forEach((user, index) => {
+            user.lastItinerary = lastItineraries[index] ? lastItineraries[index].toSimpleDTO() : null;
+        });
         return users.map(u => u.toFeaturedDTO());
     }
 

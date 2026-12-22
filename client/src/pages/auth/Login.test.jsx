@@ -11,6 +11,7 @@ jest.mock("react-redux", () => ({
 // The same t on every render, like the real one: a new one would run the effects that depend on it each time.
 const mockT = (key) => key;
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: mockT }) }));
+jest.mock("../../components/navbar/LanguageSwitcher", () => () => null);
 jest.mock("../../store/auth/authActions", () => ({ loginUser: jest.fn(), setImageAuthLoaded: jest.fn() }));
 jest.mock("../../utils/preloadImg", () => ({ preloadImg: jest.fn() }));
 jest.mock("../../utils/devBuild", () => ({ IS_DEV_BUILD: false }));

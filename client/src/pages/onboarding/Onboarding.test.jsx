@@ -14,6 +14,7 @@ jest.mock("@tobeatraveller/shared", () => ({
   generateAvatar: (username) => `avatar:${username}`,
 }));
 jest.mock("../../utils/analytics", () => ({ trackEvent: jest.fn() }));
+jest.mock("../../components/navbar/LanguageSwitcher", () => () => null);
 jest.mock("../../utils/analyticsEvents", () => ({
   ANALYTICS_EVENTS: {
     ONBOARDING_START_STEP_CLICKED: "onboarding_start_step_clicked",
@@ -21,7 +22,7 @@ jest.mock("../../utils/analyticsEvents", () => ({
   },
 }));
 
-import { getSuggestedUsers } from "@tobeatraveller/shared";
+import { followUser, getSuggestedUsers } from "@tobeatraveller/shared";
 import { trackEvent } from "../../utils/analytics";
 import Onboarding from "./Onboarding";
 
@@ -130,6 +131,37 @@ describe("Onboarding: after the first steps", () => {
     expect(screen.getByText("@ana")).toBeInTheDocument();
   });
 
+  it("follows everyone suggested in one tap", async () => {
+    const LUIS = { id: "u3", username: "luis", totalItineraries: 2 };
+    getSuggestedUsers.mockResolvedValue([ANA, LUIS]);
+    followUser.mockResolvedValue({});
+    await reachFirstSteps();
+    await waitFor(() => expect(screen.getByRole("button", { name: "onboarding.skip" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "onboarding.skip" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "onboarding.followAll" }));
+
+    await waitFor(() => expect(followUser).toHaveBeenCalledTimes(2));
+    expect(followUser.mock.calls.map(([id]) => id)).toEqual(["u2", "u3"]);
+    expect(screen.queryByRole("button", { name: "onboarding.followAll" })).not.toBeInTheDocument();
+  });
+
+  // Regression: the button went away under the focus, and a keyboard or screen reader was left at the top of the page.
+  it("keeps the focus on the step after following everyone", async () => {
+    getSuggestedUsers.mockResolvedValue([ANA, { id: "u3", username: "luis", totalItineraries: 2 }]);
+    followUser.mockResolvedValue({});
+    await reachFirstSteps();
+    await waitFor(() => expect(screen.getByRole("button", { name: "onboarding.skip" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "onboarding.skip" }));
+
+    const followAllButton = await screen.findByRole("button", { name: "onboarding.followAll" });
+    followAllButton.focus();
+    fireEvent.click(followAllButton);
+
+    await waitFor(() => expect(screen.queryByRole("button", { name: "onboarding.followAll" })).not.toBeInTheDocument());
+    expect(document.activeElement).toHaveClass("onboarding__progress-label");
+  });
+
   // Regression: it asked to follow at least one traveller before it let anyone continue.
   it("lets them continue without following anyone", async () => {
     getSuggestedUsers.mockResolvedValue([ANA]);
@@ -209,8 +241,9 @@ it("goes back to the page they signed up from, leaving no second copy of it", as
       </Routes>
     </MemoryRouter>
   );
-  await waitFor(() => expect(screen.getByRole("button", { name: "onboarding.skip" })).toBeEnabled());
-  fireEvent.click(screen.getByRole("button", { name: "onboarding.skip" }));
+  // They signed up to see that trip: they carry on with it, not skip something.
+  await waitFor(() => expect(screen.getByRole("button", { name: "onboarding.continue" })).toBeEnabled());
+  fireEvent.click(screen.getByRole("button", { name: "onboarding.continue" }));
   fireEvent.click(await screen.findByRole("button", { name: "back from the trip" }));
 
   expect(screen.getByText("explore page")).toBeInTheDocument();

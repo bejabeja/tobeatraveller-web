@@ -1579,3 +1579,29 @@ describe('UserService.getSignupBreakdown()', () => {
         });
     });
 });
+
+// Regression: the people to follow on the welcome page showed where they last went in English
+// (Pyrenees, Dolomites) to someone using the app in Spanish.
+describe('UserService.getSuggestedUsers()', () => {
+    it('shows the destination of each person\'s last trip in the viewer\'s language', async () => {
+        const { Itinerary } = await import('../../models/itinerary.js');
+        const lastTrip = new Itinerary({ id: 'trip-1', userId: 'user-2', title: 'Dolomites by van', location: { name: 'Dolomites' } });
+        const userRepository = { findSuggested: async () => [makeUser({ id: 'user-2', username: 'tobeatraveller_montanas' })] };
+        const itinerariesRepository = { getTotalByUserId: async () => 1, findLastByUserId: async () => lastTrip };
+        const itineraryTranslationService = {
+            translateItineraries: vi.fn(async (itineraries, language) => {
+                if (language === 'es') itineraries.forEach((itinerary) => { itinerary.location = { ...itinerary.location, name: 'Dolomitas' }; });
+                return itineraries;
+            }),
+        };
+        const service = new UserService(
+            userRepository, itinerariesRepository, null, null, null, null, null, null, null, null,
+            null, null, null, null, null, null, null, null, null, null, null, itineraryTranslationService
+        );
+
+        const [suggested] = await service.getSuggestedUsers('viewer-1', 'es');
+
+        expect(suggested.lastItinerary.location.name).toBe('Dolomitas');
+        expect(itineraryTranslationService.translateItineraries).toHaveBeenCalledWith([lastTrip], 'es', 'viewer-1');
+    });
+});

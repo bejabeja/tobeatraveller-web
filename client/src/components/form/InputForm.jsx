@@ -44,8 +44,11 @@ export const InputForm = ({
   autoComplete,
   placeholder,
   counterFrom,
+  hint,
 }) => {
   const errorId = `${name}-error`;
+  const hintId = `${name}-hint`;
+  const describedBy = [error && errorId, hint && hintId].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className="input">
@@ -70,7 +73,7 @@ export const InputForm = ({
                   maxLength={maxLength}
                   className={`input__field input__field--with-prefix ${error ? "input__field--invalid" : ""}`}
                   aria-invalid={!!error}
-                  aria-describedby={error ? errorId : undefined}
+                  aria-describedby={describedBy}
                 />
               </div>
             ) : right !== undefined ? (
@@ -85,7 +88,7 @@ export const InputForm = ({
                   maxLength={maxLength}
                   className={`input__field input__field--with-right ${error ? "input__field--invalid" : ""}`}
                   aria-invalid={!!error}
-                  aria-describedby={error ? errorId : undefined}
+                  aria-describedby={describedBy}
                 />
                 {right && <div className="input__right">{right}</div>}
               </div>
@@ -100,10 +103,11 @@ export const InputForm = ({
                 maxLength={maxLength}
                 className={`input__field ${error ? "input__field--invalid" : ""}`}
                 aria-invalid={!!error}
-                aria-describedby={error ? errorId : undefined}
+                aria-describedby={describedBy}
               />
             )}
             <InputFooter error={error} errorId={errorId} field={field} maxLength={maxLength} showCounter={showCounter} counterFrom={counterFrom} />
+            {hint && <p className="input__hint" id={hintId}>{hint}</p>}
           </>
         )}
       />

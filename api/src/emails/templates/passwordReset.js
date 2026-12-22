@@ -1,9 +1,8 @@
 import config from '../../config/config.js';
 import { emailCopy } from '../copy.js';
 import { layout } from '../layout.js';
+import { BRAND, MUTED } from '../brand.js';
 
-const BRAND = '#0077b6';
-const MUTED = '#6b7280';
 
 const newLinkLink = (label) => `<a href="${config.appUrl}/forgot-password" style="color:${BRAND};text-decoration:none;font-weight:600;">${label}</a>`;
 

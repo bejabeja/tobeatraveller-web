@@ -12,6 +12,7 @@ jest.mock("react-i18next", () => ({
   }),
 }));
 jest.mock("../../hooks/usePageMeta", () => ({ usePageMeta: jest.fn() }));
+jest.mock("../../components/navbar/LanguageSwitcher", () => () => null);
 jest.mock("../../store/auth/authActions", () => ({ setImageAuthLoaded: () => ({ type: "imageAuthLoaded" }) }));
 jest.mock("../../store/auth/authSelectors", () => ({ selectimageAuthLoaded: () => true }));
 jest.mock("@tobeatraveller/shared", () => ({

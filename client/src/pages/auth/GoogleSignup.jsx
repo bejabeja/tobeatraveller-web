@@ -5,6 +5,8 @@ import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { USERNAME_CHANGE_COOLDOWN_DAYS, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@tobeatraveller/shared";
+import { GoogleLogo } from "../../components/auth/GoogleSignInButton";
 import SignupConsent from "../../components/auth/SignupConsent";
 import { InputForm } from "../../components/form/InputForm";
 import SubmitButton from "../../components/form/SubmitButton";
@@ -12,7 +14,7 @@ import Spinner from "../../components/spinner/Spinner";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { useSignupConsent } from "../../hooks/useSignupConsent";
 import { useUsernameAvailability } from "../../hooks/useUsernameAvailability";
-import { getPendingGoogleSignup } from "../../services/auth";
+import { getPendingGoogleSignup, googleSignInUrl } from "../../services/auth";
 import { createUserWithGoogle, setImageAuthLoaded } from "../../store/auth/authActions";
 import { selectAuthError, selectimageAuthLoaded } from "../../store/auth/authSelectors";
 import { trackEvent } from "../../utils/analytics";
@@ -22,15 +24,11 @@ import { authImage } from "../../utils/constants/constants";
 import { preloadImg } from "../../utils/preloadImg";
 import { ownPagePath } from "../../utils/returnTo";
 import { googleSignupSchema } from "../../utils/schemasValidation";
+import LanguageSwitcher from "../../components/navbar/LanguageSwitcher";
 import "./Auth.scss";
 
 const CONFLICT_STATUS = 409;
 const GOOGLE_SIGNUP_SOURCE = "google";
-const USERNAME_MAX_LENGTH = 50;
-
-// A first guess at a username from the email: what comes before the @, with only what a username takes.
-const usernameFromEmail = (email) => email.split("@")[0].replace(/[^\w.-]/g, "").slice(0, USERNAME_MAX_LENGTH);
-
 // What is still missing of an account started with Google: the username and the terms.
 const GoogleSignup = () => {
   const { t, i18n } = useTranslation();
@@ -47,7 +45,6 @@ const GoogleSignup = () => {
   const {
     control,
     handleSubmit,
-    reset,
     setError,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(googleSignupSchema), mode: "onBlur", defaultValues: { username: "" } });
@@ -69,8 +66,9 @@ const GoogleSignup = () => {
           navigate("/login", { replace: true });
           return;
         }
+        // The username is left for them to choose: one made from the email would show the email
+        // to anyone who sees their profile.
         setPending(found);
-        reset({ username: usernameFromEmail(found.email) });
       })
       .catch(() => {
         if (cancelled) return;
@@ -78,7 +76,7 @@ const GoogleSignup = () => {
         navigate("/login", { replace: true });
       });
     return () => { cancelled = true; };
-  }, [navigate, reset, t]);
+  }, [navigate, t]);
 
   useEffect(() => {
     if (errorInAuth?.status === CONFLICT_STATUS && errorInAuth.field === "username") {
@@ -99,7 +97,7 @@ const GoogleSignup = () => {
         language: i18n.resolvedLanguage, campaign: getRememberedCampaign(),
       };
       return dispatch(createUserWithGoogle(signup, () => {
-        trackEvent(ANALYTICS_EVENTS.USER_SIGNED_UP, { source: GOOGLE_SIGNUP_SOURCE, referred: pending.referred });
+        trackEvent(ANALYTICS_EVENTS.USER_SIGNED_UP, { source: GOOGLE_SIGNUP_SOURCE, referred: Boolean(pending.referralCode) });
         navigate("/welcome", { replace: true, state: returnTo === "/" ? undefined : { redirectTo: returnTo } });
       }));
     })();
@@ -109,6 +107,7 @@ const GoogleSignup = () => {
 
   return (
     <section className="auth">
+      <div className="auth__lang"><LanguageSwitcher /></div>
       <div className={`auth__bg ${imageAuthLoaded ? "loaded" : ""}`} />
 
       <div className={`auth__visual ${imageAuthLoaded ? "auth__visual--loaded" : ""}`}>
@@ -130,7 +129,11 @@ const GoogleSignup = () => {
           <div className="auth__form-header">
             <h1 id="google-signup-title" className="auth__form-title">{t("auth.googleSignupTitle")}</h1>
             <p className="auth__form-subtitle">{t("auth.googleSignupSubtitle")}</p>
-            <p className="auth__form-reason">{t("auth.googleSignupEmail", { email: pending.email })}</p>
+            <div className="auth__google-account">
+              <GoogleLogo />
+              <span className="auth__google-account-email">{t("auth.googleSignupEmail", { email: pending.email })}</span>
+              <a href={googleSignInUrl({ returnTo, referralCode: pending.referralCode ?? undefined })} className="auth__google-account-switch">{t("auth.useAnotherGoogleAccount")}</a>
+            </div>
           </div>
 
           <InputForm
@@ -140,6 +143,7 @@ const GoogleSignup = () => {
             control={control}
             error={errors.username}
             autoComplete="username"
+            hint={t("auth.usernameHint", { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH, days: USERNAME_CHANGE_COOLDOWN_DAYS })}
             right={
               usernameStatus && (
                 <span className={`auth__username-status auth__username-status--${usernameStatus}`} aria-live="polite" aria-atomic="true">

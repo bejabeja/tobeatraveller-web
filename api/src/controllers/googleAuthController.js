@@ -116,7 +116,7 @@ export class GoogleAuthController {
     pending(req, res, next) {
         const pending = readPendingGoogleSignup(req.cookies?.[PENDING_SIGNUP_COOKIE]);
         if (!pending) return next(new NotFoundError('No Google sign-up in progress'));
-        return res.json({ email: pending.email, name: pending.name, referred: Boolean(pending.referralCode) });
+        return res.json({ email: pending.email, name: pending.name, referralCode: pending.referralCode ?? null });
     }
 
     async complete(req, res, next) {

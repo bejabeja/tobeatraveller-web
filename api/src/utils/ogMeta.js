@@ -7,6 +7,10 @@ const OG_MAX_PASSPORT_FLAGS = 10;
 
 const defaultImageUrl = (appUrl) => `${appUrl}/images/hero.jpg`;
 
+// Preview bots only fetch an image from the web: the inline placeholder of a trip without
+// its own photo (a data: URL) shows no picture at all.
+const isWebImageUrl = (url) => typeof url === 'string' && /^https?:\/\//.test(url);
+
 // Link-preview bots (WhatsApp, Instagram) don't say which language they want: the previews are in
 // Spanish, the language of most people the app is for. The same words as the web's index.html.
 const APP_TITLE = 'ToBeATraveller: tu vida en ruta';
@@ -25,7 +29,9 @@ export const buildItineraryOgMeta = (itinerary, appUrl) => {
     const description = itinerary.description
         ? itinerary.description.slice(0, DESCRIPTION_MAX_LENGTH)
         : `Un viaje de ${days} ${days === 1 ? 'día' : 'días'} a ${itinerary.location?.name || 'un destino increíble'}`;
-    const imageUrl = optimizedCloudinaryUrl(itinerary.photoUrl, { width: OG_IMAGE_WIDTH }) || defaultImageUrl(appUrl);
+    const imageUrl = isWebImageUrl(itinerary.photoUrl)
+        ? optimizedCloudinaryUrl(itinerary.photoUrl, { width: OG_IMAGE_WIDTH })
+        : defaultImageUrl(appUrl);
 
     return { title, description, imageUrl };
 };

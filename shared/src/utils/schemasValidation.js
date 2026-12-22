@@ -21,13 +21,18 @@ z.config({
 // shared by web and mobile create/edit screens.
 const isDecimalTextOrEmpty = (val) => !Number.isNaN(parseDecimalInput(val));
 
+export const USERNAME_MIN_LENGTH = 2;
+export const USERNAME_MAX_LENGTH = 50;
+// The API refuses a second change sooner (api/src/utils/usernameChange.js).
+export const USERNAME_CHANGE_COOLDOWN_DAYS = 30;
+
 export const NEW_ITINERARY_DEFAULT_VISIBILITY = false;
 export const EXISTING_ITINERARY_VISIBILITY_FALLBACK = true;
 
 export const updateUserSchema = z.object({
     username: z.string()
-        .min(2, "validation.usernameMin")
-        .max(50, "validation.usernameMax")
+        .min(USERNAME_MIN_LENGTH, "validation.usernameMin")
+        .max(USERNAME_MAX_LENGTH, "validation.usernameMax")
         .regex(/^\S+$/, "validation.usernameNoSpaces"),
     location: z.string()
         .max(50, "validation.tooLong")
@@ -58,8 +63,8 @@ export const signupSchema = z.object({
         .email("validation.emailInvalid")
         .min(1, "validation.emailRequired"),
     username: z.string()
-        .min(2, "validation.usernameMin")
-        .max(50, "validation.usernameMax")
+        .min(USERNAME_MIN_LENGTH, "validation.usernameMin")
+        .max(USERNAME_MAX_LENGTH, "validation.usernameMax")
         .regex(/^\S+$/, "validation.usernameNoSpaces"),
     password: z.string()
         .min(PASSWORD_MIN_LENGTH, "validation.passwordMin")

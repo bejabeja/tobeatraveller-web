@@ -2,8 +2,8 @@ import config from '../../config/config.js';
 import { escapeXml as escapeHtml } from '../../utils/xmlEscape.js';
 import { emailCopy } from '../copy.js';
 import { layout } from '../layout.js';
+import { BRAND, MUTED } from '../brand.js';
 
-const MUTED = '#6b7280';
 
 // What the law asks to tell a person whose content was removed: what, why, how it
 // was decided (by a person, not automatically), the rule behind it and what they can
@@ -34,7 +34,7 @@ export const contentRemovedTemplate = ({ username, targetType, reason, excerpt, 
                     <strong>${text.reasonLabel}</strong><br/>
                     ${copy.reportReasons[reason]}<br/><br/>
                     <strong>${text.groundLabel}</strong><br/>
-                    <a href="${config.appUrl}/terms" target="_blank" style="color:#0077b6;">${text.ground}</a><br/><br/>
+                    <a href="${config.appUrl}/terms" target="_blank" style="color:${BRAND};">${text.ground}</a><br/><br/>
                     <strong>${text.howLabel}</strong><br/>
                     ${text.how}
                   </td>

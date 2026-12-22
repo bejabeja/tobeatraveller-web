@@ -1,8 +1,8 @@
 import { escapeXml as escapeHtml } from '../../utils/xmlEscape.js';
 import { emailCopy } from '../copy.js';
 import { layout } from '../layout.js';
+import { MUTED } from '../brand.js';
 
-const MUTED = '#6b7280';
 
 // `outcome` is what the team decided: "removed", "dismissed" or "resolved".
 export const reportDecisionTemplate = ({ username, targetType, outcome, language }) => {

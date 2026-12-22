@@ -18,7 +18,7 @@ export const fr = {
             { emoji: '🗺️', title: 'Planifie et partage tes itinéraires', description: 'Construis-les jour après jour, avec ou sans IA' },
             { emoji: '👥', title: 'Rencontre d\'autres voyageurs', description: 'Suis ceux dont les itinéraires t\'inspirent' },
         ],
-        cta: 'Ouvrir mon compte →',
+        cta: 'Planifie ton premier itinéraire →',
         verifyIntro: 'Une dernière étape : confirmez votre adresse e-mail pour que nous puissions vous joindre au sujet de votre compte.',
         verifyCta: 'Confirmer mon e-mail →',
         questions: (contactLink) => `Une question ? Réponds à cet e-mail ou consulte notre ${contactLink('page de contact')}.`,

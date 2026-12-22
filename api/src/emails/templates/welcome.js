@@ -1,18 +1,17 @@
 import config from '../../config/config.js';
 import { emailCopy } from '../copy.js';
 import { layout } from '../layout.js';
+import { BRAND, MUTED } from '../brand.js';
 
-const BRAND = '#0077b6';
-const MUTED = '#6b7280';
-
+// One row each, the icon beside the words: three columns are too narrow to read on a phone.
 const feature = (emoji, title, desc) => `
-  <td width="33%" style="padding:0 8px;vertical-align:top;text-align:center;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
-      <tr><td align="center" style="padding-bottom:10px;font-size:28px;">${emoji}</td></tr>
-      <tr><td align="center" style="font-size:13px;font-weight:700;color:#111827;padding-bottom:6px;">${title}</td></tr>
-      <tr><td align="center" style="font-size:12px;color:${MUTED};line-height:1.5;">${desc}</td></tr>
-    </table>
-  </td>
+  <tr>
+    <td width="44" style="padding:10px 12px 10px 0;vertical-align:top;font-size:26px;line-height:1;">${emoji}</td>
+    <td style="padding:10px 0;vertical-align:top;">
+      <p style="margin:0 0 2px;font-size:15px;font-weight:700;color:#111827;">${title}</p>
+      <p style="margin:0;font-size:14px;color:${MUTED};line-height:1.5;">${desc}</p>
+    </td>
+  </tr>
 `;
 
 const contactLink = (label) => `<a href="${config.appUrl}/contact" style="color:${BRAND};text-decoration:none;font-weight:600;">${label}</a>`;
@@ -68,11 +67,9 @@ export const welcomeTemplate = ({ username, verifyToken, language }) => {
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
                      style="background-color:#f8fafc;border-radius:10px;margin-bottom:32px;">
                 <tr>
-                  <td style="padding:24px 16px;">
+                  <td style="padding:14px 20px;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
-                      <tr>
-                        ${text.features.map(({ emoji, title, description }) => feature(emoji, title, description)).join('')}
-                      </tr>
+                      ${text.features.map(({ emoji, title, description }) => feature(emoji, title, description)).join('')}
                     </table>
                   </td>
                 </tr>
@@ -85,7 +82,7 @@ export const welcomeTemplate = ({ username, verifyToken, language }) => {
                     <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="border-radius:8px;background-color:${BRAND};">
-                          <a href="${config.appUrl}/" target="_blank"
+                          <a href="${config.appUrl}/welcome" target="_blank"
                              style="display:inline-block;padding:15px 32px;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;border-radius:8px;letter-spacing:0.2px;">
                             ${text.cta}
                           </a>

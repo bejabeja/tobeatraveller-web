@@ -234,7 +234,16 @@ describe('GoogleAuthController', () => {
 
             controller.pending(makeRequest({ cookies: { [PENDING_COOKIE]: signPendingGoogleSignup(profile) } }), res, vi.fn());
 
-            expect(res.json).toHaveBeenCalledWith({ email: 'paula@example.com', name: 'Paula', referred: false });
+            expect(res.json).toHaveBeenCalledWith({ email: 'paula@example.com', name: 'Paula', referralCode: null });
+        });
+
+        // Regression: someone invited by a friend who chose another Google account lost the invitation.
+        it('gives back the invitation code it was started with, so it is kept when another Google account is chosen', () => {
+            const res = makeResponse();
+
+            controller.pending(makeRequest({ cookies: { [PENDING_COOKIE]: signPendingGoogleSignup({ ...profile, referralCode: 'friend' }) } }), res, vi.fn());
+
+            expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ referralCode: 'friend' }));
         });
     });
 });

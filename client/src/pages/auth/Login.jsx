@@ -21,6 +21,7 @@ import { IS_DEV_BUILD } from "../../utils/devBuild";
 import { preloadImg } from "../../utils/preloadImg";
 import { goToReturnPage, LOGIN_REASONS, openAfterSignInState, ownPagePath, passReturnTo } from "../../utils/returnTo";
 import { loginSchema } from "../../utils/schemasValidation";
+import LanguageSwitcher from "../../components/navbar/LanguageSwitcher";
 import "./Auth.scss";
 
 const UNAUTHORIZED_STATUS = 401;
@@ -89,6 +90,7 @@ const Login = () => {
 
   return (
     <section className="auth">
+      <div className="auth__lang"><LanguageSwitcher /></div>
       <div className={`auth__bg ${imageAuthLoaded ? "loaded" : ""}`} />
 
       <div className={`auth__visual ${imageAuthLoaded ? "auth__visual--loaded" : ""}`}>
