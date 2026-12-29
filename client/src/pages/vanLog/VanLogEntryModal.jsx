@@ -180,10 +180,9 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, onDelete, initialCap
               id="van-log-entry-amount"
               className="van-log-entry-modal__amount-input"
               style={{ width: `${(amount || amountPlaceholder).length + 0.5}ch` }}
-              type="number"
-              step="0.01"
-              min="0"
+              type="text"
               inputMode="decimal"
+              autoComplete="off"
               placeholder={amountPlaceholder}
               {...register("amount")}
               aria-invalid={Boolean(errors.amount)}
@@ -253,8 +252,8 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, onDelete, initialCap
                   name="pricePerLiter"
                   control={control}
                   error={errors.pricePerLiter}
-                  type="number"
-                  inputProps={{ step: "0.001", min: "0" }}
+                  autoComplete="off"
+                  inputProps={{ inputMode: "decimal" }}
                 />
                 <InputForm
                   label={t("vanLog.odometerLabel")}

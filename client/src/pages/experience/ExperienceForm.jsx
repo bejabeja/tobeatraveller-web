@@ -10,6 +10,7 @@ import {
 } from "react-icons/io5";
 import { PiVan } from "react-icons/pi";
 import { AI_INTENTION_MAX_LENGTH, aiPaceOptions, NO_TRIP_CATEGORY, itineraryCategories } from "@tobeatraveller/shared";
+import DecimalInput from "../../components/form/DecimalInput";
 import UseCurrentLocationButton from "../../components/form/UseCurrentLocationButton";
 import VehicleTypePicker from "../../components/vehicleTypePicker/VehicleTypePicker";
 import Modal from "../../components/modal/Modal";
@@ -228,16 +229,7 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
 
           <div className="cexp__card">
             <label className="cexp__card-label" htmlFor="cexp-budget">{ce("estimatedBudget")}</label>
-            <input
-              id="cexp-budget"
-              className="cexp__budget-input"
-              type="number"
-              inputMode="decimal"
-              min="0"
-              max={MAX_BUDGET_AMOUNT}
-              value={form.budget ?? ""}
-              onChange={e => form.setBudget(e.target.value === "" ? null : Math.min(MAX_BUDGET_AMOUNT, Math.max(0, Number(e.target.value))))}
-            />
+            <DecimalInput id="cexp-budget" className="cexp__budget-input" max={MAX_BUDGET_AMOUNT} value={form.budget} onChange={form.setBudget} />
             <p className="cexp__budget-hint">{ce("estimatedBudgetHint")}</p>
           </div>
 

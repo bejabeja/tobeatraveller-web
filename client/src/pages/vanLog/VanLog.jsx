@@ -378,7 +378,7 @@ const VanLog = () => {
             )}
 
             {filterChips.length > 0 && (
-              <div className="van-log__filter-chips">
+              <div className="van-log__filter-chips" data-private>
                 {filterChips.map((chip) => (
                   <button key={chip.key} type="button" className="filter-chip" onClick={chip.onRemove} title={t("vanLog.removeFilter")}>
                     {chip.label} <IoCloseOutline aria-label={t("vanLog.removeFilter")} />

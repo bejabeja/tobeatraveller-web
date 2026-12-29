@@ -6,6 +6,9 @@ export const VAN_LOG_CATEGORIES = [
     'eating_out', 'transport', 'activities', 'shopping',
 ];
 
+// What is often free on the road, and is still worth noting down.
+export const VAN_LOG_FREE_CATEGORIES = ['water_fresh', 'water_grey', 'water_black', 'trash', 'overnight_stay', 'parking'];
+
 // pg parses a DATE column into a Date at local midnight; JSON.stringify would
 // call toISOString() (always UTC) and shift it a day. See toCalendarDay.
 export const toDateOnlyString = (date) => toCalendarDay(date);

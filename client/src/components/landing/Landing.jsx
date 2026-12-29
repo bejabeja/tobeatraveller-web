@@ -1,44 +1,96 @@
+import { IoMoonOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
-import { IoLocationOutline } from "react-icons/io5";
-import { LuDollarSign, LuListChecks, LuShoppingBasket } from "react-icons/lu";
 import { Link } from "react-router-dom";
+import { tripDays } from "@tobeatraveller/shared";
+import { useExampleRoute } from "../../hooks/useExampleRoute";
+import { useVanTrips } from "../../hooks/useVanTrips";
+import { dayLeg } from "../../utils/dayLeg";
+import { EXPLORE_PATH } from "../../utils/exploreUrlState";
+import LandingDay from "./LandingDay";
+import LandingRoutes from "./LandingRoutes";
+import LandingTools from "./LandingTools";
+import { useDayFacts } from "./useDayFacts";
 import "./Landing.scss";
 
-const FEATURES = [
-  { id: "expenses", Icon: LuDollarSign },
-  { id: "routes", Icon: IoLocationOutline },
-  { id: "supplies", Icon: LuShoppingBasket },
-  { id: "checklists", Icon: LuListChecks },
-];
+const STEPS = ["step1", "step2", "step3"];
 
-// The home page of whoever has no account yet: what the app does and how to start.
-const Landing = () => {
+// The first day of a real route, over the photo of the van.
+const FirstDay = ({ route }) => {
   const { t } = useTranslation();
+  const dayFacts = useDayFacts();
+  const [firstDay] = tripDays(route.places);
+  if (!firstDay) return null;
 
   return (
-    <div className="section__container landing">
+    <div className="landing__first-day">
+      <p className="landing__label">{[route.location?.name, t("itinerary.dayHeader", { n: firstDay.day })].filter(Boolean).join(" · ")}</p>
+      <p className="landing__first-day-leg">{dayLeg(firstDay)}</p>
+      <p className="landing__small landing__facts">{dayFacts(firstDay)}</p>
+      {firstDay.night && (
+        <p className="landing__first-day-night"><IoMoonOutline aria-hidden="true" /> {firstDay.night.place.name}</p>
+      )}
+    </div>
+  );
+};
+
+// The home page of whoever has no account yet: real routes, one of them inside, and the tools.
+const Landing = () => {
+  const { t } = useTranslation();
+  const vanTrips = useVanTrips();
+  const example = useExampleRoute(vanTrips.trips[0]?.id);
+  const isExampleLoading = example.isLoading || (vanTrips.isLoading && !example.route);
+
+  return (
+    <div className="section__container landing" data-readable>
       <section className="landing__hero">
-        <div>
+        <div className="landing__intro">
           <h1 className="landing__title">{t("landing.title")}</h1>
           <p className="landing__text">{t("landing.text")}</p>
+        </div>
+        <div className="landing__start">
           <div className="landing__actions">
             <Link to="/register" className="btn btn--primary">{t("landing.create")}</Link>
-            <Link to="/explore" className="btn btn--secondary">{t("landing.browse")}</Link>
+            <Link to={EXPLORE_PATH} className="btn btn--secondary">{t("landing.browse")}</Link>
           </div>
           <p className="landing__note">{t("landing.note")}</p>
         </div>
-        <div className="landing__photo" aria-hidden="true" />
+        <div className="landing__media">
+          {/* Preloaded from the page's headers at these same widths (see vercel.json). */}
+          <picture>
+            <source media="(max-width: 767px)" srcSet="/images/hero-phone.webp" />
+            <img className="landing__photo" src="/images/hero.webp" alt={t("landing.heroAlt")} fetchPriority="high" />
+          </picture>
+          {example.route && <FirstDay route={example.route} />}
+        </div>
       </section>
 
-      <ul className="landing__features">
-        {FEATURES.map(({ id, Icon }) => (
-          <li key={id} className="landing__feature">
-            <Icon className="landing__feature-icon" aria-hidden="true" />
-            <h2 className="landing__feature-title">{t(`landing.${id}Title`)}</h2>
-            <p className="landing__feature-text">{t(`landing.${id}Text`)}</p>
-          </li>
-        ))}
-      </ul>
+      <LandingRoutes vanTrips={vanTrips} />
+      <LandingDay route={example.route} isLoading={isExampleLoading} />
+      <LandingTools />
+
+      <section>
+        <h2 className="landing__heading">{t("landing.stepsTitle")}</h2>
+        <ol className="landing__steps">
+          {STEPS.map((step, index) => (
+            <li key={step} className="landing__step">
+              <span className="landing__step-number" aria-hidden="true">{index + 1}</span>
+              <div>
+                <h3 className="landing__step-title">{t(`landing.${step}Title`)}</h3>
+                <p>{t(`landing.${step}Text`)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="landing__closing">
+        <div className="landing__closing-body">
+          <h2 className="landing__heading">{t("landing.closingTitle")}</h2>
+          <p className="landing__lead">{t("landing.closingText")}</p>
+          <Link to="/register" className="btn btn--primary landing__closing-button">{t("landing.create")}</Link>
+        </div>
+        <img className="landing__closing-photo" src="/images/auth-van.webp" alt="" loading="lazy" />
+      </section>
     </div>
   );
 };

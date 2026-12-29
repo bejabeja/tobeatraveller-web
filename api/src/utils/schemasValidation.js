@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { VAN_LOG_CATEGORIES } from "../models/vanLogEntry.js";
+import { VAN_LOG_CATEGORIES, VAN_LOG_FREE_CATEGORIES } from "../models/vanLogEntry.js";
 import { SUPPLY_CATEGORIES, SUPPLY_UNITS, SUPPLY_WHOLE_UNITS } from "./supplyConstants.js";
 import { IDEAL_FOR_STOPS, SEASON_MONTHS } from "./routeFilters.js";
 import { MAINTENANCE_KINDS, MAINTENANCE_NOTICE_DAYS, VEHICLE_FUEL_TYPES, VEHICLE_TYPES } from "./vehicleConstants.js";
@@ -403,20 +403,23 @@ const vanLogEntryFields = z.object({
     itineraryId: z.guid("validation.invalid").nullable().optional(),
 });
 
-const withPricePerLiterOnlyForFuel = (schema) => schema.refine(
+const withRulesOfItsCategory = (schema) => schema.refine(
     (data) => data.category === 'fuel' || data.pricePerLiter == null,
     { message: "validation.pricePerLiterFuelOnly", path: ["pricePerLiter"] }
 ).refine(
     (data) => data.category === 'fuel' || data.odometerKm == null,
     { message: "validation.odometerFuelOnly", path: ["odometerKm"] }
+).refine(
+    (data) => data.amount != null || VAN_LOG_FREE_CATEGORIES.includes(data.category),
+    { message: "validation.amountRequired", path: ["amount"] }
 );
 
-export const vanLogEntrySchema = withPricePerLiterOnlyForFuel(vanLogEntryFields);
+export const vanLogEntrySchema = withRulesOfItsCategory(vanLogEntryFields);
 
 export const exchangeRatesQuerySchema = z.object({
     base: z.string().regex(CURRENCY_CODE_PATTERN, "validation.currencyInvalid").transform((code) => code.toUpperCase()),
 });
-export const createVanLogEntrySchema = withPricePerLiterOnlyForFuel(vanLogEntryFields.extend(clientGeneratedIdField));
+export const createVanLogEntrySchema = withRulesOfItsCategory(vanLogEntryFields.extend(clientGeneratedIdField));
 
 export const lifeDiaryEntrySchema = z.object({
     location: vanLogLocationSchema,

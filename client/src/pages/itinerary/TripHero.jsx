@@ -17,6 +17,7 @@ import { optimizedImageUrl } from "../../utils/imageUrl";
 import SaveTrip from "./SaveTrip";
 
 const COVER_WIDTH = 1600;
+const PHONE_COVER_WIDTH = 900;
 
 const TripHero = ({ itinerary, author, isMine, onShare, onReport, onDuplicate }) => {
   const { t, i18n } = useTranslation();
@@ -25,6 +26,7 @@ const TripHero = ({ itinerary, author, isMine, onShare, onReport, onDuplicate })
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const { isLiked, likesCount, handleToggleLike } = useLike(itinerary.id, itinerary.likesCount);
   const goBack = useGoBack(EXPLORE_PATH);
+  const coverWidth = isPhone ? PHONE_COVER_WIDTH : COVER_WIDTH;
   const isPrivate = itinerary.isPublic === false;
   const VehicleIcon = getVehicleTypeIcon(itinerary.vehicleType);
 
@@ -62,8 +64,8 @@ const TripHero = ({ itinerary, author, isMine, onShare, onReport, onDuplicate })
     <div className="itinerary__hero">
       <HeroCarousel
         images={[
-          optimizedImageUrl(ownCoverPhotoUrl(itinerary), { width: COVER_WIDTH }) || heroImage,
-          ...(itinerary.images ?? []).map((image) => optimizedImageUrl(image.photoUrl, { width: COVER_WIDTH })),
+          optimizedImageUrl(ownCoverPhotoUrl(itinerary), { width: coverWidth }) || heroImage,
+          ...(itinerary.images ?? []).map((image) => optimizedImageUrl(image.photoUrl, { width: coverWidth })),
         ]}
       />
       <div className="itinerary__hero-overlay" />
@@ -93,7 +95,7 @@ const TripHero = ({ itinerary, author, isMine, onShare, onReport, onDuplicate })
         <div className="itinerary__hero-foot">
           <div className="itinerary__hero-meta">
             {author && !isMine && (
-              <Link to={`/profile/${author.id}`} className="itinerary__hero-author">
+              <Link to={`/profile/${author.id}`} className="itinerary__hero-author" data-private>
                 {author.avatarUrl ? (
                   <img src={optimizedImageUrl(author.avatarUrl, { width: 48 })} alt="" className="itinerary__hero-avatar" />
                 ) : (

@@ -153,18 +153,15 @@ const VanLogStatsView = ({ entries, stats, filters, myItineraries, language, cat
         const categories = rowsOf(categoryGroups, currency);
         const countries = rowsOf(countryGroups, currency);
         const trips = rowsOf(tripGroups, currency);
-        const hasChart = summary.buckets.length > 1;
         return (
           <section key={currency || "none"} className="van-log-stats__section">
             {showCurrencyHeading && <h3 className="van-log-stats__currency">{currency || "-"}</h3>}
 
-            <div className={hasChart ? "tool-columns" : undefined}>
-              {hasChart && (
-                <div className="tool-columns__main">
-                  <SpendingChart summary={summary} language={language} t={t} />
-                </div>
-              )}
-              <div className={hasChart ? "tool-columns__side" : "tool-page"}>
+            <div className="tool-columns">
+              <div className="tool-columns__main">
+                <SpendingChart summary={summary} language={language} t={t} />
+              </div>
+              <div className="tool-columns__side">
                 {categories.length > 0 && (
                   <CategoryRanking rows={categories} currency={currency} categoryLabel={categoryLabel} language={language} />
                 )}

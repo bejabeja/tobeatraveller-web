@@ -60,7 +60,6 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
   const selectedCategory = watch("category");
   const selectedUnit = watch("unit");
   const allowsDecimals = supplyUnits.find(u => u.value === selectedUnit)?.allowsDecimals ?? true;
-  const amountStep = allowsDecimals ? "0.01" : "1";
 
   const handleNameChange = (value, onChange) => {
     onChange(value);
@@ -164,8 +163,8 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
           name="amount"
           control={control}
           error={errors.amount}
-          type="number"
-          inputProps={{ step: amountStep, min: amountStep }}
+          autoComplete="off"
+          inputProps={{ inputMode: allowsDecimals ? "decimal" : "numeric" }}
           required
         />
 

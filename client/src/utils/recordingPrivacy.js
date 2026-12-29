@@ -1,12 +1,28 @@
-// Everything on the page is covered unless it is listed here, so that a new screen never shows
-// somebody's words by accident. These hold only our own words, needed to follow what is being done.
-const READABLE_TEXT = ".btn, nav, label, legend, .section-header__title, .auth, .legal, .cookie-consent";
-// People's own words that can sit inside one of those: a list item in its label, a trip to choose.
+import i18next from "i18next";
+
+// Everything on the page is covered unless it is one of our own texts or is in one of these, so
+// that a new screen never shows somebody's words by accident. [data-readable] is for the routes
+// anyone can see; the rest hold only our words, some with a figure in them.
+const READABLE_TEXT = "[data-readable], .btn, nav, label, legend, .section-header__title, .auth, .legal, .cookie-consent";
+// People's own things that can sit inside one of those, or be told with our words: a list item in
+// its label, a trip to choose, the category of an expense.
 const PRIVATE_TEXT = "[data-private], select, .autocomplete-dropdown";
 
-const isReadable = (element) => Boolean(element?.closest(READABLE_TEXT)) && !element.closest(PRIVATE_TEXT);
+const textsIn = (value) => (typeof value === "string" ? [value.trim()] : Object.values(value ?? {}).flatMap(textsIn));
 
-const maskText = (text, element) => (isReadable(element) ? text : text.replace(/\S/g, "*"));
+const textsByLocale = new Map();
+const isTextOf = (language, text) => {
+  const locale = i18next.getResourceBundle?.(language, "translation");
+  if (!locale) return false;
+  if (!textsByLocale.has(locale)) textsByLocale.set(locale, new Set(textsIn(locale)));
+  return textsByLocale.get(locale).has(text.trim());
+};
+const isOurText = (text) => (i18next.languages ?? []).some((language) => isTextOf(language, text));
+
+const isPrivate = (element) => !element || Boolean(element.closest(PRIVATE_TEXT));
+const isReadable = (text, element) => !isPrivate(element) && (Boolean(element.closest(READABLE_TEXT)) || isOurText(text));
+
+const maskText = (text, element) => (isReadable(text, element) ? text : text.replace(/\S/g, "*"));
 
 // Names and coordinates also travel in the attributes of the page.
 const TELLING_ATTRIBUTES = ["alt", "aria-description", "aria-label", "content", "datetime", "href", "placeholder", "title"];

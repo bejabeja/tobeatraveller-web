@@ -28,7 +28,7 @@ const ItineraryCard = ({ itinerary, user: userProp }) => {
   const cardRef = useScrollReveal("itinerary-card");
 
   return (
-    <div className="itinerary-card" ref={cardRef}>
+    <div className="itinerary-card" ref={cardRef} data-readable={isPublic !== false || undefined}>
       <Link to={`/itinerary/${id}`} className="itinerary-card__link">
         <div className="itinerary-card__image-wrapper">
           {isPublic === false && (
@@ -54,7 +54,7 @@ const ItineraryCard = ({ itinerary, user: userProp }) => {
           {title && <h3 className="itinerary-card__title">{title}</h3>}
           <p className="itinerary-card__meta">
             {username && (
-              <span className="itinerary-card__author">
+              <span className="itinerary-card__author" data-private>
                 <span className="itinerary-card__username">@{username}</span>
                 {role === "official" && <OfficialBadge size={14} />}
               </span>

@@ -36,7 +36,7 @@ const TripLists = ({ itineraryId }) => {
     <section className="trip-lists" aria-labelledby="trip-lists-title">
       <h2 id="trip-lists-title" className="itinerary__section-title">{p("tripLists")}</h2>
       {lists.length > 0 && (
-        <ul className="trip-lists__items">
+        <ul className="trip-lists__items" data-private>
           {lists.map(progressOf).map((list) => (
             <li key={list.id}>
               <Link to={`/packing-checklist/${list.id}`} className="trip-lists__item">

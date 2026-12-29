@@ -46,6 +46,8 @@
   // Text levels: one per role, from the title of the page to its labels.
   // Only the title of the landing.
   --text-cover: clamp(2.125rem, 5.5vw, 3.5rem);
+  // And of its sections.
+  --text-cover-section: clamp(1.75rem, 3.6vw, 2.25rem);
   --text-page: 1.5625rem;
   --text-section: 1.25rem;
   --text-subsection: 1.1875rem;

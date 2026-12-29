@@ -72,12 +72,17 @@ export class VehicleRepository {
         return MaintenanceReminder.fromDb(result.rows[0]);
     }
 
-    // A changed due is a new one to be told about, so what was told is forgotten.
+    // A changed due, or how long before to tell, is a new one to be told about, so what was told is
+    // forgotten. Anything else (a note, say) would only repeat the same notice.
     async updateReminder(userId, reminderId, { kind, label, dueOn, dueKm, intervalMonths, intervalKm, notifyDaysBefore, note, lastDoneOn, lastDoneKm }) {
         const result = await client.query(
             `UPDATE vehicle_maintenance_reminders
              SET kind = $3, label = $4, due_on = $5, due_km = $6, interval_months = $7, interval_km = $8,
-                 last_done_on = $9, last_done_km = $10, notify_days_before = $11, note = $12, notified_for = NULL
+                 last_done_on = $9, last_done_km = $10, notify_days_before = $11, note = $12,
+                 notified_for = CASE
+                     WHEN due_on IS DISTINCT FROM $5 OR due_km IS DISTINCT FROM $6 OR notify_days_before IS DISTINCT FROM $11 THEN NULL
+                     ELSE notified_for
+                 END
              WHERE id = $1 AND user_id = $2
              RETURNING ${REMINDER_COLUMNS}`,
             [

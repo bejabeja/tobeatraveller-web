@@ -37,12 +37,20 @@ export const turnOnPush = async (publicKey, language) => {
   return permission;
 };
 
+export const unregisterPush = async () => {
+  const subscription = await getPushSubscription();
+  if (subscription) await unregisterPushToken(subscription.endpoint);
+};
+
+export const unsubscribeFromPush = async () => {
+  const subscription = await getPushSubscription();
+  await subscription?.unsubscribe();
+};
+
 // Enough on this side: if the API cannot be told, it forgets the browser at the next push.
 export const turnOffPush = async () => {
-  const subscription = await getPushSubscription();
-  if (!subscription) return;
-  await unregisterPushToken(subscription.endpoint).catch(() => {});
-  await subscription.unsubscribe();
+  await unregisterPush().catch(() => {});
+  await unsubscribeFromPush();
 };
 
 // The API forgets the browsers it has not heard from in a while, and each one gets its pushes

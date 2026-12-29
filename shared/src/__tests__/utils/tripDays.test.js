@@ -27,6 +27,30 @@ describe('tripDays', () => {
         expect(tripDays([LA_MANGA, measured])[0].km).toBe(85);
     });
 
+    // Regression: only "unos 85 km." was read, so the summary of an official route gave far fewer km
+    // than its own text, guessed in a straight line.
+    it.each([
+        ['Área junto al río. Día 1: unos 90 km desde Sevilla.', 90],
+        ['Día 1: unos 120 km, cruzando el puente de Hardanger.', 120],
+        ['Day 1: about 60 km there and back.', 60],
+        ['Jour 1 : environ 75 km par le col.', 75],
+        ['Día 1: el sendero de las cascadas, y después unos 260 km de vuelta a Melbourne.', 260],
+    ])('takes the km of the day from "%s"', (description, km) => {
+        expect(tripDays([LA_MANGA, { ...CAMPSITE, description }])[0].km).toBe(km);
+    });
+
+    it('takes the km of the last day from a stop where nobody sleeps', () => {
+        const beach = { ...AGUILAS, description: 'Día 2: unos 110 km.' };
+
+        expect(tripDays([LA_MANGA, CAMPSITE, beach])[1].km).toBe(110);
+    });
+
+    it('does not take the length of a walk, or the km of another day, for the drive', () => {
+        const walk = { ...CAMPSITE, description: 'Un paseo de unos 900 km. Día 3: unos 800 km.' };
+
+        expect(tripDays([LA_MANGA, walk])[0].km).toBeLessThan(100);
+    });
+
     it('estimates the km of a day from where the day before ended', () => {
         const [, second] = tripDays([LA_MANGA, CAMPSITE, AGUILAS]);
 
@@ -36,6 +60,14 @@ describe('tripDays', () => {
 
     it('gives no km for a day with a stop without coordinates', () => {
         expect(tripDays([LA_MANGA, place('Cala', 1, null, null)])[0].km).toBeNull();
+    });
+
+    // Regression: a stop typed by hand is saved at 0,0, and the trip said it was thousands of km long.
+    it('gives no km for a day with a stop saved at 0,0', () => {
+        const days = tripDays([LA_MANGA, place('Cala', 1, '0.000000', '0.000000'), CAMPSITE]);
+
+        expect(days[0].km).toBeNull();
+        expect(tripTotalKm(days)).toBeNull();
     });
 
     it('puts places without a day on the first', () => {

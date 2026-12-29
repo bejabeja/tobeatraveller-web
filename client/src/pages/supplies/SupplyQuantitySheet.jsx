@@ -1,7 +1,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { formatNumber, supplyUnits } from "@tobeatraveller/shared";
+import { formatNumber, parseDecimalInput, supplyUnits } from "@tobeatraveller/shared";
 import Sheet from "../../components/sheet/Sheet";
 
 // How much of a product was bought or used, when it was not all of it.
@@ -11,11 +11,10 @@ const SupplyQuantitySheet = ({ item, isPurchase, unitLabel, onClose, onConfirm }
   const [value, setValue] = useState(String(item.amount));
   const [confirming, setConfirming] = useState(false);
   const allowsDecimals = supplyUnits.find((unit) => unit.value === item.unit)?.allowsDecimals ?? true;
-  const step = allowsDecimals ? "0.01" : "1";
 
   const confirm = async () => {
-    const amount = parseFloat(value);
-    if (isNaN(amount) || amount <= 0) {
+    const amount = parseDecimalInput(value);
+    if (!(amount > 0) || (!allowsDecimals && !Number.isInteger(amount))) {
       toast.error(s("invalidAmount"));
       return;
     }
@@ -48,12 +47,12 @@ const SupplyQuantitySheet = ({ item, isPurchase, unitLabel, onClose, onConfirm }
         <label htmlFor="quantity-prompt-amount" className="input__label">{s("amountLabel")}</label>
         <input
           id="quantity-prompt-amount"
-          type="number"
+          type="text"
+          inputMode={allowsDecimals ? "decimal" : "numeric"}
+          autoComplete="off"
           className="input__field"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          step={step}
-          min={step}
           autoFocus
         />
       </div>

@@ -4,22 +4,18 @@ import { formatDateRange, toCalendarDay } from '../utils/date.js';
 // data URI so it never depends on an external host (the old fallback linked directly
 // to an Unsplash photo, which could change or disappear at any time).
 const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="ToBeATraveller">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1A535C"/>
-      <stop offset="1" stop-color="#E8743B"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="450" fill="url(#g)"/>
-  <g transform="translate(137.5,165) scale(3)">
-    <circle cx="20" cy="20" r="19" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
-    <path d="M 11 29 Q 20 20 29 11" stroke="rgba(255,255,255,0.6)" stroke-width="2" fill="none" stroke-dasharray="3 3" stroke-linecap="round"/>
-    <circle cx="11" cy="29" r="2.8" fill="rgba(255,255,255,0.6)"/>
-    <circle cx="20" cy="20" r="2.2" fill="white"/>
-    <circle cx="29" cy="11" r="5.5" fill="white"/>
-    <circle cx="29" cy="11" r="2.8" fill="rgba(255,255,255,0.25)"/>
-    <text x="50" y="15" font-family="'DM Sans','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="600" letter-spacing="2.8" fill="rgba(255,255,255,0.65)">TO BE A</text>
-    <text x="50" y="33" font-family="'DM Sans','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="800" letter-spacing="-0.4" fill="white">TRAVELLER</text>
+  <rect width="800" height="450" fill="#1E4E55"/>
+  <g transform="translate(300,125)">
+    <circle cx="100" cy="100" r="100" fill="#B5501B"/>
+    <g fill="#FBF4EC">
+      <circle cx="92" cy="133.9" r="7.5"/>
+      <circle cx="111.8" cy="123.1" r="7.5"/>
+      <circle cx="103.6" cy="104.8" r="7.5"/>
+      <circle cx="83.8" cy="94.3" r="7.5"/>
+      <circle cx="95.5" cy="76.9" r="7.5"/>
+      <circle cx="58" cy="140" r="17"/>
+    </g>
+    <circle cx="138" cy="62" r="21" fill="none" stroke="#FBF4EC" stroke-width="13"/>
   </g>
 </svg>`;
 const PLACEHOLDER_IMAGE = `data:image/svg+xml;base64,${Buffer.from(PLACEHOLDER_SVG).toString('base64')}`;

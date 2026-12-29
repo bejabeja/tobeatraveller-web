@@ -130,3 +130,13 @@ describe("Filters: typing", () => {
     expect(current).toMatchObject({ query: "ast", country: "ES" });
   });
 });
+
+// Regression: on the map there was no way to filter, only to search.
+it("opens every filter also without its pills", () => {
+  render(<Page withPills={false} initial={{ season: "summer" }} />);
+  expect(screen.queryByRole("button", { name: "explore.allRoutes" })).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "explore.filters" }));
+
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+});

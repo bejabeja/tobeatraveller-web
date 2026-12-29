@@ -12,6 +12,7 @@ import Topbar from "./components/topbar/Topbar";
 import Spinner from "./components/spinner/Spinner";
 import InternalGuard from "./pages/InternalGuard";
 import PrivateLayout from "./pages/PrivateLayout";
+import SignedOutLayout from "./pages/SignedOutLayout";
 import { clearError, initAuthUser } from "./store/auth/authActions";
 import {
   momentFromShareRequest,
@@ -216,8 +217,10 @@ const App = () => {
             <ErrorBoundary key={location.pathname}>
               <Routes>
                 {/* public routes */}
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Signup />} />
+                <Route element={<SignedOutLayout />}>
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/register" element={<Signup />} />
+                </Route>
                 <Route path="/register/google" element={<GoogleSignup />} />
                 <Route path="/google/signed-in" element={<GoogleSignedIn />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />

@@ -5,15 +5,18 @@ const ROAD_DISTANCE_FACTOR = 1.3;
 const KM_ROUNDING_STEP = 5;
 const PLACES_IN_A_DRIVE = 2;
 const PLACE_TO_SLEEP_CATEGORY = 'camping';
-// The sentence the API writes in the night's description, with the km measured by road.
-const MEASURED_KM = /: (?:unos|environ|circa|etwa|about) (\d+) km\./;
+// The sentence that gives a day's km in one of its stops, as the API and the official routes write
+// it: "Día 1: unos 90 km desde Sevilla."
+const MEASURED_KM = /(?:Día|Jour|Giorno|Tag|Day) (\d+)\s?: [^.]*?(?:unos|environ|circa|etwa|about) (\d+) km\b/;
 
 const toRadians = (degrees) => (degrees * Math.PI) / 180;
 
+// A stop typed by hand, not chosen from the list, is saved at 0,0: nowhere, as the maps take it.
 const coordinatesOf = ({ latitude, longitude }) => {
     if (latitude == null || longitude == null || latitude === '' || longitude === '') return null;
     const coordinates = { latitude: Number(latitude), longitude: Number(longitude) };
-    return Number.isFinite(coordinates.latitude) && Number.isFinite(coordinates.longitude) ? coordinates : null;
+    const isNowhere = coordinates.latitude === 0 && coordinates.longitude === 0;
+    return Number.isFinite(coordinates.latitude) && Number.isFinite(coordinates.longitude) && !isNowhere ? coordinates : null;
 };
 
 const straightLineKm = (from, to) => {
@@ -31,9 +34,12 @@ const estimatedKm = (path) => {
     return Math.max(KM_ROUNDING_STEP, Math.round(km / KM_ROUNDING_STEP) * KM_ROUNDING_STEP);
 };
 
-const measuredKm = (place) => {
-    const match = MEASURED_KM.exec(place?.description ?? '');
-    return match ? Number(match[1]) : null;
+const measuredKm = (day, stops) => {
+    for (const { place } of stops) {
+        const match = MEASURED_KM.exec(place.description ?? '');
+        if (match && Number(match[1]) === day) return Number(match[2]);
+    }
+    return null;
 };
 
 // The days of a trip as they are travelled: the visits of each, where it sleeps (its last place,
@@ -55,7 +61,7 @@ export const tripDays = (places = []) => {
         const night = lastStop.place.category === PLACE_TO_SLEEP_CATEGORY ? lastStop : null;
         const path = [previousStop, ...stops].filter(Boolean).map(({ place }) => place);
         previousStop = lastStop;
-        return { day, stops, night, km: measuredKm(night?.place) ?? estimatedKm(path) };
+        return { day, stops, night, km: measuredKm(day, stops) ?? estimatedKm(path) };
     });
 };
 

@@ -3,7 +3,7 @@ import ToolGroup from "../../components/toolPage/ToolGroup";
 import VanLogEntryRow from "./VanLogEntryRow";
 
 const VanLogEntryList = ({ groups, onEdit, categoryLabel, language }) => (
-  <div className="van-log__list">
+  <div className="van-log__list" data-private>
     {groups.map((group) => (
       <ToolGroup
         key={group.key}

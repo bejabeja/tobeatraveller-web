@@ -2,10 +2,11 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { IoCheckmarkOutline } from "react-icons/io5";
 import { localCalendarDay, TRIP_QUICK_DURATIONS } from "@tobeatraveller/shared";
+import Notice from "../../../components/notice/Notice";
 import { InputForm } from "../../../components/form/InputForm";
 import { lastDayOf } from "../../../utils/lastDayOf";
 
-const DatesForm = ({ control, errors, watch, setValue, isComplete }) => {
+const DatesForm = ({ control, errors, watch, setValue, isComplete, lastDayWithStops = 0 }) => {
   const { t } = useTranslation();
   const f = (key, vars) => t(`itineraryForm.${key}`, vars);
 
@@ -70,6 +71,14 @@ const DatesForm = ({ control, errors, watch, setValue, isComplete }) => {
       <span className="form__trip-duration">
         {f("dayCount", { count: tripDays })}
       </span>
+      {lastDayWithStops > tripDays && (
+        <Notice kind="warning">
+          {f("stopsAfterEnd", { day: lastDayWithStops })}{" "}
+          <button type="button" className="btn btn--link" onClick={() => handleDurationPreset(lastDayWithStops)}>
+            {f("extendTrip", { days: lastDayWithStops })}
+          </button>
+        </Notice>
+      )}
     </div>
   );
 };

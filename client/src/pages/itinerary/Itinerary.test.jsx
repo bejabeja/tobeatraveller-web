@@ -57,6 +57,16 @@ const renderTrip = () => render(
   </MemoryRouter>
 );
 
+// The recordings of the screen show what is under [data-readable].
+it.each([["a public trip", true], ["a private one", false]])("lets a recording show %s: %s", async (_, isPublic) => {
+  getItineraryById.mockResolvedValue({ ...TRIP, isPublic });
+  renderTrip();
+
+  const title = await screen.findByRole("heading", { name: "Algarve" });
+
+  expect(title.closest("[data-readable]") !== null).toBe(isPublic);
+});
+
 const notFoundError = (message) => Object.assign(new Error(message), { status: 404 });
 
 describe("when the trip cannot be loaded", () => {

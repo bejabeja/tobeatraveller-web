@@ -81,3 +81,24 @@ describe("DatesForm", () => {
     expect(onValid.mock.calls[0][0].endDate).toBe("2027-03-19");
   });
 });
+
+describe("DatesForm", () => {
+  const renderDates = (lastDayWithStops) => render(
+    <Form>{({ control, watch, setValue }) => <DatesForm control={control} errors={{}} watch={watch} setValue={setValue} lastDayWithStops={lastDayWithStops} />}</Form>
+  );
+
+  it("offers to lengthen a trip shorter than its route", () => {
+    renderDates(5);
+
+    fireEvent.click(screen.getByRole("button", { name: "itineraryForm.extendTrip" }));
+
+    expect(screen.getByDisplayValue("2026-12-24")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "itineraryForm.extendTrip" })).not.toBeInTheDocument();
+  });
+
+  it("says nothing when the route fits in the dates", () => {
+    renderDates(3);
+
+    expect(screen.queryByRole("button", { name: "itineraryForm.extendTrip" })).not.toBeInTheDocument();
+  });
+});

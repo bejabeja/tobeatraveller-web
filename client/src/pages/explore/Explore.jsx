@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useState } from "react";
-import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
+import { NavigationType, useLocation, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
@@ -89,6 +89,19 @@ const Explore = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locationParam, location.key]);
 
+  // Back and Forward bring an address as it was: the search goes back with it.
+  const isBackOrForward = useNavigationType() === NavigationType.Pop;
+  useEffect(() => {
+    if (!isBackOrForward) return;
+    const addressed = exploreStateFromSearchParams(searchParams);
+    const addressOf = (state) => exploreSearchParamsFromState(state, searchParams).toString();
+    if (addressOf({ filters, sortBy }) === addressOf(addressed)) return;
+    setFilters(addressed.filters);
+    setSortBy(addressed.sortBy);
+    // Only on arriving at an address: a filter changed later is written to it (below).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
+
   // Filters and sort live in the address too, so going back from a trip finds the list as it was left.
   useEffect(() => {
     const nextSearchParams = exploreSearchParamsFromState({ filters, sortBy }, searchParams);
@@ -154,7 +167,7 @@ const Explore = () => {
         </header>
 
         <div className="explore__filters">
-          <Filters filters={filters} onChange={setFilters} countries={countries} total={totalItems} searchOnly={isMapView} />
+          <Filters filters={filters} onChange={setFilters} countries={countries} total={totalItems} withPills={!isMapView} />
           <ActiveFilters filters={filters} onRemove={removeFilters} onClearAll={clearAllFilters} withPills={isMapView} />
         </div>
 

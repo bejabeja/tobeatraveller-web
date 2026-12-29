@@ -86,6 +86,18 @@ it("says an amount has to be above zero, next to the amount", async () => {
   await waitFor(() => expect(amount).toHaveAttribute("aria-invalid", "true"));
 });
 
+// Regression: a number field drops the comma in a browser in English, and 42,50 was saved as 4250.
+it("takes the amount with a comma or a point, whatever the browser's language", () => {
+  renderModal();
+  const amount = document.getElementById("van-log-entry-amount");
+
+  fireEvent.change(amount, { target: { value: "42,50" } });
+
+  expect(amount).toHaveAttribute("type", "text");
+  expect(amount).toHaveAttribute("inputmode", "decimal");
+  expect(amount).toHaveValue("42,50");
+});
+
 describe("VanLogEntryModal: saving without a connection", () => {
   const fillAndSave = () => {
     const onSaved = jest.fn();
@@ -172,6 +184,7 @@ describe("VanLogEntryModal: what it asks", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getAllByRole("button", { pressed: false })[0]);
+    fireEvent.change(document.getElementById("van-log-entry-amount"), { target: { value: "12" } });
     fireEvent.submit(document.getElementById("van-log-entry-amount").closest("form"));
     await waitFor(() => expect(runOrQueue).toHaveBeenLastCalledWith(expect.objectContaining({
       payload: expect.objectContaining({ location: expect.objectContaining({ name: "Sagres" }) }),

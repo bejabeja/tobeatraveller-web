@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { vanLogCategories, supplyCategories, supplyUnits } from "./constants/constants.js";
+import { vanLogCategories, VAN_LOG_FREE_CATEGORIES, supplyCategories, supplyUnits } from "./constants/constants.js";
 import { parseDecimalInput } from "./decimalInput.js";
 import { VEHICLE_TYPES } from "./vehicle.js";
 
@@ -237,6 +237,11 @@ export const vanLogEntrySchema = z.object({
     }).optional(),
     notes: z.string().max(1000, "validation.tooLong").optional().or(z.literal("")),
     entryDate: z.string().min(1, "validation.dateRequired"),
+}).refine((data) => data.amount !== null || VAN_LOG_FREE_CATEGORIES.includes(data.category), {
+    message: "validation.amountRequired",
+    path: ["amount"],
+    // Also while another field is wrong: an empty expense says at once all it needs.
+    when: () => true,
 }).refine((data) => data.category === 'fuel' || data.pricePerLiter == null, {
     message: "validation.pricePerLiterFuelOnly",
     path: ["pricePerLiter"],

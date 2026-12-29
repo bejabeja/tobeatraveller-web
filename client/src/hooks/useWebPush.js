@@ -42,7 +42,16 @@ export const useWebPush = () => {
 
   const turnOn = async () => {
     const permission = await turnOnPush(publicKey, i18n.resolvedLanguage);
-    if (permission === PERMISSIONS.GRANTED) await updateNotificationPreferences({ pushEnabled: true });
+    if (permission === PERMISSIONS.GRANTED) {
+      try {
+        await updateNotificationPreferences({ pushEnabled: true });
+      } catch (error) {
+        // Off, as it is said to be, and ready to be tried again.
+        await turnOffPush().catch(() => {});
+        await refresh();
+        throw error;
+      }
+    }
     return refresh();
   };
 

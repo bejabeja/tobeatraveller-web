@@ -7,7 +7,7 @@ import { InputForm, TextAreaForm } from "../../../components/form/InputForm";
 import { NO_TRIP_CATEGORY, itineraryCategories } from "@tobeatraveller/shared";
 import VehicleTypePicker from "../../../components/vehicleTypePicker/VehicleTypePicker";
 
-const BasicInfoForm = ({ control, errors, disabled = false, isComplete, vehicleTypeFromProfile = false, onSaveVehicleToProfile }) => {
+const BasicInfoForm = ({ control, errors, isComplete, vehicleTypeFromProfile = false, onSaveVehicleToProfile }) => {
   const { t } = useTranslation();
   const f = (key, vars) => t(`itineraryForm.${key}`, vars);
 
@@ -34,13 +34,9 @@ const BasicInfoForm = ({ control, errors, disabled = false, isComplete, vehicleT
             label={f("destinationLabel")}
             control={control}
             error={errors.destination}
-            disabled={disabled}
             required
             placeholder={f("destinationPlaceholderForm")}
           />
-          {disabled && (
-            <p className="form__field-note">{f("destinationChangeNote")}</p>
-          )}
         </div>
       </div>
 

@@ -84,7 +84,7 @@ const CreateItinerary = () => {
   const leave = useGoBack(myTripsPath);
 
   const today = localCalendarDay();
-  const { control, handleSubmit, setFocus, formState: { errors, isSubmitting }, watch, setValue, reset, getValues, trigger } = useForm({
+  const { control, handleSubmit, setFocus, formState: { errors, isSubmitting }, watch, setValue, reset, getValues, trigger, getFieldState } = useForm({
     resolver: zodResolver(createItinerarySchema),
     defaultValues: {
       imageUrl: "",
@@ -102,6 +102,16 @@ const CreateItinerary = () => {
       vehicleType: DEFAULT_TRIP_VEHICLE_TYPE,
     },
   });
+
+  // The steps are checked without sending the form, and then a field is not checked again by itself:
+  // its error stayed there once it was put right.
+  useEffect(() => {
+    const { unsubscribe } = watch((_values, { name }) => {
+      const field = name?.split(".")[0];
+      if (field && getFieldState(field).invalid) trigger(field);
+    });
+    return unsubscribe;
+  }, [watch, getFieldState, trigger]);
 
   const {
     vehicleTypeFromProfile, saveVehicleToProfile, keepVehicleType,

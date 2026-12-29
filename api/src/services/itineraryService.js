@@ -399,6 +399,12 @@ export class ItineraryService {
             itineraryData.photoUrl = '';
             itineraryData.photoPublicId = null;
             itineraryData.photoCredit = null;
+        } else if (itinerary.photoCredit && itineraryData.location?.label !== itinerary.location?.label) {
+            // The cover was the free photo of the destination it had before.
+            const destinationPhoto = await this._destinationPhotoOf(itineraryData.location);
+            itineraryData.photoUrl = destinationPhoto?.url ?? '';
+            itineraryData.photoPublicId = null;
+            itineraryData.photoCredit = destinationPhoto?.credit ?? null;
         } else {
             itineraryData.photoUrl = storedPhotoUrl(itinerary.photoUrl);
             itineraryData.photoPublicId = itinerary.photoPublicId;

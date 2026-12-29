@@ -6,7 +6,7 @@ import "./VanLogStatsView.scss";
 // The bar compares each row with the first one, the highest; `fillPercent` gives it another
 // meaning, such as how much of a budget is spent.
 export const RankedRow = ({ label, amountLabel, fillPercent, isOver, note }) => (
-  <li className="van-log-stats__row">
+  <li className="van-log-stats__row" data-private>
     <div className="van-log-stats__row-line">
       <span className="van-log-stats__row-label">{label}</span>
       <strong className="van-log-stats__row-amount">{amountLabel}</strong>

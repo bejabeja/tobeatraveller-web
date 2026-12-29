@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { isNotFoundError, ownCoverPhotoUrl } from "@tobeatraveller/shared";
 import GuestIntro from "../../components/guestIntro/GuestIntro";
-import Map from "../../components/itineraries/map/Map.jsx";
+import TripMap from "../../components/itineraries/map/TripMap";
 import PublishedNotice from "../../components/itineraries/PublishedNotice.jsx";
 import TripLists from "../../components/itineraries/TripLists.jsx";
 import Modal from "../../components/modal/Modal.jsx";
@@ -168,7 +168,7 @@ const Itinerary = () => {
 
   const overview = (
     <div className="itinerary__overview">
-      <Map location={itinerary.location} places={itinerary.places} />
+      <TripMap location={itinerary.location} places={itinerary.places} />
     </div>
   );
   const placesEmpty = isMine && !hasPlaces && !justPublished && (
@@ -181,7 +181,7 @@ const Itinerary = () => {
   const tripDaysList = <TripDays key={itinerary.id} places={itinerary.places ?? []} editPath={isMine ? addPlacesPath : null} />;
 
   return (
-    <section className={`itinerary break-text ${isMine ? "itinerary--own" : "itinerary--with-bar"}`}>
+    <section className={`itinerary break-text ${isMine ? "itinerary--own" : "itinerary--with-bar"}`} data-readable={itinerary.isPublic !== false || undefined}>
       {itineraryJsonLd && <JsonLd data={itineraryJsonLd} />}
       <TripHero
         itinerary={itinerary}

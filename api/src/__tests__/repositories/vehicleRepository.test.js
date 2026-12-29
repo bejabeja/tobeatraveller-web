@@ -23,6 +23,16 @@ describe('VehicleRepository', () => {
         expect(vehicle.vehicleType).toBe('motorhome');
     });
 
+    // Regression: adding a note to a reminder already told about sent the same notice again.
+    it('forgets what was told only when the due, or how long before to tell, changes', async () => {
+        db.query.mockResolvedValueOnce({ rows: [] });
+
+        await repo.updateReminder('u1', 'r1', { kind: 'itv', dueOn: '2027-03-01', note: 'Taller' });
+
+        const [query] = db.query.mock.calls[0];
+        expect(query).toMatch(/due_on IS DISTINCT FROM \$5 OR due_km IS DISTINCT FROM \$6 OR notify_days_before IS DISTINCT FROM \$11 THEN NULL\s+ELSE notified_for/);
+    });
+
     it('only touches the reminders of the person asking', async () => {
         db.query.mockResolvedValueOnce({ rowCount: 0 });
 

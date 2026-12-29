@@ -69,8 +69,8 @@ const VanToday = ({ summary, vehicleData, levels }) => {
         {figures.map(({ to, state, label, value, detail, isUrgent }) => (
           <Link key={label} to={to} state={state} className={`van-today__figure${isUrgent ? " van-today__figure--urgent" : ""}`}>
             <span className="van-today__label">{label}</span>
-            <strong className="van-today__value">{value}</strong>
-            {detail && <span className="van-today__detail">{detail}</span>}
+            <strong className="van-today__value" data-private>{value}</strong>
+            {detail && <span className="van-today__detail" data-private>{detail}</span>}
           </Link>
         ))}
       </div>

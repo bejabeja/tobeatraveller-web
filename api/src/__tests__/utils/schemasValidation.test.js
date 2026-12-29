@@ -391,7 +391,7 @@ describe('registerPushTokenSchema', () => {
 });
 
 describe('client-generated ids on create schemas', () => {
-    const entry = { category: 'fuel', entryDate: '2026-09-01' };
+    const entry = { category: 'fuel', entryDate: '2026-09-01', amount: 40 };
 
     it('keeps a valid uuid on create', () => {
         const id = '8a6e0804-2bd0-4672-b79d-d97027f9071a';
@@ -666,12 +666,19 @@ describe('values the database would refuse', () => {
 
     // Regression: an expense of 0 was saved, then showed with no amount in the list and as "0.00"
     // with no currency in the month.
-    it('rejects an expense of zero, and still takes one with no amount', () => {
+    it('rejects an expense of zero', () => {
         const result = vanLogEntrySchema.safeParse({ ...validEntry, amount: 0 });
 
         expect(result.success).toBe(false);
         expect(result.error.issues[0].message).toBe('validation.amountPositive');
-        expect(vanLogEntrySchema.safeParse({ ...validEntry, amount: null }).success).toBe(true);
+    });
+
+    // Regression: the amount of an expense could be deleted and saved.
+    it('needs an amount, except for what is often free', () => {
+        const expense = vanLogEntrySchema.safeParse({ ...validEntry, amount: null });
+
+        expect(expense.error.issues[0]).toMatchObject({ message: 'validation.amountRequired', path: ['amount'] });
+        expect(vanLogEntrySchema.safeParse({ ...validEntry, category: 'water_fresh', amount: null }).success).toBe(true);
     });
 
     it('rejects coordinates outside the globe', () => {

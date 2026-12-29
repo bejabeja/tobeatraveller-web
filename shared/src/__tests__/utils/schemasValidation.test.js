@@ -114,8 +114,18 @@ describe('vanLogEntrySchema amount', () => {
         expect(vanLogEntrySchema.safeParse({ ...baseEntry, amount: '12.5' }).data.amount).toBe(12.5);
     });
 
-    it('still accepts an entry without an amount', () => {
-        expect(vanLogEntrySchema.safeParse({ ...baseEntry, amount: '' }).success).toBe(true);
+    // Regression: the amount of an expense could be deleted and saved, and an empty one only asked
+    // for its category.
+    it('needs an amount, and says so along with the rest that is missing', () => {
+        const messagesOf = (entry) => vanLogEntrySchema.safeParse(entry).error.issues.map(({ message }) => message);
+
+        expect(messagesOf({ ...baseEntry, category: 'groceries', amount: '' })).toEqual(['validation.amountRequired']);
+        expect(messagesOf({ ...baseEntry, category: '', amount: '' })).toEqual(
+            expect.arrayContaining(['validation.chooseCategory', 'validation.amountRequired']));
+    });
+
+    it('accepts without an amount what is often free', () => {
+        expect(vanLogEntrySchema.safeParse({ ...baseEntry, category: 'water_fresh', amount: '' }).success).toBe(true);
     });
 });
 

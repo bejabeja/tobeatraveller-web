@@ -13,7 +13,7 @@ const Stamp = ({ achievement, language, t }) => {
   const reached = Math.min(current ?? 0, threshold);
 
   return (
-    <li className={`passport__stamp${earnedAt ? "" : " passport__stamp--locked"}`}>
+    <li data-private={isOnlySeenByOwner(achievement) || undefined} className={`passport__stamp${earnedAt ? "" : " passport__stamp--locked"}`}>
       <span className="passport__stamp-seal" {...(earnedAt ? {} : { role: "img", "aria-label": t("passport.locked") })}>
         <BrandMark />
       </span>

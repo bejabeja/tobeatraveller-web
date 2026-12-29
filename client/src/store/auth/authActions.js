@@ -8,7 +8,7 @@ import { resetUserInfo } from "../user/userInfoActions";
 import { getUserHint, saveUserHint } from "./userHint";
 import { clearOutbox } from "../../offline/outbox";
 import { cacheClearAll } from "../../utils/offlineCache";
-import { turnOffPush } from "../../utils/webPush";
+import { renewPush, unregisterPush, unsubscribeFromPush } from "../../utils/webPush";
 
 // What the forms need to put the error next to its field: the API's status and field, not its
 // English words, which may change.
@@ -93,8 +93,9 @@ export const logoutUser = () => {
     return async (dispatch) => {
         try {
             // First, while the API still knows who is asking: this browser stops getting their pushes.
-            await turnOffPush().catch(() => {});
+            await unregisterPush().catch(() => {});
             await logout();
+            await unsubscribeFromPush().catch(() => {});
             saveUserHint(null);
             await clearOutbox();
             cacheClearAll();
@@ -103,6 +104,8 @@ export const logoutUser = () => {
             dispatch(resetUserInfo());
             toast.success(i18n.t("auth.sessionClosed"));
         } catch {
+            // Still signed in: their pushes go on.
+            renewPush(i18n.resolvedLanguage).catch(() => {});
             toast.error(i18n.t("auth.logoutFailed"));
         }
     };

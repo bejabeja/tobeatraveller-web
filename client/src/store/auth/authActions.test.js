@@ -5,10 +5,17 @@ jest.mock("../../services/users", () => ({ getUserForAuth: jest.fn() }));
 jest.mock("../../utils/analytics", () => ({ resetAnalytics: jest.fn() }));
 jest.mock("../user/userInfoActions", () => ({ resetUserInfo: () => ({ type: "@userInfo/reset" }) }));
 
+jest.mock("../../utils/webPush", () => ({
+  renewPush: jest.fn(() => Promise.resolve()),
+  unregisterPush: jest.fn(() => Promise.resolve()),
+  unsubscribeFromPush: jest.fn(() => Promise.resolve()),
+}));
+
 import { getUserForAuth } from "../../services/users";
 import { toast } from "react-hot-toast";
-import { completeGoogleSignup, createNewUser, login } from "../../services/auth";
-import { createUser, createUserWithGoogle, finishGoogleSignIn, initAuthUser } from "./authActions";
+import { completeGoogleSignup, createNewUser, login, logout } from "../../services/auth";
+import { createUser, createUserWithGoogle, finishGoogleSignIn, initAuthUser, logoutUser } from "./authActions";
+import { renewPush, unregisterPush, unsubscribeFromPush } from "../../utils/webPush";
 
 const HINT = { id: "u1", username: "jane", avatarUrl: null, role: "user" };
 const run = async () => {
@@ -50,6 +57,32 @@ describe("initAuthUser", () => {
 
     expect(getUserForAuth).not.toHaveBeenCalled();
     expect(dispatched[0]).toEqual({ type: "@auth/init", payload: null });
+  });
+});
+
+describe("logoutUser", () => {
+  it("stops the pushes to this browser with the session", async () => {
+    logout.mockResolvedValue();
+    const dispatched = [];
+
+    await logoutUser()((action) => dispatched.push(action));
+
+    expect(unregisterPush).toHaveBeenCalled();
+    expect(unsubscribeFromPush).toHaveBeenCalled();
+    expect(dispatched).toContainEqual({ type: "@auth/logout" });
+  });
+
+  // Regression: the session stayed open, but this browser had silently stopped getting pushes.
+  it("keeps the pushes to this browser when signing out fails", async () => {
+    logout.mockRejectedValue(new Error("down"));
+    const dispatched = [];
+
+    await logoutUser()((action) => dispatched.push(action));
+
+    expect(unsubscribeFromPush).not.toHaveBeenCalled();
+    expect(renewPush).toHaveBeenCalled();
+    expect(dispatched).toEqual([]);
+    expect(toast.error).toHaveBeenCalledWith("auth.logoutFailed");
   });
 });
 

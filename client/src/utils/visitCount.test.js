@@ -16,6 +16,15 @@ describe("the address a visit is counted with", () => {
     expect(withoutPersonalAddress({ type: "pageview", url: SITE + visited })).toEqual({ type: "pageview", url: SITE + counted });
   });
 
+  it.each([
+    ["Instagram", "/redes?utm_source=instagram", "/redes/instagram"],
+    ["TikTok", "/redes?utm_source=TikTok", "/redes/tiktok"],
+    ["any other place", "/redes?utm_source=otra", "/redes"],
+    ["Instagram to another page", "/explore?utm_source=instagram", "/explore"],
+  ])("tells apart the visits to the page of the social profiles from %s", (_, visited, counted) => {
+    expect(new URL(withoutPersonalAddress({ type: "pageview", url: SITE + visited }).url).pathname).toBe(counted);
+  });
+
   it("keeps the page and the campaign that brought them", () => {
     const url = `${SITE}/explore?utm_source=instagram&utm_campaign=van`;
 

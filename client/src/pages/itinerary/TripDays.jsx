@@ -3,7 +3,7 @@ import { IoChevronDownOutline, IoMoonOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { formatNumber, placeDirectionsUrl, tripDays } from "@tobeatraveller/shared";
-import Map from "../../components/itineraries/map/Map";
+import TripMap from "../../components/itineraries/map/TripMap";
 import { useIsPhone } from "../../hooks/useScreen";
 import { useNearViewport } from "../../hooks/useNearViewport";
 import { dayLeg } from "../../utils/dayLeg";
@@ -96,7 +96,7 @@ const DayContent = ({ tripDay: { stops, night }, editPath }) => {
     <div className={`trip-day__content${hasMap ? " trip-day__content--with-map" : ""}`}>
       {hasMap && (
         <div ref={mapRef} className="trip-day__map">
-          {isMapNear && <Map places={stops.map(({ place }) => place)} nightPlace={night?.place} isStill />}
+          {isMapNear && <TripMap places={stops.map(({ place }) => place)} nightPlace={night?.place} isStill />}
         </div>
       )}
       <ol className="trip-day__places">

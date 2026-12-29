@@ -1,5 +1,5 @@
 import { useWatch } from "react-hook-form";
-import Map from "../../../../components/itineraries/map/Map";
+import TripMap from "../../../../components/itineraries/map/TripMap";
 import { asTripPlace } from "./asTripPlace";
 
 // Where the stops written so far are, beside the form.
@@ -13,7 +13,7 @@ const StopsMap = ({ control }) => {
 
   // The map only frames the stops when it is made: with other stops, it is another one.
   const shownStops = stops.map(({ latitude, longitude }) => `${latitude},${longitude}`).join(";");
-  return <Map key={shownStops} location={destination?.coordinates} places={stops} />;
+  return <TripMap key={shownStops} location={destination?.coordinates} places={stops} />;
 };
 
 export default StopsMap;

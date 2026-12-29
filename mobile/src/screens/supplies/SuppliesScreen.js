@@ -10,7 +10,7 @@ import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
   findSupplyByName, formatNumber, getInventory, getShoppingList, groupSuppliesByCategory, isNetworkError, isPremiumRequiredError,
-  isTimeoutError, normalizeSearchText, quickAddCategory, resolveQuickAddSupply, selectAuthUser, suggestSupplies, supplyCategories, supplyUnits,
+  isTimeoutError, normalizeSearchText, parseDecimalInput, quickAddCategory, resolveQuickAddSupply, selectAuthUser, suggestSupplies, supplyCategories, supplyUnits,
 } from '@tobeatraveller/shared';
 import FeatureLoadState from '../../components/FeatureLoadState';
 import { PendingChangesNotice } from '../../components/PendingChangesNotice';
@@ -256,8 +256,8 @@ const SuppliesScreen = ({ navigation }) => {
     : true;
 
   const confirmQuantityPrompt = async () => {
-    const amount = parseFloat(quantityValue);
-    if (isNaN(amount) || amount <= 0) {
+    const amount = parseDecimalInput(quantityValue);
+    if (!(amount > 0)) {
       Alert.alert(t('errors.somethingWrong'), s('invalidAmount'));
       return;
     }

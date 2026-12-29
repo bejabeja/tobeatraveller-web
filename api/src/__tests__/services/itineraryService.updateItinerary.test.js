@@ -266,6 +266,17 @@ describe('ItineraryService', () => {
         expect(itinerariesRepository.update).toHaveBeenCalledWith('itin-1', expect.objectContaining({ photoUrl: 'https://res.cloudinary.com/own.jpg', photoCredit: null }));
       });
 
+      it('changes with the destination, whose photo it was', async () => {
+        withDestinationPhoto();
+        const findPhotoOf = vi.fn().mockResolvedValue({ url: 'https://upload.wikimedia.org/Oporto.jpg', credit: { author: 'Other' } });
+        service.destinationPhotoService = { findPhotoOf };
+
+        await service.updateItinerary('itin-1', { ...baseUpdateData, location: { name: 'Porto', label: 'Porto, Portugal', lat: 41.1, lon: -8.6 } }, null, [], 'user-1');
+
+        expect(findPhotoOf).toHaveBeenCalledWith(expect.objectContaining({ name: 'Porto' }));
+        expect(itinerariesRepository.update).toHaveBeenCalledWith('itin-1', expect.objectContaining({ photoUrl: 'https://upload.wikimedia.org/Oporto.jpg', photoCredit: { author: 'Other' } }));
+      });
+
       it('goes when the cover is removed', async () => {
         withDestinationPhoto();
 

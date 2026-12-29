@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { IoMoonOutline } from "react-icons/io5";
 import { formatNumber, tripDays } from "@tobeatraveller/shared";
-import Map from "../../../../components/itineraries/map/Map";
+import TripMap from "../../../../components/itineraries/map/TripMap";
 import Notice from "../../../../components/notice/Notice";
 import "../../../../components/toolPage/ToolPage.scss";
 import { useIsPhone } from "../../../../hooks/useScreen";
@@ -68,7 +68,7 @@ const RouteProposal = ({ title, places, onChangePlace, onMakeAnother, onSave, is
           ))}
         </div>
         <div className="tool-columns__side">
-          {!isPhone && <Map places={tripPlaces} />}
+          {!isPhone && <TripMap places={tripPlaces} />}
           <div className="plan-trip-page__footer">
             {!isPhone && <button type="button" className="btn btn--secondary" onClick={onMakeAnother} disabled={isSaving}>{t("planTrip.another")}</button>}
             <button type="submit" className="btn btn--primary" disabled={isSaving} aria-busy={isSaving}>{t("planTrip.save")}</button>

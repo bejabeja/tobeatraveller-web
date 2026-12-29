@@ -33,7 +33,7 @@ const TripBasicsForm = ({ control, errors, setValue, vehicleTypeFromProfile, onS
       </div>
       <TravellersForm control={control} />
       <div className="trip-basics__row">
-        <InputForm name="budget" label={t("planTrip.totalBudget")} type="number" control={control} error={errors.budget} />
+        <InputForm name="budget" label={t("planTrip.totalBudget")} autoComplete="off" inputProps={{ inputMode: "decimal" }} control={control} error={errors.budget} />
         <DropdownForm name="currency" label={f("currency")} options={currencyOptions} control={control} error={errors.currency} />
       </div>
       <Controller

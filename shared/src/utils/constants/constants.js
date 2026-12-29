@@ -122,6 +122,9 @@ export const vanLogCategories = [
   { value: "other", label: "Other" },
 ];
 
+// What is often free on the road, and is still worth noting down.
+export const VAN_LOG_FREE_CATEGORIES = ['water_fresh', 'water_grey', 'water_black', 'trash', 'overnight_stay', 'parking'];
+
 // Icon per Van Log category, shared by web (quick-add) and mobile (chips, entry rows).
 export const vanLogCategoryEmoji = {
   gas_bottle: "🔥", water_fresh: "💧", water_grey: "🚿", water_black: "🚽",

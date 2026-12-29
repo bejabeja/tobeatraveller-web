@@ -24,7 +24,7 @@ const TripSpending = ({ itinerary }) => {
   return (
     <Link to="/van-log" className="trip-spending">
       <span className="trip-spending__label">{t("itinerary.spentOnTrip")}</span>
-      <strong className="trip-spending__amount">
+      <strong className="trip-spending__amount" data-private>
         {totals.length === 0
           ? t("itinerary.nothingSpent")
           : totals.map(({ currency, total }) => formatAmount(total, currency, i18n.language)).join(" · ")}

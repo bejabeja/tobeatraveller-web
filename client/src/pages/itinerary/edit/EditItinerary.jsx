@@ -102,6 +102,11 @@ const EditItinerary = () => {
       ? Math.max(1, Math.round((new Date(endDate) - new Date(startDate)) / 86400000) + 1)
       : 1;
 
+  const lastDayWithStops = Math.max(0, ...(watch("places") ?? []).map((place) => place.dayNumber ?? 1));
+  // What was about to be saved with stops past the last date, until the person says it is meant.
+  const [shorterTrip, setShorterTrip] = useState(null);
+  const [savingShorterTrip, setSavingShorterTrip] = useState(false);
+
   useEffect(() => {
     const fetchItineraryData = async () => {
       let response;
@@ -234,6 +239,21 @@ const EditItinerary = () => {
     navigate(`/itinerary/${id}`, gotItsFirstPlaces ? { state: { justPublished: true } } : undefined);
   };
 
+  const save = async (data) => {
+    try {
+      await editItinerary(data);
+    } catch {
+      // editItinerary already told the person why.
+    }
+  };
+
+  const saveShorterTrip = async () => {
+    setSavingShorterTrip(true);
+    await save(shorterTrip);
+    setSavingShorterTrip(false);
+    setShorterTrip(null);
+  };
+
   const galleryChanged = () => {
     const keptIds = galleryImages.filter((image) => !(image instanceof File)).map((image) => image.id);
     const hasNewFiles = galleryImages.some((image) => image instanceof File);
@@ -261,7 +281,7 @@ const EditItinerary = () => {
       <form className="form__container" onSubmit={(e) => e.preventDefault()} noValidate>
         <EditSectionIndex sections={EDIT_SECTIONS} />
         <div id="edit-basic" className="edit-section" tabIndex={-1}>
-          <BasicInfoForm control={control} errors={errors} disabled={true} />
+          <BasicInfoForm control={control} errors={errors} />
         </div>
         <div id="edit-dates" className="edit-section" tabIndex={-1}>
           <DatesForm
@@ -269,6 +289,7 @@ const EditItinerary = () => {
             errors={errors}
             watch={watch}
             setValue={setValue}
+            lastDayWithStops={lastDayWithStops}
           />
         </div>
         <div id="edit-photos" className="edit-section" tabIndex={-1}>
@@ -315,19 +336,23 @@ const EditItinerary = () => {
               className="btn btn--primary"
               disabled={isSubmitting}
               aria-busy={isSubmitting}
-              onClick={handleSubmit(async (data) => {
-                try {
-                  await editItinerary(data);
-                } catch {
-                  // editItinerary already told the person why.
-                }
-              })}
+              onClick={handleSubmit((data) => (lastDayWithStops > tripDays ? setShorterTrip(data) : save(data)))}
             >
               {t("common.saveChanges")}
             </button>
           </div>
         )}
       </form>
+      <Modal
+        isOpen={Boolean(shorterTrip)}
+        onClose={() => setShorterTrip(null)}
+        onConfirm={saveShorterTrip}
+        loading={savingShorterTrip}
+        title={t("itineraryForm.stopsAfterEndTitle")}
+        description={t("itineraryForm.stopsAfterEnd", { day: lastDayWithStops })}
+        confirmText={t("itineraryForm.saveAnyway")}
+        cancelText={t("common.back")}
+      />
       <Modal
         isOpen={showExitConfirm}
         onClose={() => setShowExitConfirm(false)}

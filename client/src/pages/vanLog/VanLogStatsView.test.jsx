@@ -42,3 +42,10 @@ it("gives the consumption and the fuel per km from the odometer of the fill-ups"
   expect(screen.getByText("vanLog.fuelEconomyConsumption").nextSibling).toHaveTextContent("5,0");
   expect(screen.getByText("vanLog.fuelEconomyCostPerKm")).toBeInTheDocument();
 });
+
+// Regression: "By month and country" showed no month while there were expenses in only one.
+it("shows the chart also with a single bar", () => {
+  renderStats([expense("2026-03-01", 100)]);
+
+  expect(screen.getByRole("img")).toBeInTheDocument();
+});

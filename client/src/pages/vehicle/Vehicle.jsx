@@ -207,7 +207,7 @@ const Vehicle = () => {
 
               {hasReminders ? (
                 <>
-                  <ul className="vehicle__rows">
+                  <ul className="vehicle__rows" data-private>
                     {reminders.map((reminder) => (
                       <li key={reminder.id}>
                         <button

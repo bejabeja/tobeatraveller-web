@@ -62,7 +62,7 @@ const VanLevels = () => {
               <span className="van-levels__name">
                 <Icon aria-hidden="true" /> {levelName}
               </span>
-              <span className={`van-levels__value${value == null ? "" : " van-levels__value--known"}`}>{value == null ? t("vanLevels.unknown") : t(`vanLevels.step${value}`, `${value} %`)}</span>
+              <span data-private className={`van-levels__value${value == null ? "" : " van-levels__value--known"}`}>{value == null ? t("vanLevels.unknown") : t(`vanLevels.step${value}`, `${value} %`)}</span>
               <div className="van-levels__steps" role="group" aria-label={levelName}>
                 {STEPS.map((step) => (
                   <button

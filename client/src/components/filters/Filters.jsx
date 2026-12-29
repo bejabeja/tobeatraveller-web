@@ -14,7 +14,7 @@ const NO_FILTERS = { country: "", durationMin: "", durationMax: "", season: "", 
 
 // `onChange` takes a function from the filters there are to the ones there will be, like a state
 // setter: what is typed arrives a moment late and must not undo a pill pressed meanwhile.
-const Filters = ({ filters, onChange, countries, total, searchOnly = false }) => {
+const Filters = ({ filters, onChange, countries, total, withPills = true }) => {
   const { t, i18n } = useTranslation();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
@@ -41,16 +41,14 @@ const Filters = ({ filters, onChange, countries, total, searchOnly = false }) =>
     <div className="filters">
       <div className="filters__main">
         <SearchInput name="query" value={query} onChange={setQuery} placeholder={t("explore.whereTo")} />
-        {!searchOnly && (
-          <button type="button" className="btn btn--secondary filters__toggle" onClick={() => setIsSheetOpen(true)} aria-haspopup="dialog" aria-label={t("explore.filters")}>
-            <IoOptionsOutline aria-hidden="true" />
-            <span className="filters__toggle-label">{t("explore.filters")}</span>
-            {countOutOfRow > 0 && <span className="filters__badge">{countOutOfRow}</span>}
-          </button>
-        )}
+        <button type="button" className="btn btn--secondary filters__toggle" onClick={() => setIsSheetOpen(true)} aria-haspopup="dialog" aria-label={t("explore.filters")}>
+          <IoOptionsOutline aria-hidden="true" />
+          <span className="filters__toggle-label">{t("explore.filters")}</span>
+          {withPills && countOutOfRow > 0 && <span className="filters__badge">{countOutOfRow}</span>}
+        </button>
       </div>
 
-      {!searchOnly && (
+      {withPills && (
         <div className="filters__pills">
           <FilterPill isOn={isUnfiltered} onClick={clear}>{t("explore.allRoutes")}</FilterPill>
           {mostRouted.map((code) => (

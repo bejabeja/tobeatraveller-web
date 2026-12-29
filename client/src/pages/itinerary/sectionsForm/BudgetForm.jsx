@@ -57,7 +57,8 @@ const BudgetForm = ({ control, errors, isComplete, tripDays, setValue }) => {
         <InputForm
           name="budget"
           label={f("budget")}
-          type="number"
+          autoComplete="off"
+          inputProps={{ inputMode: "decimal" }}
           control={control}
           error={errors.budget}
           prefix={symbol}

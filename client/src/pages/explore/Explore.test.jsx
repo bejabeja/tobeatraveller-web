@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { Link, MemoryRouter, useLocation } from "react-router-dom";
+import { Link, MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 
 const mockDispatch = jest.fn(() => Promise.resolve());
 jest.mock("react-redux", () => ({ useDispatch: () => mockDispatch, useSelector: (selector) => selector() }));
@@ -37,7 +37,13 @@ import Explore from "./Explore";
 
 const AddressProbe = () => {
   const { pathname, search } = useLocation();
-  return <span data-testid="address">{pathname}{search}</span>;
+  const navigate = useNavigate();
+  return (
+    <>
+      <span data-testid="address">{pathname}{search}</span>
+      <button type="button" onClick={() => navigate(-1)}>back</button>
+    </>
+  );
 };
 
 const renderExplore = (path = "/explore") => render(
@@ -73,6 +79,21 @@ describe("Explore: the map", () => {
   });
 
   // The pills are not on the map: a country left on would hide routes without a word.
+  // Regression: the list kept the filters of the map under an address without them.
+  it("goes back to the search the list had before the map", async () => {
+    renderExplore("/explore?country=PT");
+    fireEvent.click(screen.getAllByRole("button", { name: "explore.map" })[0]);
+    expect(await screen.findByTestId("map")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "search Lisbon" }));
+    expect(screen.getByTestId("address")).toHaveTextContent("Lisbon");
+
+    fireEvent.click(screen.getByRole("button", { name: "back" }));
+
+    expect(screen.getByTestId("address")).toHaveTextContent("/explore?country=PT");
+    expect(screen.getByTestId("filters")).toHaveTextContent('"country":"PT"');
+    expect(screen.getByTestId("filters")).not.toHaveTextContent("Lisbon");
+  });
+
   it("says on the map which country is on, and takes it off from there", async () => {
     renderExplore("/explore?view=map&country=PT");
 

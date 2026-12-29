@@ -39,16 +39,19 @@ jest.mock("./TripBasicsForm", () => {
   const { useController } = require("react-hook-form");
   return {
     __esModule: true,
-    default: function MockTripBasicsForm({ control, onSaveVehicleToProfile }) {
+    default: function MockTripBasicsForm({ control, errors, onSaveVehicleToProfile }) {
       const { field } = useController({ control, name: "destination" });
       const { field: vehicleType } = useController({ control, name: "vehicleType" });
       const { field: endDate } = useController({ control, name: "endDate" });
+      const { field: budget } = useController({ control, name: "budget" });
       return React.createElement(React.Fragment, null,
         React.createElement("input", {
           "aria-label": "destination", ref: field.ref, value: field.value.name,
           onChange: (event) => field.onChange({ name: event.target.value, label: event.target.value, coordinates: { lat: 1, lon: 1 } }),
         }),
         React.createElement("input", { "aria-label": "end date", ...endDate }),
+        React.createElement("input", { "aria-label": "budget", ...budget }),
+        errors.budget && React.createElement("p", null, "budget error"),
         onSaveVehicleToProfile && React.createElement("button", { type: "button", onClick: () => onSaveVehicleToProfile(vehicleType.value) }, "save to profile"),
         React.createElement("button", { type: "button", onClick: () => vehicleType.onChange(null) }, "no vehicle"),
         React.createElement("button", { type: "button", onClick: () => vehicleType.onChange("camper_van") }, "camper van"),
@@ -468,6 +471,16 @@ describe("CreateItinerary: going on to the next step", () => {
     await nextFromBasics("-50");
 
     expect(screen.getByRole("heading", { name: "planTrip.basicsTitle" })).toBeInTheDocument();
+  });
+
+  // Regression: the error stayed on the screen once the field was put right.
+  it("takes the error away as soon as the field is right", async () => {
+    await nextFromBasics("-50");
+    expect(screen.getByText("budget error")).toBeInTheDocument();
+
+    await act(async () => { fireEvent.change(screen.getByLabelText("budget"), { target: { value: "50" } }); });
+
+    expect(screen.queryByText("budget error")).not.toBeInTheDocument();
   });
 
   it("goes on to the places with a budget that is not negative", async () => {

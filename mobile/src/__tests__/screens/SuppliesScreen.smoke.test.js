@@ -26,6 +26,7 @@ jest.mock('@tobeatraveller/shared', () => {
     isNetworkError: parseError.isNetworkError,
     isPremiumRequiredError: parseError.isPremiumRequiredError,
     normalizeSearchText,
+    parseDecimalInput: jest.requireActual('../../../../shared/src/utils/decimalInput.js').parseDecimalInput,
     formatNumber: jest.requireActual('../../../../shared/src/utils/formatLocale.js').formatNumber,
     supplyUnits: ['unit', 'kg', 'l'],
     supplyCategories: jest.requireActual('../../../../shared/src/utils/constants/constants.js').supplyCategories,

@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { RECORDING_PRIVACY, withoutPageTitle } from "./recordingPrivacy";
 
 const { maskTextFn, maskAttributeFn, blockSelector } = RECORDING_PRIVACY.session_recording;
@@ -8,6 +9,26 @@ const elementIn = (html, selector) => {
 };
 
 describe("what a recording shows", () => {
+  beforeAll(() => i18next.init({
+    lng: "es",
+    resources: { es: { translation: { home: { title: "Tu casa va contigo", tips: ["Lleva agua"] }, category: "Combustible" } } },
+  }));
+
+  it.each(["Tu casa va contigo", " Lleva agua "])("shows a text of the website: %s", (text) => {
+    expect(maskTextFn(text, elementIn("<p></p>", "p"))).toBe(text);
+  });
+
+  it("covers our words where they tell something private", () => {
+    expect(maskTextFn("Combustible", elementIn("<ul data-private><li></li></ul>", "li"))).toBe("***********");
+  });
+
+  it("shows a public route, but not who made it", () => {
+    const html = '<div data-readable><h1>Asturias</h1><a data-private><span>@ana</span></a></div>';
+
+    expect(maskTextFn("Asturias", elementIn(html, "h1"))).toBe("Asturias");
+    expect(maskTextFn("@ana", elementIn(html, "span"))).toBe("****");
+  });
+
   it("covers any text, keeping its shape", () => {
     const entry = elementIn("<p>Dormimos en Llanes</p>", "p");
 

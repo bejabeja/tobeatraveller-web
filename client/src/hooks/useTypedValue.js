@@ -7,15 +7,21 @@ const TYPING_PAUSE_MS = 300;
 export const useTypedValue = (value, onPause) => {
   const [typed, setTyped] = useState(value);
   const [lastValue, setLastValue] = useState(value);
+  const [reported, setReported] = useState(value);
 
   if (value !== lastValue) {
     setLastValue(value);
-    setTyped(value);
+    setReported(value);
+    // Their own text coming back a moment later: they may have typed more since.
+    if (value !== reported) setTyped(value);
   }
 
   useEffect(() => {
     if (typed === value) return undefined;
-    const timeout = setTimeout(() => onPause(typed), TYPING_PAUSE_MS);
+    const timeout = setTimeout(() => {
+      setReported(typed);
+      onPause(typed);
+    }, TYPING_PAUSE_MS);
     return () => clearTimeout(timeout);
   }, [typed, value, onPause]);
 

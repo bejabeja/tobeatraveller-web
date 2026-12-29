@@ -245,6 +245,32 @@ describe("EditItinerary: leaving without saving", () => {
   });
 });
 
+// Regression: a trip of 4 days cut down to 2 was saved without a word, with four days of route.
+describe("EditItinerary: stops after the last date", () => {
+  const stop = (name, dayNumber) => ({ id: `8a6e0804-2bd0-4672-b79d-d97027f907${name}`, name, label: name, description: "", latitude: "43.3", longitude: "-5.8", category: "beach", dayNumber });
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it("asks before saving, and saves once it is meant", async () => {
+    renderPage({ ...TRIP, places: [stop("1a", 1), stop("2b", 5)] });
+
+    fireEvent.click(await screen.findByRole("button", { name: "common.saveChanges" }));
+    expect(await screen.findByText("itineraryForm.stopsAfterEndTitle")).toBeInTheDocument();
+    expect(updateItinerary).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "itineraryForm.saveAnyway" }));
+
+    await waitFor(() => expect(updateItinerary).toHaveBeenCalledTimes(1));
+  });
+
+  it("saves straight away when every stop is within the dates", async () => {
+    renderPage({ ...TRIP, places: [stop("1a", 1), stop("2b", 3)] });
+
+    await save();
+
+    expect(screen.queryByText("itineraryForm.stopsAfterEndTitle")).not.toBeInTheDocument();
+  });
+});
+
 describe("EditItinerary: saving", () => {
   beforeEach(() => jest.clearAllMocks());
 
