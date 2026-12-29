@@ -36,6 +36,39 @@ describe('searchDestinations', () => {
         expect(result[0].coordinates.lat).toBe(37.38);
     });
 
+    // Regression: "Cantabria" was offered twice, as a region and as a place, with a different label each.
+    it('lists a region once, with its plainest label, when it also comes as a place', async () => {
+        global.fetch.mockResolvedValue({ ok: true, json: async () => ({ features: [
+            { properties: { result_type: 'amenity', name: 'Cantabria', county: 'Cantabria', state: 'Cantabria', country: 'Spain', country_code: 'es', formatted: 'Cantabria, CB, Spain', category: 'administrative', lat: 43.16, lon: -4.09 } },
+            { properties: { result_type: 'state', name: 'Cantabria', state: 'Cantabria', country: 'Spain', country_code: 'es', formatted: 'Cantabria, Spain', category: 'administrative', lat: 43.2, lon: -4.03 } },
+        ] }) });
+
+        const result = await searchDestinations('cantabria', { apiKey: 'key-1' });
+
+        expect(result).toHaveLength(1);
+        expect(result[0].label).not.toContain('CB');
+    });
+
+    it('lists a city and its province once when nothing tells them apart', async () => {
+        const feature = (lat, lon) => ({ properties: { city: 'Toledo', country: 'Spain', formatted: 'Toledo, CM, Spain', lat, lon } });
+        global.fetch.mockResolvedValue({ ok: true, json: async () => ({ features: [feature(39.86, -4.02), feature(39.8, -4.6)] }) });
+
+        const result = await searchDestinations('toledo', { apiKey: 'key-1' });
+
+        expect(result.map(({ coordinates }) => coordinates.lon)).toEqual([-4.02]);
+    });
+
+    it('keeps two towns with the same name that are far apart', async () => {
+        const feature = (formatted, lat, lon) => ({ properties: { city: 'Santa Cruz', country: 'Spain', formatted, lat, lon } });
+        global.fetch.mockResolvedValue({ ok: true, json: async () => ({ features: [
+            feature('Santa Cruz, CO, Spain', 37.78, -4.6), feature('Santa Cruz, CN, Spain', 28.47, -16.25),
+        ] }) });
+
+        const result = await searchDestinations('santa cruz', { apiKey: 'key-1' });
+
+        expect(result).toHaveLength(2);
+    });
+
     // Regression: choosing "Picos de Europa, Cabrales" saved only "Cabrales", the town it is in.
     it('keeps the name of a place that is not a town, like a national park', async () => {
         global.fetch.mockResolvedValue({ ok: true, json: async () => ({ features: [{ properties: {

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { IoLocationOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
@@ -5,6 +6,11 @@ import { optimizedImageUrl } from "../../../utils/imageUrl";
 import { generateAvatar } from "../../../utils/constants/constants";
 import { returnToState } from "../../../utils/returnTo";
 import OfficialBadge from "../OfficialBadge";
+
+// A long name goes on in a second line, parted where it already is: "@tobeatraveller_" and "montanas".
+const breakableUsername = (username) => username?.split("_").map((part, index) => (
+  <Fragment key={index}>{index > 0 && <>_<wbr /></>}{part}</Fragment>
+));
 
 const AVATAR_WIDTH = 160;
 const BANNER_WIDTH = 480;
@@ -47,7 +53,7 @@ const UserCard = ({
           className="user-card__avatar"
         />
         <span className="user-card__username">
-          @{username}{role === "official" && <OfficialBadge size={13} />}
+          @{breakableUsername(username)}{role === "official" && <OfficialBadge size={13} />}
         </span>
         {location && <span className="user-card__location"><IoLocationOutline aria-hidden="true" /> {location}</span>}
         <p className="user-card__tagline">{tagline}</p>

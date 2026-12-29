@@ -88,19 +88,28 @@ const mapCityLevel = (feature) => {
     };
 };
 
-const withoutRepeatedLabels = (destinations) => {
-    const seen = new Set();
-    return destinations.filter(({ label }) => {
-        const key = label?.trim().toLowerCase();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-    });
-};
+// Some 25 km: a region is given as such and as a place, each with its own centre.
+const SAME_PLACE_DEGREES = 0.25;
+
+const areClose = (one, other) =>
+    Math.abs(one.lat - other.lat) < SAME_PLACE_DEGREES && Math.abs(one.lon - other.lon) < SAME_PLACE_DEGREES;
+
+// Two with the same label cannot be told apart, however far they are: a city and its province.
+const isSameDestination = (one, other) =>
+    one.label === other.label ||
+    (one.name === other.name && one.country === other.country && areClose(one.coordinates, other.coordinates));
+
+// The same place is offered once, with its plainest label: "Asturias, España" and not "Asturias, AS, España".
+const withoutRepeated = (destinations) => destinations.reduce((kept, destination) => {
+    const index = kept.findIndex((other) => isSameDestination(other, destination));
+    if (index === -1) return [...kept, destination];
+    if (destination.label.length >= kept[index].label.length) return kept;
+    return kept.map((other, position) => (position === index ? destination : other));
+}, []);
 
 export const searchDestinations = async (query, { apiKey, bias } = {}) => {
     const features = await autocomplete(query, { apiKey, bias });
-    return withoutRepeatedLabels(features.filter((feature) => !isNotADestination(feature)).map(mapDestination));
+    return withoutRepeated(features.filter((feature) => !isNotADestination(feature)).map(mapDestination));
 };
 
 export const searchPOIs = async (query, { apiKey, bias } = {}) => {

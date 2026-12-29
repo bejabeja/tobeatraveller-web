@@ -17,6 +17,14 @@ describe("UserCard", () => {
     expect(screen.getByRole("link", { name: /@ana/ })).toHaveAttribute("href", "/friend-profile/user-2");
   });
 
+  // Regression: on a phone the official accounts all read "@tobeatraveller_…", with nothing to tell them apart.
+  it("lets a long name go on in a second line after its underscore", () => {
+    renderCard({ username: "tobeatraveller_montanas" });
+
+    const name = screen.getByText("@tobeatraveller_montanas");
+    expect(name.querySelector("wbr").previousSibling).toHaveTextContent("_");
+  });
+
   it("follows the person from a button of its own", () => {
     const onFollowToggle = jest.fn();
     renderCard({ onFollowToggle });
