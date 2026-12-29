@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm, withDaysInVisitingOrder, withVisitsAlongOneRoute } from '../../utils/dayDrivingDistance.js';
+import { dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm, withDaysInVisitingOrder, withVisitsAlongOneRoute, withoutFarDetours } from '../../utils/dayDrivingDistance.js';
 
 const stop = (dayNumber, latitude, longitude) => ({ dayNumber, latitude, longitude });
 
@@ -143,5 +143,46 @@ describe('withVisitsAlongOneRoute', () => {
         const route = [place('La Manga', 1, -0.72), place('Águilas', 2, -1.58), { title: 'Somewhere', dayNumber: 3, category: 'nature' }];
 
         expect(withVisitsAlongOneRoute(route, cartagena)).toBe(route);
+    });
+
+    // Regression: Somiedo, in the west, was left for after Llanes, in the east: a day of 405 km.
+    it('passes by a visit off the coast on the way, instead of leaving it for the end', () => {
+        const visit = (title, dayNumber, latitude, longitude) => ({ title, dayNumber, latitude, longitude, category: 'nature' });
+        const route = [
+            visit('Luarca', 1, 43.55, -6.38), visit('Cudillero', 1, 43.56, -6.15),
+            visit('Oviedo', 2, 43.36, -5.84), visit('Gijón', 2, 43.54, -5.66),
+            visit('Llanes', 3, 43.42, -4.75), visit('Somiedo', 3, 43.1, -6.25),
+        ];
+
+        const titles = withVisitsAlongOneRoute(route, { latitude: 43.55, longitude: -6.5 }).map(({ title }) => title);
+
+        expect(titles.at(-1)).toBe('Llanes');
+        expect(titles.indexOf('Somiedo')).toBeLessThan(titles.indexOf('Oviedo'));
+    });
+});
+
+describe('withoutFarDetours', () => {
+    const visit = (title, dayNumber, longitude, latitude = 43.4) => ({ title, dayNumber, latitude, longitude, category: 'nature' });
+    const titlesOf = (places) => places.map(({ title }) => title);
+    const withADetour = [visit('Llanes', 1, -4.75), visit('Ribadesella', 1, -5.06), visit('León', 1, -5.57, 42.2), visit('Gijón', 2, -5.66)];
+
+    it('leaves out the visit that makes a day too long', () => {
+        expect(titlesOf(withoutFarDetours(withADetour))).toEqual(['Llanes', 'Ribadesella', 'Gijón']);
+    });
+
+    it('keeps it when the traveler asked for it', () => {
+        expect(withoutFarDetours(withADetour, ({ title }) => title === 'León')).toEqual(withADetour);
+    });
+
+    it('keeps it when it is all the day has', () => {
+        const route = [visit('Llanes', 1, -4.75), visit('León', 2, -5.57, 42.2), visit('Gijón', 3, -5.66)];
+
+        expect(withoutFarDetours(route)).toEqual(route);
+    });
+
+    it('keeps the visits of a long day that goes straight on, where leaving one out saves nothing', () => {
+        const route = [visit('Llanes', 1, -4.75), visit('Gijón', 2, -5.66), visit('Ribadeo', 2, -7.04), visit('A Coruña', 3, -8.4)];
+
+        expect(withoutFarDetours(route)).toEqual(route);
     });
 });

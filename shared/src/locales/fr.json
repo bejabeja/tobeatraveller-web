@@ -2416,7 +2416,7 @@
       "lifeDiary_many": "Encore {{count}} entrées pour le tampon {{next}}"
     },
     "onlyYou": "Visible uniquement par toi",
-    "title": "Succès"
+    "title": "Tampons"
   },
   "passport": {
     "mapLabel_one": "Carte du monde avec {{count}} pays coloré",
@@ -2428,14 +2428,14 @@
     "startTitle": "Commence ton passeport",
     "startIntro": "Chaque pays que tu visites et ce que tu fais dans l'appli te rapportent des tampons. Obtiens ton premier :",
     "startTrip": "Publie un voyage",
-    "startTripHint": "Un voyage commencé tamponne son pays et te rapporte ton premier succès.",
+    "startTripHint": "Un voyage commencé tamponne son pays et te rapporte ton premier tampon.",
     "startLog": "Note une dépense ou une entrée de journal",
     "startLogHint": "Avec son lieu, elle tamponne le pays (visible par toi seulement).",
     "startDeclare": "Marque les pays que tu as visités",
     "startDeclareHint": "Ils apparaissent sur ton passeport, mais ne rapportent pas de tampons.",
     "momentCountryTitle": "Nouveau pays dans mon passeport !",
     "momentBadgeTitle": "Nouveau tampon dans mon passeport !",
-    "momentShareTitle": "Partage ton nouveau succès",
+    "momentShareTitle": "Partage ton nouveau tampon",
     "momentPrivateCountry": "Ce pays n'est visible que par toi dans ton passeport. Toute personne qui verra l'image saura que tu l'as visité.",
     "momentPrivateBadge": "Ce tampon n'est visible que par toi dans ton passeport. Toute personne qui verra l'image saura que tu l'as obtenu.",
     "momentShareCountryText": "Nouveau pays dans mon passeport : {{country}} !",
@@ -2501,7 +2501,7 @@
     "ownTitle": "Mon passeport",
     "ofUser": "Passeport de @{{username}}",
     "view": "Voir le passeport",
-    "achievements": "Succès",
+    "achievements": "Tampons",
     "countries": "Pays visités",
     "collected": "{{earned}} tampons sur {{total}}",
     "countriesCount_one": "{{count}} pays",
@@ -2532,7 +2532,7 @@
     "sharePublicOnly": "Seuls tes tampons et pays publics apparaissent.",
     "shareContentsTitle": "Ce que montre l'image",
     "shareHowTitle": "Partager",
-    "shareIncludeAchievements": "Inclure les succès",
+    "shareIncludeAchievements": "Inclure les tampons",
     "shareIncludePrivate": "Inclure aussi les privés",
     "shareIncludesPrivate": "L'image montre des pays et des tampons visibles uniquement par toi dans ton passeport, et toute personne qui la verra les verra aussi. Le lien n'affiche toujours que tes éléments publics.",
     "shareImage": "Partager l'image",
@@ -2795,6 +2795,7 @@
     "step75": "Trois quarts",
     "step100": "Plein",
     "setTo": "{{level}} : {{value}}",
+    "clear": "Effacer : {{level}}",
     "saveError": "Le niveau n'a pas pu être enregistré.",
     "needsConnection": "Les niveaux sont enregistrés quand tu es connecté."
   },

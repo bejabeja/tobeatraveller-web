@@ -6,7 +6,7 @@ import { ValidationError } from "../errors/ValidationError.js";
 import { assertNotBlockedWith } from "../utils/blockAccess.js";
 import { assertItineraryOwner, assertItineraryVisible } from "../utils/itineraryAccess.js";
 import { AUDIT_EVENTS } from "../utils/auditEvents.js";
-import { PLACE_TO_SLEEP_CATEGORY, dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm, straightLineKm, withDaysInVisitingOrder, withVisitsAlongOneRoute } from "../utils/dayDrivingDistance.js";
+import { PLACE_TO_SLEEP_CATEGORY, dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm, straightLineKm, withDaysInVisitingOrder, withOneNightAtTheEndOfEachDay, withVisitsAlongOneRoute, withoutFarDetours } from "../utils/dayDrivingDistance.js";
 import { finishAfterResponse } from "../utils/afterResponse.js";
 import { logger } from "../utils/logger.js";
 import { toCalendarDay, tripLengthInDays } from "../utils/date.js";
@@ -36,13 +36,25 @@ const assertPublicTripHasPlaces = (isPublic, placeCount) => {
 const FALLBACK_PLACE_CATEGORY = "other";
 // A few at a time: one after another a week's route waited seconds more, all at once Geoapify can refuse them.
 const PLACES_CHECKED_AT_ONCE = 4;
+// The next one starts as soon as another ends: in groups, each waited for its slowest, and a
+// 14-day route took 58 s, when the apps give up at 60.
+const checkAFewAtATime = async (items, check) => {
+    const waiting = [...items];
+    await Promise.all(Array.from({ length: PLACES_CHECKED_AT_ONCE }, async () => {
+        while (waiting.length > 0) await check(waiting.shift());
+    }));
+};
 const LOOKUP_FAILED = Symbol('lookup failed');
 // The local producers the model chooses from are looked for around the destination, where a route
 // starts. Over a wider area the map takes too long to answer.
 const LOCAL_PRODUCERS_RADIUS_KM = 30;
+// A route goes along the coast: Águilas is 60 km from Cartagena. The map takes about 2 s.
+const SEASIDE_PLACES_RADIUS_KM = 60;
 // Asked for cheese the model is told one or two dairies, and with no wish for food at most one
 // producer, but it still put one every day: past this many in a route, the rest are left out.
 const MAX_LOCAL_PRODUCERS_IN_A_ROUTE = 2;
+// A producer can have the name of a well-known place: a winery called "Mar Menor" was taken for the lagoon.
+const LOCAL_PRODUCER_CATEGORY = 'local_tip';
 // The model knows the names of places and their towns better than where they are (it put the Faro
 // de Águilas in Cartagena, 60 km off): one not found near where it was put is looked for around its
 // town, which is looked for in the trip's area. Searching that whole area for the place itself
@@ -512,8 +524,15 @@ export class ItineraryService {
             }
         }
 
-        const localProducers = await this._localProducersNear(context.destinationCoordinates);
-        const rawText = await this.aiService.generateTextPrompt(destination, totalDays, localProducers.length > 0 ? { ...context, localProducers } : context)
+        const [localProducers, seasidePlaces] = await Promise.all([
+            this._localProducersNear(context.destinationCoordinates),
+            this._seasidePlacesNear(context.destinationCoordinates),
+        ]);
+        const rawText = await this.aiService.generateTextPrompt(destination, totalDays, {
+            ...context,
+            ...(localProducers.length > 0 ? { localProducers } : {}),
+            ...(seasidePlaces.length > 0 ? { seasidePlaces } : {}),
+        });
         let itinerary;
         try {
             itinerary = JSON.parse(rawText)
@@ -529,9 +548,9 @@ export class ItineraryService {
             });
         }
 
-        const withPlacesWhereTheyAre = await this._withPlacesWhereTheyAre(withEstimatedBudget(withKnownPlaceCategories(itinerary)), localProducers, context);
+        const withPlacesWhereTheyAre = await this._withPlacesWhereTheyAre(withEstimatedBudget(withKnownPlaceCategories(itinerary)), { localProducers, seasidePlaces }, context);
         const inVisitingOrder = Array.isArray(withPlacesWhereTheyAre?.places)
-            ? { ...withPlacesWhereTheyAre, places: withDaysInVisitingOrder(this._alongOneRoute(withPlacesWhereTheyAre.places, context)) }
+            ? { ...withPlacesWhereTheyAre, places: withDaysInVisitingOrder(this._alongOneRoute(withOneNightAtTheEndOfEachDay(withPlacesWhereTheyAre.places), context)) }
             : withPlacesWhereTheyAre;
         const withRealPlacesToSleep = await this._withRealPlacesToSleep(inVisitingOrder);
         return this._withNightsDescribedByDistance(withRealPlacesToSleep, context.language);
@@ -557,6 +576,16 @@ export class ItineraryService {
             return await this.geoapifyService.findLocalProducersNear({ ...destinationCoordinates, radiusKm: LOCAL_PRODUCERS_RADIUS_KM });
         } catch (error) {
             logger.warn(`Could not look for local producers near the destination: ${error.message}`);
+            return [];
+        }
+    }
+
+    async _seasidePlacesNear(destinationCoordinates) {
+        if (!this.geoapifyService || !destinationCoordinates) return [];
+        try {
+            return await this.geoapifyService.findSeasidePlacesNear({ ...destinationCoordinates, radiusKm: SEASIDE_PLACES_RADIUS_KM });
+        } catch (error) {
+            logger.warn(`Could not look for beaches and lighthouses near the destination: ${error.message}`);
             return [];
         }
     }
@@ -607,10 +636,11 @@ export class ItineraryService {
 
     // The places the traveler picked are on the days they chose, which the model planned around:
     // moving the others to other days would leave those out of the way.
-    _alongOneRoute(places, { keepPlaces = [], destinationCoordinates } = {}) {
+    _alongOneRoute(places, { keepPlaces = [], destinationCoordinates, intention } = {}) {
         if (keepPlaces.length > 0) return places;
         const startNear = destinationCoordinates ? { latitude: destinationCoordinates.lat, longitude: destinationCoordinates.lon } : null;
-        return withVisitsAlongOneRoute(places, startNear);
+        const isAskedFor = ({ title }) => nameToMatch(intention).includes(nameToMatch(nameToLookUp(title)));
+        return withoutFarDetours(withVisitsAlongOneRoute(places, startNear), isAskedFor);
     }
 
     // Several places of a route share a town: each town is looked for once.
@@ -622,14 +652,15 @@ export class ItineraryService {
         return townsFound.get(town);
     }
 
-    // The model puts real places a few km from where they are, and invents some. A local producer
-    // it took from the list goes where the list says. Each other one is looked for by its name,
+    // The model puts real places a few km from where they are, and invents some. A local producer,
+    // a beach or a lighthouse it took from a list goes where the list says. Each other one is looked for by its name,
     // near where the model put it (see _whereIs), moved there when found, and left out when it is
-    // not, unless that would leave its day with nothing to visit. Campsites are left to
+    // not. A day left with nothing to visit takes a visit from another one (see _fillEmptyDays), and
+    // only keeps its own when there is none to take. Campsites are left to
     // _withRealPlacesToSleep. A place the map cannot be asked about stays as it came, and only
     // that one: the others are still checked. Each day's spare is looked for only when its day
     // lost a place, and takes that place's turn; the others are left out.
-    async _withPlacesWhereTheyAre(itinerary, localProducers = [], context = {}) {
+    async _withPlacesWhereTheyAre(itinerary, { localProducers, seasidePlaces }, context = {}) {
         if (!Array.isArray(itinerary?.places)) return itinerary;
         if (!this.geoapifyService) return { ...itinerary, places: itinerary.places.filter((place) => !isSpare(place)).map(withoutSpareMark) };
 
@@ -637,7 +668,8 @@ export class ItineraryService {
         const leftOut = new Set();
         const kept = new Set();
         const check = {
-            places, leftOut, kept, context, townsFound: new Map(), producersTaken: 0,
+            places, leftOut, kept, context, townsFound: new Map(), producersTaken: 0, producersPastTheMost: new Set(),
+            seasidePlacesByName: new Map(seasidePlaces.map((place) => [nameToMatch(place.name), place])),
             producersByName: new Map(localProducers.map((producer) => [nameToMatch(producer.name), producer])),
         };
         const visits = [];
@@ -670,26 +702,66 @@ export class ItineraryService {
             sparesTaken.add(index);
             placesLostPerDay.set(place.dayNumber, lost - 1);
         });
-        const daysWithAVisitFound = new Set([...kept]
-            .filter((index) => !isSpare(places[index]) || sparesTaken.has(index))
-            .map((index) => places[index].dayNumber));
+        const emptyDays = await this._fillEmptyDays({ visits, spares, sparesTaken, check });
         return {
             ...itinerary,
             places: withoutRepeatedVisits(places
                 .filter((place, index) => (isSpare(place)
                     ? sparesTaken.has(index)
-                    : !leftOut.has(index) || !daysWithAVisitFound.has(place.dayNumber)))
+                    : !leftOut.has(index) || emptyDays.has(place.dayNumber)))
                 .map(withoutSpareMark)),
         };
+    }
+
+    // Two invented coves were a whole day of a route near Cartagena, one of them in the sea. A day the
+    // map finds nothing for keeps its own producer, real though one too many, or takes the spare of
+    // another day, or a visit of the day with the most.
+    // Gives back the days that nothing could be found for.
+    async _fillEmptyDays({ visits, spares, sparesTaken, check }) {
+        const { places, leftOut, kept, context } = check;
+        const daysTheTravelerPlanned = new Set((context.keepPlaces ?? []).map(({ dayNumber }) => dayNumber));
+        const visitsOf = (day) => [...visits, ...spares.filter(({ index }) => sparesTaken.has(index))]
+            .map(({ index }) => index)
+            .filter((index) => !leftOut.has(index) && places[index].dayNumber === day);
+        const days = [...new Set(visits.map(({ place }) => place.dayNumber))];
+        check.producersPastTheMost.forEach((index) => {
+            if (visitsOf(places[index].dayNumber).length === 0) leftOut.delete(index);
+        });
+        const emptyDays = new Set(days.filter((day) => visitsOf(day).length === 0 && !daysTheTravelerPlanned.has(day)));
+        if (emptyDays.size === 0) return emptyDays;
+
+        await this._lookUpPlaces(spares.filter(({ index }) => !kept.has(index) && !leftOut.has(index)), check);
+        const isNewVisit = (index) => !days.flatMap(visitsOf).some((visited) => isAtTheSameSpot(places[index], places[visited]));
+        for (const day of [...emptyDays]) {
+            const nearestDayFirst = (first, second) => Math.abs(first - day) - Math.abs(second - day);
+            const spare = spares.map(({ index }) => index)
+                .filter((index) => kept.has(index) && !sparesTaken.has(index) && isNewVisit(index))
+                .sort((first, second) => nearestDayFirst(places[first].dayNumber, places[second].dayNumber))[0];
+            const [fullestDay] = [...days].sort((first, second) => visitsOf(second).length - visitsOf(first).length || nearestDayFirst(first, second));
+            const visitsToShare = visitsOf(fullestDay);
+            const visitToMove = visitsToShare.length > 1 ? visitsToShare.at(fullestDay < day ? -1 : 0) : undefined;
+            const taken = spare ?? visitToMove;
+            if (taken === undefined) continue;
+            if (taken === spare) sparesTaken.add(spare);
+            places[taken] = { ...places[taken], dayNumber: day };
+            emptyDays.delete(day);
+        }
+        return emptyDays;
     }
 
     // Moves each candidate where it is, and marks it kept or left out in `check`; a local producer
     // past the most a route takes is left out.
     async _lookUpPlaces(candidates, check) {
-        const { places, leftOut, kept, producersByName, context, townsFound } = check;
+        const { places, leftOut, kept, producersByName, seasidePlacesByName, context, townsFound } = check;
         const toCheck = [];
         candidates.forEach(({ place, index }) => {
-            const fromTheList = producersByName.get(nameToMatch(place.title));
+            const seasidePlace = seasidePlacesByName.get(nameToMatch(place.title));
+            if (seasidePlace && place.category !== LOCAL_PRODUCER_CATEGORY) {
+                places[index] = { ...place, latitude: seasidePlace.lat, longitude: seasidePlace.lon };
+                kept.add(index);
+                return;
+            }
+            const fromTheList = place.category === LOCAL_PRODUCER_CATEGORY ? producersByName.get(nameToMatch(place.title)) : undefined;
             if (!fromTheList) {
                 toCheck.push({ place, index });
                 return;
@@ -697,24 +769,22 @@ export class ItineraryService {
             places[index] = { ...place, latitude: fromTheList.lat, longitude: fromTheList.lon };
             if (check.producersTaken >= MAX_LOCAL_PRODUCERS_IN_A_ROUTE) {
                 leftOut.add(index);
+                check.producersPastTheMost.add(index);
                 return;
             }
             check.producersTaken += 1;
             kept.add(index);
         });
-        for (let start = 0; start < toCheck.length; start += PLACES_CHECKED_AT_ONCE) {
-            const batch = toCheck.slice(start, start + PLACES_CHECKED_AT_ONCE);
-            const found = await Promise.all(batch.map(({ place }) => this._whereIs(place, context, townsFound)));
-            batch.forEach(({ place, index }, position) => {
-                if (found[position] === LOOKUP_FAILED) return;
-                if (found[position]) {
-                    places[index] = { ...place, latitude: found[position].lat, longitude: found[position].lon };
-                    kept.add(index);
-                } else {
-                    leftOut.add(index);
-                }
-            });
-        }
+        await checkAFewAtATime(toCheck, async ({ place, index }) => {
+            const found = await this._whereIs(place, context, townsFound);
+            if (found === LOOKUP_FAILED) return;
+            if (found) {
+                places[index] = { ...place, latitude: found.lat, longitude: found.lon };
+                kept.add(index);
+            } else {
+                leftOut.add(index);
+            }
+        });
     }
 
     // What the model wrote about a night's stop was about its own campsite, which may not exist and
@@ -723,20 +793,16 @@ export class ItineraryService {
     async _withNightsDescribedByDistance(itinerary, language) {
         if (!Array.isArray(itinerary?.places)) return itinerary;
 
-        const paths = [...dayPaths(itinerary.places)];
         const kmByDay = new Map();
-        for (let start = 0; start < paths.length; start += PLACES_CHECKED_AT_ONCE) {
-            const batch = paths.slice(start, start + PLACES_CHECKED_AT_ONCE);
-            await Promise.all(batch.map(async ([day, path]) => {
-                let roadKm = null;
-                try {
-                    roadKm = await this.geoapifyService?.drivingKm(path.map(({ latitude, longitude }) => ({ lat: latitude, lon: longitude })));
-                } catch (error) {
-                    logger.warn(`Could not measure day ${day} by road, estimating it: ${error.message}`);
-                }
-                kmByDay.set(day, roundedKm(roadKm ?? estimatedRoadKm(path)));
-            }));
-        }
+        await checkAFewAtATime(dayPaths(itinerary.places), async ([day, path]) => {
+            let roadKm = null;
+            try {
+                roadKm = await this.geoapifyService?.drivingKm(path.map(({ latitude, longitude }) => ({ lat: latitude, lon: longitude })));
+            } catch (error) {
+                logger.warn(`Could not measure day ${day} by road, estimating it: ${error.message}`);
+            }
+            kmByDay.set(day, roundedKm(roadKm ?? estimatedRoadKm(path)));
+        });
 
         const places = itinerary.places.map((place, index, all) => {
             const isLastOfItsDay = all[index + 1]?.dayNumber !== place.dayNumber;

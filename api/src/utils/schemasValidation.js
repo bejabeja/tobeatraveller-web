@@ -7,7 +7,7 @@ import { PACKING_CATEGORIES } from "./packingConstants.js";
 import { WEB_PUSH_PLATFORM } from "./pushPlatforms.js";
 import { ROLES } from "./roles.js";
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "./languages.js";
-import { PLACES_PER_DAY_BY_PACE } from "./aiGenerationPaces.js";
+import { VISITS_PER_DAY_BY_PACE } from "./aiGenerationPaces.js";
 import { ISO_COUNTRY_CODES } from "./countryCodes.js";
 import { EXPERIENCE_MAX_DAYS, ITINERARY_SOURCES } from "./itinerarySources.js";
 import {
@@ -539,7 +539,7 @@ const GENERATE_MAX_KEPT_PLACES = 100;
 const GENERATE_PLACE_NAME_MAX_LENGTH = 200;
 const GENERATE_SHORT_FIELD_MAX_LENGTH = 50;
 const GENERATE_MAX_TRAVELLERS = 100;
-const GENERATE_PACES = Object.keys(PLACES_PER_DAY_BY_PACE);
+const GENERATE_PACES = Object.keys(VISITS_PER_DAY_BY_PACE);
 
 // What goes into the AI prompt: bounded, so it cannot be made to ask for a negative or huge
 // number of tokens, nor carry pages of text into the prompt.

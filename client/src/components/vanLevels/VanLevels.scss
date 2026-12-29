@@ -21,11 +21,7 @@
 
   &__list {
     display: grid;
-    gap: var(--space-xs) var(--space-lg);
-
-    @media (min-width: 768px) and (max-width: 1023px) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+    gap: var(--space-xs);
   }
 
   &__row {
@@ -58,10 +54,58 @@
     }
   }
 
+  &__set {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  &__clear {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: calc(-1 * var(--space-sm));
+    border: none;
+    background: none;
+    color: var(--text-secondary-color);
+    font-size: 1.125rem;
+    cursor: pointer;
+  }
+
+  // Apart from the quarters, so that half paints two of four.
+  &__empty {
+    min-width: 44px;
+    height: 44px;
+    padding: 7px 3px 7px 0;
+    border: none;
+    background: none;
+    color: var(--text-secondary-color);
+    font: inherit;
+    font-size: var(--text-label);
+    cursor: pointer;
+
+    span {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      padding: 0 var(--space-sm);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius-sm);
+      background: var(--secondary-color);
+    }
+
+    &[aria-pressed="true"] span {
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+      font-weight: var(--weight-semibold);
+    }
+  }
+
   &__steps {
     display: grid;
     flex: 0 0 100%;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: auto repeat(4, 1fr);
   }
 
   // Taller to the touch than what is seen, which is only the bar inside.
@@ -78,10 +122,6 @@
       height: 100%;
       border-radius: var(--radius-sm);
       background: var(--secondary-color);
-    }
-
-    &:first-child {
-      padding-left: 0;
     }
 
     &:last-child {

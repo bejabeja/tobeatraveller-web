@@ -85,3 +85,27 @@ it("keeps every level when several are tapped in a row", async () => {
   expect(screen.getByText("vanLevels.step50")).toBeInTheDocument();
   expect(cacheGet(vanLevelsCacheKey("user-1"))).toMatchObject({ water: 75, gas: 50 });
 });
+
+// Regression: empty was painted as one more step, so half filled 3 bars of 5.
+it("fills two of the four bars when it is half full", async () => {
+  getVanLevels.mockResolvedValue({ ...UNKNOWN, water: 50 });
+  const { container } = render(<VanLevels />);
+  await screen.findByText("vanLevels.step50");
+
+  expect(container.querySelectorAll(".van-levels__step--filled")).toHaveLength(2);
+  expect(waterStep(0)).toHaveAttribute("aria-pressed", "false");
+});
+
+// Regression: a level set by mistake could be changed, but not taken off.
+it("takes off a level that was set", async () => {
+  getVanLevels.mockResolvedValue({ ...UNKNOWN, water: 50 });
+  updateVanLevels.mockResolvedValue(UNKNOWN);
+  render(<VanLevels />);
+  await screen.findByText("vanLevels.step50");
+
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "vanLevels.clear:vanLevels.water" })));
+
+  expect(updateVanLevels).toHaveBeenCalledWith({ water: null });
+  expect(screen.getAllByText("vanLevels.unknown")).toHaveLength(3);
+  expect(screen.queryByRole("button", { name: "vanLevels.clear:vanLevels.water" })).not.toBeInTheDocument();
+});

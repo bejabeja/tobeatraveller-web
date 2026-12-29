@@ -1,5 +1,6 @@
 import { IoLocationOutline } from "react-icons/io5";
-import { LuCaravan, LuDollarSign, LuNotebookText, LuShoppingCart } from "react-icons/lu";
+import { LuDollarSign, LuNotebookText, LuShoppingCart } from "react-icons/lu";
+import { VanIcon } from "../../assets/icons";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { QUICK_ADD_STATE } from "../../hooks/useQuickAdd";
@@ -11,7 +12,7 @@ const THINGS_TO_ADD = [
   { key: "expense", to: "/van-log", Icon: LuDollarSign },
   { key: "shopping", to: "/supplies", Icon: LuShoppingCart },
   { key: "diary", to: "/life-diary", Icon: LuNotebookText },
-  { key: "reminder", to: "/vehicle", Icon: LuCaravan },
+  { key: "reminder", to: "/vehicle", Icon: VanIcon },
 ];
 
 // What the "+" of the bottom bar opens: each one goes straight to its form.

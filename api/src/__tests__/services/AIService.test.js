@@ -23,19 +23,20 @@ describe('AIService.generateTextPrompt', () => {
         return service.client.chat.completions.create.mock.calls.at(-1)[0].messages[1].content;
     };
 
-    it('generates 3 places per day by default (no pace given)', async () => {
+    // Regression: the place to sleep counted as one of the 3 things to do a day the app promises.
+    it('plans 3 visits per day by default, besides the place to sleep', async () => {
         const prompt = await capturePrompt({});
-        expect(prompt).toContain('Generate exactly 9 places total: 3 per day');
+        expect(prompt).toContain('9 places to visit, 3 per day, and 3 places to sleep');
     });
 
-    it('generates 2 places per day for a relaxed pace', async () => {
+    it('plans 2 visits per day for a relaxed pace', async () => {
         const prompt = await capturePrompt({ pace: 'relaxed' });
-        expect(prompt).toContain('Generate exactly 6 places total: 2 per day');
+        expect(prompt).toContain('6 places to visit, 2 per day, and 3 places to sleep');
     });
 
-    it('generates 4 places per day for an intense pace', async () => {
+    it('plans 4 visits per day for an intense pace', async () => {
         const prompt = await capturePrompt({ pace: 'intense' });
-        expect(prompt).toContain('Generate exactly 12 places total: 4 per day');
+        expect(prompt).toContain('12 places to visit, 4 per day, and 3 places to sleep');
     });
 
     // Regression: with the app in Spanish the route came back in English.
@@ -79,7 +80,7 @@ describe('AIService.generateTextPrompt', () => {
     it('asks only for the places still missing when some are already picked', async () => {
         const prompt = await capturePrompt({ keepPlaces: [{ name: 'Lagos de Covadonga', dayNumber: 2 }] });
 
-        expect(prompt).toContain('Generate exactly 8 places total');
+        expect(prompt).toContain('8 places to visit');
     });
 
     it('keeps to every limit the traveler sets, not only to the places they name', async () => {
@@ -147,8 +148,8 @@ describe('AIService.generateTextPrompt', () => {
     it('asks for one spare place a day', async () => {
         const prompt = await capturePrompt({});
 
-        expect(prompt).toMatch(/add one spare a day, 12 places in all: a real place to visit on that day's way, with "spare": true/);
-        expect(prompt).toContain('Each day still has its 3 places without counting its spare');
+        expect(prompt).toMatch(/add one spare a day, 15 places in all: a real place to visit on that day's way, with "spare": true/);
+        expect(prompt).toContain('Each day still has its 3 places to visit without counting its spare');
     });
 
     it('asks for no spare when the token budget cannot hold one for every day', async () => {
@@ -170,7 +171,7 @@ describe('AIService.generateTextPrompt', () => {
 
     // Regression: descriptions placed a campsite "near Poo beach, with sea views" and an area "near the centre of Oviedo".
     it('asks to describe each place only with what is sure about it', async () => {
-        expect(await capturePrompt({})).toMatch(/stating only what you are sure of about that place: no distances/);
+        expect(await capturePrompt({})).toMatch(/stating only what you are sure of about that place: [^.]*no distances/);
     });
 
     // Regression: a route for the Algarve started by flying into Faro and picking up a camper van,
@@ -203,7 +204,7 @@ describe('AIService.generateTextPrompt', () => {
 
     it('falls back to the normal pace for an unrecognized value', async () => {
         const prompt = await capturePrompt({ pace: 'ludicrous-speed' });
-        expect(prompt).toContain('Generate exactly 9 places total: 3 per day');
+        expect(prompt).toContain('9 places to visit, 3 per day, and 3 places to sleep');
     });
 
     // Regression: max_tokens used to be a flat 4000 regardless of how many places were
@@ -261,5 +262,58 @@ describe('AIService.generateTextPrompt', () => {
 
         expect(call.max_tokens).toBeLessThanOrEqual(8000);
         expect(Number(placeCount)).toBeLessThan(60 * 4);
+    });
+
+    it('still asks for places to visit on the longest trips, not only where to sleep', async () => {
+        const [, visitCount, nightCount] = (await capturePrompt({}, 90)).match(/(\d+) places to visit, .* and (\d+) places to sleep/);
+
+        expect(Number(visitCount)).toBeGreaterThanOrEqual(Number(nightCount));
+    });
+
+    // Regression: with only its name, a brewery was described as a maker of honey.
+    it('says what each local producer is, to describe it only as that', async () => {
+        const prompt = await capturePrompt({ localProducers: [{ name: 'La Rondadora', kind: 'brewery', lat: 42.435, lon: 0.304 }] });
+
+        expect(prompt).toContain('- La Rondadora (42.435, 0.304): brewery');
+        expect(prompt).toContain('going by what the list says it is');
+    });
+
+    // Regression: asked for coves near Cartagena, the model named eight that do not exist.
+    it('gives the real beaches and lighthouses on the map to choose from, and forbids inventing one', async () => {
+        const prompt = await capturePrompt({ seasidePlaces: [{ name: 'Cala Cortina', lat: 37.5712, lon: -0.9721 }] });
+
+        expect(prompt).toContain('- Cala Cortina (37.571, -0.972)');
+        expect(prompt).toContain('take it from this list with its exact name and coordinates. Never invent one');
+    });
+
+    // Regression: Tregandín, a long beach, was described as a small cove.
+    it('asks not to describe what a beach is like, which the model does not know', async () => {
+        const prompt = await capturePrompt({ seasidePlaces: [{ name: 'Playa de Tregandín', lat: 43.478, lon: -3.515 }] });
+
+        expect(prompt).toContain('never its size, sand, dunes, cliffs, waves, services');
+    });
+
+    // Regression: a 14-day route in Asturias was 14 beaches and 8 lighthouses, without Covadonga.
+    it('keeps the beaches to a part of the route unless the wishes ask for them', async () => {
+        const prompt = await capturePrompt({ seasidePlaces: [{ name: 'Playa de Xagó', lat: 43.605, lon: -5.919 }] }, 4);
+
+        expect(prompt).toContain('Unless the wishes ask for beaches or lighthouses, choose at most 3 of them for the whole route');
+    });
+
+    it('offers only a few beaches when there are no wishes, and all of them when there are', async () => {
+        const seasidePlaces = Array.from({ length: 40 }, (_, index) => ({ name: `Playa ${index}`, lat: 43.6, lon: -5.9 }));
+        const beachesIn = (prompt) => prompt.match(/^- Playa \d+/gm).length;
+
+        expect(beachesIn(await capturePrompt({ seasidePlaces }, 4))).toBe(3);
+        expect(beachesIn(await capturePrompt({ seasidePlaces, intention: 'playas' }, 4))).toBe(40);
+    });
+
+    it('leaves out the list of beaches and lighthouses inland', async () => {
+        expect(await capturePrompt({})).not.toContain('Real beaches');
+    });
+
+    // Regression: a beach in Cantabria was described as the one with the same name in San Sebastián.
+    it('warns that several places share a name, to describe the one in that town', async () => {
+        expect(await capturePrompt({})).toContain('describe the one in this town');
     });
 });

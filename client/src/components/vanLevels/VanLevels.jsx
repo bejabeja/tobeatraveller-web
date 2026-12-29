@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
-import { IoBatteryHalfOutline, IoFlameOutline, IoWaterOutline } from "react-icons/io5";
+import { IoBatteryHalfOutline, IoCloseOutline, IoFlameOutline, IoWaterOutline } from "react-icons/io5";
 import { isNetworkError, userFacingError } from "@tobeatraveller/shared";
 import { loadKeepingCopy } from "../../offline/keptCopy";
 import { getVanLevels, updateVanLevels } from "../../services/vanLevels";
@@ -16,10 +16,11 @@ const LEVELS = [
   { key: "battery", Icon: IoBatteryHalfOutline },
 ];
 // Quarters: what can be told at a glance from a gauge or by lifting the bottle.
-const STEPS = [0, 25, 50, 75, 100];
+const QUARTERS = [25, 50, 75, 100];
+const EMPTY = 0;
 
 // How full the water tank, the gas bottle and the leisure battery are, as the person last said:
-// one tap on a quarter saves it. Without a connection, the last levels seen are shown.
+// one tap on a quarter, or on empty, saves it, and the cross says it is not known any more. Without a connection, the last levels seen are shown.
 const VanLevels = () => {
   const { t } = useTranslation();
   const userId = useSelector(selectAuthUser)?.id;
@@ -62,9 +63,25 @@ const VanLevels = () => {
               <span className="van-levels__name">
                 <Icon aria-hidden="true" /> {levelName}
               </span>
-              <span data-private className={`van-levels__value${value == null ? "" : " van-levels__value--known"}`}>{value == null ? t("vanLevels.unknown") : t(`vanLevels.step${value}`, `${value} %`)}</span>
+              <span className="van-levels__set">
+                <span data-private className={`van-levels__value${value == null ? "" : " van-levels__value--known"}`}>{value == null ? t("vanLevels.unknown") : t(`vanLevels.step${value}`, `${value} %`)}</span>
+                {value != null && (
+                  <button type="button" className="van-levels__clear" aria-label={t("vanLevels.clear", { level: levelName })} onClick={() => saveLevel(key, null)}>
+                    <IoCloseOutline aria-hidden="true" />
+                  </button>
+                )}
+              </span>
               <div className="van-levels__steps" role="group" aria-label={levelName}>
-                {STEPS.map((step) => (
+                <button
+                  type="button"
+                  className="van-levels__empty"
+                  aria-pressed={value === EMPTY}
+                  aria-label={t("vanLevels.setTo", { level: levelName, value: t("vanLevels.step0") })}
+                  onClick={() => saveLevel(key, EMPTY)}
+                >
+                  <span>{t("vanLevels.step0")}</span>
+                </button>
+                {QUARTERS.map((step) => (
                   <button
                     key={step}
                     type="button"

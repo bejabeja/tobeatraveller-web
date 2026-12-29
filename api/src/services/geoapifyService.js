@@ -1,11 +1,14 @@
+import { estimatedRoadKm } from '../utils/dayDrivingDistance.js';
+
 const PLACES_URL = 'https://api.geoapify.com/v2/places';
 const GEOCODE_URL = 'https://api.geoapify.com/v1/geocode/search';
 const ROUTING_URL = 'https://api.geoapify.com/v1/routing';
 const METERS_PER_KM = 1000;
 const CAMPSITE_CATEGORIES = 'camping.camp_site,camping.caravan_site';
 const CAMPSITE_SEARCH_RADIUS_METERS = 30000;
-// A few results: the nearest ones on the map can have no name, and an unnamed one is no use.
-const CAMPSITE_CANDIDATES = 5;
+// Several results: the nearest ones on the map can have no name, or be for a tent, as the ones in
+// the mountains around the Ruta del Cares.
+const CAMPSITE_CANDIDATES = 20;
 const REQUEST_TIMEOUT_MS = 5000;
 // The model puts a place it names a few km off (the Lagos de Covadonga about 15 km south):
 // it is looked for by that name around where it was put, never farther than this.
@@ -16,24 +19,45 @@ const MIN_PLACE_CONFIDENCE = 0.8;
 // What the map tags as a campsite also counts a pitch for one tent on a mountain path.
 // "tienda" alone would also pass over a campsite called "La Tienda".
 const TENT_ONLY_SPOT = /\b(?:tent|emergency|emergencia|bivouac|vivac)\b|tiendas? de campaña/i;
+// The map keeps some closed ones, with it in the name: "Camping Mare Nostrum (inoperante)".
+const CLOSED_CAMPSITE = /\b(?:inoperante|cerrado|abandonado|closed|abandoned|fermé|chiuso|geschlossen|encerrado)(?!\p{L})/iu;
 // A street that has the name the model gave ("Ruta de los Molinos") is not the place.
 const NOT_A_PLACE_RESULT_TYPES = ['street', 'postcode'];
 const CAR_PARK_CATEGORY = 'parking.cars';
 const CAR_PARK_SEARCH_RADIUS_METERS = 15000;
 // What the router answers when a stop has no road next to it (a peak, the middle of a park).
 const NO_ROAD_NEARBY_STATUS = 400;
+// A place in the middle of a gorge can have its nearest road on the other side of the mountains: the
+// Ruta del Cares made a day of about 35 km one of 225. A drive this many times longer than expected
+// goes there, and is estimated instead. The roads over the Pyrenees are about twice as long.
+const WRONG_ROAD_TIMES_LONGER = 3;
+const WRONG_ROAD_MIN_KM = 60;
 // The model invents small businesses it cannot remember by name ("Quesería La Cabra"): it is given
 // the real ones on the map to choose from.
-const LOCAL_PRODUCER_CATEGORIES = 'production.cheese,production.winery,production.brewery,production.pottery';
+// What each one is, for the AI: from the name alone it said a brewery made honey.
+const LOCAL_PRODUCER_KINDS = {
+    'production.cheese': 'cheese dairy',
+    'production.winery': 'winery',
+    'production.brewery': 'brewery',
+    'production.pottery': 'pottery',
+};
+const LOCAL_PRODUCER_CATEGORIES = Object.keys(LOCAL_PRODUCER_KINDS).join(',');
 const LOCAL_PRODUCER_CANDIDATES = 40;
 const LOCAL_PRODUCERS_KEPT = 20;
+// The coves and lighthouses the model names are often invented ("Cala del Pinar" near Cartagena,
+// in the sea): it is given real ones too. Castles and sights take the map more than 10 s.
+const SEASIDE_CATEGORIES = 'beach,man_made.lighthouse';
+const LIGHTHOUSE_CATEGORY = 'man_made.lighthouse';
+const SEASIDE_CANDIDATES = 200;
+const SEASIDE_PLACES_KEPT = 40;
 // A search over a wide area takes from 2 to more than 20 s: past this the route is planned without
 // the list rather than keep the traveler waiting.
-const LOCAL_PRODUCERS_TIMEOUT_MS = 8000;
+const WIDE_SEARCH_TIMEOUT_MS = 8000;
 // Anyone can edit the map, and the names go into what the model is told: a name longer than any
-// real producer's, or over several lines, is left out.
-const LOCAL_PRODUCER_NAME_MAX_LENGTH = 80;
+// real place's, or over several lines, is left out.
+const NAME_FOR_THE_AI_MAX_LENGTH = 80;
 const LINE_BREAK = /[\r\n]/;
+const isNameForTheAI = (name) => Boolean(name) && name.length <= NAME_FOR_THE_AI_MAX_LENGTH && !LINE_BREAK.test(name);
 
 // Many places to sleep are only called "Área de autocaravanas": the town says which one it is.
 const nameWithItsTown = ({ name, city, town, village }) => {
@@ -62,7 +86,7 @@ export class GeoapifyService {
         if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
 
         const { features = [] } = await response.json();
-        const forAVanNearby = features.map((feature) => feature.properties).filter((properties) => properties?.name && !TENT_ONLY_SPOT.test(properties.name));
+        const forAVanNearby = features.map((feature) => feature.properties).filter((properties) => properties?.name && !TENT_ONLY_SPOT.test(properties.name) && !CLOSED_CAMPSITE.test(properties.name));
         const forAVan = forAVanNearby.find((properties) => !alreadyUsed.includes(nameWithItsTown(properties))) ?? forAVanNearby[0];
         if (!forAVan) return null;
         return { name: nameWithItsTown(forAVan), label: forAVan.formatted ?? forAVan.name, lat: forAVan.lat, lon: forAVan.lon };
@@ -97,17 +121,47 @@ export class GeoapifyService {
         url.searchParams.set('limit', String(LOCAL_PRODUCER_CANDIDATES));
         url.searchParams.set('apiKey', this.apiKey);
 
-        const response = await fetch(url.toString(), { signal: AbortSignal.timeout(LOCAL_PRODUCERS_TIMEOUT_MS) });
+        const response = await fetch(url.toString(), { signal: AbortSignal.timeout(WIDE_SEARCH_TIMEOUT_MS) });
         if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
 
         const { features = [] } = await response.json();
         const producersByName = new Map();
         for (const { properties } of features) {
             const name = properties?.name?.trim();
-            if (!name || name.length > LOCAL_PRODUCER_NAME_MAX_LENGTH || LINE_BREAK.test(name) || producersByName.has(name)) continue;
-            producersByName.set(name, { name, lat: properties.lat, lon: properties.lon });
+            if (!isNameForTheAI(name) || producersByName.has(name)) continue;
+            const category = Object.keys(LOCAL_PRODUCER_KINDS).find((candidate) => properties.categories?.includes(candidate));
+            producersByName.set(name, { name, kind: LOCAL_PRODUCER_KINDS[category], lat: properties.lat, lon: properties.lon });
         }
         return [...producersByName.values()].slice(0, LOCAL_PRODUCERS_KEPT);
+    }
+
+    // Beaches, coves and lighthouses: the lighthouses and the best known first, those on Wikidata. A
+    // name two of them share ("Playa Larga") is left out, as it does not say which one it is.
+    async findSeasidePlacesNear({ lat, lon, radiusKm }) {
+        if (!this.apiKey) return [];
+
+        const url = new URL(PLACES_URL);
+        url.searchParams.set('categories', SEASIDE_CATEGORIES);
+        url.searchParams.set('conditions', 'named');
+        url.searchParams.set('filter', `circle:${lon},${lat},${radiusKm * METERS_PER_KM}`);
+        url.searchParams.set('limit', String(SEASIDE_CANDIDATES));
+        url.searchParams.set('apiKey', this.apiKey);
+
+        const response = await fetch(url.toString(), { signal: AbortSignal.timeout(WIDE_SEARCH_TIMEOUT_MS) });
+        if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
+
+        const { features = [] } = await response.json();
+        const named = features.map(({ properties }) => ({ ...properties, name: properties?.name?.trim() })).filter(({ name }) => isNameForTheAI(name));
+        const timesNamed = new Map();
+        named.forEach(({ name }) => timesNamed.set(name, (timesNamed.get(name) ?? 0) + 1));
+        const howWellKnown = ({ categories, wiki_and_media: wiki }) => (categories?.includes(LIGHTHOUSE_CATEGORY) ? 1 : 0) + (wiki?.wikidata ? 1 : 0);
+        return named
+            .filter(({ name }) => timesNamed.get(name) === 1)
+            .sort((first, second) => howWellKnown(second) - howWellKnown(first))
+            .slice(0, SEASIDE_PLACES_KEPT)
+            .map(({ name, categories, lat: placeLat, lon: placeLon }) => ({
+                name, kind: categories?.includes(LIGHTHOUSE_CATEGORY) ? 'lighthouse' : 'beach', lat: placeLat, lon: placeLon,
+            }));
     }
 
     // The km of the drive by road through the stops, in order; null when there is no road between them.
@@ -120,9 +174,9 @@ export class GeoapifyService {
         if (response.status === NO_ROAD_NEARBY_STATUS) {
             const nearRoads = await Promise.all(waypoints.map(async (waypoint) => (await this._carParkNear(waypoint).catch(() => null)) ?? waypoint));
             const retried = await this._route(nearRoads);
-            return retried.status === NO_ROAD_NEARBY_STATUS ? null : this._routeKm(retried);
+            return retried.status === NO_ROAD_NEARBY_STATUS ? null : this._routeKm(retried, nearRoads);
         }
-        return this._routeKm(response);
+        return this._routeKm(response, waypoints);
     }
 
     _route(waypoints) {
@@ -133,12 +187,20 @@ export class GeoapifyService {
         return fetch(url.toString(), { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     }
 
-    async _routeKm(response) {
+    async _routeKm(response, waypoints) {
         if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
 
         const { features = [] } = await response.json();
-        const meters = features[0]?.properties?.distance;
-        return Number.isFinite(meters) ? meters / METERS_PER_KM : null;
+        const { distance, legs = [] } = features[0]?.properties ?? {};
+        if (!Number.isFinite(distance)) return null;
+        const stops = waypoints.map(({ lat, lon }) => ({ latitude: lat, longitude: lon }));
+        const kmByAWrongRoad = legs.reduce((total, leg, index) => {
+            const legKm = leg.distance / METERS_PER_KM;
+            const expectedKm = estimatedRoadKm(stops.slice(index, index + 2));
+            const isAWrongRoad = legKm > WRONG_ROAD_MIN_KM && legKm > expectedKm * WRONG_ROAD_TIMES_LONGER;
+            return isAWrongRoad ? total + legKm - expectedKm : total;
+        }, 0);
+        return distance / METERS_PER_KM - kmByAWrongRoad;
     }
 
     async _carParkNear({ lat, lon }) {

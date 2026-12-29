@@ -1,11 +1,15 @@
 import { IoAirplaneOutline, IoBulbOutline, IoFlashOutline, IoHomeOutline, IoTrainOutline } from "react-icons/io5";
 import {
-    LuBackpack, LuBookOpen, LuBuilding2, LuBus, LuCar, LuCaravan, LuClipboardCheck, LuCoins, LuCompass, LuDroplet,
+    LuBackpack, LuBookOpen, LuBuilding2, LuBus, LuCar, LuClipboardCheck, LuCoins, LuCompass, LuDroplet,
     LuEllipsis, LuFilePlus2, LuFlame, LuFlower2, LuFuel, LuHammer, LuHeart, LuLandmark, LuLeaf, LuListChecks, LuMap, LuMapPin, LuMoon,
     LuMountain, LuNotebookPen, LuPartyPopper, LuShoppingBag, LuShoppingCart, LuShowerHead, LuSnowflake, LuSparkles,
     LuSquareParking, LuTentTree, LuTicket, LuToilet, LuTrainFront, LuTrash2, LuTreePalm, LuTrees, LuUmbrella, LuUsers, LuUtensils,
     LuVolleyball, LuWashingMachine, LuWine, LuWrench,
 } from "react-icons/lu";
+import { PiVanBold } from "react-icons/pi";
+
+// The caravan of the other set is not a van, and could not be made out in the menu.
+export const VanIcon = PiVanBold;
 
 export const categoryIcons = {
     //experience step types
@@ -43,7 +47,7 @@ export const categoryIcons = {
 
 export const getCategoryIcon = (category) => categoryIcons[category];
 
-const vehicleTypeIcons = { camper_van: LuCaravan, converted_van: LuHammer, motorhome: LuBus, car: LuCar };
+const vehicleTypeIcons = { camper_van: VanIcon, converted_van: LuHammer, motorhome: LuBus, car: LuCar };
 
 export const getVehicleTypeIcon = (vehicleType) => vehicleTypeIcons[vehicleType];
 

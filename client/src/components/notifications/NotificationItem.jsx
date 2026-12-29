@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import {
   IoCalendarOutline, IoChatbubbleOutline, IoEarthOutline, IoGiftOutline, IoHeartOutline, IoMegaphoneOutline, IoPersonAddOutline, IoRibbonOutline,
 } from "react-icons/io5";
-import { LuCaravan, LuListChecks } from "react-icons/lu";
+import { LuListChecks } from "react-icons/lu";
+import { VanIcon } from "../../assets/icons";
 import { useDispatch } from "react-redux";
 import { countryName, formatTimeAgo, passportSharePath, readNotification, RECAP_SOURCES } from "@tobeatraveller/shared";
 import { recapPath } from "../recap/recapPath";
@@ -20,7 +21,7 @@ const TYPE_ICONS = {
   badge_earned: IoRibbonOutline,
   recap_ready: IoCalendarOutline,
   trip_packing: LuListChecks,
-  maintenance_due: LuCaravan,
+  maintenance_due: VanIcon,
   country_stamp: IoEarthOutline,
   friend_stamp: IoEarthOutline,
   admin_notice: IoMegaphoneOutline,

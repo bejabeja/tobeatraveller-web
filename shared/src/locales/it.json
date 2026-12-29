@@ -2416,7 +2416,7 @@
       "lifeDiary_many": "Ancora {{count}} pagine per il timbro {{next}}"
     },
     "onlyYou": "Solo tu puoi vederlo",
-    "title": "Traguardi"
+    "title": "Timbri"
   },
   "passport": {
     "mapLabel_one": "Mappa del mondo con {{count}} paese colorato",
@@ -2428,14 +2428,14 @@
     "startTitle": "Inizia il tuo passaporto",
     "startIntro": "Ogni paese che visiti e quello che fai nell'app ti fanno ottenere timbri. Ottieni il primo:",
     "startTrip": "Pubblica un viaggio",
-    "startTripHint": "Un viaggio già iniziato timbra il suo paese e ti fa ottenere il primo traguardo.",
+    "startTripHint": "Un viaggio già iniziato timbra il suo paese e ti fa ottenere il primo timbro.",
     "startLog": "Registra una spesa o una pagina di diario",
     "startLogHint": "Con il luogo, timbra il paese (lo vedi solo tu).",
     "startDeclare": "Segna i paesi già visitati",
     "startDeclareHint": "Compaiono nel tuo passaporto, anche se non fanno ottenere timbri.",
     "momentCountryTitle": "Nuovo paese nel mio passaporto!",
     "momentBadgeTitle": "Nuovo timbro nel mio passaporto!",
-    "momentShareTitle": "Condividi il tuo nuovo traguardo",
+    "momentShareTitle": "Condividi il tuo nuovo timbro",
     "momentPrivateCountry": "Questo paese nel tuo passaporto lo vedi solo tu. Chiunque veda l'immagine saprà che l'hai visitato.",
     "momentPrivateBadge": "Questo timbro nel tuo passaporto lo vedi solo tu. Chiunque veda l'immagine saprà che l'hai ottenuto.",
     "momentShareCountryText": "Nuovo paese nel mio passaporto: {{country}}!",
@@ -2501,7 +2501,7 @@
     "ownTitle": "Il mio passaporto",
     "ofUser": "Il passaporto di @{{username}}",
     "view": "Vedi passaporto",
-    "achievements": "Traguardi",
+    "achievements": "Timbri",
     "countries": "Paesi visitati",
     "collected": "{{earned}} di {{total}} timbri",
     "countriesCount_one": "{{count}} paese",
@@ -2532,7 +2532,7 @@
     "sharePublicOnly": "Compaiono solo i tuoi timbri e paesi pubblici.",
     "shareContentsTitle": "Cosa mostra l'immagine",
     "shareHowTitle": "Condividila",
-    "shareIncludeAchievements": "Includi i traguardi",
+    "shareIncludeAchievements": "Includi i timbri",
     "shareIncludePrivate": "Includi anche quelli privati",
     "shareIncludesPrivate": "L'immagine mostra paesi e timbri che nel tuo passaporto vedi solo tu, e chiunque la veda li vedrà. Il link continua a mostrare solo quelli pubblici.",
     "shareImage": "Condividi immagine",
@@ -2795,6 +2795,7 @@
     "step75": "Tre quarti",
     "step100": "Pieno",
     "setTo": "{{level}}: {{value}}",
+    "clear": "Cancella: {{level}}",
     "saveError": "Non è stato possibile salvare il livello.",
     "needsConnection": "I livelli si salvano quando sei online."
   },

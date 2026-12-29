@@ -52,6 +52,18 @@ export const dayDistanceSentence = (language, day, km) => {
     return sentence(day, km);
 };
 
+// The model lists a day's spare after its place to sleep, or two campsites in a day: each day has
+// its visits first and one place to sleep at the end, which is what the rest of the route relies on.
+export const withOneNightAtTheEndOfEachDay = (places) => {
+    const days = [...new Set(places.map((place) => place.dayNumber))].sort((first, second) => first - second);
+    return days.flatMap((day) => {
+        const stops = places.filter((place) => place.dayNumber === day);
+        const night = stops.findLast((place) => place.category === PLACE_TO_SLEEP_CATEGORY);
+        const visits = stops.filter((place) => place.category !== PLACE_TO_SLEEP_CATEGORY);
+        return night ? [...visits, night] : visits;
+    });
+};
+
 const nearestTo = (from, candidates) => candidates.reduce((nearest, candidate) => (
     straightLineKm(from, candidate) < straightLineKm(from, nearest) ? candidate : nearest
 ));
@@ -96,8 +108,33 @@ const farthestFrom = (from, candidates) => candidates.reduce((farthest, candidat
     straightLineKm(from, candidate) > straightLineKm(from, farthest) ? candidate : farthest
 ));
 
+// Going each time to the nearest visit leaves a far one for the end: Somiedo came after Llanes, and
+// that day was 405 km. From the same start, a stretch is turned round, or a visit moved to another
+// moment, for as long as that makes the route shorter.
+const WORTH_CHANGING_KM = 0.001;
+const withoutGoingBack = (route) => {
+    let shortest = route;
+    let isShorter = true;
+    while (isShorter) {
+        isShorter = false;
+        for (let first = 1; first < shortest.length; first += 1) {
+            for (let last = 1; last < shortest.length; last += 1) {
+                if (first === last) continue;
+                const moved = shortest.toSpliced(first, 1).toSpliced(last, 0, shortest[first]);
+                const turned = [...shortest.slice(0, first), ...shortest.slice(first, last + 1).reverse(), ...shortest.slice(Math.max(first, last + 1))];
+                const candidates = last > first ? [moved, turned] : [moved];
+                const better = candidates.find((candidate) => routeKm(candidate) < routeKm(shortest) - WORTH_CHANGING_KM);
+                if (!better) continue;
+                shortest = better;
+                isShorter = true;
+            }
+        }
+    }
+    return shortest;
+};
+
 // One line through every visit: it starts at the end of the route nearest to where the trip
-// starts (or at either end), then goes each time to the nearest visit left.
+// starts (or at either end), then goes each time to the nearest visit left, and is made shorter.
 const oneWayRoute = (visits, startNear) => {
     const oneEnd = farthestFrom(centreOf(visits), visits);
     const otherEnd = farthestFrom(oneEnd, visits);
@@ -109,7 +146,7 @@ const oneWayRoute = (visits, startNear) => {
         route.push(from);
         left.splice(left.indexOf(from), 1);
     }
-    return route;
+    return withoutGoingBack(route);
 };
 
 // The model spreads the visits over the days in any order: a 4-day route by the coast near
@@ -155,4 +192,36 @@ export const withVisitsAlongOneRoute = (places, startNear = null) => {
         reordered.push({ ...night, dayNumber: day });
     });
     return reordered;
+};
+
+// About 200 km by road, the most the AI is told for a day: measured on 17 routes, a road is some
+// 1.4 times this estimate.
+const LONG_DAY_KM = 145;
+const FAR_DETOUR_KM = 50;
+
+// A day too long because of a visit far out of the way loses that visit: in a van, one place less
+// is better than hours of driving. Not when it is all the day has, nor one that `mustKeep` says.
+// The nights do not count, as each is swapped for a campsite next to the last visit of its day.
+export const withoutFarDetours = (places, mustKeep = () => false) => {
+    let kept = places;
+    for (const day of new Set(places.map((place) => place.dayNumber))) {
+        for (;;) {
+            const visits = kept.filter((place) => place.category !== PLACE_TO_SLEEP_CATEGORY);
+            const visitsOfDay = visits.filter((place) => place.dayNumber === day);
+            const before = visits[visits.indexOf(visitsOfDay[0]) - 1];
+            const after = visits[visits.indexOf(visitsOfDay.at(-1)) + 1];
+            const kmOf = (stops) => estimatedRoadKm([before, ...stops].filter(Boolean));
+            if (visitsOfDay.length < PLACES_IN_A_DRIVE || !visits.every(hasCoordinates) || kmOf(visitsOfDay) <= LONG_DAY_KM) break;
+
+            const kmSavedWithout = (visit) => {
+                const others = visitsOfDay.filter((other) => other !== visit);
+                const throughTheNext = (stops) => kmOf([...stops, after].filter(Boolean));
+                return throughTheNext(visitsOfDay) - throughTheNext(others);
+            };
+            const [farthest] = visitsOfDay.filter((visit) => !mustKeep(visit)).sort((first, second) => kmSavedWithout(second) - kmSavedWithout(first));
+            if (!farthest || kmSavedWithout(farthest) < FAR_DETOUR_KM) break;
+            kept = kept.filter((place) => place !== farthest);
+        }
+    }
+    return kept;
 };

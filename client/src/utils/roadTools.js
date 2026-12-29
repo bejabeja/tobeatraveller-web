@@ -1,4 +1,5 @@
-import { LuCaravan, LuDollarSign, LuListChecks, LuNotebookText, LuShoppingBasket } from "react-icons/lu";
+import { LuDollarSign, LuListChecks, LuNotebookText, LuShoppingBasket } from "react-icons/lu";
+import { VanIcon } from "../assets/icons";
 
 export const TOOLS_PATH = "/tools";
 
@@ -10,5 +11,5 @@ export const ROAD_TOOLS = [
   { to: "/supplies", Icon: LuShoppingBasket, labelKey: "nav.supplies", shortLabelKey: "nav.supplies" },
   { to: "/packing-checklist", Icon: LuListChecks, labelKey: "nav.packingChecklist", shortLabelKey: "nav.packingChecklistShort" },
   { to: "/life-diary", Icon: LuNotebookText, labelKey: "nav.lifeDiary", shortLabelKey: "nav.lifeDiaryShort" },
-  { to: "/vehicle", Icon: LuCaravan, labelKey: "nav.vehicle", shortLabelKey: "nav.vehicle" },
+  { to: "/vehicle", Icon: VanIcon, labelKey: "nav.vehicle", shortLabelKey: "nav.vehicle" },
 ];

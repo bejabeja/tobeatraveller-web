@@ -2373,7 +2373,7 @@
       "lifeDiary_other": "Noch {{count}} Einträge bis zum Stempel {{next}}"
     },
     "onlyYou": "Nur du siehst das",
-    "title": "Erfolge"
+    "title": "Stempel"
   },
   "passport": {
     "mapLabel_one": "Weltkarte mit {{count}} markiertem Land",
@@ -2384,14 +2384,14 @@
     "startTitle": "Starte deinen Pass",
     "startIntro": "Jedes Land, das du besuchst, und was du in der App machst, bringt dir Stempel. Hol dir deinen ersten:",
     "startTrip": "Reise veröffentlichen",
-    "startTripHint": "Eine Reise, die begonnen hat, stempelt ihr Land und bringt dir deinen ersten Erfolg.",
+    "startTripHint": "Eine Reise, die begonnen hat, stempelt ihr Land und bringt dir deinen ersten Stempel.",
     "startLog": "Ausgabe oder Tagebucheintrag eintragen",
     "startLogHint": "Mit Ort stempelt er das Land (nur für dich sichtbar).",
     "startDeclare": "Markiere, wo du schon warst",
     "startDeclareHint": "Sie erscheinen in deinem Pass, bringen aber keine Stempel.",
     "momentCountryTitle": "Neues Land in meinem Pass!",
     "momentBadgeTitle": "Neuer Stempel in meinem Pass!",
-    "momentShareTitle": "Teile deinen neuen Erfolg",
+    "momentShareTitle": "Teile deinen neuen Stempel",
     "momentPrivateCountry": "Nur du siehst dieses Land in deinem Pass. Wer das Bild sieht, weiß, dass du dort warst.",
     "momentPrivateBadge": "Nur du siehst diesen Stempel in deinem Pass. Wer das Bild sieht, weiß, dass du ihn bekommen hast.",
     "momentShareCountryText": "Neues Land in meinem Pass: {{country}}!",
@@ -2453,7 +2453,7 @@
     "ownTitle": "Mein Reisepass",
     "ofUser": "Reisepass von @{{username}}",
     "view": "Reisepass ansehen",
-    "achievements": "Erfolge",
+    "achievements": "Stempel",
     "countries": "Besuchte Länder",
     "collected": "{{earned}} von {{total}} Stempeln",
     "countriesCount_one": "{{count}} Land",
@@ -2483,7 +2483,7 @@
     "sharePublicOnly": "Es erscheinen nur deine öffentlichen Stempel und Länder.",
     "shareContentsTitle": "Was das Bild zeigt",
     "shareHowTitle": "Teilen",
-    "shareIncludeAchievements": "Erfolge einbeziehen",
+    "shareIncludeAchievements": "Stempel einbeziehen",
     "shareIncludePrivate": "Auch private einbeziehen",
     "shareIncludesPrivate": "Das Bild zeigt Länder und Stempel, die nur du in deinem Pass siehst, und alle, die es sehen, sehen sie auch. Der Link zeigt weiterhin nur deine öffentlichen.",
     "shareImage": "Bild teilen",
@@ -2718,6 +2718,7 @@
     "step75": "Drei Viertel",
     "step100": "Voll",
     "setTo": "{{level}}: {{value}}",
+    "clear": "Löschen: {{level}}",
     "saveError": "Der Füllstand konnte nicht gespeichert werden.",
     "needsConnection": "Füllstände werden gespeichert, wenn du online bist."
   },

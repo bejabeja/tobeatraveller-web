@@ -30,8 +30,8 @@ const PUSH_MESSAGES = {
             body: `You and ${actorUsername} earned 1 month of Premium`,
         }),
         badge_earned: () => ({
-            title: 'New badge',
-            body: 'You earned a new badge. Tap to see it and share it.',
+            title: 'New stamp',
+            body: 'You earned a new stamp for your passport. Tap to see it and share it.',
         }),
         trip_packing: ({ itineraryTitle, remainingCount }) => ({
             title: `${itineraryTitle} starts in ${TRIP_REMINDER_DAYS_BEFORE} days`,
@@ -78,8 +78,8 @@ const PUSH_MESSAGES = {
             body: `${actorUsername} y tú habéis ganado 1 mes de Premium`,
         }),
         badge_earned: () => ({
-            title: 'Nuevo logro',
-            body: 'Has conseguido un logro nuevo. Tócalo para verlo y compartirlo.',
+            title: 'Nuevo sello',
+            body: 'Has conseguido un sello nuevo en tu pasaporte. Tócalo para verlo y compartirlo.',
         }),
         trip_packing: ({ itineraryTitle, remainingCount }) => ({
             title: `${itineraryTitle} empieza en ${TRIP_REMINDER_DAYS_BEFORE} días`,
@@ -124,8 +124,8 @@ const PUSH_MESSAGES = {
             body: `${actorUsername} et toi avez gagné 1 mois de Premium`,
         }),
         badge_earned: () => ({
-            title: 'Nouveau badge',
-            body: 'Tu as obtenu un nouveau badge. Touche pour le voir et le partager.',
+            title: 'Nouveau tampon',
+            body: 'Tu as obtenu un nouveau tampon dans ton passeport. Touche pour le voir et le partager.',
         }),
         trip_packing: ({ itineraryTitle, remainingCount }) => ({
             title: `${itineraryTitle} commence dans ${TRIP_REMINDER_DAYS_BEFORE} jours`,
@@ -170,8 +170,8 @@ const PUSH_MESSAGES = {
             body: `Tu e ${actorUsername} avete ottenuto 1 mese di Premium`,
         }),
         badge_earned: () => ({
-            title: 'Nuovo badge',
-            body: 'Hai ottenuto un nuovo badge. Tocca per vederlo e condividerlo.',
+            title: 'Nuovo timbro',
+            body: 'Hai ottenuto un nuovo timbro nel tuo passaporto. Tocca per vederlo e condividerlo.',
         }),
         trip_packing: ({ itineraryTitle, remainingCount }) => ({
             title: `${itineraryTitle} inizia tra ${TRIP_REMINDER_DAYS_BEFORE} giorni`,
@@ -216,8 +216,8 @@ const PUSH_MESSAGES = {
             body: `Du und ${actorUsername} habt 1 Monat Premium bekommen`,
         }),
         badge_earned: () => ({
-            title: 'Neues Abzeichen',
-            body: 'Du hast ein neues Abzeichen bekommen. Tippe, um es anzusehen und zu teilen.',
+            title: 'Neuer Stempel',
+            body: 'Du hast einen neuen Stempel in deinem Pass. Tippe, um ihn anzusehen und zu teilen.',
         }),
         trip_packing: ({ itineraryTitle, remainingCount }) => ({
             title: `${itineraryTitle} beginnt in ${TRIP_REMINDER_DAYS_BEFORE} Tagen`,
