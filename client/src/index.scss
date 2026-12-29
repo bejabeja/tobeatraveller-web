@@ -288,6 +288,19 @@ body {
     min-height: 44px;
   }
 
+  // Working on it: the wait shows on the button itself.
+  &[aria-busy="true"]::before {
+    content: "";
+    flex: none;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.5em;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: btn-busy 0.8s linear infinite;
+  }
+
   &:disabled,
   &.btn--disabled {
     border-color: transparent;
@@ -296,6 +309,10 @@ body {
     cursor: not-allowed;
     pointer-events: none;
   }
+}
+
+@keyframes btn-busy {
+  to { transform: rotate(360deg); }
 }
 
 // A fallback for everything a page did not style its own focus for: the

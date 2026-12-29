@@ -4,20 +4,22 @@ import { MapContainer, Marker, useMap, useMapEvents } from "react-leaflet";
 import { useTranslation } from "react-i18next";
 import Basemap from "./Basemap";
 import { canDrawVectorMap } from "./canDrawVectorMap";
+import { groupOverlappingPins } from "./groupOverlappingPins";
 import { spreadOverlappingPins } from "./spreadOverlappingPins";
 import "./RoutesMap.scss";
 
 const FIT_PADDING_PX = 48;
 const FIT_MAX_ZOOM = 9;
 const SELECTED_PIN_Z_INDEX = 1000;
-// Only routes that start at about the same spot are moved apart: with a wider reach, seen from
-// afar, every route of a country would join in one ring.
+const MAX_ZOOM = 16;
+// From this close, routes still together start at about the same spot: they are moved apart instead of joined.
+const SEPARATE_ZOOM = 11;
 const PIN_SPREAD = { overlapPx: 14, spreadPx: 40 };
 
-const createRoutePin = (text, isSelected) =>
+const createRoutePin = (text, { isSelected, isGroup }) =>
   L.divIcon({
     className: "",
-    html: `<div class="route-pin${isSelected ? " route-pin--selected" : ""}">${text}</div>`,
+    html: `<div class="route-pin${isGroup ? " route-pin--group" : ""}${isSelected ? " route-pin--selected" : ""}">${text}</div>`,
     iconSize: [0, 0],
   });
 
@@ -40,29 +42,38 @@ const RoutePins = ({ routes, selectedId, onSelect }) => {
   const [zoom, setZoom] = useState(() => map.getZoom());
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
 
-  const pins = useMemo(
-    () => spreadOverlappingPins(
-      map,
-      routes.map(({ id, title, tripTotalDays, location }) => ({ id, title, days: tripTotalDays, lat: location.lat, lon: location.lon })),
-      zoom,
-      PIN_SPREAD,
-    ),
-    [map, routes, zoom],
-  );
+  const groups = useMemo(() => {
+    const pins = routes.map(({ id, title, tripTotalDays, location }) => ({ id, title, days: tripTotalDays, lat: location.lat, lon: location.lon }));
+    return zoom < SEPARATE_ZOOM
+      ? groupOverlappingPins(map, pins, zoom)
+      : spreadOverlappingPins(map, pins, zoom, PIN_SPREAD).map((pin) => ({ pins: [pin], lat: pin.lat, lon: pin.lon }));
+  }, [map, routes, zoom]);
 
-  return pins.map(({ id, title, days, lat, lon }) => (
-    <Marker
-      key={id}
-      position={[lat, lon]}
-      title={title}
-      icon={createRoutePin(t("itineraryForm.dayCount", { count: days }), id === selectedId)}
-      zIndexOffset={id === selectedId ? SELECTED_PIN_Z_INDEX : 0}
-      eventHandlers={{ click: () => onSelect(id) }}
-    />
-  ));
+  // Always at least one step closer, so pressing a group never does nothing.
+  const openGroup = (pins) => {
+    const bounds = L.latLngBounds(pins.map(({ lat, lon }) => [Number(lat), Number(lon)]));
+    const fittingZoom = map.getBoundsZoom(bounds, false, L.point(2 * FIT_PADDING_PX, 2 * FIT_PADDING_PX));
+    map.setView(bounds.getCenter(), Math.max(Math.min(fittingZoom, SEPARATE_ZOOM), zoom + 1));
+  };
+
+  return groups.map(({ pins, lat, lon }) => {
+    const isSelected = pins.some(({ id }) => id === selectedId);
+    const [{ id, title, days }] = pins;
+    const isGroup = pins.length > 1;
+    return (
+      <Marker
+        key={pins.map((pin) => pin.id).join()}
+        position={[lat, lon]}
+        title={isGroup ? t("explore.seeRoutes", { count: pins.length }) : title}
+        icon={createRoutePin(isGroup ? t("explore.routeCount", { count: pins.length }) : t("itineraryForm.dayCount", { count: days }), { isSelected, isGroup })}
+        zIndexOffset={isSelected ? SELECTED_PIN_Z_INDEX : 0}
+        eventHandlers={{ click: () => (isGroup ? openGroup(pins) : onSelect(id)) }}
+      />
+    );
+  });
 };
 
-// Where each route is, with how many days it takes.
+// Where each route is, with how many days it takes; those too close to be read, joined in one that opens closer.
 const RoutesMap = ({ routes, selectedId, onSelect }) => {
   const { t } = useTranslation();
   const [canDrawMap] = useState(canDrawVectorMap);
@@ -73,7 +84,7 @@ const RoutesMap = ({ routes, selectedId, onSelect }) => {
 
   return (
     <div className="routes-map">
-      <MapContainer center={[40, 0]} zoom={5} minZoom={2} maxZoom={16} zoomControl={false} className="routes-map__container">
+      <MapContainer center={[40, 0]} zoom={5} minZoom={2} maxZoom={MAX_ZOOM} zoomControl={false} className="routes-map__container">
         <Basemap />
         <FitToRoutes routes={routes} />
         <RoutePins routes={routes} selectedId={selectedId} onSelect={onSelect} />

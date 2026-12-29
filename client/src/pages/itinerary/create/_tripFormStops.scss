@@ -28,7 +28,7 @@
       align-items: center;
       gap: 0.35rem;
       padding: 0.3rem 0.65rem;
-      border: 1px solid var(--control-border-color);
+      border: 1.5px solid var(--control-border-color);
       border-radius: var(--radius-pill);
       background: transparent;
       color: var(--text-color);
@@ -157,20 +157,18 @@
   }
 
   &-btn {
-    font-size: var(--text-label);
-    font-weight: var(--weight-semibold);
-    padding: 0.15rem 0.55rem;
-    border: 1px solid var(--accent-color);
+    font-size: var(--text-small);
+    padding: 0.35rem 0.9rem;
+    border: 1.5px solid var(--control-border-color);
     border-radius: var(--radius-pill);
-    background: none;
-    color: var(--accent-color);
+    background: var(--white-color);
+    color: var(--text-color);
     cursor: pointer;
     transition: all 0.2s;
     width: fit-content;
 
     &:hover {
-      background: var(--accent-color);
-      color: white;
+      border-color: var(--accent-color);
     }
   }
 }

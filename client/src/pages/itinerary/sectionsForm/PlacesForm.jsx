@@ -320,8 +320,6 @@ const PlacesForm = ({
           />
           <div className="form__ai-controls">
             <SelectMenu
-              variant="compact"
-              className="form__ai-pace-select"
               ariaLabel={f("paceLabel")}
               disabled={isGenerating}
               options={aiPaceOptions.map(({ value, labelKey, descKey }) => ({ value, label: `${f(labelKey)} – ${f(descKey)}` }))}

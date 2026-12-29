@@ -1,7 +1,7 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { experienceDates, formatTripDates, isCalendarDay, localCalendarDay } from '@tobeatraveller/shared';
-import { COLORS } from '../utils/styles';
+import { COLORS, FIELD_BOX } from '../utils/styles';
 import DateField from './DateField';
 
 const CALENDAR_DAY_LENGTH = 'YYYY-MM-DD'.length;
@@ -50,8 +50,7 @@ const styles = StyleSheet.create({
   hint: { fontSize: 12, color: COLORS.textSub, marginTop: -4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   input: {
-    minWidth: 150, backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: COLORS.border,
-    paddingVertical: 11, paddingHorizontal: 14, fontSize: 15, color: COLORS.text,
+    ...FIELD_BOX, minWidth: 150, justifyContent: 'center',
   },
   inputError: { borderColor: '#dc2626' },
   clear: { fontSize: 13, fontWeight: '600', color: COLORS.accent, textDecorationLine: 'underline' },

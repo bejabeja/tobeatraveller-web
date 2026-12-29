@@ -31,7 +31,7 @@ const TripBasicsForm = ({ control, errors, setValue, vehicleTypeFromProfile, onS
         <InputForm name="startDate" label={t("planTrip.departure")} type="date" control={control} error={errors.startDate} />
         <InputForm name="endDate" label={t("planTrip.return")} type="date" control={control} error={errors.endDate} inputProps={{ min: startDate }} />
       </div>
-      <TravellersForm control={control} />
+      <TravellersForm control={control} titleClassName="input__label" />
       <div className="trip-basics__row">
         <InputForm name="budget" label={t("planTrip.totalBudget")} autoComplete="off" inputProps={{ inputMode: "decimal" }} control={control} error={errors.budget} />
         <DropdownForm name="currency" label={f("currency")} options={currencyOptions} control={control} error={errors.currency} />
@@ -40,7 +40,7 @@ const TripBasicsForm = ({ control, errors, setValue, vehicleTypeFromProfile, onS
         name="vehicleType"
         control={control}
         render={({ field }) => (
-          <VehicleTypePicker value={field.value} onChange={field.onChange} fromProfile={vehicleTypeFromProfile} onSaveToProfile={onSaveVehicleToProfile} />
+          <VehicleTypePicker value={field.value} onChange={field.onChange} titleClassName="input__label" fromProfile={vehicleTypeFromProfile} onSaveToProfile={onSaveVehicleToProfile} />
         )}
       />
     </div>

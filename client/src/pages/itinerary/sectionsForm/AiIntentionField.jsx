@@ -5,19 +5,18 @@ const AiIntentionField = ({ intention, setIntention, destinationName, disabled =
   const { t } = useTranslation();
 
   return (
-    <div className="form__ai-intention">
-      <label htmlFor="ai-intention" className="form__ai-intention-label">{t("createExperience.lookingFor")}</label>
+    <div className="input">
+      <label htmlFor="ai-intention" className="input__label">{t("createExperience.lookingFor")}</label>
       <textarea
         id="ai-intention"
-        className="form__ai-intention-input"
+        className="input__field"
         value={intention}
         onChange={(event) => setIntention(event.target.value)}
         placeholder={t("createExperience.intentionPlaceholder", { destination: destinationName || "…" })}
-        rows={2}
         maxLength={AI_INTENTION_MAX_LENGTH}
         disabled={disabled}
       />
-      <span className="form__ai-intention-hint">{t("createExperience.intentionHint")}</span>
+      <span className="input__hint">{t("createExperience.intentionHint")}</span>
     </div>
   );
 };

@@ -8,9 +8,12 @@ const ROUTE_DOTS = [[92, 133.9], [111.8, 123.1], [103.6, 104.8], [83.8, 94.3], [
 // The brand's symbol (logo-mark.svg), with its route drawn again and again while it waits.
 const RouteSymbol = () => (
   <svg className="preparing-route__symbol" viewBox="0 0 200 200" aria-hidden="true">
+    <circle className="preparing-route__symbol-wave" cx="100" cy="100" r="100" />
     <circle className="preparing-route__symbol-ground" cx="100" cy="100" r="100" />
     <circle cx="58" cy="140" r="17" />
-    {ROUTE_DOTS.map(([cx, cy]) => <circle key={cx} className="preparing-route__symbol-dot" cx={cx} cy={cy} r="7.5" />)}
+    {ROUTE_DOTS.map(([cx, cy], index) => (
+      <circle key={cx} className={`preparing-route__symbol-dot preparing-route__symbol-dot--${index + 1}`} cx={cx} cy={cy} r="7.5" />
+    ))}
     <circle className="preparing-route__symbol-goal" cx="138" cy="62" r="21" />
   </svg>
 );

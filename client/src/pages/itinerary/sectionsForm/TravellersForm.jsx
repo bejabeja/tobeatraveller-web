@@ -1,45 +1,30 @@
+import { useId } from "react";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import Stepper from "../../../components/form/Stepper";
 
 const MAX_TRAVELLERS = 20;
 
-const TravellersForm = ({ control }) => {
+const TravellersForm = ({ control, titleClassName = "form__subtitle" }) => {
   const { t } = useTranslation();
-  const f = (key, vars) => t(`itineraryForm.${key}`, vars);
+  const titleId = useId();
 
   return (
-    <div className="form__travellers">
-      <h2 className="form__subtitle">{f("travellers")}</h2>
+    <div className="form__travellers" role="group" aria-labelledby={titleId}>
+      <h2 id={titleId} className={titleClassName}>{t("itineraryForm.travellers")}</h2>
       <Controller
         name="numberOfTravellers"
         control={control}
         // Kept as text, as the form holds it everywhere else: a number failed the form's check on saving.
-        render={({ field }) => {
-          const value = parseInt(field.value) || 1;
-          return (
-            <div className="form__stepper">
-              <button
-                type="button"
-                className="form__stepper-btn"
-                onClick={() => field.onChange(String(Math.max(1, value - 1)))}
-                disabled={value <= 1}
-                aria-label={f("travellers") + " −"}
-              >
-                −
-              </button>
-              <span className="form__stepper-value">{value}</span>
-              <button
-                type="button"
-                className="form__stepper-btn"
-                onClick={() => field.onChange(String(Math.min(MAX_TRAVELLERS, value + 1)))}
-                disabled={value >= MAX_TRAVELLERS}
-                aria-label={f("travellers") + " +"}
-              >
-                +
-              </button>
-            </div>
-          );
-        }}
+        render={({ field }) => (
+          <Stepper
+            value={parseInt(field.value) || 1}
+            onChange={(value) => field.onChange(String(value))}
+            max={MAX_TRAVELLERS}
+            fewerLabel={t("common.decrease")}
+            moreLabel={t("common.increase")}
+          />
+        )}
       />
     </div>
   );

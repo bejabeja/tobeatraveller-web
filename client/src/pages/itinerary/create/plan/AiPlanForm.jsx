@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { IoAddOutline, IoCheckmark, IoChevronBack, IoCloseOutline, IoRemoveOutline } from "react-icons/io5";
+import { IoCheckmark, IoChevronBack, IoCloseOutline } from "react-icons/io5";
 import { AI_INTENTION_MAX_LENGTH, aiPaceOptions } from "@tobeatraveller/shared";
 import AiGenerationUpsell from "../../../../components/aiGenerationUpsell/AiGenerationUpsell";
 import BrandMark from "../../../../components/brandMark/BrandMark";
 import AutocompleteObjectInput from "../../../../components/form/AutocompleteObjectInput";
+import Stepper from "../../../../components/form/Stepper";
 import Notice from "../../../../components/notice/Notice";
 import "../../../../components/segments/Segments.scss";
 import { AI_PLAN_MAX_DAYS, ROUTE_INTERESTS } from "./aiPlanOptions";
@@ -68,22 +69,20 @@ const AiPlanForm = ({
 
         <div className="ai-plan__row">
           <div className="ai-plan__field" role="group" aria-labelledby="ai-plan-days">
-            <span id="ai-plan-days" className="ai-plan__label">{t("planTrip.days")}</span>
-            <div className="ai-plan__stepper">
-              <button type="button" onClick={() => onTripDaysChange(tripDays - 1)} disabled={tripDays <= 1} aria-label={t("planTrip.fewerDays")}>
-                <IoRemoveOutline aria-hidden="true" />
-              </button>
-              <output className="ai-plan__days">{tripDays}</output>
-              <button type="button" onClick={() => onTripDaysChange(tripDays + 1)} disabled={tripDays >= AI_PLAN_MAX_DAYS} aria-label={t("planTrip.moreDays")}>
-                <IoAddOutline aria-hidden="true" />
-              </button>
-            </div>
+            <span id="ai-plan-days" className="input__label">{t("planTrip.days")}</span>
+            <Stepper
+              value={tripDays}
+              onChange={onTripDaysChange}
+              max={AI_PLAN_MAX_DAYS}
+              fewerLabel={t("planTrip.fewerDays")}
+              moreLabel={t("planTrip.moreDays")}
+            />
           </div>
           <label className="ai-plan__field">
-            <span className="ai-plan__label">{t("planTrip.departure")}</span>
+            <span className="input__label">{t("planTrip.departure")}</span>
             <input
               type="date"
-              className="ai-plan__input"
+              className="input__field"
               value={startDate}
               onChange={(event) => event.target.value && onStartDateChange(event.target.value)}
             />
@@ -91,7 +90,7 @@ const AiPlanForm = ({
         </div>
 
         <div className="ai-plan__field" role="group" aria-labelledby="ai-plan-interests">
-          <span id="ai-plan-interests" className="ai-plan__label">{t("planTrip.wishes")}</span>
+          <span id="ai-plan-interests" className="input__label">{t("planTrip.wishes")}</span>
           <div className="ai-plan__chips">
             {ROUTE_INTERESTS.map((interest) => (
               <button
@@ -108,7 +107,7 @@ const AiPlanForm = ({
         </div>
 
         <div className="ai-plan__field" role="group" aria-labelledby="ai-plan-pace">
-          <span id="ai-plan-pace" className="ai-plan__label">{t("itineraryForm.paceLabel")}</span>
+          <span id="ai-plan-pace" className="input__label">{t("itineraryForm.paceLabel")}</span>
           <div className="segments">
             {aiPaceOptions.map(({ value, labelKey }) => (
               <button
@@ -126,10 +125,9 @@ const AiPlanForm = ({
         </div>
 
         <label className="ai-plan__field">
-          <span className="ai-plan__label">{t("planTrip.moreWishes")}</span>
+          <span className="input__label">{t("planTrip.moreWishes")}</span>
           <textarea
-            className="ai-plan__input ai-plan__input--text"
-            rows={2}
+            className="input__field"
             maxLength={AI_INTENTION_MAX_LENGTH}
             value={intention}
             onChange={(event) => onIntentionChange(event.target.value)}

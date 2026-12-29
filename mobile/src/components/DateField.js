@@ -3,7 +3,7 @@ import { Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } 
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 import { formatCalendarDay, localCalendarDay } from '@tobeatraveller/shared';
-import { COLORS, shadow } from '../utils/styles';
+import { COLORS, FIELD_BOX, shadow } from '../utils/styles';
 
 // Short enough for two fields side by side (a trip's start and end).
 const SHORT_DAY = { day: 'numeric', month: 'short', year: 'numeric' };
@@ -80,7 +80,7 @@ const DateField = ({ value, onChange, style, minimumDate, accessibilityLabel }) 
 };
 
 const styles = StyleSheet.create({
-  text: { fontSize: 15, color: '#111827' },
+  text: { fontSize: FIELD_BOX.fontSize, color: FIELD_BOX.color },
   placeholder: { color: '#6b7280' },
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15,23,42,0.5)' },
   sheet: {

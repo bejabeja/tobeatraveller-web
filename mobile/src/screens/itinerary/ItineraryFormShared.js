@@ -9,7 +9,7 @@ import {
   localCalendarDay, stepNameHintKey, tripEndDate, parseDecimalInput,
 } from '@tobeatraveller/shared';
 import DateField from '../../components/DateField';
-import { COLORS, shadow } from '../../utils/styles';
+import { COLORS, FIELD_BOX, shadow } from '../../utils/styles';
 import { getStepConfig } from '../../utils/stepConfig';
 
 export const CATEGORY_EMOJI = {
@@ -353,21 +353,27 @@ export const TravellersSection = ({ value, onChange }) => {
   return (
     <Card title={t('itineraryForm.travellers')}>
       <View style={s.stepperRow}>
-        <TouchableOpacity
-          style={[s.stepperBtn, value <= 1 && s.stepperBtnDisabled]}
-          onPress={() => onChange(Math.max(1, value - 1))}
-          disabled={value <= 1}
-        >
-          <Text style={s.stepperBtnText}>−</Text>
-        </TouchableOpacity>
-        <Text style={s.stepperValue}>{value}</Text>
-        <TouchableOpacity
-          style={[s.stepperBtn, value >= 20 && s.stepperBtnDisabled]}
-          onPress={() => onChange(Math.min(20, value + 1))}
-          disabled={value >= 20}
-        >
-          <Text style={s.stepperBtnText}>+</Text>
-        </TouchableOpacity>
+        <View style={s.stepperBox}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t('common.decrease')}
+            style={[s.stepperBtn, value <= 1 && s.stepperBtnDisabled]}
+            onPress={() => onChange(Math.max(1, value - 1))}
+            disabled={value <= 1}
+          >
+            <Text style={s.stepperBtnText}>−</Text>
+          </TouchableOpacity>
+          <Text style={s.stepperValue}>{value}</Text>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t('common.increase')}
+            style={[s.stepperBtn, value >= 20 && s.stepperBtnDisabled]}
+            onPress={() => onChange(Math.min(20, value + 1))}
+            disabled={value >= 20}
+          >
+            <Text style={s.stepperBtnText}>+</Text>
+          </TouchableOpacity>
+        </View>
         <Text style={s.stepperLabel}>{value === 1 ? t('itineraryForm.travellingSolo') : t('itineraryForm.groupOf', { count: value })}</Text>
       </View>
     </Card>
@@ -462,7 +468,7 @@ export const s = StyleSheet.create({
   cardBadge: { width: 18, height: 18, borderRadius: 9, backgroundColor: '#16a34a', alignItems: 'center', justifyContent: 'center' },
   cardBadgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },
 
-  field: {},
+  field: { marginBottom: 12 },
   fieldLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 },
   fieldLabel: { fontSize: 13, fontWeight: '600', color: '#374151' },
   fieldHint: { fontSize: 11, color: '#6b7280' },
@@ -470,12 +476,10 @@ export const s = StyleSheet.create({
   fieldError: { fontSize: 12, color: '#dc2626', marginTop: 4 },
 
   input: {
-    borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10,
-    backgroundColor: '#f7f9fc', paddingVertical: 11, paddingHorizontal: 13,
-    fontSize: 15, color: '#111827',
+    ...FIELD_BOX, justifyContent: 'center',
   },
   inputError: { borderColor: '#dc2626' },
-  textarea: { minHeight: 80, textAlignVertical: 'top' },
+  textarea: { minHeight: 80, paddingVertical: 13, textAlignVertical: 'top' },
   row: { flexDirection: 'row', alignItems: 'flex-start' },
 
   chip: {
@@ -508,19 +512,16 @@ export const s = StyleSheet.create({
   durationText: { fontSize: 13, color: COLORS.primaryDark, fontWeight: '600' },
 
   currencyBtn: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  currencyBtnText: { fontSize: 14, color: '#111827' },
+  currencyBtnText: { fontSize: FIELD_BOX.fontSize, color: FIELD_BOX.color },
   currencyChevron: { fontSize: 12, color: '#6b7280' },
   perPerson: { fontSize: 13, color: '#6b7280', marginTop: 6 },
 
   stepperRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  stepperBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: '#f3f4f6', borderWidth: 1, borderColor: '#e5e7eb',
-    alignItems: 'center', justifyContent: 'center',
-  },
+  stepperBox: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: 160, ...FIELD_BOX, paddingHorizontal: 0 },
+  stepperBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   stepperBtnDisabled: { opacity: 0.4 },
   stepperBtnText: { fontSize: 20, color: '#374151', lineHeight: 22 },
-  stepperValue: { fontSize: 20, fontWeight: '700', color: '#111827', minWidth: 28, textAlign: 'center' },
+  stepperValue: { fontSize: FIELD_BOX.fontSize, fontWeight: '700', color: '#111827', minWidth: 28, textAlign: 'center' },
   stepperLabel: { fontSize: 14, color: '#6b7280', flex: 1 },
 
   visibilityRow: { flexDirection: 'row', gap: 10 },

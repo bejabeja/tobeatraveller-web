@@ -53,7 +53,12 @@
 
 .form__container > .edit-section > .form__travellers {
   flex-direction: row;
+  align-items: center;
   justify-content: space-between;
+
+  .stepper {
+    max-width: 180px;
+  }
 }
 
 .form__icon-group {
@@ -244,10 +249,9 @@
 
 // #8: destination locked note
 .form__field-note {
-  font-size: var(--text-label);
+  font-size: var(--text-small);
+  line-height: 1.4;
   color: var(--text-secondary-color);
-  font-style: italic;
-  margin-top: 0.25rem;
 }
 
 .form__link-button {
@@ -255,7 +259,6 @@
   border: none;
   padding: 0;
   font: inherit;
-  font-style: normal;
   font-weight: var(--weight-semibold);
   color: var(--accent-color);
   text-decoration: underline;
@@ -298,11 +301,6 @@
   max-width: 100%;
 }
 
-.form__ai-pace-select.select-menu__button {
-  font-size: var(--text-label);
-  padding: 0.35rem 0.5rem;
-}
-
 .form__ai-btn {
   gap: 0.4rem;
 
@@ -310,36 +308,6 @@
     font-size: 1rem;
     margin-right: 0;
   }
-}
-
-.form__ai-intention {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.form__ai-intention-label {
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-  color: var(--text-color);
-}
-
-.form__ai-intention-input {
-  width: 100%;
-  border: 1.5px solid var(--control-border-color);
-  border-radius: var(--radius-sm);
-  background: var(--white-color);
-  padding: 0.65rem 0.8rem;
-  font-family: inherit;
-  font-size: var(--text-small);
-  color: var(--text-color);
-  line-height: 1.5;
-  resize: vertical;
-}
-
-.form__ai-intention-hint {
-  font-size: var(--text-label);
-  color: var(--text-secondary-color);
 }
 
 .form__section-check {

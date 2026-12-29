@@ -29,7 +29,7 @@ it("lets a trip for more than one person be saved", async () => {
   const onInvalid = jest.fn();
   render(<Form onValid={onValid} onInvalid={onInvalid} />);
 
-  fireEvent.click(screen.getByRole("button", { name: "itineraryForm.travellers +" }));
+  fireEvent.click(screen.getByRole("button", { name: "common.increase" }));
   fireEvent.click(screen.getByRole("button", { name: "save" }));
 
   await screen.findByText("2");

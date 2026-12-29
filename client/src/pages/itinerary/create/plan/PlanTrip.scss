@@ -129,6 +129,10 @@
   flex-direction: column;
   gap: var(--space-lg);
 
+  .input {
+    margin-bottom: 0;
+  }
+
   &__row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -280,64 +284,7 @@
   &__field {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
     min-width: 0;
-  }
-
-  &__label {
-    font-size: var(--text-body);
-    font-weight: var(--weight-semibold);
-  }
-
-  &__stepper,
-  &__input {
-    width: 100%;
-    min-height: 52px;
-    border: 1px solid var(--control-border-color);
-    border-radius: var(--radius-md);
-    background: var(--white-color);
-    color: var(--text-color);
-  }
-
-  &__input {
-    padding: 0 0.85rem;
-    font-family: inherit;
-    font-size: 1rem;
-
-    &--text {
-      padding-block: 0.75rem;
-      resize: vertical;
-    }
-  }
-
-  &__stepper {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 50px;
-      border: none;
-      background: none;
-      color: var(--text-color);
-      font-size: 1.25rem;
-      cursor: pointer;
-
-      &:disabled {
-        opacity: 0.35;
-        cursor: default;
-      }
-    }
-  }
-
-  &__days {
-    width: auto;
-    font-size: var(--text-card);
-    font-weight: var(--weight-bold);
   }
 
   &__chips {
@@ -350,13 +297,12 @@
     width: auto;
     min-height: 44px;
     padding: 0 1rem;
-    border: 1px solid var(--control-border-color);
+    border: 1.5px solid var(--control-border-color);
     border-radius: var(--radius-pill);
     background: var(--white-color);
     color: var(--text-color);
     font-family: inherit;
     font-size: var(--text-small);
-    font-weight: var(--weight-semibold);
     cursor: pointer;
 
     &--selected {
@@ -367,10 +313,16 @@
   }
 
   &__hint {
+    margin-top: var(--space-xs);
     font-size: var(--text-small);
     color: var(--text-secondary-color);
   }
 }
+
+// One whole turn of the waiting screen: the route is drawn, reaches its place, and starts again.
+$preparing-turn: 2.4s;
+// Each line of what is being done has its moment, one after another.
+$preparing-step: 2.4s;
 
 .preparing-route {
   display: flex;
@@ -378,36 +330,45 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-md);
-  min-height: 60vh;
+  min-height: 70vh;
   text-align: center;
 
   &__symbol {
-    width: 120px;
-    height: 120px;
+    width: 140px;
+    height: 140px;
     fill: var(--page-color);
+    overflow: visible;
   }
 
   &__symbol-ground {
     fill: var(--primary-color);
   }
 
+  &__symbol-wave {
+    fill: var(--primary-color);
+    transform-origin: 100px 100px;
+    animation: preparing-route-wave $preparing-turn ease-out infinite;
+  }
+
   &__symbol-goal {
     fill: none;
     stroke: var(--page-color);
     stroke-width: 13;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: preparing-route-goal $preparing-turn ease-in-out infinite;
   }
 
   &__symbol-dot {
-    animation: preparing-route-dot 2s ease-in-out infinite;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: preparing-route-dot $preparing-turn ease-out infinite both;
 
     @for $index from 1 through 5 {
-      &:nth-of-type(#{$index + 2}) {
-        animation-delay: #{$index * 0.2}s;
+      &--#{$index} {
+        animation-delay: #{($index - 1) * 0.2}s;
       }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
     }
   }
 
@@ -416,17 +377,74 @@
     flex-direction: column;
     gap: var(--space-xs);
     list-style: none;
+
+    li {
+      color: var(--text-secondary-color);
+      animation: preparing-route-step (3 * $preparing-step) linear infinite;
+
+      @for $index from 2 through 3 {
+        &:nth-child(#{$index}) {
+          animation-delay: #{($index - 1) * $preparing-step};
+        }
+      }
+    }
   }
 
   &__wait {
     font-size: var(--text-small);
     color: var(--text-secondary-color);
   }
+
+  // Without movement, the route still appears little by little: a still picture reads as stuck.
+  // The !important is for the rule in index.scss that stops every animation.
+  @media (prefers-reduced-motion: reduce) {
+    &__symbol-wave {
+      display: none;
+    }
+
+    &__symbol-goal {
+      animation: none;
+    }
+
+    &__symbol-dot {
+      animation-name: preparing-route-dot-fade;
+      animation-duration: (2 * $preparing-turn) !important;
+      animation-iteration-count: infinite !important;
+    }
+
+    &__steps li {
+      animation-duration: (3 * $preparing-step) !important;
+      animation-iteration-count: infinite !important;
+    }
+  }
 }
 
 @keyframes preparing-route-dot {
-  0%, 100% { opacity: 0.25; }
-  40%, 70% { opacity: 1; }
+  0% { opacity: 0; transform: scale(0.2); }
+  12% { opacity: 1; transform: scale(1.35); }
+  20%, 62% { opacity: 1; transform: scale(1); }
+  72%, 100% { opacity: 0; transform: scale(1); }
+}
+
+@keyframes preparing-route-dot-fade {
+  0%, 100% { opacity: 0; }
+  25%, 65% { opacity: 1; }
+}
+
+@keyframes preparing-route-goal {
+  0%, 42%, 66%, 100% { transform: scale(1); }
+  52% { transform: scale(1.18); }
+}
+
+@keyframes preparing-route-wave {
+  0%, 46% { opacity: 0.35; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+
+@keyframes preparing-route-step {
+  0%, 28% { color: var(--accent-color); }
+  36%, 94% { color: var(--text-secondary-color); }
+  100% { color: var(--accent-color); }
 }
 
 .route-proposal {

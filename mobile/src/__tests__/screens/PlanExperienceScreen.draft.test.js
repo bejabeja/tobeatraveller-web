@@ -40,7 +40,7 @@ jest.mock('@tobeatraveller/shared', () => ({
 }));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createItinerary, ITINERARY_DRAFT_KINDS, itineraryDraftKey, selectAuthUser, selectMe, serializeItineraryDraft } from '@tobeatraveller/shared';
+import { createItinerary, generateSmartItinerary, ITINERARY_DRAFT_KINDS, itineraryDraftKey, selectAuthUser, selectMe, serializeItineraryDraft } from '@tobeatraveller/shared';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import PlanExperienceScreen from '../../screens/itinerary/PlanExperienceScreen';
@@ -214,4 +214,36 @@ it('saves the budget the AI estimated, also after coming back to an unfinished p
   await act(async () => { fireEvent.press(screen.getByText('createExperience.saveExperience')); });
 
   expect(JSON.parse(createItinerary.mock.calls[0][0].get('itinerary')).budget).toBe(620);
+});
+
+describe('while the route is being prepared', () => {
+  const startPreparing = async () => {
+    let answer;
+    generateSmartItinerary.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    await storeDraft('user-1', AI_PLAN, { step: 0, places: [] });
+    await renderScreen();
+    fireEvent.press(screen.getByText('createItinerary.draftContinue'));
+    await act(async () => { fireEvent.press(screen.getByText('createExperience.buildExperience')); });
+    return (places) => act(async () => { answer({ places }); });
+  };
+
+  it('shows the waiting screen in place of the form, and then the route', async () => {
+    const answerWith = await startPreparing();
+
+    expect(screen.getByText('planTrip.preparingTitle:{"destination":"Lisboa"}')).toBeTruthy();
+    expect(screen.queryByText('createExperience.buildExperience')).toBeNull();
+
+    await answerWith([{ title: 'Praia da Bordeira', dayNumber: 1 }]);
+    expect(screen.getByText('createExperience.heroReview')).toBeTruthy();
+  });
+
+  it('goes back to the form when cancelled, and a late answer does not open the route', async () => {
+    const answerWith = await startPreparing();
+
+    fireEvent.press(screen.getByText('common.cancel'));
+    await answerWith([{ title: 'Praia da Bordeira', dayNumber: 1 }]);
+
+    expect(screen.getByText('createExperience.buildExperience')).toBeTruthy();
+    expect(screen.queryByText('createExperience.heroReview')).toBeNull();
+  });
 });

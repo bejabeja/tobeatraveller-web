@@ -19,7 +19,7 @@ import {
   Field, GallerySection, TravellersSection, useGalleryPicker, VisibilitySection, s,
 } from './ItineraryFormShared';
 import { PlacesSection } from './PlacesSection';
-import { shadow } from '../../utils/styles';
+import { COLORS, shadow } from '../../utils/styles';
 import { GEOAPIFY_KEY } from '../../utils/config';
 import { useCurrentLocation } from '../../hooks/useCurrentLocation';
 import { useItineraryDraft } from '../../hooks/useItineraryDraft';
@@ -517,7 +517,7 @@ const ls = StyleSheet.create({
   },
   photoOverlayText: { color: '#fff', fontWeight: '600', fontSize: 14 },
 
-  inputConfirmed: { borderColor: '#16a34a', backgroundColor: '#f0fdf4' },
+  inputConfirmed: { borderColor: COLORS.accent },
   destInputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   destSpinner: { marginLeft: 4 },
   destResults: {

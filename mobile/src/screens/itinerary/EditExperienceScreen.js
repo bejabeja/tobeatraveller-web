@@ -19,7 +19,7 @@ import {
 } from '@tobeatraveller/shared';
 import { VehicleTypeSection } from './ItineraryFormShared';
 import { trackEvent } from '../../utils/analytics';
-import { COLORS, shadow } from '../../utils/styles';
+import { COLORS, FIELD_BOX, shadow } from '../../utils/styles';
 import { getStepConfig } from '../../utils/stepConfig';
 import { GEOAPIFY_KEY } from '../../utils/config';
 import ExperienceStartDate from '../../components/ExperienceStartDate';
@@ -643,8 +643,8 @@ const ls = StyleSheet.create({
   section: { gap: 8 },
   sectionLabel: { fontSize: 15, fontWeight: '700', color: COLORS.text },
   countersRow: { flexDirection: 'row', gap: 12 },
-  destBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 13, borderWidth: 1.5, borderColor: '#E5E7EB', ...shadow(2, 0.06, 6, 2) },
-  destInput: { flex: 1, fontSize: 15, color: '#111827' },
+  destBox: { flexDirection: 'row', alignItems: 'center', gap: 10, ...FIELD_BOX },
+  destInput: { flex: 1, fontSize: FIELD_BOX.fontSize, color: FIELD_BOX.color },
   destResults: { backgroundColor: '#fff', borderRadius: 12, marginTop: 4, borderWidth: 1, borderColor: '#E5E7EB', ...shadow(2, 0.06, 6, 2) },
   destResult: { padding: 13 },
   destResultBorder: { borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
@@ -652,12 +652,12 @@ const ls = StyleSheet.create({
   destResultLabel: { fontSize: 12, color: '#6b7280', marginTop: 1 },
   destConfirmed: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 4, paddingTop: 3 },
   destConfirmedText: { fontSize: 12, color: '#15803d', fontWeight: '500', flex: 1 },
-  stepperBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: 14, padding: 10, borderWidth: 1, borderColor: '#E5E7EB' },
-  stepperBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center', justifyContent: 'center' },
+  stepperBox: { flexDirection: 'row', alignItems: 'center', ...FIELD_BOX, paddingHorizontal: 0 },
+  stepperBtn: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
   stepperBtnOff: { opacity: 0.35 },
-  stepperMid: { flex: 1, alignItems: 'center' },
-  stepperNum: { fontSize: 22, fontWeight: '800', color: COLORS.text },
-  stepperUnit: { fontSize: 11, color: '#6b7280', marginTop: -2 },
+  stepperMid: { flex: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 4 },
+  stepperNum: { fontSize: FIELD_BOX.fontSize, fontWeight: '700', color: COLORS.text },
+  stepperUnit: { fontSize: 13, color: '#6b7280' },
   catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   catCard: { width: '30.5%', paddingVertical: 10, paddingHorizontal: 6, borderRadius: 12, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#fff', alignItems: 'center', gap: 3 },
   catCardOn: { borderColor: COLORS.accent, backgroundColor: '#E8F4F2' },
@@ -665,7 +665,7 @@ const ls = StyleSheet.create({
   catCardName: { fontSize: 11, fontWeight: '700', color: '#111827', textAlign: 'center' },
   catCardNameOn: { color: COLORS.accent },
   catCardDesc: { fontSize: 11, color: '#6b7280', textAlign: 'center', lineHeight: 15 },
-  intentionInput: { backgroundColor: '#fff', borderRadius: 14, padding: 13, borderWidth: 1.5, borderColor: '#E5E7EB', fontSize: 14, color: '#111827', lineHeight: 21, minHeight: 80, fontStyle: 'italic' },
+  intentionInput: { ...FIELD_BOX, paddingVertical: 13, lineHeight: 21, minHeight: 96 },
   intentionHint: { fontSize: 11, color: '#6b7280' },
   genBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: COLORS.primary, borderRadius: 16, paddingVertical: 18, marginTop: 8, ...shadow(4, 0.2, 12, 4) },
   genBtnText: { color: '#fff', fontSize: 17, fontWeight: '800' },

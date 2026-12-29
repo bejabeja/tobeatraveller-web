@@ -136,6 +136,17 @@
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
   }
 
+  // Safari draws its own date field: another height, the text in the middle and wider than its column.
+  input.input__field[type="date"] {
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 0;
+
+    &::-webkit-date-and-time-value {
+      text-align: left;
+    }
+  }
+
   textarea.input__field {
     resize: vertical;
     min-height: 100px;
@@ -153,6 +164,41 @@
     padding-right: 2.5em;
 
     cursor: pointer;
+  }
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 52px;
+  border: 1.5px solid var(--control-border-color);
+  border-radius: var(--radius-md);
+  background: var(--white-color);
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: none;
+    background: none;
+    color: var(--text-color);
+    font-size: 1.25rem;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+
+  &__value {
+    width: auto;
+    font-size: 1rem;
+    font-weight: var(--weight-semibold);
   }
 }
 

@@ -19,9 +19,10 @@ import {
 import { VehicleTypeSection } from './ItineraryFormShared';
 import { useProfileVehicle } from '../../hooks/useProfileVehicle';
 import { trackEvent } from '../../utils/analytics';
-import { COLORS, shadow } from '../../utils/styles';
+import { COLORS, FIELD_BOX, shadow } from '../../utils/styles';
 import { getStepConfig } from '../../utils/stepConfig';
 import { GEOAPIFY_KEY } from '../../utils/config';
+import PreparingRoute from '../../components/PreparingRoute';
 import ExperienceStartDate from '../../components/ExperienceStartDate';
 import { PhotoPickerCard } from '../../components/PhotoPickerCard';
 import { useCurrentLocation } from '../../hooks/useCurrentLocation';
@@ -78,6 +79,7 @@ const PlanExperienceScreen = ({ navigation }) => {
   const [pace, setPace]                   = useState(DEFAULT_AI_PACE);
   const [intention, setIntention]         = useState('');
   const [generating, setGenerating]       = useState(false);
+  const routeRequest = useRef(0);
   const [isPublic, setIsPublic]           = useState(NEW_ITINERARY_DEFAULT_VISIBILITY);
   // The app is for van life: a trip is by van unless the person says it was not.
 
@@ -200,7 +202,20 @@ const PlanExperienceScreen = ({ navigation }) => {
     runGenerate();
   };
 
+  const giveUpRoute = () => {
+    routeRequest.current += 1;
+    setGenerating(false);
+  };
+
+  const goBack = () => {
+    if (generating) giveUpRoute();
+    else if (phase === 'review') setPhase('input');
+    else navigation.goBack();
+  };
+
   const runGenerate = async () => {
+    const request = ++routeRequest.current;
+    const isGivenUp = () => request !== routeRequest.current;
     setGenerating(true);
     try {
       const data = await generateSmartItinerary({
@@ -210,6 +225,7 @@ const PlanExperienceScreen = ({ navigation }) => {
         language: i18n.language,
         pace,
       });
+      if (isGivenUp()) return;
       const generated = (data.places ?? []).map((p, i) => ({
         _key: `ai-${i}`,
         name: p.title ?? '',
@@ -227,13 +243,14 @@ const PlanExperienceScreen = ({ navigation }) => {
       setTitle(ce('defaultTitle', { destination: destination.name }));
       setPhase('review');
     } catch (error) {
+      if (isGivenUp()) return;
       if (isPremiumRequiredError(error)) {
         Alert.alert(t('premium.requiredTitle'), t('premium.requiredDesc'));
       } else {
         Alert.alert(t('errors.somethingWrong'), error.message === GENERATE_TIMEOUT_MESSAGE ? ce('generateTimeout') : (userFacingError(t, error, ce('generateError'))));
       }
     } finally {
-      setGenerating(false);
+      if (!isGivenUp()) setGenerating(false);
     }
   };
 
@@ -389,7 +406,7 @@ const PlanExperienceScreen = ({ navigation }) => {
       >
         <TouchableOpacity
           style={ls.backBtn}
-          onPress={() => phase === 'review' ? setPhase('input') : navigation.goBack()}
+          onPress={goBack}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
@@ -415,7 +432,9 @@ const PlanExperienceScreen = ({ navigation }) => {
         )}
       </LinearGradient>
 
-      {phase === 'input' ? (
+      {generating ? (
+        <PreparingRoute destinationName={destination?.name ?? ''} onCancel={giveUpRoute} />
+      ) : phase === 'input' ? (
         /* ── INPUT PHASE ─────────────────────────────────────────────── */
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView
@@ -609,22 +628,13 @@ const PlanExperienceScreen = ({ navigation }) => {
 
             {/* Generate CTA */}
             <TouchableOpacity
-              style={[ls.genBtn, (!destination || generating) && ls.disabled]}
+              style={[ls.genBtn, !destination && ls.disabled]}
               onPress={handleGenerate}
-              disabled={!destination || generating}
+              disabled={!destination}
               activeOpacity={0.85}
             >
-              {generating ? (
-                <>
-                  <ActivityIndicator size="small" color="#fff" />
-                  <Text style={ls.genBtnText}>{ce('building', { destination: destination?.name ?? '' })}</Text>
-                </>
-              ) : (
-                <>
-                  <Ionicons name="flash-outline" size={22} color="#fff" />
-                  <Text style={ls.genBtnText}>{ce('buildExperience')}</Text>
-                </>
-              )}
+              <Ionicons name="flash-outline" size={22} color="#fff" />
+              <Text style={ls.genBtnText}>{ce('buildExperience')}</Text>
             </TouchableOpacity>
             {!destination && (
               <Text style={ls.genHint}>{ce('enterDest')}</Text>
@@ -925,11 +935,9 @@ const ls = StyleSheet.create({
 
   destBox: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 13,
-    borderWidth: 1.5, borderColor: '#E5E7EB',
-    ...shadow(2, 0.06, 6, 2),
+    ...FIELD_BOX,
   },
-  destInput: { flex: 1, fontSize: 15, color: '#111827' },
+  destInput: { flex: 1, fontSize: FIELD_BOX.fontSize, color: FIELD_BOX.color },
   destResults: {
     backgroundColor: '#fff', borderRadius: 12, marginTop: 4,
     borderWidth: 1, borderColor: '#E5E7EB', ...shadow(2, 0.06, 6, 2),
@@ -942,19 +950,14 @@ const ls = StyleSheet.create({
   destConfirmedText: { fontSize: 12, color: '#15803d', fontWeight: '500', flex: 1 },
 
   stepperBox: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#fff', borderRadius: 14, padding: 10,
-    borderWidth: 1, borderColor: '#E5E7EB',
+    flexDirection: 'row', alignItems: 'center',
+    ...FIELD_BOX, paddingHorizontal: 0,
   },
-  stepperBtn: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: '#E5E7EB',
-    alignItems: 'center', justifyContent: 'center',
-  },
+  stepperBtn: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
   stepperBtnOff: { opacity: 0.35 },
-  stepperMid: { flex: 1, alignItems: 'center' },
-  stepperNum: { fontSize: 22, fontWeight: '800', color: COLORS.text },
-  stepperUnit: { fontSize: 11, color: '#6b7280', marginTop: -2 },
+  stepperMid: { flex: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 4 },
+  stepperNum: { fontSize: FIELD_BOX.fontSize, fontWeight: '700', color: COLORS.text },
+  stepperUnit: { fontSize: 13, color: '#6b7280' },
 
   // Visibility toggle
   visibilityRow: { flexDirection: 'row', gap: 10 },
@@ -985,10 +988,7 @@ const ls = StyleSheet.create({
 
   // Intention
   intentionInput: {
-    backgroundColor: '#fff', borderRadius: 14, padding: 13,
-    borderWidth: 1.5, borderColor: '#E5E7EB',
-    fontSize: 14, color: '#111827', lineHeight: 21,
-    minHeight: 80, fontStyle: 'italic',
+    ...FIELD_BOX, paddingVertical: 13, lineHeight: 21, minHeight: 96,
   },
   intentionHint: { fontSize: 11, color: '#6b7280' },
 
