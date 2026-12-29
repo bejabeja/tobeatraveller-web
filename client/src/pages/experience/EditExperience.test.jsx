@@ -154,7 +154,7 @@ describe("EditExperience: the moments of the plan", () => {
     await renderPage({ ...TRIP, places: [PLACE_WITH_NOTE] });
 
     expect(screen.getByText("Una playa")).toBeInTheDocument();
-    expect(screen.getByText("✍️ Fuimos al amanecer")).toBeInTheDocument();
+    expect(screen.getByText("Fuimos al amanecer")).toBeInTheDocument();
   });
 
   // Regression-in-waiting: losing the id would make the API replace each moment with a new one.

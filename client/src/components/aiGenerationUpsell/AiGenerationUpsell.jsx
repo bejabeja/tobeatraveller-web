@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { IoLockClosedOutline } from "react-icons/io5";
+import { IoCloseOutline, IoLockClosedOutline } from "react-icons/io5";
 import { selectMe } from "../../store/user/userInfoSelectors";
 import "./AiGenerationUpsell.scss";
 
@@ -32,7 +32,7 @@ const AiGenerationUpsell = ({ onDismiss }) => {
         onClick={onDismiss}
         aria-label={t("common.close")}
       >
-        ✕
+        <IoCloseOutline aria-hidden="true" />
       </button>
     </div>
   );

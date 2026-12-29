@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { IoLockClosedOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { selectAppConfigLoaded, selectBillingConfirmedOff, passportSharePath } from "@tobeatraveller/shared";
@@ -6,8 +7,9 @@ import { usePassportShareImage } from "../../hooks/usePassportShareImage";
 import ShareImageActions from "../share/ShareImageActions";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS, PASSPORT_SHARE_SOURCES } from "../../utils/analyticsEvents";
-import Dialog from "../dialog/Dialog";
-import "../modal/Modal.scss";
+import Notice from "../notice/Notice";
+import Sheet from "../sheet/Sheet";
+import "../form/TickBox.scss";
 import "./PassportShareDialog.scss";
 
 const SHARE_FILE_NAME = "tobeatraveller-passport.png";
@@ -54,12 +56,23 @@ const PassportShareDialog = ({
   });
 
   return (
-    <Dialog onClose={onClose} labelledBy="passport-share-title" backdropClassName="modal__backdrop" className="modal passport-share">
-      <div className="modal__header">
-        <h2 id="passport-share-title" className="modal__title">{t("passport.shareTitle")}</h2>
-        <button className="modal__close" onClick={onClose} aria-label={t("common.cancel")}>✕</button>
-      </div>
-
+    <Sheet
+      title={t("passport.shareTitle")}
+      onClose={onClose}
+      className="passport-share"
+      footer={(
+        <ShareImageActions
+          blob={blob}
+          previewUrl={previewUrl}
+          url={url}
+          fileName={SHARE_FILE_NAME}
+          shareText={t("passport.shareText")}
+          loading={loading}
+          onShared={trackShared}
+          phoneUrl={`${window.location.origin}${passportSharePath(userId, { onPhone: true })}`}
+        />
+      )}
+    >
       <div className="passport-share__layout">
         <div className="passport-share__media" aria-busy={updating}>
           {loading && !previewUrl && <div className="skeleton passport-share__skeleton" />}
@@ -80,6 +93,7 @@ const PassportShareDialog = ({
               <label className="passport-share__toggle">
                 <input
                   type="checkbox"
+                  className="tick-box"
                   checked={includeAchievements || summary.achievementsForced}
                   disabled={summary.achievementsForced}
                   onChange={(event) => setIncludeAchievements(event.target.checked)}
@@ -90,16 +104,16 @@ const PassportShareDialog = ({
             <label className="passport-share__toggle">
               <input
                 type="checkbox"
+                  className="tick-box"
                 checked={includePrivate}
                 onChange={(event) => setIncludePrivate(event.target.checked)}
               />
               {t("passport.shareIncludePrivate")}
             </label>
             {includePrivate ? (
-              <p className="passport-share__private" role="status">
-                <span aria-hidden="true">🔒</span>
+              <Notice kind="warning" Icon={IoLockClosedOutline}>
                 {t("passport.shareIncludesPrivate")}
-              </p>
+              </Notice>
             ) : (
               <p className="passport-share__hint">{t("passport.sharePublicOnly")}</p>
             )}
@@ -111,19 +125,9 @@ const PassportShareDialog = ({
               <p className="passport-share__reward">{t(betaWording ? "passport.betaShareReward" : "passport.shareReward")}</p>
             )}
           </section>
-          <ShareImageActions
-            blob={blob}
-            previewUrl={previewUrl}
-            url={url}
-            fileName={SHARE_FILE_NAME}
-            shareText={t("passport.shareText")}
-            loading={loading}
-            onShared={trackShared}
-            phoneUrl={`${window.location.origin}${passportSharePath(userId, { onPhone: true })}`}
-          />
         </div>
       </div>
-    </Dialog>
+    </Sheet>
   );
 };
 

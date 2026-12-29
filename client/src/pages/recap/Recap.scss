@@ -1,8 +1,7 @@
-$recap-navy: #1b2a41;
-$recap-gold: #d9a441;
-
 // Full screen like any stories viewer, above the app's own chrome.
 .recap {
+  --recap-track: rgba(251, 244, 236, 0.3);
+  --recap-label: #F0B48F;
   position: fixed;
   inset: 0;
   z-index: 10000;
@@ -10,49 +9,56 @@ $recap-gold: #d9a441;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 3.5rem 1.5rem 2rem;
-  background: radial-gradient(circle at 50% 20%, #26395a 0%, $recap-navy 70%);
-  color: #fff;
+  padding: calc(4.5rem + env(safe-area-inset-top)) var(--space-lg) calc(var(--space-lg) + env(safe-area-inset-bottom));
+  background: var(--accent-color);
+  color: var(--page-color);
   overflow-y: auto;
 
-  &--message p {
-    max-width: 420px;
+  // The card to share stands out on the page's own cream.
+  &--share {
+    --recap-track: var(--control-border-color);
+    justify-content: flex-start;
+    background: var(--page-color);
+    color: var(--accent-color);
+  }
+
+  &--message {
+    gap: var(--space-md);
     text-align: center;
-    font-size: 1.05rem;
+
+    p {
+      max-width: 420px;
+    }
+
+    .btn {
+      width: auto;
+    }
   }
 
-  &--message .btn {
-    width: auto;
-    margin-top: 0.5rem;
-  }
-
-  &__off-season-icon {
-    font-size: 3rem;
-  }
-
-  &__off-season-title {
+  &__message-title {
     max-width: 420px;
-    font-size: 1.4rem;
-    font-weight: 800;
-    text-align: center;
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
   }
 
   // width: auto (over index.scss's 100%) so left and right set its width;
   // with 100% it ignores `right` and sticks out, scrolling the page sideways.
   &__progress {
     position: absolute;
-    top: 1rem;
-    left: 1rem;
-    right: 3.5rem;
+    top: calc(var(--space-sm) + env(safe-area-inset-top));
+    left: var(--space-md);
+    right: var(--space-md);
     display: flex;
-    gap: 0.3rem;
+    gap: var(--space-2xs);
+    z-index: 2;
   }
 
   &__progress-bar {
     flex: 1;
-    height: 4px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.25);
+    height: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--recap-track);
     overflow: hidden;
   }
 
@@ -61,7 +67,7 @@ $recap-gold: #d9a441;
   &__progress-fill {
     display: block;
     height: 100%;
-    background: $recap-gold;
+    background: currentColor;
     transform-origin: left center;
     transform: scaleX(0);
 
@@ -78,19 +84,29 @@ $recap-gold: #d9a441;
     }
   }
 
-  &__close {
+  &__close,
+  &__back {
     position: absolute;
-    top: 0.6rem;
-    right: 0.75rem;
+    top: calc(var(--space-lg) + env(safe-area-inset-top));
     z-index: 2;
-    width: 40px;
-    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
     border: none;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
-    font-size: 1rem;
+    background: none;
+    color: inherit;
+    font-size: 1.625rem;
     cursor: pointer;
+  }
+
+  &__close {
+    right: var(--space-xs);
+  }
+
+  &__back {
+    left: var(--space-xs);
   }
 
   &__slide {
@@ -98,126 +114,140 @@ $recap-gold: #d9a441;
     z-index: 1;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 1rem;
+    align-items: flex-start;
+    gap: var(--space-sm);
     width: 100%;
     max-width: 520px;
-    text-align: center;
-    // Taps go to the zones underneath; only the share slide needs its own clicks.
+    overflow-wrap: anywhere;
+    // Taps go to the zones underneath.
     pointer-events: none;
+
+    .btn {
+      width: auto;
+      pointer-events: auto;
+    }
   }
 
-  &__emoji {
-    font-size: 4rem;
+  &__mark {
+    width: 84px;
+    height: 84px;
+    color: var(--primary-color);
+  }
+
+  &__handle {
+    margin-top: var(--space-xs);
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    color: var(--recap-label);
   }
 
   &__title {
-    margin: 0;
-    font-size: clamp(1.8rem, 6vw, 2.6rem);
-    font-weight: 800;
-    color: $recap-gold;
+    max-width: 8em;
+    font-size: clamp(2.75rem, 12vw, 3.5rem);
+    font-weight: var(--weight-bold);
+    line-height: 1.05;
   }
 
-  &__subtitle {
-    margin: 0;
-    font-size: 1.1rem;
-    color: rgba(255, 255, 255, 0.9);
+  &__label {
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--recap-label);
   }
 
-  &__highlight {
-    margin: 0;
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: #fff;
+  &__figure {
+    font-size: clamp(3.5rem, 17vw, 5rem);
+    font-weight: var(--weight-bold);
+    line-height: 1;
   }
 
-  &__flags {
-    margin: 0;
-    font-size: 2rem;
-    line-height: 1.5;
+  &__quote {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 9;
+    overflow: hidden;
+    font-size: var(--text-page);
+    font-weight: var(--weight-semibold);
+    line-height: 1.35;
   }
 
-  &__list,
-  &__badges {
+  &__text {
+    font-size: var(--text-card);
+  }
+
+  &__note {
+    font-size: var(--text-small);
+    opacity: 0.8;
+  }
+
+  &__chips {
     display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 1.2rem;
+
+    li {
+      width: auto;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--radius-pill);
+      background: rgba(251, 244, 236, 0.14);
+      font-size: var(--text-small);
+    }
   }
 
   &__share {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-sm);
     width: 100%;
-    pointer-events: auto;
+    max-width: 420px;
+    margin: auto 0;
+    color: var(--text-color);
   }
 
+  &__share-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    width: 100%;
+  }
+
+  &__share-title {
+    display: none;
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+  }
+
+  // As big as it fits with its buttons in sight.
   &__preview {
-    width: 100%;
-    max-width: 240px;
+    width: auto;
+    max-width: 100%;
+    height: calc(100dvh - 17rem);
+    min-height: 320px;
+    max-height: 700px;
     aspect-ratio: 9 / 16;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-
-    &--loading {
-      background: rgba(255, 255, 255, 0.1);
-    }
-  }
-
-  &__hint {
-    margin: 0;
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.75);
+    border-radius: var(--radius-xl);
   }
 
   &__private-toggle {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    font-size: 0.9rem;
-    color: #fff;
+    gap: var(--space-xs);
+    width: auto;
+    min-height: 44px;
+    font-size: var(--text-small);
     cursor: pointer;
-
-    input {
-      margin: 0;
-    }
   }
 
-  // What sharing reveals: a note, not an error (as on the passport dialog).
-  &__private-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    width: 100%;
-    margin: 0;
-    padding: 0.6rem 0.75rem;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.12);
-    font-size: 0.8rem;
-    line-height: 1.4;
-    text-align: left;
-    color: #fff;
-
-    span {
-      width: auto;
-      flex-shrink: 0;
-    }
-  }
-
-  // The share actions are styled for light surfaces (dialogs); here they
-  // sit on a light card of their own.
-  &__share-actions {
-    width: 100%;
-    border-radius: 16px;
-    background: var(--white-color);
-    color: var(--text-color);
-    overflow: hidden;
+  &__hint {
+    font-size: var(--text-small);
+    text-align: center;
+    color: var(--text-secondary-color);
   }
 
   // Held to pause: no text selection, iOS callout menu or double-tap zoom.
@@ -248,20 +278,95 @@ $recap-gold: #d9a441;
     }
   }
 
-  &__back {
-    margin-top: 1rem;
-    border: none;
-    background: none;
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 0.9rem;
-    cursor: pointer;
+  &__arrow {
+    display: none;
+  }
+
+  // With room to spare, the story keeps the shape of a phone and says with arrows how to move.
+  @media (min-width: 768px) {
+    &:not(&--share, &--message)::before {
+      content: "";
+      position: absolute;
+      top: var(--space-lg);
+      bottom: var(--space-lg);
+      width: 420px;
+      border: 1px solid rgba(251, 244, 236, 0.2);
+      border-radius: var(--radius-xl);
+    }
+
+    &:not(&--share) &__progress {
+      top: calc(var(--space-lg) + var(--space-md));
+      left: calc(50% - 190px);
+      right: calc(50% - 190px);
+    }
+
+    &__slide {
+      max-width: 364px;
+    }
+
+    &__title {
+      font-size: 2.75rem;
+    }
+
+    &__arrow {
+      position: absolute;
+      top: 50%;
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(251, 244, 236, 0.16);
+      color: var(--page-color);
+      font-size: 1.375rem;
+      transform: translateY(-50%);
+    }
+
+    &__tap--previous &__arrow {
+      left: 40px;
+    }
+
+    &__tap--next &__arrow {
+      right: 40px;
+    }
+
+    &__tap:disabled &__arrow {
+      display: none;
+    }
+  }
+
+  // On a computer the card and what to do with it are side by side.
+  @media (min-width: 1024px) {
+    &__share {
+      flex-direction: row;
+      justify-content: center;
+      gap: var(--space-xl);
+      max-width: 860px;
+    }
+
+    &__share-side {
+      align-items: flex-start;
+      max-width: 360px;
+    }
+
+    &__share-title {
+      display: block;
+    }
+
+    &__preview {
+      height: calc(100dvh - 9rem);
+    }
+
+    &__hint {
+      text-align: left;
+    }
   }
 
   &__spinner {
     width: 40px;
     height: 40px;
-    border: 3px solid rgba(255, 255, 255, 0.25);
-    border-top-color: $recap-gold;
+    border: 3px solid var(--recap-track);
+    border-top-color: currentColor;
     border-radius: 50%;
     animation: recap-spin 0.9s linear infinite;
   }

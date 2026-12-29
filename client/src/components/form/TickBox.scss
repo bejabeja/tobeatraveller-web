@@ -1,0 +1,28 @@
+.tick-box {
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid var(--control-border-color);
+  border-radius: var(--radius-sm);
+  background: var(--white-color);
+  appearance: none;
+  cursor: pointer;
+
+  &:checked {
+    border-color: var(--accent-color);
+    background: var(--accent-color);
+
+    &::after {
+      content: "";
+      width: 6px;
+      height: 12px;
+      margin-top: -3px;
+      border: solid var(--white-color);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+}

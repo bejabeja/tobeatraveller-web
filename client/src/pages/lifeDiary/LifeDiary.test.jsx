@@ -15,7 +15,7 @@ jest.mock("../../services/lifeDiary", () => ({
   getLifeDiaryUsage: jest.fn(() => Promise.resolve({ limited: false })),
 }));
 jest.mock("../../components/LoadingButton", () => ({ children, onClick }) => <button onClick={onClick}>{children}</button>);
-jest.mock("./LifeDiaryFormModal", () => () => null);
+jest.mock("./LifeDiaryFormModal", () => ({ entry, onDelete }) => <button onClick={() => onDelete(entry)}>delete entry</button>);
 jest.mock("../../components/toolPage/ToolHeader", () => () => null);
 
 import { getLifeDiaryEntries } from "../../services/lifeDiary";
@@ -32,7 +32,7 @@ it("dates each entry the way the app language does", async () => {
 
   render(<MemoryRouter><LifeDiary /></MemoryRouter>);
 
-  expect(await screen.findByText("21 sept 2026")).toBeInTheDocument();
+  expect(await screen.findByText("21 sept")).toBeInTheDocument();
 });
 
 describe("the diary by pages", () => {
@@ -57,9 +57,9 @@ describe("the diary by pages", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "common.loadMore" }));
 
-    expect(await screen.findByText('"moment l2"')).toBeInTheDocument();
+    expect(await screen.findByText("moment l2")).toBeInTheDocument();
     expect(getLifeDiaryEntries).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 1 }));
-    expect(screen.getAllByText('"moment l1"')).toHaveLength(1);
+    expect(screen.getAllByText("moment l1")).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "common.loadMore" })).not.toBeInTheDocument();
   });
 
@@ -71,7 +71,7 @@ describe("the diary by pages", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "common.loadMore" }));
 
-    await screen.findByText('"moment l1"');
+    await screen.findByText("moment l1");
     expect(toast.error).toHaveBeenCalledWith("lifeDiary.loadMoreError");
     expect(screen.getByRole("button", { name: "common.loadMore" })).toBeInTheDocument();
   });
@@ -84,7 +84,7 @@ describe("the diary by pages", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "common.loadMore" }));
 
-    await screen.findByText('"moment l1"');
+    await screen.findByText("moment l1");
     expect(screen.queryByRole("button", { name: "common.loadMore" })).not.toBeInTheDocument();
   });
 });
@@ -99,16 +99,17 @@ describe("deleting an entry", () => {
   // Regression: the diary asked in a modal, while the packing list let a delete be undone.
   it("takes it off at once, without asking, and lets it be undone in its place", async () => {
     render(<MemoryRouter><LifeDiary /></MemoryRouter>);
-    await screen.findByText('"moment l1"');
+    await screen.findByText("moment l1");
 
-    await userEvent.click(screen.getAllByRole("button", { name: "common.delete" })[0]);
+    await userEvent.click(screen.getAllByRole("button", { name: "Sagres" })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "delete entry" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.queryByText('"moment l1"')).not.toBeInTheDocument();
+    expect(screen.queryByText("moment l1")).not.toBeInTheDocument();
     render(toast.custom.mock.calls.at(-1)[0]);
     await userEvent.click(screen.getByRole("button", { name: "common.undo" }));
 
-    expect(screen.getAllByText(/"moment l\d"/).map((node) => node.textContent)).toEqual(['"moment l1"', '"moment l2"']);
+    expect(screen.getAllByText(/moment l\d/).map((node) => node.textContent)).toEqual(["moment l1", "moment l2"]);
     expect(runOrQueue).not.toHaveBeenCalled();
   });
 });
@@ -120,7 +121,40 @@ it("shows the entries kept from the last visit when there is no connection, with
 
   render(<MemoryRouter><LifeDiary /></MemoryRouter>);
 
-  expect(await screen.findByText("\"moment l1\"")).toBeInTheDocument();
+  expect(await screen.findByText("moment l1")).toBeInTheDocument();
   expect(screen.getByText("common.showingCachedData")).toBeInTheDocument();
   expect(screen.queryByText("common.loadMore")).not.toBeInTheDocument();
+});
+
+describe("how entries read", () => {
+  it("puts them under their month, and says whether they would go back", async () => {
+    getLifeDiaryEntries.mockResolvedValue({
+      entries: [{ ...entry("l1", "2026-09-21"), wouldReturn: true }, { ...entry("l2", "2026-08-01"), wouldReturn: false }], totalCount: 2,
+    });
+
+    render(<MemoryRouter><LifeDiary /></MemoryRouter>);
+
+    expect(await screen.findByRole("heading", { name: "septiembre de 2026" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "agosto de 2026" })).toBeInTheDocument();
+    expect(screen.getByText("lifeDiary.wouldReturnBadge")).toBeInTheDocument();
+    expect(screen.getByText("lifeDiary.wouldNotReturnBadge")).toBeInTheDocument();
+  });
+
+  it("is named by its day when it has no place, so it can still be opened", async () => {
+    getLifeDiaryEntries.mockResolvedValue({ entries: [{ ...entry("l1", "2026-09-21"), location: null }], totalCount: 1 });
+
+    render(<MemoryRouter><LifeDiary /></MemoryRouter>);
+
+    expect(await screen.findByRole("button", { name: /21 de septiembre/ })).toBeInTheDocument();
+  });
+
+  it("unfolds what else was written without opening the form", async () => {
+    getLifeDiaryEntries.mockResolvedValue({ entries: [{ ...entry("l1", "2026-09-21"), memories: "Un día largo" }], totalCount: 1 });
+    render(<MemoryRouter><LifeDiary /></MemoryRouter>);
+
+    await userEvent.click(await screen.findByRole("button", { name: "lifeDiary.readMore" }));
+
+    expect(screen.getByText("Un día largo")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "delete entry" })).not.toBeInTheDocument();
+  });
 });

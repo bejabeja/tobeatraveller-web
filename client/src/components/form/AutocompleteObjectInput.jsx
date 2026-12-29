@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { translateValidationMessage } from "@tobeatraveller/shared";
 import { useGeocodeSearch } from "../../hooks/useGeocodeSearch";
 import { useCurrentLocation } from "../../hooks/useCurrentLocation";
+import SuggestionField from "./SuggestionField";
 import UseCurrentLocationButton from "./UseCurrentLocationButton";
 import "./InputForm.scss";
 
@@ -110,54 +111,37 @@ const AutocompleteObjectInput = ({
         control={control}
         render={({ field }) => (
           <>
-            <div className="autocomplete-input__field-wrapper">
-              <input
-                id={name}
-                type="text"
-                value={field.value?.name ?? ""}
-                onChange={(e) =>
-                  handleInputChange(e.target.value, field.onChange)
-                }
-                className={`input__field ${error ? "input__field--invalid" : ""}`}
-                autoComplete="off"
-                placeholder={placeholder}
-                aria-invalid={!!error}
-                ref={inputRef}
-                disabled={disabled}
-              />
-              <div className="input__footer">
-                <div className="input__error">
-                  {error?.label
-                    ? t("validation.destinationFromList")
-                    : translateValidationMessage(t, error?.message) || "\u00A0"}
+            <SuggestionField
+              id={name}
+              value={field.value?.name ?? ""}
+              onChange={(e) => handleInputChange(e.target.value, field.onChange)}
+              placeholder={placeholder}
+              className={`input__field ${error ? "input__field--invalid" : ""}`}
+              aria-invalid={!!error}
+              inputRef={inputRef}
+              disabled={disabled}
+              suggestions={suggestions}
+              isLoading={isLoading}
+              isOpen={shouldShowDropdown}
+              onChoose={(place) => handleSuggestionClick(place, field.onChange)}
+              onClose={() => setSuggestions([])}
+              listLabel={label}
+              footer={(
+                <div className="input__footer">
+                  <div className="input__error">
+                    {error?.label
+                      ? t("validation.destinationFromList")
+                      : translateValidationMessage(t, error?.message)}
+                  </div>
                 </div>
-              </div>
-
-              {shouldShowDropdown && (
-                <ul className="autocomplete-dropdown">
-                  {isLoading ? (
-                    <li className="loading">{t("common.loading")}</li>
-                  ) : suggestions.length > 0 ? (
-                    suggestions.map((place, index) => (
-                      <li
-                        key={index}
-                        onClick={() =>
-                          handleSuggestionClick(place, field.onChange)
-                        }
-                      >
-                        {place.label}
-                      </li>
-                    ))
-                  ) : (
-                    <li className="no-results">{t("common.noResults")}</li>
-                  )}
-                </ul>
               )}
-            </div>
-            <UseCurrentLocationButton
-              onClick={() => handleUseCurrentLocation(field.onChange)}
-              loading={locating}
             />
+            {!disabled && !field.value?.name && (
+              <UseCurrentLocationButton
+                onClick={() => handleUseCurrentLocation(field.onChange)}
+                loading={locating}
+              />
+            )}
           </>
         )}
       />

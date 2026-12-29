@@ -55,9 +55,11 @@ export class VehicleService {
         return this._withCurrentStatus(userId, reminder, today);
     }
 
+    // The phone app does not send the notice or the note yet: left out, they stay as they were.
     async updateReminder(userId, reminderId, fields, today = todayCalendarDay()) {
         const existing = await this._findOwnReminder(userId, reminderId);
         const reminder = await this.vehicleRepository.updateReminder(userId, reminderId, {
+            notifyDaysBefore: existing.notifyDaysBefore, note: existing.note,
             ...fields, lastDoneOn: existing.lastDoneOn, lastDoneKm: existing.lastDoneKm,
         });
         return this._withCurrentStatus(userId, reminder, today);
@@ -83,6 +85,8 @@ export class VehicleService {
             dueKm: reminder.intervalKm && km != null ? km + reminder.intervalKm : null,
             intervalMonths: reminder.intervalMonths,
             intervalKm: reminder.intervalKm,
+            notifyDaysBefore: reminder.notifyDaysBefore,
+            note: reminder.note,
             lastDoneOn: day,
             lastDoneKm: km,
         });

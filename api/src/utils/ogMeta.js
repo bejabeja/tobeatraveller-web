@@ -5,7 +5,7 @@ const DESCRIPTION_MAX_LENGTH = 160;
 const OG_IMAGE_WIDTH = 1200;
 const OG_MAX_PASSPORT_FLAGS = 10;
 
-const defaultImageUrl = (appUrl) => `${appUrl}/images/hero.jpg`;
+const defaultImageUrl = (appUrl) => `${appUrl}/images/share-default.jpg`;
 
 // Preview bots only fetch an image from the web: the inline placeholder of a trip without
 // its own photo (a data: URL) shows no picture at all.

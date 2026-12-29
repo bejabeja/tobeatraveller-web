@@ -1,3 +1,45 @@
+.tool-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+
+  .tool-header {
+    margin-bottom: 0;
+  }
+}
+
+// The page and, beside it on a computer, its main figure and what goes with it.
+.tool-columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+
+  @media (min-width: 1024px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: var(--space-lg);
+  }
+
+  &__main,
+  &__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    &__main {
+      grid-area: 1 / 1;
+    }
+
+    &__side {
+      grid-area: 1 / 2;
+    }
+  }
+}
+
 .tool-header {
   display: flex;
   align-items: center;
@@ -15,26 +57,27 @@
   }
 
   &__title {
-    font-size: 1.5rem;
-    font-weight: 800;
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
     color: var(--text-color);
   }
 
   &__description {
     order: 3;
     flex: 0 0 100%;
-    font-size: 0.9rem;
+    font-size: var(--text-small);
     color: var(--text-secondary-color);
   }
 
   &__usage {
     width: fit-content;
     padding: 0.3rem 0.65rem;
-    border-radius: 999px;
-    background: var(--primary-light, rgba(181, 80, 27, 0.1));
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--primary-color);
+    border-radius: var(--radius-pill);
+    background: var(--primary-light);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    color: var(--primary-color-hover);
     text-decoration: none;
 
     &:hover { text-decoration: underline; }
@@ -51,48 +94,10 @@
     justify-content: center;
     gap: 0.4rem;
     width: fit-content;
-
-    // A whole row on a phone: a long label (German) can't run off the edge.
-    @media (max-width: 480px) {
-      width: 100%;
-      white-space: normal;
-    }
+    white-space: normal;
   }
 }
 
-.tool-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 3rem 1rem;
-  text-align: center;
-
-  &__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: var(--primary-light, rgba(181, 80, 27, 0.1));
-    color: var(--primary-color);
-    font-size: 1.75rem;
-
-    svg {
-      width: 1em;
-      height: 1em;
-    }
-  }
-
-  &__text {
-    max-width: 360px;
-    margin: 0;
-    color: var(--text-secondary-color);
-    line-height: 1.5;
-  }
-
-  &__action {
-    width: fit-content;
-  }
+.tool-header + .notice {
+  margin-bottom: var(--space-md);
 }

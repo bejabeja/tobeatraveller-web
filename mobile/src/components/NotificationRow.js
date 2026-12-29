@@ -4,7 +4,9 @@ import {
   BADGE_EMOJI, PASSPORT_SHARE_MOMENT, RECAP_SOURCES, countryFlag, countryName, formatTimeAgo,
 } from '@tobeatraveller/shared';
 
-const TYPE_ICON = { follow: '👤', like: '❤️', comment: '💬', referral_reward: '🎁', badge_earned: '🏅', country_stamp: '🛂', recap_ready: '🎉', friend_stamp: '🛂', trip_packing: '🎒', maintenance_due: '🔧' };
+const COMMENT_TYPES = ['comment', 'comment_reply'];
+
+const TYPE_ICON = { follow: '👤', like: '❤️', comment: '💬', comment_reply: '💬', referral_reward: '🎁', badge_earned: '🏅', country_stamp: '🛂', recap_ready: '🎉', friend_stamp: '🛂', trip_packing: '🎒', maintenance_due: '🔧' };
 
 // One notification as a row, shared by the notifications screen and the news
 // on the Home, so what each type says and where it leads stay in one place.
@@ -23,7 +25,7 @@ const NotificationRow = ({ notification: n, navigation }) => {
     else if (n.itinerary?.id) {
       navigation.navigate('Itinerary', {
         id: n.itinerary.id,
-        commentId: n.type === 'comment' ? n.commentId : undefined,
+        commentId: COMMENT_TYPES.includes(n.type) ? n.commentId : undefined,
       });
     }
   };
@@ -64,6 +66,7 @@ const NotificationRow = ({ notification: n, navigation }) => {
                       {n.type === 'follow' && t(`notifications.startedFollowing${n.count > 1 ? 'Plural' : ''}`)}
                       {n.type === 'like' && <Text>{t(`notifications.liked${n.count > 1 ? 'Plural' : ''}`)}<Text style={styles.italic}>{n.itinerary?.title}</Text></Text>}
                       {n.type === 'comment' && <Text>{t(`notifications.commented${n.count > 1 ? 'Plural' : ''}`)}<Text style={styles.italic}>{n.itinerary?.title}</Text></Text>}
+                      {n.type === 'comment_reply' && <Text>{t(`notifications.repliedToYou${n.count > 1 ? 'Plural' : ''}`)}<Text style={styles.italic}>{n.itinerary?.title}</Text></Text>}
                       {n.type === 'referral_reward' && <Text> {t('notifications.referralRewardMiddle')} {t('notifications.referralRewardSuffix')}</Text>}
                       {n.type === 'friend_stamp' && (n.countryCode
                         ? <Text>{t(`notifications.friendAddedCountry${n.count > 1 ? 'Plural' : ''}`)}<Text style={styles.bold}>{countryFlag(n.countryCode)} {countryName(n.countryCode, i18n.language)}</Text></Text>

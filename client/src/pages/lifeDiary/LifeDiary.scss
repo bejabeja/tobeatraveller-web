@@ -1,193 +1,148 @@
 .life-diary {
-  &__entries {
-    max-width: 640px;
-    margin: 0 auto;
+  &__groups {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--space-lg);
+  }
+
+  &__entries {
+    display: grid;
+    align-items: start;
+    gap: var(--space-sm);
+
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    @media (min-width: 1024px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   &__entry {
-    background: var(--white-color);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 1.25rem 1.4rem;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    padding: var(--space-md);
+    border-radius: var(--radius-lg);
+    background: var(--sand-color);
   }
 
   &__entry-top {
     display: flex;
-    align-items: flex-start;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 0.5rem;
+    gap: var(--space-sm);
+    width: 100%;
   }
 
-  &__entry-place {
-    flex: 1;
+  &__entry-open {
+    width: auto;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-  }
-
-  &__entry-location {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-weight: 700;
+    padding: 0;
+    border: none;
+    background: none;
     color: var(--text-color);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-family: inherit;
+    font-size: var(--text-card);
+    font-weight: var(--weight-bold);
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    // The whole card opens it.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-lg);
+    }
   }
 
-  &__entry-location-icon {
-    width: fit-content;
+  &__entry-date {
     flex-shrink: 0;
+    color: var(--text-secondary-color);
+    font-size: var(--text-small);
   }
 
-  &__cached {
-    margin: 0 0 1rem;
-    font-size: 0.85rem;
-    color: var(--text-secondary-color);
+  // Above the card's own tap, so they can be scrolled with a finger.
+  &__entry-photos {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: var(--space-xs);
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  &__entry-photo {
+    flex-shrink: 0;
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  &__entry-moment {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    // Browsers put English quotes in Spanish.
+    &:lang(es) q {
+      quotes: "«" "»";
+    }
+  }
+
+  &__badge {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-light);
+    color: var(--accent-color);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+
+    &--no {
+      background: var(--page-color);
+      color: var(--text-secondary-color);
+    }
   }
 
   &__entry-pending {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--accent-color-dark);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    color: var(--text-secondary-color);
+    font-size: var(--text-small);
 
     &--failed {
       color: var(--error-color);
     }
   }
 
-  &__entry-date {
-    font-family: "Caveat", "DM Sans", system-ui, sans-serif;
-    font-size: 1.15rem;
-    font-weight: 600;
-    color: var(--text-secondary-color);
-  }
-
-  &__entry-actions {
-    width: fit-content;
-    flex-shrink: 0;
-    display: flex;
-    gap: 0.2rem;
-
-    button {
-      width: fit-content;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: none;
-      border: none;
-      color: var(--text-secondary-color);
-      font-size: 0.9rem;
-      cursor: pointer;
-      padding: 0.3rem;
-      border-radius: 8px;
-
-      &:hover {
-        background: var(--surface-color);
-        color: var(--text-color);
-      }
-    }
-  }
-
-  &__entry-photos {
-    display: flex;
-    gap: 0.5rem;
-    overflow-x: auto;
-    margin: 0.6rem 0;
-  }
-
-  &__entry-photo {
-    width: 96px;
-    height: 96px;
-    flex-shrink: 0;
-    object-fit: cover;
-    border-radius: 10px;
-    background: var(--surface-color);
-  }
-
-  &__entry-excerpt {
-    font-family: "Caveat", "DM Sans", system-ui, sans-serif;
-    font-size: 1.35rem;
-    font-weight: 600;
-    line-height: 1.4;
-    color: var(--text-color);
-    background: #fdf6e9;
-    border-radius: 10px;
-    padding: 0.6rem 0.9rem;
-    margin: 0.5rem 0;
-  }
-
-  &__badge {
-    width: fit-content;
-    display: inline-block;
-    font-size: 0.75rem;
-    font-weight: 700;
-    border-radius: 999px;
-    padding: 0.2rem 0.65rem;
-    margin-bottom: 0.4rem;
-
-    &--yes {
-      color: var(--success-color);
-      background: var(--success-light);
-    }
-
-    &--no {
-      color: var(--text-secondary-color);
-      background: var(--surface-color);
-    }
-  }
-
   &__entry-details {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    font-size: 0.9rem;
-    color: var(--text-color);
-    border-top: 1px dashed var(--border-color);
-    padding-top: 0.6rem;
-    margin-top: 0.4rem;
+    gap: var(--space-xs);
+    font-size: var(--text-small);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
   }
 
   &__entry-memories {
     white-space: pre-wrap;
-    line-height: 1.5;
   }
 
-  &__read-more {
-    width: fit-content;
-    display: block;
-    background: none;
-    border: none;
-    color: var(--primary-color);
-    font-weight: 600;
-    font-size: 0.85rem;
-    cursor: pointer;
-    padding: 0.2rem 0;
-    margin-top: 0.5rem;
+  & &__read-more {
+    position: relative;
+    z-index: 1;
+    margin-bottom: -8px;
   }
 
-  &__empty {
-    text-align: center;
-    padding: 3rem 1rem;
-    color: var(--text-secondary-color);
+  &__more {
+    display: flex;
+    justify-content: center;
   }
-
-  &__entry-date-skeleton {
-    width: 110px;
-    height: 18px;
-    margin-bottom: 0.75rem;
-  }
-}
-
-.life-diary__more {
-  display: flex;
-  justify-content: center;
-  margin-top: 1rem;
 }

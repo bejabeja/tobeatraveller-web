@@ -2,6 +2,7 @@ let mockAuthenticated = true;
 let mockMe = null;
 let mockMeError = null;
 let mockFeed = [];
+let mockFeedFailed = false;
 const mockDispatch = jest.fn(() => Promise.resolve());
 
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
@@ -56,6 +57,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   selectFeaturedUsers: () => [],
   selectFeaturedUsersLoading: () => false,
   selectFeed: () => mockFeed,
+  selectFeedFailed: () => mockFeedFailed,
   selectFeedLoading: () => false,
   selectIsAuthenticated: () => mockAuthenticated,
   selectBillingConfirmedOff: () => false,
@@ -81,11 +83,26 @@ beforeEach(() => {
   mockAuthenticated = true;
   mockMe = { id: 'u1', followingListIds: [] };
   mockFeed = [];
+  mockFeedFailed = false;
   mockMeError = null;
   mockFeaturedLanguage = 'en';
 });
 
 describe('Home for someone signed in', () => {
+  // Regression: a feed that could not be loaded looked like nobody they follow having trips.
+  it('says the trips of who they follow could not be loaded, and asks again', async () => {
+    mockFeedFailed = true;
+    await renderHome();
+    fireEvent.press(screen.getByText('home.tabFollowing'));
+    expect(screen.getByText('explore.errorMsg')).toBeTruthy();
+    expect(screen.queryByText('home.noFeedTrips')).toBeNull();
+    mockDispatch.mockClear();
+
+    fireEvent.press(screen.getByText('common.retry'));
+
+    expect(mockDispatch).toHaveBeenCalledWith('init-feed');
+  });
+
   // Regression-in-waiting: it was the visitor's Home with a greeting on top, pitch and all.
   it('leaves out the world map and the pitch lines written for visitors', async () => {
     await renderHome();

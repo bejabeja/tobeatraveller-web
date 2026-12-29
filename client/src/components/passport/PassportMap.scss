@@ -1,64 +1,60 @@
-$map-land: #e7ddc8;
-$map-gold: #d9a441;
-$map-gold-light: #ecd08f;
-$map-paper: #fbf6ec;
-$map-navy: #1b2a41;
-$map-ink-muted: #8a8172;
+$map-private: #7FA3A6;
 
 .passport-map {
-  margin: 0 0 1.25rem;
+  margin: 0;
 
-  // More specific than the passport page's rule sizing its icons' svg to 1em.
-  & &__svg {
+  &__svg {
     display: block;
     width: 100%;
     height: auto;
+    padding: var(--space-sm);
+    border-radius: var(--radius-lg);
+    background: var(--accent-light);
   }
 
   &__country {
-    fill: $map-land;
-    stroke: $map-paper;
+    fill: var(--white-color);
+    stroke: var(--accent-light);
     stroke-width: 0.4;
 
     &--visited {
-      fill: $map-gold;
+      fill: var(--accent-color);
     }
 
     &--private {
-      fill: $map-gold-light;
+      fill: $map-private;
     }
 
     &--declared {
-      fill: $map-paper;
-      stroke: $map-gold;
+      stroke: var(--accent-color);
       stroke-width: 0.8;
       stroke-dasharray: 2 1.5;
     }
   }
 
   &__dot {
-    stroke: $map-navy;
+    stroke: var(--accent-color-dark);
     stroke-width: 0.8;
 
-    &--visited { fill: $map-gold; }
-    &--private { fill: $map-gold-light; }
-    &--declared { fill: $map-paper; }
+    &--visited { fill: var(--accent-color); }
+    &--private { fill: $map-private; }
+    &--declared { fill: var(--white-color); }
   }
 
   &__legend {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem 1rem;
-    margin-top: 0.6rem;
-    font-size: 0.78rem;
-    color: $map-ink-muted;
+    gap: var(--space-2xs) var(--space-md);
+    margin-top: var(--space-xs);
+    font-size: var(--text-label);
+    color: var(--text-secondary-color);
   }
 
   &__legend-item {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--space-2xs);
+    width: auto;
   }
 
   &__swatch {
@@ -66,8 +62,8 @@ $map-ink-muted: #8a8172;
     height: 0.8rem;
     border-radius: 3px;
 
-    &--visited { background: $map-gold; }
-    &--private { background: $map-gold-light; }
-    &--declared { background: $map-paper; border: 1px dashed $map-gold; }
+    &--visited { background: var(--accent-color); }
+    &--private { background: $map-private; }
+    &--declared { border: 1px dashed var(--accent-color); background: var(--white-color); }
   }
 }

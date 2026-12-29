@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter } from "react-router-dom";
 
 let mockIsMyProfile = true;
+let mockTrips;
 let mockTripsLoaded = true;
 let mockTripsError = null;
 let mockProfileError = null;
@@ -17,27 +18,22 @@ jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest
 jest.mock("../../hooks/useProfileData", () => ({
   useProfileData: () => ({
     user: { id: "user-1", username: "jane", followingListIds: [], followersListIds: [] },
-    itineraries: [{ id: "trip-1", title: "Norway", isPublic: true }],
+    itineraries: mockTrips,
     loadingUser: false, error: mockProfileError, retry: jest.fn(), isMyProfile: mockIsMyProfile, loadingItineraries: false, itinerariesLoaded: mockTripsLoaded, itinerariesError: mockTripsError, isAuthenticated: true,
   }),
 }));
 jest.mock("../../hooks/useFollow", () => ({ useFollow: () => ({ isFollowing: false, toggleFollow: jest.fn(), isLoadingFollow: false }) }));
 jest.mock("../../hooks/useBlock", () => ({ useBlock: () => ({ isBlocked: mockIsBlocked, isLoadingBlock: false, toggleBlock: mockToggleBlock }) }));
 jest.mock("../../hooks/useUserPassport", () => ({ useUserPassport: () => ({ passport: null }) }));
+jest.mock("../explore/RouteRow", () => ({ __esModule: true, default: ({ route, showVisibility }) => <li>trip:{route.title}{showVisibility && (route.isPublic ? " public" : " private")}</li> }));
 jest.mock("../../hooks/usePageMeta", () => ({ usePageMeta: jest.fn() }));
 jest.mock("../../hooks/useSavedTrips", () => ({ useSavedTrips: jest.fn() }));
 jest.mock("../../services/referral", () => ({ getMyReferralInfo: jest.fn().mockResolvedValue({ referralCode: "jane" }) }));
-jest.mock("../../components/itineraries/ItinerariesSection", () => ({
-  __esModule: true,
-  default: ({ itineraries }) => (
-    <div>{itineraries.map(itinerary => <p key={itinerary.id}>trip:{itinerary.title}</p>)}</div>
-  ),
-}));
 jest.mock("../../components/recap/RecapBanner", () => ({ __esModule: true, default: () => null }));
-jest.mock("../../components/passport/PassportShareDialog", () => ({ __esModule: true, default: () => null }));
-jest.mock("../../components/follows/FollowsModal", () => ({ __esModule: true, default: () => null }));
 jest.mock("../../store/user/userInfoActions", () => ({ setUserInfoItineraries: () => "load-my-trips" }));
 jest.mock("../../components/seo/JsonLd", () => ({ __esModule: true, default: () => null }));
+
+const NORWAY = { id: "trip-1", title: "Norway", isPublic: true };
 
 import { useSavedTrips } from "../../hooks/useSavedTrips";
 import Profile from "./Profile";
@@ -47,38 +43,30 @@ const renderProfile = () => render(<MemoryRouter><Profile /></MemoryRouter>);
 describe("Profile trips", () => {
   beforeEach(() => {
     mockIsMyProfile = true;
+    mockTrips = [NORWAY];
     mockTripsLoaded = true;
     mockTripsError = null;
     mockDispatch.mockClear();
     useSavedTrips.mockReturnValue({ trips: [{ id: "saved-1", title: "Lofoten" }], loading: false, error: false });
   });
 
-  it("shows the owner their trips first, with the saved ones one tab away", () => {
+  it("shows the owner all their trips in one list, saying which are private", () => {
+    mockTrips = [NORWAY, { id: "trip-2", title: "Home", isPublic: false }];
     renderProfile();
 
-    expect(screen.getByText("trip:Norway")).toBeInTheDocument();
-    expect(screen.queryByText("trip:Lofoten")).not.toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /profile.savedTrips \(1\)/ })).toHaveAttribute("aria-selected", "false");
+    expect(screen.getByText("trip:Norway public")).toBeInTheDocument();
+    expect(screen.getByText("trip:Home private")).toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
-  it("shows the saved trips, marked as only theirs, on the saved tab", () => {
-    renderProfile();
-
-    fireEvent.click(screen.getByRole("tab", { name: /profile.savedTrips/ }));
-
+  it("shows under them the ones saved from others, only when there are any", () => {
+    const { unmount } = renderProfile();
     expect(screen.getByText("trip:Lofoten")).toBeInTheDocument();
-    expect(screen.getByText("profile.savedOnlyYou")).toBeInTheDocument();
-    expect(screen.queryByText("trip:Norway")).not.toBeInTheDocument();
-  });
+    unmount();
 
-  it("says so when nothing is saved yet", () => {
     useSavedTrips.mockReturnValue({ trips: [], loading: false, error: false });
     renderProfile();
-
-    fireEvent.click(screen.getByRole("tab", { name: /profile.savedTrips/ }));
-
-    expect(screen.getByText("profile.noSavedTrips")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "nav.explore" })).toHaveAttribute("href", "/explore");
+    expect(screen.queryByRole("heading", { name: "profile.savedTrips" })).not.toBeInTheDocument();
   });
 
   // Regression: when they could not be loaded it only said so, with no way to ask again.
@@ -86,55 +74,10 @@ describe("Profile trips", () => {
     const retry = jest.fn();
     useSavedTrips.mockReturnValue({ trips: [], loading: false, error: true, retry });
     renderProfile();
-    fireEvent.click(screen.getByRole("tab", { name: /profile.savedTrips/ }));
 
     fireEvent.click(screen.getByRole("button", { name: "common.retry" }));
 
     expect(retry).toHaveBeenCalledTimes(1);
-  });
-
-  it("opens the search and filters of the owner's trips from a button", () => {
-    renderProfile();
-    const toggle = screen.getByRole("button", { name: "profile.filterTrips" });
-
-    fireEvent.click(toggle);
-
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByPlaceholderText("explore.searchPlaceholder")).toBeVisible();
-  });
-
-  // Regression risk: with no trip left to show, the filters must stay on
-  // screen so they can be changed back.
-  it("says nothing matches, keeping the filters at hand, when a search finds no trip", async () => {
-    renderProfile();
-    fireEvent.click(screen.getByRole("button", { name: "profile.filterTrips" }));
-
-    fireEvent.change(screen.getByPlaceholderText("explore.searchPlaceholder"), { target: { value: "Iceland" } });
-
-    expect(await screen.findByText(/explore.noResultsTitle/)).toBeInTheDocument();
-    expect(screen.queryByText("trip:Norway")).not.toBeInTheDocument();
-    expect(screen.getByPlaceholderText("explore.searchPlaceholder")).toHaveValue("Iceland");
-    await waitFor(() => expect(screen.getByRole("button", { name: /profile.filterTrips/ })).toHaveTextContent("1"));
-  });
-
-  it("empties the search and filters from the no-match message", async () => {
-    renderProfile();
-    fireEvent.click(screen.getByRole("button", { name: "profile.filterTrips" }));
-    fireEvent.change(screen.getByPlaceholderText("explore.searchPlaceholder"), { target: { value: "Iceland" } });
-    fireEvent.click(await screen.findByRole("button", { name: "explore.clearFiltersLink" }));
-
-    expect(await screen.findByText("trip:Norway")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("explore.searchPlaceholder")).toHaveValue("");
-  });
-
-  // Regression: with no private trip, "Private" said they had no trips yet
-  // and offered to create the first one.
-  it("says nothing matches, not that there are no trips, when a visibility leaves none", () => {
-    renderProfile();
-
-    fireEvent.click(screen.getByRole("button", { name: /myItineraries.private/ }));
-
-    expect(screen.getByText(/explore.noResultsTitle/)).toBeInTheDocument();
   });
 
   // Regression: a failed load looked like having no trips at all.
@@ -148,68 +91,32 @@ describe("Profile trips", () => {
     expect(mockDispatch).toHaveBeenCalledWith("load-my-trips");
   });
 
-  it("offers no trip filters on someone else's profile", () => {
-    mockIsMyProfile = false;
+  it("offers the first trip, with AI or by hand, instead of sharing an empty profile", () => {
+    mockTrips = [];
     renderProfile();
 
-    expect(screen.queryByRole("button", { name: "profile.filterTrips" })).not.toBeInTheDocument();
+    expect(screen.getByText("profile.firstTripTitle")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "itinerary.planWithAIGo" })).toHaveAttribute("href", "/create-itinerary");
+    expect(screen.getByRole("link", { name: "profile.byHand" })).toHaveAttribute("href", "/create-itinerary");
+    expect(screen.queryByRole("button", { name: "profile.shareMine" })).not.toBeInTheDocument();
+    // Nor a row of zeros.
+    expect(screen.queryByText("profile.tripsWord")).not.toBeInTheDocument();
   });
 
-  // Regression: the page is reused from one profile to the next, and it
-  // kept the saved tab open.
-  it("opens each profile on its trips, not on the tab left open before", () => {
-    render(
-      <MemoryRouter initialEntries={["/profile/user-1"]}>
-        <Routes>
-          <Route path="/profile/:id" element={<><Profile /><Link to="/profile/user-2">next profile</Link></>} />
-        </Routes>
-      </MemoryRouter>
-    );
-    fireEvent.click(screen.getByRole("tab", { name: /profile.savedTrips/ }));
-
-    fireEvent.click(screen.getByText("next profile"));
-
-    expect(screen.getByRole("tab", { name: /profile.myTrips/ })).toHaveAttribute("aria-selected", "true");
-  });
-
-  // Where the old /itineraries/saved page now leads.
-  it("opens on the saved trips when the address asks for them", () => {
-    render(<MemoryRouter initialEntries={["/profile/user-1?tab=saved"]}><Profile /></MemoryRouter>);
-
-    expect(screen.getByRole("tab", { name: /profile.savedTrips/ })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("trip:Lofoten")).toBeInTheDocument();
-  });
-
-  it("gives no count for the saved trips when they could not be loaded", () => {
-    useSavedTrips.mockReturnValue({ trips: [], loading: false, error: true });
+  it("offers to write about them while they have said nothing", () => {
     renderProfile();
 
-    expect(screen.getByRole("tab", { name: /profile.savedTrips/ })).not.toHaveTextContent("(0)");
+    expect(screen.getByRole("link", { name: "profile.addBio" })).toHaveAttribute("href", "/profile/edit/user-1");
   });
 
-  // Regression: name and bio were offered twice, in the header and again in
-  // the completeness card.
-  it("lists what's missing once, in the completeness card", () => {
-    renderProfile();
-
-    expect(screen.getAllByText(/profile.completenessTipName/)).toHaveLength(1);
-    expect(screen.getByText(/profile.completenessTipBio/)).toBeInTheDocument();
-    expect(screen.getByText(/profile.completenessTipAbout/)).toBeInTheDocument();
-  });
-
-  // Regression: the header counted public trips while the tab counted them all.
-  it("counts the owner's trips as the tab does", () => {
-    renderProfile();
-
-    expect(screen.getByRole("button", { name: /profile.tripsStat/ })).toHaveTextContent("1");
-  });
-
-  // A "0" that then jumps to the real count would read as a bug.
+  // A "0" that then jumps to the real count would read as a bug, and so would offering the first trip.
   it("shows a dash for the owner's trips until they have loaded", () => {
+    mockTrips = [];
     mockTripsLoaded = false;
     renderProfile();
 
-    expect(screen.getByRole("button", { name: /profile.tripsStat/ })).toHaveTextContent("–");
+    expect(screen.getByText("profile.tripsWord")).toHaveTextContent("–");
+    expect(screen.queryByText("profile.firstTripTitle")).not.toBeInTheDocument();
   });
 
   // Saved trips are private: a visitor gets neither the tab nor the fetch.
@@ -217,7 +124,7 @@ describe("Profile trips", () => {
     mockIsMyProfile = false;
     renderProfile();
 
-    expect(screen.getByText("trip:Norway")).toBeInTheDocument();
+    expect(screen.getByText(/trip:Norway/)).toBeInTheDocument();
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
     expect(useSavedTrips).toHaveBeenCalledWith(false);
   });
@@ -234,7 +141,7 @@ describe("Profile trips", () => {
       await waitFor(() => expect(jest.requireMock("../../services/referral").getMyReferralInfo).toHaveBeenCalled());
       await act(async () => {});
 
-      fireEvent.click(screen.getByRole("button", { name: "profile.copyLink" }));
+      fireEvent.click(screen.getByRole("button", { name: "profile.shareMine" }));
 
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(`${window.location.origin}/@jane?ref=jane`);
     });
@@ -243,7 +150,7 @@ describe("Profile trips", () => {
       mockIsMyProfile = false;
       renderProfile();
 
-      fireEvent.click(screen.getByRole("button", { name: "profile.copyLink" }));
+      fireEvent.click(screen.getByRole("button", { name: "profile.shareProfile" }));
 
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(`${window.location.origin}/@jane`);
     });
@@ -328,7 +235,7 @@ describe("Profile that cannot be shown", () => {
 
     expect(screen.getByText("errors.profileUnavailable")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "common.retry" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "nav.explore" })).toHaveAttribute("href", "/explore");
+    expect(screen.getByRole("link", { name: "errors.seeRoutes" })).toHaveAttribute("href", "/explore");
   });
 
   it("offers to try again when the profile could not be loaded", () => {

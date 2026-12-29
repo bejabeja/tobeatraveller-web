@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { VAN_LOG_CATEGORIES } from "../models/vanLogEntry.js";
 import { SUPPLY_CATEGORIES, SUPPLY_UNITS, SUPPLY_WHOLE_UNITS } from "./supplyConstants.js";
-import { MAINTENANCE_KINDS, VEHICLE_FUEL_TYPES, VEHICLE_TYPES } from "./vehicleConstants.js";
+import { IDEAL_FOR_STOPS, SEASON_MONTHS } from "./routeFilters.js";
+import { MAINTENANCE_KINDS, MAINTENANCE_NOTICE_DAYS, VEHICLE_FUEL_TYPES, VEHICLE_TYPES } from "./vehicleConstants.js";
 import { PACKING_CATEGORIES } from "./packingConstants.js";
+import { WEB_PUSH_PLATFORM } from "./pushPlatforms.js";
 import { ROLES } from "./roles.js";
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "./languages.js";
 import { PLACES_PER_DAY_BY_PACE } from "./aiGenerationPaces.js";
@@ -30,8 +32,15 @@ z.config({
 });
 
 const PUSH_PLATFORMS = ["ios", "android"];
-// Matches push_tokens.token VARCHAR(255).
 const PUSH_TOKEN_MAX_LENGTH = 255;
+const WEB_PUSH_URL_MAX_LENGTH = 1000;
+// The API calls the address a browser gives, so only those of the browser makers are taken:
+// Chrome and Edge on Android, Firefox, Safari, and Edge on Windows.
+const WEB_PUSH_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+// A 65-byte public key and a 16-byte secret, in base64url without padding.
+const P256DH_LENGTH = 87;
+const AUTH_LENGTH = 22;
+const BASE64_URL = /^[A-Za-z0-9_-]+$/;
 
 export const updateUserRoleSchema = z.object({
     role: z.enum([ROLES.USER, ROLES.ADMIN, ROLES.SUPERADMIN]),
@@ -93,7 +102,8 @@ const ageConfirmedField = z.literal(true, { error: "validation.ageRequired" });
 const campaignField = z.object({ source: campaignPart, medium: campaignPart, campaign: campaignPart }).optional().catch(undefined);
 
 export const signupSchema = z.object({
-    username: usernameField,
+    // The web does not ask for one: without it, the account gets one its owner can change.
+    username: usernameField.optional(),
     email: z
         .string()
         .email("validation.emailInvalid")
@@ -123,7 +133,6 @@ export const signupSchema = z.object({
 
 // The rest of an account made with Google: the email comes from Google, and there is no password.
 export const googleSignupSchema = z.object({
-    username: usernameField,
     termsAccepted: termsAcceptedField,
     ageConfirmed: ageConfirmedField,
     language: z.enum(SUPPORTED_LANGUAGES).optional(),
@@ -148,8 +157,11 @@ export const verifyEmailSchema = z.object({
     token: z.string().min(64),
 });
 
-export const resetPasswordSchema = z.object({
+export const passwordResetLinkSchema = z.object({
     token: z.string().min(64),
+});
+
+export const resetPasswordSchema = passwordResetLinkSchema.extend({
     newPassword: z.string()
         .min(PASSWORD_MIN_LENGTH, "validation.passwordMin")
         .refine((password) => password.trim().length >= PASSWORD_MIN_LENGTH, "validation.passwordMin"),
@@ -460,6 +472,7 @@ const VEHICLE_YEAR_MIN = 1950;
 const VEHICLE_YEAR_MAX = 2100;
 const ODOMETER_MAX_KM = 2000000;
 const MAINTENANCE_LABEL_MAX = 80;
+const MAINTENANCE_NOTE_MAX = 500;
 const MAINTENANCE_INTERVAL_MONTHS_MAX = 120;
 const MAINTENANCE_INTERVAL_KM_MIN = 100;
 const MAINTENANCE_INTERVAL_KM_MAX = 500000;
@@ -485,6 +498,8 @@ export const maintenanceReminderSchema = z.object({
     dueKm: kilometres.nullable().optional(),
     intervalMonths: z.number().int("validation.invalid").min(1, "validation.invalid").max(MAINTENANCE_INTERVAL_MONTHS_MAX, "validation.invalid").nullable().optional(),
     intervalKm: z.number().int("validation.invalid").min(MAINTENANCE_INTERVAL_KM_MIN, "validation.invalid").max(MAINTENANCE_INTERVAL_KM_MAX, "validation.invalid").nullable().optional(),
+    notifyDaysBefore: z.literal(MAINTENANCE_NOTICE_DAYS, { error: "validation.invalid" }).optional(),
+    note: z.string().trim().max(MAINTENANCE_NOTE_MAX, "validation.tooLong").transform((value) => value || null).nullable().optional(),
 }).strict().refine((reminder) => reminder.dueOn != null || reminder.dueKm != null, "validation.maintenanceDueRequired");
 
 export const completeMaintenanceSchema = z.object({
@@ -553,6 +568,7 @@ export const generateSmartItinerarySchema = z.object({
 
 const FILTER_TEXT_MAX_LENGTH = 200;
 const FILTER_SHORT_MAX_LENGTH = 50;
+const COUNTRY_CODE_FILTER_PATTERN = /^[A-Z]{2}$/;
 const TRAVELERS_COUNT_FILTERS = ["solo", "couple", "group", "large"];
 const SORT_OPTIONS = ["liked", "commented", "cheapest", "recent", "official", "featured"];
 
@@ -567,11 +583,14 @@ export const itineraryFiltersQuerySchema = z.object({
     destination: z.string().max(FILTER_TEXT_MAX_LENGTH).default(""),
     search: optionalQueryValue(z.string().max(FILTER_TEXT_MAX_LENGTH)),
     query: optionalQueryValue(z.string().max(FILTER_TEXT_MAX_LENGTH)),
+    country: optionalQueryValue(z.string().regex(COUNTRY_CODE_FILTER_PATTERN).catch(undefined)),
     currency: optionalQueryValue(z.string().max(FILTER_SHORT_MAX_LENGTH)),
     sortBy: z.enum(SORT_OPTIONS).catch("recent"),
     withVehicle: z.string().optional().transform((value) => value === "true"),
     vehicleType: optionalQueryValue(z.enum(VEHICLE_TYPES).catch(undefined)),
     travelersCount: optionalQueryValue(z.enum(TRAVELERS_COUNT_FILTERS)),
+    season: optionalQueryValue(z.enum(Object.keys(SEASON_MONTHS)).catch(undefined)),
+    idealFor: optionalQueryValue(z.enum(Object.keys(IDEAL_FOR_STOPS)).catch(undefined)),
     budgetMin: optionalQueryValue(z.coerce.number().finite()),
     budgetMax: optionalQueryValue(z.coerce.number().finite()),
     durationMin: optionalQueryValue(z.coerce.number().int().finite()),
@@ -606,14 +625,33 @@ export const updateNotificationPreferencesSchema = z.object({
     message: "At least one preference must be provided",
 });
 
-export const registerPushTokenSchema = z.object({
-    token: z.string().max(PUSH_TOKEN_MAX_LENGTH).regex(/^Expo(nent)?PushToken\[.+\]$/, "Invalid push token"),
-    platform: z.enum(PUSH_PLATFORMS),
-    locale: z.enum(SUPPORTED_LANGUAGES).default(DEFAULT_LANGUAGE),
-});
+const isWebPushUrl = (value) => {
+    if (!URL.canParse(value)) return false;
+    const { protocol, port, hostname } = new URL(value);
+    return protocol === "https:" && port === "" && WEB_PUSH_HOSTS.test(hostname);
+};
+
+const pushLocaleSchema = z.enum(SUPPORTED_LANGUAGES).default(DEFAULT_LANGUAGE);
+
+export const registerPushTokenSchema = z.discriminatedUnion("platform", [
+    z.object({
+        token: z.string().max(PUSH_TOKEN_MAX_LENGTH).regex(/^Expo(nent)?PushToken\[.+\]$/, "Invalid push token"),
+        platform: z.enum(PUSH_PLATFORMS),
+        locale: pushLocaleSchema,
+    }),
+    z.object({
+        token: z.string().max(WEB_PUSH_URL_MAX_LENGTH).refine(isWebPushUrl, "Invalid push address"),
+        platform: z.literal(WEB_PUSH_PLATFORM),
+        locale: pushLocaleSchema,
+        keys: z.object({
+            p256dh: z.string().length(P256DH_LENGTH).regex(BASE64_URL),
+            auth: z.string().length(AUTH_LENGTH).regex(BASE64_URL),
+        }),
+    }),
+]);
 
 export const unregisterPushTokenSchema = z.object({
-    token: z.string().min(1, "Push token is required").max(PUSH_TOKEN_MAX_LENGTH),
+    token: z.string().min(1, "Push token is required").max(WEB_PUSH_URL_MAX_LENGTH),
 });
 
 // Matches packing_lists.name VARCHAR(60).

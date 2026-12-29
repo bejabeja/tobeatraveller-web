@@ -24,6 +24,7 @@ describe('CommentsService', () => {
             countByItinerary: vi.fn().mockResolvedValue(120),
             getCommentById: vi.fn(),
             deleteComment: vi.fn().mockResolvedValue(),
+            findCommenterId: vi.fn().mockResolvedValue(null),
         };
         itineraryRepository = { findById: vi.fn() };
         notificationsService = { createNotification: vi.fn().mockResolvedValue() };
@@ -111,6 +112,64 @@ describe('CommentsService', () => {
 
             expect(toDTO).toHaveBeenCalled();
             expect(result).toEqual({ id: 'comment-1', postedAgo: 'just now' });
+        });
+    });
+
+    describe('replies', () => {
+        const reply = async (userId, content) => {
+            await service.addComment(userId, 'itin-1', content);
+            await new Promise(resolve => setImmediate(resolve));
+        };
+        const replyNotices = () => notificationsService.createNotification.mock.calls.map(([notice]) => notice).filter(({ type }) => type === 'comment_reply');
+
+        beforeEach(() => {
+            itineraryRepository.findById.mockResolvedValue(makeItinerary());
+        });
+
+        // Regression: whoever was answered on someone else's trip never got to know.
+        it('tells who is answered, besides the owner of the trip', async () => {
+            commentsRepository.findCommenterId.mockResolvedValue('replied-1');
+
+            await reply('commenter-1', '@mimi where did you sleep?');
+
+            expect(commentsRepository.findCommenterId).toHaveBeenCalledWith({ itineraryId: 'itin-1', username: 'mimi', authorId: 'commenter-1', ownerId: 'owner-1' });
+            expect(replyNotices()).toEqual([{ userId: 'replied-1', actorId: 'commenter-1', type: 'comment_reply', itineraryId: 'itin-1', commentId: 'comment-1' }]);
+            expect(notificationsService.createNotification).toHaveBeenCalledWith(expect.objectContaining({ userId: 'owner-1', type: 'comment' }));
+        });
+
+        it('tells the owner once when they are the one answered', async () => {
+            commentsRepository.findCommenterId.mockResolvedValue('owner-1');
+
+            await reply('commenter-1', '@owner great trip');
+
+            expect(notificationsService.createNotification).toHaveBeenCalledTimes(1);
+            expect(replyNotices()).toEqual([]);
+        });
+
+        it('tells nobody when that name has not commented on the trip', async () => {
+            await reply('commenter-1', '@stranger look at this');
+
+            expect(replyNotices()).toEqual([]);
+        });
+
+        it('takes a name further on in the comment as text, not as a reply', async () => {
+            await reply('commenter-1', 'I went with @mimi last year');
+
+            expect(commentsRepository.findCommenterId).not.toHaveBeenCalled();
+        });
+
+        it('tells nobody of a reply on a trip that is private by now', async () => {
+            itineraryRepository.findById.mockResolvedValue(makeItinerary({ isPublic: false }));
+
+            await reply('owner-1', '@mimi thanks');
+
+            expect(commentsRepository.findCommenterId).not.toHaveBeenCalled();
+        });
+
+        it('still posts the comment when looking up who is answered fails', async () => {
+            commentsRepository.findCommenterId.mockRejectedValue(new Error('db down'));
+
+            await expect(service.addComment('commenter-1', 'itin-1', '@mimi hi')).resolves.toEqual({ id: 'comment-1' });
         });
     });
 

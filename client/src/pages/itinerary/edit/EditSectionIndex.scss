@@ -1,4 +1,4 @@
-$edit-section-index-height: 3rem;
+$edit-section-index-height: 3.75rem;
 
 .edit-section-index {
   position: sticky;
@@ -10,7 +10,7 @@ $edit-section-index-height: 3rem;
   scrollbar-width: none;
   padding: 0.5rem 0;
   margin-bottom: 1rem;
-  background: var(--background-color, #f8fafc);
+  background: var(--background-color, var(--surface-color));
   border-bottom: 1px solid var(--border-color);
 
   &::-webkit-scrollbar {
@@ -19,19 +19,19 @@ $edit-section-index-height: 3rem;
 
   &__link {
     flex-shrink: 0;
-    padding: 0.4rem 0.9rem;
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 var(--space-md);
+    border: 1px solid var(--control-border-color);
+    border-radius: var(--radius-pill);
     background: var(--white-color);
     color: var(--text-color);
     font-family: inherit;
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
 
     &:hover {
-      border-color: var(--primary-color);
-      color: var(--primary-color);
+      border-color: var(--accent-color);
     }
   }
 }

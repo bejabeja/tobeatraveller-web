@@ -1,0 +1,550 @@
+// On a phone it is a task of its own: its buttons take the place of the bottom bar.
+@media (max-width: 767px) {
+  body:has(.plan-trip-page) {
+    --app-bottom-bar-height: 0px;
+    .bottom-nav {
+      display: none;
+    }
+  }
+
+  // What sits on that bar, such as the cookie notice, leaves the buttons free.
+  body:has(.plan-trip-page__footer) {
+    --app-bottom-bar-height: calc(48px + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
+  }
+
+  body:has(.ai-plan .plan-trip-page__footer) {
+    --app-bottom-bar-height: calc(2 * 48px + var(--space-xs) + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
+  }
+}
+
+.plan-trip-page {
+  gap: var(--space-md);
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-left: -0.6rem;
+  }
+
+  &__icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-color);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  &__step,
+  &__hint {
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+  }
+
+  &__progress {
+    display: flex;
+    gap: var(--space-2xs);
+
+    span {
+      flex: 1;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--border-color);
+
+      &.is-done {
+        background: var(--accent-color);
+      }
+    }
+  }
+
+  &__title {
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
+    scroll-margin-top: calc(var(--app-bar-height) + 5rem);
+
+    &:focus {
+      outline: none;
+    }
+
+    &--bar {
+      font-size: var(--text-section);
+    }
+  }
+
+  &__footer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+
+    &--row {
+      flex-direction: row;
+    }
+
+    .btn {
+      min-height: 48px;
+    }
+
+    @media (max-width: 767px) {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1400;
+      padding: var(--space-sm) var(--page-gutter) calc(var(--space-sm) + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-color);
+      background: var(--white-color);
+
+      .btn {
+        flex: 1;
+        width: 100%;
+      }
+    }
+  }
+}
+
+// Making a trip, each day is the card, not the whole form.
+.plan-trip-page .form__day-section {
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--white-color);
+}
+
+.plan-trip-page__days > .form__places {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.trip-basics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: var(--space-sm);
+  }
+}
+
+// Off the phone it starts where every page does; what is not in two columns stays narrow.
+@media (min-width: 768px) {
+  .plan-trip-page {
+    max-width: calc(var(--content-width) + 2 * var(--page-gutter));
+
+    > :not(.ai-plan--with-aside, .route-proposal, .preparing-route, .form__container--with-side) {
+      max-width: 640px;
+    }
+
+    &__bar:has(.plan-trip-page__step) {
+      margin-left: 0;
+
+      .plan-trip-page__icon-btn {
+        margin-left: -0.6rem;
+      }
+    }
+
+    .form__container--with-side {
+      gap: var(--space-md);
+
+      @media (min-width: 1024px) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        align-items: start;
+        gap: var(--space-md) var(--space-lg);
+      }
+
+      > .plan-trip-page__days {
+        grid-area: 1 / 1 / span 3;
+        min-width: 0;
+      }
+
+      > .map,
+      > .plan-trip-page__footer {
+        grid-column: 2;
+      }
+    }
+
+    .form__container:not(.form__container--with-side) .plan-trip-page__footer {
+      justify-content: flex-end;
+    }
+
+    .ai-plan .plan-trip-page__footer {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    // Beside the days, the buttons are a card of their own.
+    .form__container--with-side > .plan-trip-page__footer,
+    .route-proposal .plan-trip-page__footer {
+      flex-direction: column-reverse;
+      padding: var(--space-md);
+      border-radius: var(--radius-lg);
+      background: var(--white-color);
+
+      .btn {
+        width: 100%;
+      }
+    }
+  }
+}
+
+.ai-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+
+  &--with-aside {
+    @media (min-width: 1024px) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      align-items: start;
+
+      .plan-trip-page__bar {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  &__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  &__aside {
+    display: none;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    background: var(--accent-color);
+    color: var(--white-color);
+    font-size: var(--text-small);
+
+    @media (min-width: 768px) {
+      display: flex;
+    }
+
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    li svg {
+      flex: none;
+      width: 18px;
+      height: 18px;
+    }
+
+    p {
+      color: var(--on-accent-secondary-color);
+    }
+  }
+
+  &__aside-mark {
+    width: 40px;
+    height: 40px;
+    color: var(--primary-color);
+  }
+
+  &__aside-title {
+    font-size: var(--text-card);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__stepper,
+  &__input {
+    width: 100%;
+    min-height: 52px;
+    border: 1px solid var(--control-border-color);
+    border-radius: var(--radius-md);
+    background: var(--white-color);
+    color: var(--text-color);
+  }
+
+  &__input {
+    padding: 0 0.85rem;
+    font-family: inherit;
+    font-size: 1rem;
+
+    &--text {
+      padding-block: 0.75rem;
+      resize: vertical;
+    }
+  }
+
+  &__stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 50px;
+      border: none;
+      background: none;
+      color: var(--text-color);
+      font-size: 1.25rem;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+    }
+  }
+
+  &__days {
+    width: auto;
+    font-size: var(--text-card);
+    font-weight: var(--weight-bold);
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  &__chip {
+    width: auto;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--control-border-color);
+    border-radius: var(--radius-pill);
+    background: var(--white-color);
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+
+    &--selected {
+      border-color: var(--accent-color);
+      background: var(--accent-color);
+      color: var(--white-color);
+    }
+  }
+
+  &__hint {
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+  }
+}
+
+.preparing-route {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  min-height: 60vh;
+  text-align: center;
+
+  &__symbol {
+    width: 120px;
+    height: 120px;
+    fill: var(--page-color);
+  }
+
+  &__symbol-ground {
+    fill: var(--primary-color);
+  }
+
+  &__symbol-goal {
+    fill: none;
+    stroke: var(--page-color);
+    stroke-width: 13;
+  }
+
+  &__symbol-dot {
+    animation: preparing-route-dot 2s ease-in-out infinite;
+
+    @for $index from 1 through 5 {
+      &:nth-of-type(#{$index + 2}) {
+        animation-delay: #{$index * 0.2}s;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    list-style: none;
+  }
+
+  &__wait {
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+  }
+}
+
+@keyframes preparing-route-dot {
+  0%, 100% { opacity: 0.25; }
+  40%, 70% { opacity: 1; }
+}
+
+.route-proposal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  &__ready {
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    color: var(--accent-color);
+  }
+
+  &__facts {
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+  }
+
+  &__day {
+    padding: var(--space-md);
+    border-radius: var(--radius-lg);
+    background: var(--white-color);
+  }
+
+  &__day-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  &__day-title {
+    font-size: var(--text-card);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__day-number {
+    margin-right: var(--space-2xs);
+    font-size: var(--text-label);
+    text-transform: uppercase;
+    color: var(--accent-color);
+  }
+
+  &__km {
+    flex: none;
+    width: auto;
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+  }
+
+  &__places {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+  }
+
+  &__place {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) 0;
+
+    & + & {
+      border-top: 1px solid var(--border-color);
+    }
+
+    .btn {
+      flex: none;
+      width: auto;
+    }
+
+    &--night {
+      margin-top: var(--space-2xs);
+      padding-inline: var(--space-sm);
+      border-radius: var(--radius-md);
+      background: var(--accent-light);
+
+      .btn--link {
+        color: var(--accent-color);
+      }
+    }
+  }
+
+  &__place + &__place--night {
+    border-top: none;
+  }
+
+  &__night-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--accent-color);
+  }
+
+  &__place-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__place-name {
+    font-weight: var(--weight-semibold);
+  }
+
+  &__place-text {
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}

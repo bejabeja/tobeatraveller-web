@@ -1,90 +1,120 @@
 .cookie-consent {
   position: fixed;
-  left: 0;
-  right: 0;
-  // On top of the mobile bottom nav, not over it: covering it left a visitor
+  // On top of the phone's bottom bar, not over it: covering it left a visitor
   // unable to move around the site until they answered.
-  bottom: var(--app-bottom-bar-height);
-  // Above .bottom-nav (z-index 1500), so a tall banner on a short screen still
-  // shows its Accept/Decline buttons.
+  bottom: calc(var(--app-bottom-bar-height) + var(--space-sm) + env(safe-area-inset-bottom));
+  left: var(--space-sm);
+  right: var(--space-sm);
   z-index: 1600;
-  background-color: #0f172a;
-  color: #94a3b8;
-  font-size: 0.875rem;
-  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: auto;
+  max-width: 420px;
+  max-height: calc(100dvh - var(--app-bottom-bar-height) - 2 * var(--space-md));
+  margin: 0 auto;
+  padding: var(--space-md);
+  border-radius: var(--radius-xl);
+  background: var(--white-color);
+  box-shadow: var(--shadow-floating);
+  overflow-y: auto;
 
-  &__content {
+  > .btn--secondary {
+    align-self: stretch;
     width: 100%;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 1.25rem 2.5rem;
+  }
+
+  > .btn--link {
+    align-self: center;
+    // Tall enough for a finger without leaving that much air under its text.
+    margin-block: calc(-1 * var(--space-2xs)) calc(-1 * var(--space-xs));
+  }
+
+  @media (min-width: 768px) {
+    max-width: 640px;
+  }
+
+  > .btn--secondary,
+  &__actions .btn {
+    border-color: var(--text-color);
+  }
+
+  &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2rem;
+    gap: var(--space-xs);
+  }
 
-    @media (max-width: 640px) {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 1rem;
-      padding: 1.25rem 1.5rem;
+  &__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    margin: calc(-1 * var(--space-xs));
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    svg {
+      width: 1.5rem;
+      height: 1.5rem;
     }
+  }
+
+  &__title {
+    font-size: var(--text-card);
+    font-weight: var(--weight-bold);
   }
 
   &__text {
-    margin: 0;
+    font-size: var(--text-small);
     line-height: 1.5;
+    color: var(--text-paragraph-color);
 
     a {
-      color: #fff;
-      text-decoration: underline;
+      color: var(--accent-color);
+      font-weight: var(--weight-semibold);
     }
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__option {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    min-height: 44px;
+    padding: var(--space-xs) 0;
+    font-size: var(--text-small);
+    line-height: 1.4;
+    cursor: pointer;
+
+    &:has(input:disabled) {
+      cursor: default;
+    }
+  }
+
+  &__option-hint {
+    display: block;
+    color: var(--text-secondary-color);
   }
 
   &__actions {
-    width: fit-content;
     display: flex;
-    gap: 0.75rem;
-    flex-shrink: 0;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
 
-    @media (max-width: 640px) {
-      width: 100%;
-    }
-  }
-
-  &__decline,
-  &__accept {
-    width: fit-content;
-    border-radius: 6px;
-    padding: 0.55rem 1.1rem;
-    font-size: 0.825rem;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-
-    @media (max-width: 640px) {
-      width: 100%;
-    }
-  }
-
-  &__decline {
-    background: none;
-    border: 1px solid #94a3b8;
-    color: #94a3b8;
-
-    &:hover {
-      border-color: #fff;
-      color: #fff;
-    }
-  }
-
-  &__accept {
-    background-color: #fff;
-    border: 1px solid #fff;
-    color: #0f172a;
-
-    &:hover {
-      background-color: #e2e8f0;
+    .btn {
+      flex: 1 1 0;
+      min-width: 0;
+      padding-inline: var(--space-xs);
     }
   }
 }

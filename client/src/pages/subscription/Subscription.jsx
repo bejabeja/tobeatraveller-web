@@ -19,6 +19,7 @@ import { useScrollReveal } from "../../hooks/useScrollReveal";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
 import PlanComparison from "./PlanComparison";
+import { getFeatureIcon } from "../../assets/icons";
 import "./Subscription.scss";
 
 // Static example, not real AI output: shown so a free user sees what the
@@ -536,17 +537,20 @@ const PremiumWelcome = ({ t }) => (
     <h2>{t("subscription.welcomeTitle")}</h2>
     <p>{t("subscription.welcomeSubtitle")}</p>
     <ul className="subscription__welcome-list">
-      {PREMIUM_WELCOME_FEATURES.map(({ id, titleKey, descriptionKey, emoji }) => (
+      {PREMIUM_WELCOME_FEATURES.map(({ id, titleKey, descriptionKey }) => {
+        const Icon = getFeatureIcon(id);
+        return (
         <li key={id}>
           <Link to={WELCOME_PATHS[id]} className="subscription__welcome-item">
-            <span className="subscription__welcome-emoji" aria-hidden="true">{emoji}</span>
+            <Icon className="subscription__welcome-icon" aria-hidden="true" />
             <span className="subscription__welcome-text">
               <strong>{t(titleKey)}</strong>
               <span>{t(descriptionKey)}</span>
             </span>
           </Link>
         </li>
-      ))}
+        );
+      })}
     </ul>
   </div>
 );

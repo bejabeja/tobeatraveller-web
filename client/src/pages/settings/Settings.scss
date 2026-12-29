@@ -1,34 +1,128 @@
-// Settings page: the page frame, cards and headings come from the ep__
-// classes in EditProfile.scss; its rows are its own.
+.settings {
+  &__columns,
+  &__columns > * {
+    gap: var(--space-lg);
+  }
 
-// Tall enough to tap comfortably.
-$settings-row-min-height: 48px;
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
 
-.ep {
-  // The on/off switch of the notification rows.
+  &__group-title {
+    padding-left: var(--space-2xs);
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary-color);
+  }
+
+  &__rows {
+    border-radius: var(--radius-lg);
+    background: var(--white-color);
+    overflow: hidden;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    width: 100%;
+    min-height: 52px;
+    padding: var(--space-xs) var(--space-md);
+    border: none;
+    background: none;
+    font: inherit;
+    text-align: left;
+    color: var(--text-color);
+    text-decoration: none;
+
+    & + & {
+      border-top: 1px solid var(--border-color);
+    }
+
+    &--action {
+      cursor: pointer;
+    }
+
+    &--danger {
+      color: var(--error-color);
+    }
+  }
+
+  &__row-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__row-label {
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__row-hint {
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+  }
+
+  &__row-value {
+    width: auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+  }
+
+  &__row-chevron {
+    flex-shrink: 0;
+    color: var(--text-secondary-color);
+  }
+
+  &__select {
+    max-width: 60%;
+  }
+
+  &__retry {
+    flex-shrink: 0;
+    width: auto;
+  }
+
+  &__value-skeleton {
+    width: 160px;
+  }
+
+  // The on/off switch of a row.
   &__toggle {
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
-    width: 42px;
-    height: 24px;
+    width: 48px;
+    height: 28px;
+    border-radius: var(--radius-pill);
 
     input {
       position: absolute;
-      opacity: 0;
       width: 100%;
       height: 100%;
       margin: 0;
+      opacity: 0;
       cursor: pointer;
 
-      &:disabled { cursor: default; }
-
-      &:checked + .ep__toggle-slider {
+      &:checked + .settings__toggle-slider {
         background: var(--primary-color);
-        &::before { transform: translateX(18px); }
+
+        &::before {
+          transform: translateX(20px);
+        }
       }
 
-      &:focus-visible + .ep__toggle-slider {
+      &:focus-visible + .settings__toggle-slider {
         outline: 2px solid var(--accent-color);
         outline-offset: 2px;
       }
@@ -38,196 +132,68 @@ $settings-row-min-height: 48px;
   &__toggle-slider {
     position: absolute;
     inset: 0;
+    border-radius: var(--radius-pill);
     // Dark enough to tell the switch is there when off (3:1 against white).
-    background: #8a94a0;
-    border-radius: 999px;
+    background: #8A8078;
     transition: background 0.15s;
     pointer-events: none;
 
     &::before {
       content: "";
       position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 20px;
-      height: 20px;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: var(--white-color);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
       transition: transform 0.15s;
     }
   }
-}
 
-.settings {
-  &__group {
-    gap: 0.25rem;
-
-    .ep__section-label {
-      text-transform: uppercase;
-    }
-
-    &--danger {
-      border-color: color-mix(in srgb, var(--error-color) 25%, transparent);
-
-      .ep__section-heading,
-      .ep__section-label {
-        color: var(--error-color);
-      }
-    }
-  }
-
-  // One row per setting, the same shape whatever it is: its name on the
-  // left, and its value, control or chevron on the right.
-  &__rows {
+  &__dialog {
     display: flex;
     flex-direction: column;
-  }
+    gap: var(--space-md);
 
-  &__row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: $settings-row-min-height;
-    padding: 0.5rem 0;
-    border-top: 1px solid var(--border-color);
-    font-family: inherit;
-    text-align: left;
-    color: var(--text-color);
-
-    &:first-child {
-      border-top: none;
-    }
-
-    &:last-child {
-      padding-bottom: 0;
-    }
-
-    &--action {
-      width: 100%;
-      background: none;
-      border-right: none;
-      border-bottom: none;
-      border-left: none;
-      text-decoration: none;
-      cursor: pointer;
-
-      &:hover .settings__row-label {
-        color: var(--primary-color);
-      }
-
-      &:disabled {
-        opacity: 0.6;
-        cursor: default;
-      }
-    }
-
-    &--danger {
-      .settings__row-label,
-      &:hover .settings__row-label {
-        color: var(--error-color);
-      }
+    .input {
+      margin-bottom: 0;
     }
   }
 
-  &__hint {
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--text-secondary-color);
+  &__text-link {
+    display: inline;
+    width: auto;
+    padding: var(--space-xs) 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-weight: var(--weight-semibold);
+    color: var(--accent-color);
+    text-decoration: underline;
+    cursor: pointer;
   }
 
   &__blocked-user {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-sm);
     min-width: 0;
+    min-height: 44px;
     color: inherit;
     text-decoration: none;
   }
 
   &__blocked-avatar {
-    width: 2rem;
-    height: 2rem;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     object-fit: cover;
-    flex-shrink: 0;
   }
 
-  &__row-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    min-width: 0;
+  &__blocked-skeleton {
+    height: 52px;
+    border-radius: var(--radius-lg);
   }
-
-  &__row-label {
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--text-color);
-    transition: color 0.15s;
-  }
-
-  &__row-hint {
-    font-size: 0.8rem;
-    line-height: 1.45;
-    color: var(--text-secondary-color);
-  }
-
-  &__row-value {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.875rem;
-    color: var(--text-secondary-color);
-  }
-
-  &__row-chevron {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    color: var(--text-secondary-color);
-  }
-
-  // The language menu sits at the right of its row.
-  &__select {
-    max-width: 55%;
-
-    // "I travel from time to time" was cut short next to a label of its own.
-    @media (max-width: 480px) {
-      max-width: 65%;
-    }
-  }
-}
-
-.settings__google-check {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.settings__google-confirm {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  color: var(--text-color);
-  font-weight: 600;
-  text-decoration: none;
-
-  &:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-}
-
-.settings__google-confirmed {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-secondary-color);
-}
-
-.settings__value-skeleton {
-  width: 180px;
 }

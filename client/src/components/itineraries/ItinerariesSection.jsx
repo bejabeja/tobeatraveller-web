@@ -1,6 +1,7 @@
 import { PiVan } from "react-icons/pi";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import SectionHeader from "../sectionHeader/SectionHeader.jsx";
 import "./ItinerariesSection.scss";
 import ItineraryCard from "./card/ItineraryCard.jsx";
 import ItineraryCardSkeleton from "./card/ItineraryCardSkeleton.jsx";
@@ -26,11 +27,7 @@ const ItinerariesSection = ({
 
   return (
     <div className="itineraries-section">
-      {title && (
-        <div className="itineraries-section__header">
-          <h2 className="itineraries-section__title">{title}</h2>
-        </div>
-      )}
+      {title && <SectionHeader title={title} />}
 
       {isEmpty ? (
         <EmptyState isOwner={isOwner} username={user?.username} t={t} />

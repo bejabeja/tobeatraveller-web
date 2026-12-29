@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key, fallback) => (typeof fallback === "string" ? fallback : key), i18n: { language: "es" } }) }));
@@ -8,7 +8,15 @@ jest.mock("../../services/vanLogs", () => ({ uploadVanLogReceiptPhoto: jest.fn()
 jest.mock("../../offline/outbox", () => ({ newEntityId: () => "new-entry-id", runOrQueue: jest.fn() }));
 jest.mock("./CurrencyField", () => () => null);
 jest.mock("./ReceiptPhotoInput", () => () => null);
-jest.mock("../../components/form/AutocompleteObjectInput", () => () => null);
+jest.mock("../../components/form/AutocompleteObjectInput", () => {
+  const { useController } = jest.requireActual("react-hook-form");
+  return ({ name, control }) => <output>{useController({ name, control }).field.value?.name}</output>;
+});
+const mockLocationIfPermitted = jest.fn(() => Promise.resolve(null));
+jest.mock("../../hooks/useCurrentLocation", () => ({ useCurrentLocation: () => ({ getLocationIfPermitted: () => mockLocationIfPermitted() }) }));
+jest.mock("../../hooks/useGeocodeSearch", () => ({
+  useGeocodeSearch: () => ({ reverseGeocode: () => Promise.resolve({ name: "Sagres", label: "Sagres, Portugal", country: "Portugal", coordinates: { lat: 37, lon: -8.9 } }) }),
+}));
 
 import toast from "react-hot-toast";
 import { CHANGE_KINDS, COLLECTIONS } from "@tobeatraveller/shared";
@@ -21,7 +29,7 @@ const renderModal = () => {
   return onClose;
 };
 
-const clickOutside = () => fireEvent.click(document.querySelector(".van-log-form__backdrop"));
+const clickOutside = () => fireEvent.click(document.querySelector(".sheet__backdrop"));
 
 describe("VanLogEntryModal: leaving", () => {
   it("closes at once, with a click outside, when nothing was written", () => {
@@ -121,5 +129,52 @@ describe("VanLogEntryModal: saving without a connection", () => {
 
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(toast.success).toHaveBeenCalledWith("vanLog.created");
+  });
+});
+
+describe("VanLogEntryModal: what it asks", () => {
+  it("shows the main categories first and the rest on request", () => {
+    renderModal();
+    expect(screen.queryByRole("button", { name: "Tolls" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "vanLog.moreCategories" }));
+
+    expect(screen.getByRole("button", { name: "Tolls" })).toBeInTheDocument();
+  });
+
+  it("says a category is missing instead of leaving the button off", async () => {
+    renderModal();
+
+    fireEvent.submit(document.getElementById("van-log-entry-amount").closest("form"));
+
+    expect(await screen.findByText("validation.chooseCategory")).toBeInTheDocument();
+  });
+
+  it("deletes an expense from its own window", () => {
+    const entry = { id: "e1", category: "tolls", title: "A-7", amount: 9, currency: "EUR", entryDate: "2026-12-02" };
+    const onDelete = jest.fn();
+    render(<MemoryRouter><VanLogEntryModal entry={entry} onClose={jest.fn()} onSaved={jest.fn()} onDelete={onDelete} /></MemoryRouter>);
+
+    expect(screen.getByRole("dialog", { name: "A-7" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tolls" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "vanLog.deleteEntry" }));
+
+    expect(onDelete).toHaveBeenCalledWith(entry);
+  });
+
+  it("already says where they are when the app may know it, without counting it as something written", async () => {
+    mockLocationIfPermitted.mockResolvedValueOnce({ lat: 37, lon: -8.9 });
+    runOrQueue.mockResolvedValue({ queued: false });
+    const onClose = renderModal();
+    await act(async () => {});
+
+    clickOutside();
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getAllByRole("button", { pressed: false })[0]);
+    fireEvent.submit(document.getElementById("van-log-entry-amount").closest("form"));
+    await waitFor(() => expect(runOrQueue).toHaveBeenLastCalledWith(expect.objectContaining({
+      payload: expect.objectContaining({ location: expect.objectContaining({ name: "Sagres" }) }),
+    })));
   });
 });

@@ -1,6 +1,9 @@
 import config from '../config/config.js';
 import { buildPushMessage } from '../utils/pushMessages.js';
+import { WEB_PUSH_PLATFORM } from '../utils/pushPlatforms.js';
 import { logger } from '../utils/logger.js';
+import { webPathForPush } from '../utils/webPushPaths.js';
+import { sendWebPush } from './webPushClient.js';
 
 const EXPO_PUSH_SEND_URL = 'https://exp.host/--/api/v2/push/send';
 // Expo rejects requests with more than 100 messages.
@@ -19,15 +22,16 @@ const chunk = (items, size) => {
 };
 
 export class PushNotificationsService {
-    constructor(pushTokensRepository, userRepository, itineraryRepository) {
+    constructor(pushTokensRepository, userRepository, itineraryRepository, sendToBrowser = sendWebPush) {
         this.pushTokensRepository = pushTokensRepository;
         this.userRepository = userRepository;
         this.itineraryRepository = itineraryRepository;
+        this.sendToBrowser = sendToBrowser;
         this.accessToken = config.expoAccessToken;
     }
 
-    async registerToken(userId, { token, platform, locale }) {
-        await this.pushTokensRepository.upsert({ userId, token, platform, locale });
+    async registerToken(userId, { token, platform, locale, keys }) {
+        await this.pushTokensRepository.upsert({ userId, token, platform, locale, keys });
     }
 
     async unregisterToken(userId, token) {
@@ -59,9 +63,21 @@ export class PushNotificationsService {
             badgeId: badgeId ?? null,
             countryCode: countryCode ?? null,
         };
-        const messages = devices
+        const pushes = devices
             .map(device => ({ device, message: buildPushMessage(type, device.locale, context) }))
-            .filter(({ message }) => message)
+            .filter(({ message }) => message);
+
+        // Neither waits for the other nor is lost because the other failed.
+        const results = await Promise.allSettled([
+            this._sendToBrowsers(pushes.filter(({ device }) => device.platform === WEB_PUSH_PLATFORM), webPathForPush(data)),
+            this._sendToPhones(pushes.filter(({ device }) => device.platform !== WEB_PUSH_PLATFORM), data),
+        ]);
+        const failure = results.find(({ status }) => status === 'rejected');
+        if (failure) throw failure.reason;
+    }
+
+    async _sendToPhones(pushes, data) {
+        const messages = pushes
             .map(({ device, message }) => ({
                 to: device.token,
                 ...message,
@@ -73,6 +89,14 @@ export class PushNotificationsService {
         for (const batch of chunk(messages, EXPO_PUSH_BATCH_SIZE)) {
             await this._sendBatch(batch);
         }
+    }
+
+    async _sendToBrowsers(pushes, path) {
+        if (!path) return;
+        const goneTokens = await Promise.all(pushes.map(async ({ device, message }) => (
+            await this.sendToBrowser(device, { ...message, path }) ? null : device.token
+        )));
+        await this.pushTokensRepository.deleteTokens(goneTokens.filter(Boolean));
     }
 
     async _sendBatch(messages) {

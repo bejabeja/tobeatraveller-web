@@ -33,17 +33,22 @@ jest.mock("../../../hooks/useProfileVehicle", () => ({
 }));
 jest.mock("../../../utils/analytics", () => ({ trackEvent: jest.fn() }));
 
-// The sections are other tests' business: only the title is needed here, wired to the form like the real one.
-jest.mock("../sectionsForm/BasicInfoForm", () => {
+// The sections are other tests' business: only what the page does with them is needed here.
+jest.mock("./TripBasicsForm", () => {
   const React = require("react");
   const { useController } = require("react-hook-form");
   return {
     __esModule: true,
-    default: function MockBasicInfoForm({ control, onSaveVehicleToProfile }) {
-      const { field } = useController({ control, name: "title" });
+    default: function MockTripBasicsForm({ control, onSaveVehicleToProfile }) {
+      const { field } = useController({ control, name: "destination" });
       const { field: vehicleType } = useController({ control, name: "vehicleType" });
+      const { field: endDate } = useController({ control, name: "endDate" });
       return React.createElement(React.Fragment, null,
-        React.createElement("input", { "aria-label": "title", ...field }),
+        React.createElement("input", {
+          "aria-label": "destination", ref: field.ref, value: field.value.name,
+          onChange: (event) => field.onChange({ name: event.target.value, label: event.target.value, coordinates: { lat: 1, lon: 1 } }),
+        }),
+        React.createElement("input", { "aria-label": "end date", ...endDate }),
         onSaveVehicleToProfile && React.createElement("button", { type: "button", onClick: () => onSaveVehicleToProfile(vehicleType.value) }, "save to profile"),
         React.createElement("button", { type: "button", onClick: () => vehicleType.onChange(null) }, "no vehicle"),
         React.createElement("button", { type: "button", onClick: () => vehicleType.onChange("camper_van") }, "camper van"),
@@ -51,54 +56,49 @@ jest.mock("../sectionsForm/BasicInfoForm", () => {
     },
   };
 });
-jest.mock("../sectionsForm/BudgetForm", () => ({ __esModule: true, default: () => null }));
-jest.mock("../sectionsForm/DatesForm", () => {
-  const React = require("react");
-  const { useController } = require("react-hook-form");
-  return {
-    __esModule: true,
-    default: function MockDatesForm({ control }) {
-      const { field: endDate } = useController({ control, name: "endDate" });
-      return React.createElement("input", { "aria-label": "end date", ...endDate });
-    },
-  };
-});
-jest.mock("../sectionsForm/GalleryUpload", () => ({ __esModule: true, default: ({ images }) => <p>gallery:{images.length}</p> }));
-jest.mock("../sectionsForm/ImageUpload", () => ({ __esModule: true, default: ({ imageUrl }) => <p>cover:{imageUrl}</p> }));
-jest.mock("../../../utils/itineraryDraftPhotos", () => ({
-  saveItineraryDraftPhotos: jest.fn(),
-  readItineraryDraftPhotos: jest.fn(() => Promise.resolve(null)),
-  clearItineraryDraftPhotos: jest.fn(),
-}));
+jest.mock("../../../components/itineraries/map/Map", () => ({ places }) => <div data-testid="map">{places.map(({ name }) => name).join(",")}</div>);
 jest.mock("../sectionsForm/PlacesForm", () => ({
   __esModule: true,
-  default: ({ onEstimatedBudget, days, autoGenerate }) => (
+  default: ({ onEstimatedBudget, days, openPlaceIndex }) => (
     <>
       <button type="button" onClick={() => onEstimatedBudget(640)}>AI estimate</button>
       <p>days:{days.join(",")}</p>
-      {autoGenerate && <p>making the route with AI</p>}
+      <p>open place:{String(openPlaceIndex)}</p>
     </>
   ),
 }));
-jest.mock("../sectionsForm/TravellersForm", () => ({ __esModule: true, default: () => null }));
-jest.mock("../sectionsForm/VisibilityForm", () => ({ __esModule: true, default: ({ publishNotice }) => publishNotice }));
+jest.mock("../../../services/itineraries", () => ({ GENERATE_TIMEOUT_MESSAGE: "timeout", generateSmartItinerary: jest.fn() }));
+const mockAsturias = { name: "Asturias", label: "Asturias, España", coordinates: { lat: 43.36, lon: -5.85 } };
+jest.mock("../../../components/form/AutocompleteObjectInput", () => {
+  const { useController } = jest.requireActual("react-hook-form");
+  return {
+    __esModule: true,
+    default: function MockDestination({ name, control }) {
+      const { field } = useController({ name, control });
+      return <button type="button" ref={field.ref} onClick={() => field.onChange(mockAsturias)}>pick destination</button>;
+    },
+  };
+});
 
 import toast from "react-hot-toast";
 import { createItinerary } from "../../../services/itinerary";
-import { clearItineraryDraftPhotos, readItineraryDraftPhotos } from "../../../utils/itineraryDraftPhotos";
+import { generateSmartItinerary } from "../../../services/itineraries";
 import CreateItinerary from "./CreateItinerary";
 
 const SAVED_AT = new Date("2026-09-20T10:00:00Z");
 const SAVE_PAUSE_MS = 700;
 
-const storeDraft = (userId, { title = "Ruta por Portugal", step = 0, isPublic, vehicleType, budget, currency } = {}) => localStorage.setItem(
+const PORTUGAL = { name: "Portugal", label: "Portugal", coordinates: { lat: 39.5, lon: -8 } };
+const storeDraft = (userId, { destination = PORTUGAL, step = 0, vehicleType, budget, currency } = {}) => localStorage.setItem(
   itineraryDraftKey(userId),
-  serializeItineraryDraft({ values: { title, destination: { name: "Lisboa" }, places: [], isPublic, vehicleType, budget, currency }, days: [1, 2], step, pace: "relaxed" }, SAVED_AT),
+  serializeItineraryDraft({ values: { title: "Portugal in 2 days", destination, places: [], vehicleType, budget, currency }, days: [1, 2], step, pace: "relaxed" }, SAVED_AT),
 );
 const storedDraftOf = (userId) => JSON.parse(localStorage.getItem(itineraryDraftKey(userId)));
 
-const renderPage = () => render(<MemoryRouter><CreateItinerary /></MemoryRouter>);
-const rerenderPage = (rerender) => rerender(<MemoryRouter><CreateItinerary /></MemoryRouter>);
+// Straight on the form, past the choice of how to make the trip.
+const BY_HAND = { pathname: "/create-itinerary", state: { withAI: false } };
+const renderPage = (entry = BY_HAND) => render(<MemoryRouter initialEntries={[entry]}><CreateItinerary /></MemoryRouter>);
+const rerenderPage = (rerender) => rerender(<MemoryRouter initialEntries={[BY_HAND]}><CreateItinerary /></MemoryRouter>);
 
 describe("CreateItinerary draft", () => {
   beforeEach(() => {
@@ -111,7 +111,7 @@ describe("CreateItinerary draft", () => {
   it("opens straight on the form when there is nothing unfinished", () => {
     renderPage();
 
-    expect(screen.getByLabelText("title")).toBeInTheDocument();
+    expect(screen.getByLabelText("destination")).toBeInTheDocument();
     expect(screen.queryByText("createItinerary.draftTitle")).not.toBeInTheDocument();
   });
 
@@ -120,11 +120,9 @@ describe("CreateItinerary draft", () => {
     renderPage();
 
     expect(screen.getByText("createItinerary.draftTitle")).toBeInTheDocument();
-    expect(screen.getByText(/Ruta por Portugal/)).toBeInTheDocument();
+    expect(screen.getByText(/Portugal/)).toBeInTheDocument();
     expect(screen.getByText(/Sep 20, 2026/)).toBeInTheDocument();
-    // The photos come back with the draft now: no warning that they were lost.
-    expect(screen.queryByText("createItinerary.draftNote")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("title")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("destination")).not.toBeInTheDocument();
   });
 
   it("brings back what was written when the person continues", () => {
@@ -133,7 +131,7 @@ describe("CreateItinerary draft", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
 
-    expect(screen.getByLabelText("title")).toHaveValue("Ruta por Portugal");
+    expect(screen.getByLabelText("destination")).toHaveValue("Portugal");
     expect(screen.queryByText("createItinerary.draftTitle")).not.toBeInTheDocument();
   });
 
@@ -142,7 +140,7 @@ describe("CreateItinerary draft", () => {
 
     render(<MemoryRouter initialEntries={[{ pathname: "/create-itinerary", state: { resumeDraft: true } }]}><CreateItinerary /></MemoryRouter>);
 
-    expect(screen.getByLabelText("title")).toHaveValue("Ruta por Portugal");
+    expect(screen.getByLabelText("destination")).toHaveValue("Portugal");
     expect(screen.queryByText("createItinerary.draftTitle")).not.toBeInTheDocument();
   });
 
@@ -152,7 +150,7 @@ describe("CreateItinerary draft", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftDiscard" }));
 
-    expect(screen.getByLabelText("title")).toHaveValue("");
+    expect(screen.getByLabelText("destination")).toHaveValue("");
     expect(localStorage.getItem(itineraryDraftKey("user-1"))).toBeNull();
   });
 
@@ -160,18 +158,18 @@ describe("CreateItinerary draft", () => {
     storeDraft("user-2");
     renderPage();
 
-    expect(screen.getByLabelText("title")).toBeInTheDocument();
+    expect(screen.getByLabelText("destination")).toBeInTheDocument();
     expect(screen.queryByText("createItinerary.draftTitle")).not.toBeInTheDocument();
   });
 
   it("saves what is being written after a short pause, so closing the tab loses almost nothing", () => {
     renderPage();
 
-    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    fireEvent.change(screen.getByLabelText("destination"), { target: { value: "Galicia" } });
     expect(storedDraftOf("user-1")).toBeNull();
     act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
 
-    expect(storedDraftOf("user-1").values.title).toBe("Ruta por Galicia");
+    expect(storedDraftOf("user-1").values.destination.name).toBe("Galicia");
   });
 
   // A new trip used to start as "adventure", then as "road trip", which only repeated "by van":
@@ -179,7 +177,7 @@ describe("CreateItinerary draft", () => {
   it("starts a new trip with no category picked for the person", () => {
     renderPage();
 
-    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    fireEvent.change(screen.getByLabelText("destination"), { target: { value: "Galicia" } });
     act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
 
     expect(storedDraftOf("user-1").values.category).toBeNull();
@@ -189,7 +187,7 @@ describe("CreateItinerary draft", () => {
   it("starts a new trip as done in a van when the profile has no vehicle", () => {
     renderPage();
 
-    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    fireEvent.change(screen.getByLabelText("destination"), { target: { value: "Galicia" } });
     act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
 
     expect(storedDraftOf("user-1").values.vehicleType).toBe("camper_van");
@@ -199,7 +197,7 @@ describe("CreateItinerary draft", () => {
     mockProfileVehicleType = "motorhome";
     renderPage();
 
-    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    fireEvent.change(screen.getByLabelText("destination"), { target: { value: "Galicia" } });
     act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
 
     expect(storedDraftOf("user-1").values.vehicleType).toBe("motorhome");
@@ -210,7 +208,7 @@ describe("CreateItinerary draft", () => {
   // arriving later replaced the person's choice.
   it("keeps the van the person picked again over the profile's that arrives later", () => {
     const { rerender } = renderPage();
-    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    fireEvent.change(screen.getByLabelText("destination"), { target: { value: "Galicia" } });
     fireEvent.click(screen.getByRole("button", { name: "no vehicle" }));
     fireEvent.click(screen.getByRole("button", { name: "camper van" }));
 
@@ -237,64 +235,25 @@ describe("CreateItinerary draft", () => {
 
     act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS * 3); });
 
-    expect(storedDraftOf("user-1").values.title).toBe("Ruta por Portugal");
+    expect(storedDraftOf("user-1").values.destination.name).toBe("Portugal");
   });
 
-  it("forgets the draft when the person cancels and confirms discarding what they wrote", () => {
-    renderPage();
-    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
-    act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
-    expect(storedDraftOf("user-1")).not.toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
-    fireEvent.click(screen.getByRole("button", { name: "common.discard" }));
-
-    expect(localStorage.getItem(itineraryDraftKey("user-1"))).toBeNull();
-  });
-
-  // Regression: discarding a half-written trip took the person to their profile, not back where they were.
-  it("goes back to the page the person came from after discarding what they wrote", () => {
+  // Leaving is never losing: the trip is offered again the next time.
+  it("keeps what is written and goes back where the person was when they save it for later", () => {
     render(
-      <MemoryRouter initialEntries={["/explore", "/itinerary/create"]} initialIndex={1}>
+      <MemoryRouter initialEntries={["/explore", { pathname: "/create-itinerary", state: { withAI: false } }]} initialIndex={1}>
         <Routes>
           <Route path="/explore" element={<p>explore page</p>} />
-          <Route path="/itinerary/create" element={<CreateItinerary />} />
+          <Route path="/create-itinerary" element={<CreateItinerary />} />
         </Routes>
       </MemoryRouter>
     );
-    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    fireEvent.change(screen.getByLabelText("destination"), { target: { value: "Galicia" } });
 
-    fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
-    fireEvent.click(screen.getByRole("button", { name: "common.discard" }));
+    fireEvent.click(screen.getByRole("button", { name: "planTrip.saveDraft" }));
 
     expect(screen.getByText("explore page")).toBeInTheDocument();
-  });
-});
-
-describe("CreateItinerary: days without places", () => {
-  const continueDraft = (draft) => {
-    storeDraft("user-1", { step: 4, ...draft });
-    renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
-  };
-
-  beforeEach(() => {
-    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
-    localStorage.clear();
-  });
-  afterEach(() => jest.useRealTimers());
-
-  // Regression-in-waiting: it was only found out as a refusal after pressing the button to publish.
-  it("says before publishing which days have no places", () => {
-    continueDraft({ isPublic: true });
-
-    expect(screen.getByRole("status")).toHaveTextContent('createItinerary.emptyDaysDesc:{"days":"1, 2","count":2}');
-  });
-
-  it("says nothing for a private trip, which does not need them", () => {
-    continueDraft({ isPublic: false });
-
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(storedDraftOf("user-1").values.destination.name).toBe("Galicia");
   });
 });
 
@@ -308,7 +267,7 @@ describe("CreateItinerary: days of the plan and dates of the trip", () => {
 
   const nextStep = () => act(async () => { fireEvent.click(screen.getByRole("button", { name: /itinerary\.nextStep/ })); });
   const endTripOnThenOpenPlaces = async (places) => {
-    storeDraft("user-1", { step: 1 });
+    storeDraft("user-1", { step: 0 });
     localStorage.setItem(itineraryDraftKey("user-1"), JSON.stringify({
       ...storedDraftOf("user-1"),
       values: { ...storedDraftOf("user-1").values, startDate: "2026-10-01", endDate: "2026-10-01", places },
@@ -317,7 +276,6 @@ describe("CreateItinerary: days of the plan and dates of the trip", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
     fireEvent.change(screen.getByLabelText("end date"), { target: { value: "2026-10-07" } });
-    await nextStep();
     await nextStep();
   };
 
@@ -353,7 +311,7 @@ describe("CreateItinerary: kind of vehicle in a draft", () => {
 
     mockProfileVehicleType = "motorhome";
     rerenderPage(rerender);
-    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    fireEvent.change(screen.getByLabelText("destination"), { target: { value: "Galicia" } });
     act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
 
     expect(storedDraftOf("user-1").values.vehicleType).toBe("camper_van");
@@ -366,7 +324,7 @@ describe("CreateItinerary: kind of vehicle in a draft", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
 
-    fireEvent.change(screen.getByLabelText("title"), { target: { value: "Ruta por Galicia" } });
+    fireEvent.change(screen.getByLabelText("destination"), { target: { value: "Galicia" } });
     act(() => { jest.advanceTimersByTime(SAVE_PAUSE_MS); });
 
     expect(storedDraftOf("user-1").values.vehicleType).toBeNull();
@@ -410,24 +368,22 @@ describe("CreateItinerary: saving the vehicle in Mi furgo", () => {
 // Regression: on a phone, "save" on the last step did nothing when a field of an earlier step was
 // wrong: it tried to focus a field that was not on screen and said nothing.
 describe("CreateItinerary: saving with a field to fix on an earlier step", () => {
+  afterEach(() => jest.useRealTimers());
   beforeEach(() => {
     jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
     localStorage.clear();
     jest.clearAllMocks();
+    mockAuthUser = { id: "user-1" };
   });
-  afterEach(() => jest.useRealTimers());
 
   it("goes back to that step and says what to fix, instead of saving", async () => {
-    // The draft's destination was typed, not chosen from the list.
-    storeDraft("user-1", { step: 4 });
+    storeDraft("user-1", { step: 1, destination: { name: "Typed, not chosen from the list" } });
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "itinerary.createItineraryBtn" }));
-    });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "planTrip.saveTrip" })); });
 
-    expect(screen.getByRole("heading", { name: "itinerary.step0Title" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "planTrip.basicsTitle" })).toBeInTheDocument();
     expect(toast.error).toHaveBeenCalledWith(expect.any(String));
     expect(createItinerary).not.toHaveBeenCalled();
   });
@@ -447,42 +403,48 @@ describe("CreateItinerary: errors", () => {
   });
 });
 
-describe("CreateItinerary: moving between steps", () => {
+describe("CreateItinerary: by hand, in two steps", () => {
+  afterEach(() => jest.useRealTimers());
   beforeEach(() => {
     jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
     localStorage.clear();
+    jest.clearAllMocks();
     mockAuthUser = { id: "user-1" };
+    mockMe = { id: "user-1" };
   });
-  afterEach(() => jest.useRealTimers());
 
-  const continueDraftOnStep = (step) => {
-    storeDraft("user-1", { step });
+  it("saves the trip private, named after where it goes, without asking for a title", async () => {
+    toast.promise.mockImplementation((promise) => promise);
+    createItinerary.mockResolvedValue({ id: "trip-1" });
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText("destination"), { target: { value: "Galicia" } });
+    window.scrollTo = jest.fn();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "itinerary.nextStep" })); });
+    // Regression: on a computer the second step opened halfway down, where the button of the first was.
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    expect(createItinerary).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "planTrip.saveTrip" })); });
+
+    const saved = JSON.parse(createItinerary.mock.calls[0][0].get("itinerary"));
+    expect(saved.title).toMatch(/^planTrip\.routeTitle/);
+    expect(saved.isPublic).toBe(false);
+  });
+
+  it("does not go on without a destination", () => {
+    renderPage();
+
+    expect(screen.getByRole("button", { name: "itinerary.nextStep" })).toBeDisabled();
+  });
+
+  it("goes back from the days to the basics", () => {
+    storeDraft("user-1", { step: 1 });
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
-  };
 
-  // Regression: going back three steps took three taps on "Back".
-  it("goes back to a step already done in one tap", () => {
-    continueDraftOnStep(3);
+    fireEvent.click(screen.getByRole("button", { name: "itinerary.backStep" }));
 
-    fireEvent.click(screen.getByRole("button", { name: 'itinerary.backToStep:{"step":1}' }));
-
-    expect(screen.getByRole("heading", { name: "itinerary.step0Title" })).toBeInTheDocument();
-  });
-
-  it("offers no jump to a step not reached yet", () => {
-    continueDraftOnStep(1);
-
-    expect(screen.getAllByRole("button", { name: /^itinerary\.backToStep/ })).toHaveLength(1);
-  });
-
-  // Regression: past the first step the only way out was "Back" step by step, or leaving through the menu.
-  it("lets them cancel from any step, asking before throwing away what was written", () => {
-    continueDraftOnStep(3);
-
-    fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
-
-    expect(screen.getByRole("button", { name: "common.discard" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "planTrip.basicsTitle" })).toBeInTheDocument();
   });
 });
 
@@ -495,57 +457,30 @@ describe("CreateItinerary: going on to the next step", () => {
   });
   afterEach(() => jest.useRealTimers());
 
-  const nextFromBudgetStep = async (budget) => {
-    storeDraft("user-1", { step: 2, budget, currency: "EUR" });
+  const nextFromBasics = async (budget) => {
+    storeDraft("user-1", { budget, currency: "EUR" });
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: /itinerary\.nextStep/ })); });
   };
 
-  it("stays on the budget step when the budget is negative", async () => {
-    await nextFromBudgetStep("-50");
+  it("stays on the basics when the budget is negative", async () => {
+    await nextFromBasics("-50");
 
-    expect(screen.getByRole("heading", { name: "itinerary.step2Title" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "planTrip.basicsTitle" })).toBeInTheDocument();
   });
 
   it("goes on to the places with a budget that is not negative", async () => {
-    await nextFromBudgetStep("300");
+    await nextFromBasics("300");
 
-    expect(screen.getByRole("heading", { name: "itinerary.step3Title" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "planTrip.daysTitle" })).toBeInTheDocument();
   });
 });
 
-describe("CreateItinerary: the photos of an unfinished trip", () => {
-  afterEach(() => jest.useRealTimers());
+describe("CreateItinerary: the old AI form", () => {
   beforeEach(() => {
-    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
     localStorage.clear();
     mockAuthUser = { id: "user-1" };
-    URL.createObjectURL = jest.fn(() => "blob:cover");
-    URL.revokeObjectURL = jest.fn();
-  });
-
-  // Regression: the photos were only on the screen, and reloading the page lost them.
-  it("brings back the cover and the gallery chosen before, with the rest of the trip", async () => {
-    const cover = new File(["c"], "cover.jpg", { type: "image/jpeg" });
-    readItineraryDraftPhotos.mockResolvedValueOnce({ cover, gallery: [new File(["g"], "g.jpg", { type: "image/jpeg" })] });
-    storeDraft("user-1", { step: 4 });
-    renderPage();
-
-    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
-
-    expect(await screen.findByText("cover:blob:cover")).toBeInTheDocument();
-    expect(screen.getByText("gallery:1")).toBeInTheDocument();
-    expect(URL.createObjectURL).toHaveBeenCalledWith(cover);
-  });
-
-  it("forgets them with the draft when the person starts a new one", () => {
-    storeDraft("user-1");
-    renderPage();
-
-    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftDiscard" }));
-
-    expect(clearItineraryDraftPhotos).toHaveBeenCalledWith("user-1");
   });
 
   // Planning with AI was a form of its own; its old draft is not left behind on the device.
@@ -567,7 +502,7 @@ describe("CreateItinerary: the budget the AI estimates", () => {
   });
 
   const generateOnPlacesStep = (draft) => {
-    storeDraft("user-1", { step: 3, ...draft });
+    storeDraft("user-1", { step: 1, ...draft });
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
     fireEvent.click(screen.getByRole("button", { name: "AI estimate" }));
@@ -588,67 +523,177 @@ describe("CreateItinerary: the budget the AI estimates", () => {
   });
 });
 
-describe("CreateItinerary: plan it with AI from the first step", () => {
+describe("CreateItinerary: how it opens", () => {
   beforeEach(() => {
-    jest.useFakeTimers().setSystemTime(new Date("2026-10-01T10:00:00Z"));
     localStorage.clear();
     mockAuthUser = { id: "user-1" };
     mockMe = { id: "user-1" };
     mockBillingOn = false;
   });
-  afterEach(() => jest.useRealTimers());
 
-  const openDraftOnFirstStep = () => {
-    storeDraft("user-1");
-    localStorage.setItem(itineraryDraftKey("user-1"), JSON.stringify({
-      ...storedDraftOf("user-1"),
-      values: {
-        ...storedDraftOf("user-1").values,
-        destination: { name: "Lisboa", label: "Lisboa, Portugal", coordinates: { lat: 38.72, lon: -9.14 } },
-        startDate: "2026-10-01", endDate: "2026-10-05",
-      },
-    }));
-    renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
-  };
+  it("opens on planning with AI, and lets the person do it by hand and come back", () => {
+    renderPage("/create-itinerary");
+    expect(screen.getByRole("heading", { name: "planTrip.formTitle" })).toBeInTheDocument();
 
-  // Regression: the AI was only reached on the fourth step, after the travellers and the budget.
-  it("asks only for the dates and what the person wants, then makes the route on the places step", async () => {
-    openDraftOnFirstStep();
+    fireEvent.click(screen.getByRole("button", { name: "home.planByHand" }));
+    expect(screen.getByRole("heading", { name: "planTrip.basicsTitle" })).toBeInTheDocument();
 
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /itinerary\.planWithAI$/ })); });
-    fireEvent.change(screen.getByLabelText("createExperience.lookingFor"), { target: { value: "Playas tranquilas" } });
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /itinerary\.planWithAIGo/ })); });
-
-    expect(screen.getByText("making the route with AI")).toBeInTheDocument();
-    expect(screen.getByText("itinerary.step3Title")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "itinerary.backStep" }));
+    expect(screen.getByRole("heading", { name: "planTrip.formTitle" })).toBeInTheDocument();
   });
 
-  it("goes step by step, without the AI, when the person presses Next", async () => {
-    openDraftOnFirstStep();
-
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /itinerary\.nextStep/ })); });
-
-    expect(screen.getByText("itinerary.step1Title")).toBeInTheDocument();
-    expect(screen.queryByLabelText("createExperience.lookingFor")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /itinerary\.planWithAIGo/ })).not.toBeInTheDocument();
-  });
-
-  // Regression: someone without the AI went through the dates and the wishes to meet the offer only on the places step.
-  it("shows the offer to upgrade right away to someone known not to have the AI, and stays on the first step", async () => {
+  // Regression: someone without the AI filled in what they wanted to meet the offer only at the end.
+  it("tells someone known not to have the AI before they fill anything in, with the way to go on by hand", () => {
     mockBillingOn = true;
     mockMe = { id: "user-1", isPremium: false, role: "user" };
-    openDraftOnFirstStep();
-
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /itinerary\.planWithAI$/ })); });
+    renderPage("/create-itinerary");
 
     expect(screen.getByText("premium.requiredTitle")).toBeInTheDocument();
-    expect(screen.queryByLabelText("createExperience.lookingFor")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "planTrip.submit" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "home.planByHand" }));
+    expect(screen.getByRole("heading", { name: "planTrip.basicsTitle" })).toBeInTheDocument();
+  });
+});
+
+describe("CreateItinerary: a route made by the AI", () => {
+  const route = {
+    places: [
+      { title: "Oviedo", dayNumber: 1, category: "culture", latitude: 43.36, longitude: -5.84 },
+      { title: "Camping Cudillero", dayNumber: 1, category: "camping", latitude: 43.56, longitude: -6.14 },
+      { title: "Luarca", dayNumber: 2, category: "beach", latitude: 43.54, longitude: -6.53 },
+    ],
+  };
+  beforeEach(() => {
+    localStorage.clear();
+    jest.clearAllMocks();
+    mockAuthUser = { id: "user-1" };
+    mockMe = { id: "user-1" };
+    mockBillingOn = false;
   });
 
-  it("cannot be pressed before the trip has a title and a destination", () => {
-    renderPage();
+  const askForRoute = async () => {
+    renderPage("/create-itinerary");
+    fireEvent.click(screen.getByRole("button", { name: "pick destination" }));
+    fireEvent.click(screen.getByRole("button", { name: "planTrip.interest.coves" }));
+    fireEvent.click(screen.getByRole("button", { name: "planTrip.moreDays" }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "planTrip.submit" })); });
+  };
 
-    expect(screen.getByRole("button", { name: /itinerary\.planWithAI$/ })).toBeDisabled();
+  it("asks the AI for the place, the days and the wishes chosen, without a title", async () => {
+    generateSmartItinerary.mockResolvedValue(route);
+
+    await askForRoute();
+
+    expect(generateSmartItinerary).toHaveBeenCalledWith(expect.objectContaining({
+      destination: "Asturias", days: 5, intention: "planTrip.interest.coves",
+    }));
+  });
+
+  it("does not ask the AI anything without a destination", async () => {
+    renderPage("/create-itinerary");
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "planTrip.submit" })); });
+
+    expect(generateSmartItinerary).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "planTrip.formTitle" })).toBeInTheDocument();
+  });
+
+  it("shows the route by days, and saves it private with a title of its own", async () => {
+    generateSmartItinerary.mockResolvedValue(route);
+    toast.promise.mockImplementation((promise) => promise);
+    createItinerary.mockResolvedValue({ id: "trip-1" });
+    await askForRoute();
+
+    expect(screen.getByRole("heading", { name: /Oviedo/ })).toBeInTheDocument();
+    expect(screen.getByText("planTrip.review")).toBeInTheDocument();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "planTrip.save" })); });
+
+    const saved = JSON.parse(createItinerary.mock.calls[0][0].get("itinerary"));
+    expect(saved.title).toMatch(/^planTrip\.routeTitle/);
+    expect(saved.isPublic).toBe(false);
+    expect(saved.places.map(({ infoPlace }) => infoPlace.name)).toEqual(["Oviedo", "Camping Cudillero", "Luarca"]);
+  });
+
+  it("opens the stop to be changed where the stops are edited", async () => {
+    generateSmartItinerary.mockResolvedValue(route);
+    await askForRoute();
+
+    fireEvent.click(screen.getByRole("button", { name: 'planTrip.changePlace:{"place":"Luarca"}' }));
+
+    expect(screen.getByRole("heading", { name: "planTrip.daysTitle" })).toBeInTheDocument();
+    expect(screen.getByText("open place:2")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /itinerary\.backStep/ }));
+    expect(screen.getByText("planTrip.ready")).toBeInTheDocument();
+  });
+
+  const openWithPlaces = (places) => {
+    localStorage.setItem(itineraryDraftKey("user-1"), serializeItineraryDraft({
+      values: { title: "", destination: mockAsturias, startDate: "2026-10-01", endDate: "2026-10-02", places },
+      days: [1, 2], step: 0, view: "ai",
+    }));
+    renderPage({ pathname: "/create-itinerary", state: { resumeDraft: true } });
+  };
+  const formPlace = (name, extra) => ({ category: "culture", dayNumber: 1, infoPlace: { name, label: name, coordinates: { lat: 43, lon: -5 } }, ...extra });
+
+  // Regression: the stops put by hand disappeared, without a word, on asking the AI for a route.
+  it("keeps the stops the person put themselves, but not those of the route before", async () => {
+    generateSmartItinerary.mockResolvedValue(route);
+    openWithPlaces([formPlace("Casa de la abuela"), formPlace("Gijón", { madeByAI: { name: "Gijón", category: "culture", description: "" } })]);
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "planTrip.submit" })); });
+
+    expect(generateSmartItinerary).toHaveBeenCalledWith(expect.objectContaining({ keepPlaces: [{ name: "Casa de la abuela", dayNumber: 1 }] }));
+    expect(screen.getAllByText(/Casa de la abuela/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Gijón/)).not.toBeInTheDocument();
+  });
+
+  // Regression: a stop of the AI's route changed by hand was lost on asking for another route.
+  it.each([
+    ["place", { madeByAI: { name: "Gijón", category: "culture", description: "" } }],
+    ["type", { madeByAI: { name: "Cimavilla", category: "city", description: "" } }],
+    ["description", { description: "Comer en el puerto", madeByAI: { name: "Cimavilla", category: "culture", description: "" } }],
+  ])("keeps a stop of the AI's whose %s the person has changed", async (_part, extra) => {
+    generateSmartItinerary.mockResolvedValue(route);
+    openWithPlaces([formPlace("Cimavilla", extra)]);
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "planTrip.submit" })); });
+
+    expect(generateSmartItinerary).toHaveBeenCalledWith(expect.objectContaining({ keepPlaces: [{ name: "Cimavilla", dayNumber: 1 }] }));
+  });
+
+  // Regression: saving did nothing while the full profile had not arrived.
+  it("saves the trip even when the full profile could not be loaded", async () => {
+    mockMe = null;
+    generateSmartItinerary.mockResolvedValue(route);
+    toast.promise.mockImplementation((promise) => promise);
+    createItinerary.mockResolvedValue({ id: "trip-1" });
+    await askForRoute();
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "planTrip.save" })); });
+
+    expect(JSON.parse(createItinerary.mock.calls[0][0].get("itinerary")).userId).toBe("user-1");
+  });
+
+  it("goes back to what was asked, still filled in, when the AI fails", async () => {
+    generateSmartItinerary.mockRejectedValue(new Error("timeout"));
+
+    await askForRoute();
+
+    expect(screen.getByRole("alert")).toHaveTextContent("itineraryForm.generateTimeout planTrip.nothingLost");
+    expect(screen.getByRole("button", { name: "planTrip.tryAgain" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "planTrip.interest.coves" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("does not show a route that arrives after giving up on it", async () => {
+    let answer;
+    generateSmartItinerary.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    await askForRoute();
+
+    fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
+    await act(async () => { answer(route); });
+
+    expect(screen.getByRole("heading", { name: "planTrip.formTitle" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /Oviedo/ })).not.toBeInTheDocument();
   });
 });

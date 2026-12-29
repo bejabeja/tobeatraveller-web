@@ -1,17 +1,17 @@
-import { MdErrorOutline } from "react-icons/md";
+import { IoAlertCircleOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import "./Error.scss";
+import "./StatusPage.scss";
 
 const Error = ({ message, onRetry }) => {
   const { t } = useTranslation();
 
   return (
-    <div className="section__container error__component">
-      <MdErrorOutline size={48} className="error__icon" aria-hidden="true" />
-      <h1>{t("errors.title")}</h1>
-      <p>{message || t("errors.somethingWrong")}</p>
-      <div className="error__actions">
+    <div className="status-page section__container">
+      <IoAlertCircleOutline className="status-page__icon" aria-hidden="true" />
+      <h1 className="status-page__title">{t("errors.title")}</h1>
+      <p className="status-page__text">{message || t("errors.somethingWrong")}</p>
+      <div className="status-page__actions">
         {onRetry && (
           <button type="button" className="btn btn--primary" onClick={onRetry}>
             {t("common.retry")}

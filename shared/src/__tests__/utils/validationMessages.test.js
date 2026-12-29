@@ -19,13 +19,13 @@ describe('validation messages', () => {
     });
 
     it('gives keys, not English, for the messages written in the schemas', () => {
-        const result = signupSchema.safeParse({ email: 'nope', username: 'a b', password: '123' });
+        const result = signupSchema.safeParse({ email: 'nope', password: '123' });
 
         expect(messagesOf(result)).toEqual(expect.arrayContaining([
-            'validation.emailInvalid', 'validation.usernameNoSpaces', 'validation.passwordMin',
+            'validation.emailInvalid', 'validation.passwordMin',
         ]));
-        expect(messagesOf(resetPasswordSchema.safeParse({ newPassword: 'abcdefgh', confirmPassword: 'abcdefgi' })))
-            .toContain('validation.passwordsMismatch');
+        expect(messagesOf(resetPasswordSchema.safeParse({ newPassword: 'abcdefg' })))
+            .toContain('validation.passwordMin');
     });
 
     it("gives a key instead of Zod's English default for a missing field", () => {

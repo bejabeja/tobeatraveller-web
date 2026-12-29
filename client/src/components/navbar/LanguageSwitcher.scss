@@ -3,16 +3,21 @@
   width: fit-content;
 
   &__trigger {
+    min-width: 44px;
+    min-height: 44px;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.3rem;
     background: none;
     border: none;
     cursor: pointer;
     padding: 0.35rem;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     transition: background-color 0.2s;
-    font-size: 1.1rem;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    color: var(--text-color);
     line-height: 1;
 
     &:hover {
@@ -23,7 +28,7 @@
   &__chevron {
     width: 0.7em;
     height: 0.7em;
-    font-size: 0.7rem;
+    font-size: var(--text-label);
     color: var(--text-secondary-color);
   }
 
@@ -46,13 +51,14 @@
     margin: 0;
     padding: 0.4rem;
     background: var(--white-color);
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     z-index: 1500;
   }
 
   &__option {
     display: flex;
+    min-height: 44px;
     align-items: center;
     width: 100%;
     gap: 0.6rem;
@@ -60,9 +66,9 @@
     border: none;
     cursor: pointer;
     padding: 0.5rem 0.6rem;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     font-family: inherit;
-    font-size: 0.85rem;
+    font-size: var(--text-small);
     color: var(--text-color);
     transition: background-color 0.2s;
 
@@ -75,8 +81,8 @@
     }
 
     &--active {
-      color: var(--primary-color);
-      font-weight: 600;
+      color: var(--accent-color);
+      font-weight: var(--weight-semibold);
     }
   }
 }

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 
 let mockBillingEnabled = true;
 let mockAppConfig = {};
@@ -24,23 +25,34 @@ describe("Referral page", () => {
     mockAppConfig = {};
   });
 
-  it("offers the reward for both, and ways to share the link", async () => {
+  it("says what both get, and offers ways to share the link", async () => {
     getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     await screen.findByText("tbat");
-    expect(screen.getByText("referral.rewardForFriend")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /referral.shareButton/ })).toBeEnabled();
-    expect(screen.getByRole("link", { name: /referral.shareWhatsApp/ }).getAttribute("href"))
+    expect(screen.getByText("referral.subtitle")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "referral.copyButton" })).toBeEnabled();
+    expect(screen.getByRole("link", { name: /referral.shareByWhatsApp/ }).getAttribute("href"))
       .toContain(encodeURIComponent("/register?ref=tbat"));
+  });
+
+  // Regression: a username with "&" cut the link short, and the invite did not count.
+  it("keeps the whole code in the link when the username has symbols", async () => {
+    getMyReferralInfo.mockResolvedValue({ referralCode: "ana&leo", invited: 0, rewarded: 0, invites: [] });
+
+    render(<MemoryRouter><Referral /></MemoryRouter>);
+
+    await screen.findByText("ana&leo");
+    expect(screen.getByRole("link", { name: /referral.shareByWhatsApp/ }).getAttribute("href"))
+      .toContain(encodeURIComponent("/register?ref=ana%26leo"));
   });
 
   // Signing up in the app there is no link to follow.
   it("gives the code to type when signing up from the app", async () => {
     getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     expect(await screen.findByText("tbat")).toBeInTheDocument();
   });
@@ -50,7 +62,7 @@ describe("Referral page", () => {
   it("shows the months earned before the first invite, with a nudge to make one", async () => {
     getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, monthsEarned: 0, monthsWaiting: 0, ownReward: null, invites: [] });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     expect(await screen.findByText("referral.firstInviteHint")).toBeInTheDocument();
     expect(screen.getByText("referral.statsRewarded")).toBeInTheDocument();
@@ -60,7 +72,7 @@ describe("Referral page", () => {
   it("shows who was invited and whether their month was unlocked", async () => {
     getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 2, rewarded: 1, invites: INVITES });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     expect(await screen.findByText("@ana")).toBeInTheDocument();
     expect(screen.getByText("referral.inviteStatusRewarded")).toBeInTheDocument();
@@ -75,7 +87,7 @@ describe("Referral page", () => {
       invites: [{ id: "i3", status: "capped", referredUser: { username: "eva", avatarUrl: null } }],
     });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     expect(await screen.findByText("referral.inviteStatusCapped")).toBeInTheDocument();
     expect(screen.queryByText("referral.inviteStatusRewarded")).not.toBeInTheDocument();
@@ -85,7 +97,7 @@ describe("Referral page", () => {
   it("tells how many rewards can be earned in a month", async () => {
     getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [], monthlyRewardLimit: 10 });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     expect(await screen.findByText("referral.monthlyLimitNote")).toBeInTheDocument();
   });
@@ -95,7 +107,7 @@ describe("Referral page", () => {
     getMyReferralInfo.mockRejectedValueOnce(new Error("offline"));
     getMyReferralInfo.mockResolvedValueOnce({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
     expect(await screen.findByText(/referral.loadErrorToast/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "common.retry" }));
 
@@ -103,27 +115,22 @@ describe("Referral page", () => {
     expect(await screen.findByText("tbat")).toBeInTheDocument();
   });
 
-  it("keeps the Premium wording and no beta note once billing is on", async () => {
+  it("keeps the Premium wording once billing is on", async () => {
     getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     expect(await screen.findByText("referral.subtitle")).toBeInTheDocument();
-    expect(screen.getByText("referral.howItWorksStep3")).toBeInTheDocument();
-    expect(screen.queryByText("referral.betaNote")).not.toBeInTheDocument();
   });
 
   it("says the rewards are paid when plans launch while billing is off", async () => {
     mockBillingEnabled = false;
     getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     expect(await screen.findByText("referral.betaSubtitle")).toBeInTheDocument();
-    expect(screen.getByText("referral.betaHowItWorksStep3")).toBeInTheDocument();
-    expect(screen.getByText("referral.betaNote")).toBeInTheDocument();
     expect(screen.queryByText("referral.subtitle")).not.toBeInTheDocument();
-    expect(screen.queryByText("referral.howItWorksStep3")).not.toBeInTheDocument();
   });
 
   // Regression: during the beta nothing is paid, so the months earned always read 0, even with friends
@@ -138,7 +145,7 @@ describe("Referral page", () => {
       ],
     });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     expect(await screen.findByText("referral.statsWaiting")).toBeInTheDocument();
     expect(screen.queryByText("referral.statsRewarded")).not.toBeInTheDocument();
@@ -155,7 +162,7 @@ describe("Referral page", () => {
       referralCode: "tbat", invited: 0, rewarded: 0, waiting: 0, monthsEarned: 1, monthsWaiting: 0, ownReward: "rewarded", invites: [],
     });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     expect(await screen.findByText("referral.statsRewarded")).toBeInTheDocument();
     expect(screen.getByText("referral.statsRewarded").previousSibling).toHaveTextContent("1");
@@ -166,10 +173,10 @@ describe("Referral page", () => {
     mockBillingEnabled = false;
     getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     await screen.findByText("tbat");
-    const href = screen.getByRole("link", { name: /referral.shareWhatsApp/ }).getAttribute("href");
+    const href = screen.getByRole("link", { name: /referral.shareByWhatsApp/ }).getAttribute("href");
     expect(href).toContain(encodeURIComponent("referral.betaShareText"));
   });
 
@@ -179,12 +186,11 @@ describe("Referral page", () => {
     mockAppConfig = { billingEnabled: false, failed: true };
     getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     await screen.findByText("tbat");
     expect(screen.getByText("referral.subtitle")).toBeInTheDocument();
-    expect(screen.queryByText("referral.betaNote")).not.toBeInTheDocument();
-    const href = screen.getByRole("link", { name: /referral.shareWhatsApp/ }).getAttribute("href");
+    const href = screen.getByRole("link", { name: /referral.shareByWhatsApp/ }).getAttribute("href");
     expect(href).toContain(encodeURIComponent("referral.shareText"));
   });
 
@@ -192,9 +198,31 @@ describe("Referral page", () => {
     mockAppConfig = { loaded: false };
     getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
 
-    render(<Referral />);
+    render(<MemoryRouter><Referral /></MemoryRouter>);
 
     await screen.findByText("tbat");
-    expect(screen.getByRole("button", { name: /referral.shareButton/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "referral.copyButton" })).toBeDisabled();
+    expect(screen.queryByRole("link", { name: /referral.shareByWhatsApp/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("Referral page: the device's own share menu", () => {
+  afterEach(() => { delete navigator.share; });
+
+  it("is offered where there is one, and email where there is not", async () => {
+    mockBillingEnabled = true;
+    mockAppConfig = {};
+    getMyReferralInfo.mockResolvedValue({ referralCode: "tbat", invited: 0, rewarded: 0, invites: [] });
+    const { unmount } = render(<MemoryRouter><Referral /></MemoryRouter>);
+    await screen.findByText("tbat");
+    expect(screen.getByRole("link", { name: "referral.shareEmail" })).toBeInTheDocument();
+    unmount();
+
+    navigator.share = jest.fn(() => Promise.resolve());
+    render(<MemoryRouter><Referral /></MemoryRouter>);
+    await screen.findByText("tbat");
+    fireEvent.click(screen.getByRole("button", { name: "referral.moreOptions" }));
+
+    expect(navigator.share).toHaveBeenCalledWith(expect.objectContaining({ url: expect.stringContaining("/register?ref=tbat") }));
   });
 });

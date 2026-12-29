@@ -1,7 +1,10 @@
+import { NotFoundError } from '../errors/NotFoundError.js';
+import { finishAfterResponse } from '../utils/afterResponse.js';
 import { logger } from '../utils/logger.js';
 
 const NOTIFICATION_TYPE_PREFERENCE_KEY = {
     comment: 'notifyOnComment',
+    comment_reply: 'notifyOnComment',
     like: 'notifyOnLike',
     follow: 'notifyOnFollow',
     friend_stamp: 'notifyOnFriendStamps',
@@ -18,7 +21,7 @@ const FOLLOWER_NOTIFICATION_BATCH_SIZE = 20;
 // content); for the rest only the first event of the window pushes, so a
 // popular trip doesn't buzz its owner's phone once per like. A maintenance reminder is only sent
 // when something new is due, and the daily job can run twice within one window.
-const PUSH_ON_EVERY_EVENT_TYPES = new Set(['comment', 'maintenance_due']);
+const PUSH_ON_EVERY_EVENT_TYPES = new Set(['comment', 'comment_reply', 'maintenance_due']);
 
 // Notifications about the user's own progress, where the recipient is also
 // the "actor", instead of someone else acting on their content.
@@ -38,7 +41,11 @@ export class NotificationsService {
     // silent no-op (self-notification, muted preference, or a write failure
     // swallowed by the repository) and surface that instead of reporting
     // success. Existing fire-and-forget callers just ignore the return value.
-    async createNotification({ userId, actorId, type, itineraryId, commentId, badgeId, countryCode, remainingCount, message }) {
+    createNotification(notification) {
+        return finishAfterResponse(this._create(notification));
+    }
+
+    async _create({ userId, actorId, type, itineraryId, commentId, badgeId, countryCode, remainingCount, message }) {
         if (userId === actorId && !SELF_NOTIFICATION_TYPES.has(type)) return false;
 
         const preferences = await this.notificationsRepository.getPreferences(userId);
@@ -99,6 +106,11 @@ export class NotificationsService {
 
     async markAllAsRead(userId) {
         await this.notificationsRepository.markAllAsRead(userId);
+    }
+
+    async markAsRead(id, userId) {
+        const found = await this.notificationsRepository.markAsRead(id, userId);
+        if (!found) throw new NotFoundError('Notification not found');
     }
 
     async getUnreadCount(userId) {

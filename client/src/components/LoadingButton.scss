@@ -1,6 +1,6 @@
 // "Load more" sits alone under a list: a hover you can see, not only a
 // slightly darker border.
 .loading-button:hover:not(:disabled) {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
 }

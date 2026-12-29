@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { initialVanLogTripId, vanLogEntryToFormValues, vanLogFormValuesToPayload } from '../../utils/vanLogEntryForm.js';
 
 describe('vanLogEntryToFormValues', () => {
+    it('writes the amount with its cents in full, in a form a number field accepts', () => {
+        const amountOf = (amount) => vanLogEntryToFormValues({ category: 'fuel', amount, entryDate: '2026-09-01' }).amount;
+
+        expect(amountOf(62.4)).toBe('62.40');
+        expect(amountOf('12345.5')).toBe('12345.50');
+        expect(amountOf(1500)).toBe('1500');
+    });
+
     it('starts a new expense blank, in euros, dated today', () => {
         const values = vanLogEntryToFormValues(null, '2026-09-29');
 
@@ -16,7 +24,7 @@ describe('vanLogEntryToFormValues', () => {
         });
 
         expect(values).toEqual({
-            category: 'fuel', title: 'Diesel', amount: '45.5', currency: 'CHF', pricePerLiter: '1.789', odometerKm: '182450',
+            category: 'fuel', title: 'Diesel', amount: '45.50', currency: 'CHF', pricePerLiter: '1.789', odometerKm: '182450',
             entryDate: '2026-09-01', notes: 'Full tank',
             location: { name: 'Zurich', country: 'Switzerland', label: 'Zurich, CH', coordinates: { lat: 47.37, lon: 8.54 } },
         });

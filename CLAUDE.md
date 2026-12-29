@@ -60,6 +60,25 @@ Stack: React 19, Redux Toolkit-style con **thunks manuales** (no slices de RTK, 
 - **Componentes**: funcionales, un componente por carpeta bajo `components/<área>/` o `pages/<página>/`. Estilos en Sass co-ubicados.
 - Errores de usuario visibles vía `react-hot-toast`, no `alert`.
 
+## Sistema de diseño (web)
+
+Los valores viven en `client/src/index.scss` como variables CSS (los colores de marca, en `shared/src/utils/constants/colors.js`, que también usa el móvil). Pantalla nueva o modificada: usa las variables, no tamaños, colores, esquinas ni sombras sueltas. Si falta un nivel, se añade ahí, no en la pantalla.
+
+- **Color**: naranja solo para «haz esto»: la acción principal y lo activo del menú (sobre `--primary-light`). Petróleo (`--accent-color`) para enlaces, títulos pequeños («DÍA 1»), lo elegido, el campo en el que se escribe y «Crear viaje» (menú y «+»). Superficies: panel petróleo para el dato principal de la pantalla (uno), `--accent-light` en Suministros y avisos tranquilos, `--sand-color` en Listas y Diario, `--primary-light` solo para avisos que urgen (texto en `--primary-color-hover`), blanco en el resto. Iconos de contenido en `--text-paragraph-color`. Rojo (`--error-color`) solo para borrar y para errores. Página crema (`--page-color`), tarjetas blancas. Sin degradados, salvo el oscurecido sobre fotos.
+- **Texto**, un nivel por función: `--text-page` (título de página, uno por pantalla), `--text-section` (sección), `--text-subsection` (día, bloque), `--text-card` (tarjeta o ventana), `--text-body`, `--text-small` (secundario), `--text-label` (etiquetas). El título de una sección nunca es mayor ni igual que el de su página.
+- **Grosor**: `--weight-bold` en títulos, `--weight-semibold` en tarjetas y botones. El texto normal no va en negrita.
+- **Botones**: un solo `btn--primary` por página. `btn--secondary` y `btn--ghost` para el resto (48 px; con `btn--sm`, 44 px, los que van muchos juntos o al lado de un campo), `btn--outline` (borde petróleo) para seguir, `btn--link` para el que se lee como enlace. Todo lo que se toca mide al menos 44 px.
+- **Cajas**: un solo nivel, blanca, `--radius-lg`, sin borde ni sombra. Dentro se separa con líneas o espacio, nunca con otra tarjeta. Los campos sí llevan borde (`--control-border-color`). `--shadow-floating` solo en lo que flota sobre la página.
+- **Espacios**: `--space-*` y `--section-gap` entre secciones. Mismo ancho en todas las páginas (`--content-width`, con `.section__container`); formularios y textos legales pueden ser más estrechos.
+- **Iconos**: de línea, desde `client/src/assets/icons.js`. Sin emojis en la interfaz.
+- **Ventanas**: `Sheet` (sube desde abajo en móvil, centrada en el resto) y `Modal` para confirmar. No crear otras por pantalla.
+- **Avisos y vacíos**: `Notice` (`error`, `done`, `warning`, `offline`) para lo que se queda en la página, `EmptyState` para lo que está vacío.
+- **Cabeceras**: `SectionHeader` para las secciones, `ToolHeader` para las herramientas, `PageHeader` (con `.inner-page`) para las páginas a las que se entra desde otra, como Ajustes o Ayuda. No crear otras por pantalla.
+- **Móvil primero**: se diseña y se comprueba a 360, 390 y 430 px, y luego en ordenador. Hasta 767 px hay barra inferior; de 768 a 1023 px, menú estrecho; desde 1024 px, menú completo. La flecha de volver es solo del móvil: desde 768 px la salida es el menú (en los pasos de crear un viaje se queda).
+- **Contraste**: al menos 4,5:1 en el texto normal.
+- **Excepciones**: foto de portada y celebraciones conservan su estilo propio.
+- **Pendiente**: la app nativa (`mobile/`) solo comparte los colores; sus pantallas no están migradas.
+
 ## Flujos de usuario (web y mobile)
 
 Todo flujo nuevo o modificado tiene que sentirse natural y amable, sin callejones sin salida. Antes de darlo por cerrado, recórrelo como lo haría la persona por todas sus ramas (vacío, error, sin conexión, sin permiso o sin plan, recién creado, a medias) y comprueba:

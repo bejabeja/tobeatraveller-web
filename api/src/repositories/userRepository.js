@@ -10,7 +10,7 @@ const FEATURED_USERS_LIMIT = 3;
 export class UserRepository {
     async save(user) {
         const {
-            uuid, username, email, password, location, avatarUrl, termsAcceptedAt,
+            uuid, username, email, password, location, avatarUrl, termsAcceptedAt, termsVersion,
             signupCountryCode, signupUserAgent, signupUtmSource, signupUtmMedium, signupUtmCampaign, referralCode, language,
             googleId, emailVerifiedAt,
         } = user;
@@ -18,13 +18,13 @@ export class UserRepository {
             `INSERT INTO users (
                 id, username, email, password, location, avatar_url, terms_accepted_at,
                 signup_country_code, signup_user_agent, signup_utm_source, signup_utm_medium, signup_utm_campaign,
-                referral_code, language, google_id, email_verified_at
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING *`,
+                referral_code, language, google_id, email_verified_at, terms_version
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) RETURNING *`,
             [
                 uuid, username, email.trim().toLowerCase(), password, location, avatarUrl, termsAcceptedAt ?? null,
                 signupCountryCode ?? null, signupUserAgent ?? null,
                 signupUtmSource ?? null, signupUtmMedium ?? null, signupUtmCampaign ?? null,
-                referralCode ?? null, language ?? null, googleId ?? null, emailVerifiedAt ?? null,
+                referralCode ?? null, language ?? null, googleId ?? null, emailVerifiedAt ?? null, termsVersion ?? null,
             ]
         );
 
@@ -97,13 +97,16 @@ export class UserRepository {
 
     async getSignupMetadata(userId) {
         const result = await db.query(
-            `SELECT signup_country_code, signup_user_agent, signup_utm_source, signup_utm_medium, signup_utm_campaign
+            `SELECT signup_country_code, signup_user_agent, signup_utm_source, signup_utm_medium, signup_utm_campaign,
+                    terms_accepted_at, terms_version
              FROM users WHERE id = $1`,
             [userId]
         );
         const row = result.rows[0];
         return {
             countryCode: row?.signup_country_code ?? null,
+            termsAcceptedAt: row?.terms_accepted_at ?? null,
+            termsVersion: row?.terms_version ?? null,
             userAgent: row?.signup_user_agent ?? null,
             campaign: {
                 source: row?.signup_utm_source ?? null,

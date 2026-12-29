@@ -17,6 +17,7 @@ export * from './services/vehicle.js';
 export * from './services/packingChecklist.js';
 export * from './services/lifeDiary.js';
 export * from './services/auditLog.js';
+export * from './services/emailPreviews.js';
 export * from './services/subscription.js';
 export * from './services/referral.js';
 export * from './utils/referralBalance.js';
@@ -33,7 +34,7 @@ export * from './store/appConfig/appConfigSelectors.js';
 export * from './store/notifications/notificationsActions.js';
 export * from './store/notifications/notificationsReducer.js';
 export * from './store/notifications/notificationsSelectors.js';
-export { registerUser, loginUser, logoutUser, initAuthUser, clearError, setImageAuthLoaded } from './store/auth/authActions.js';
+export { registerUser, loginUser, logoutUser, initAuthUser, clearError } from './store/auth/authActions.js';
 export * from './store/auth/authReducer.js';
 export * from './store/auth/authSelectors.js';
 export * from './store/user/userInfoActions.js';
@@ -55,7 +56,7 @@ export * from './store/filters/filterReducer.js';
 export { filterItineraries } from './utils/filterItineraries.js';
 export { parseRichText } from './utils/parseRichText.js';
 export { authFetch, enableCookieSession, isCookieSession } from './utils/authFetch.js';
-export { getDestinations } from './services/itineraries.js';
+export { getDestinations, getRouteCountries } from './services/itineraries.js';
 export { getApiUrl, setApiUrl, setContentLanguage, getContentLanguage } from './utils/apiConfig.js';
 export { setTokenStorage } from './utils/tokenStorage.js';
 export {
@@ -88,13 +89,16 @@ export * from './utils/constants/countries.js';
 export * from './utils/constants/languages.js';
 export * from './utils/recap.js';
 export * from './utils/dayPlaces.js';
+export * from './utils/commentPages.js';
 export * from './utils/nextTrip.js';
 export * from './utils/unfinishedDraft.js';
 export * from './utils/greetingName.js';
+export * from './utils/tripDays.js';
 export { stampsLine } from './utils/passportStampsLine.js';
 export * from './utils/contentReports.js';
 export * from './utils/feedback.js';
 export * from './utils/latestRequest.js';
+export * from './utils/retryEntityId.js';
 export * from './utils/locationLine.js';
 export * from './utils/homeTab.js';
 export * from './utils/constants/packingTemplates.js';
@@ -113,6 +117,6 @@ export * from './offline/pendingChanges.js';
 export { executeChange } from './offline/changeExecutors.js';
 export { createOutbox, UNCONFIRMED_ERROR_CODE } from './offline/outbox.js';
 export {
-    MAINTENANCE_DEFAULT_INTERVALS, MAINTENANCE_KIND_EMOJI, MAINTENANCE_KINDS, MAINTENANCE_STATUSES, VEHICLE_FUEL_TYPES, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES, VEHICLE_YEAR_RANGE,
+    MAINTENANCE_DEFAULT_INTERVALS, MAINTENANCE_KIND_EMOJI, MAINTENANCE_KINDS, MAINTENANCE_NOTICE_DAYS, DEFAULT_MAINTENANCE_NOTICE_DAYS, MAINTENANCE_STATUSES, VEHICLE_FUEL_TYPES, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES, VEHICLE_YEAR_RANGE,
     DEFAULT_TRIP_VEHICLE_TYPE, kmProblem, vehicleProfileWithType, countMaintenanceDue, describeMaintenanceDue, describeMaintenanceRepeat, maintenanceTitle,
 } from './utils/vehicle.js';

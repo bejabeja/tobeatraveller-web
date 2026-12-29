@@ -1,17 +1,17 @@
 .van-log-stats {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--space-md);
 
   &__section {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--space-md);
   }
 
   &__currency {
-    font-size: 0.85rem;
-    font-weight: 700;
+    font-size: var(--text-small);
+    font-weight: var(--weight-bold);
     letter-spacing: 0.04em;
     color: var(--text-secondary-color);
   }
@@ -25,27 +25,18 @@
   &__kpi {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 2px;
     min-width: 0;
-    background: var(--white-color);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 0.85rem 1rem;
   }
 
-  &__kpi-label,
-  &__block-title {
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+  &__kpi-label {
     color: var(--text-secondary-color);
+    font-size: var(--text-small);
   }
 
   &__kpi-value {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--text-color);
+    font-size: var(--text-card);
+    font-weight: var(--weight-bold);
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
@@ -53,11 +44,15 @@
   &__block {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border-radius: var(--radius-lg);
     background: var(--white-color);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 1rem 1.25rem;
+  }
+
+  &__block-title {
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
   }
 
   // Spending over time
@@ -91,8 +86,8 @@
   }
 
   &__chart-value {
-    font-size: 0.65rem;
-    font-weight: 700;
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
     text-align: center;
     color: var(--text-color);
     white-space: nowrap;
@@ -102,13 +97,17 @@
   &__chart-bar {
     width: 100%;
     min-height: 3px;
-    background: var(--primary-color);
-    border-radius: 3px 3px 1px 1px;
+    background: var(--accent-color);
+    border-radius: 4px 4px 0 0;
+
+    &--highest {
+      background: var(--primary-color);
+    }
   }
 
   &__chart-label {
     height: 1em;
-    font-size: 0.65rem;
+    font-size: var(--text-label);
     line-height: 1;
     color: var(--text-secondary-color);
     text-align: center;
@@ -141,38 +140,31 @@
   &__row-label {
     flex: 1;
     min-width: 0;
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
     color: var(--text-color);
     overflow-wrap: anywhere;
   }
 
-  &__row-share {
-    font-size: 0.8rem;
-    color: var(--text-secondary-color);
-    font-variant-numeric: tabular-nums;
-  }
-
   &__row-amount {
-    min-width: 5rem;
-    font-size: 0.9rem;
+    font-size: var(--text-small);
     text-align: right;
     color: var(--text-color);
     font-variant-numeric: tabular-nums;
   }
 
   &__row-track {
-    height: 6px;
-    background: var(--border-color);
-    border-radius: 3px;
+    height: 10px;
+    background: var(--icon-surface);
+    border-radius: var(--radius-pill);
     overflow: hidden;
   }
 
   &__row-fill {
     height: 100%;
     min-width: 3px;
-    background: var(--primary-color);
-    border-radius: 3px;
+    background: var(--accent-color);
+    border-radius: inherit;
 
     &--over {
       background: var(--error-color);
@@ -180,8 +172,8 @@
   }
 
   &__row-note {
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
     color: var(--text-secondary-color);
 
     &--over {
@@ -191,7 +183,7 @@
 
   // Fuel price
   &__fuel-summary {
-    font-size: 0.85rem;
+    font-size: var(--text-small);
     color: var(--text-secondary-color);
 
     strong {
@@ -216,8 +208,8 @@
   }
 
   &__fuel-value {
-    font-size: 0.7rem;
-    font-weight: 700;
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
     color: var(--text-color);
     white-space: nowrap;
   }
@@ -232,23 +224,13 @@
   &__fuel-bar {
     width: 100%;
     min-height: 4px;
-    background: var(--primary-color);
-    border-radius: 4px 4px 2px 2px;
+    background: var(--accent-color);
+    border-radius: 4px 4px 0 0;
   }
 
   &__fuel-date {
-    font-size: 0.65rem;
+    font-size: var(--text-label);
     color: var(--text-secondary-color);
     white-space: nowrap;
-  }
-
-  @media (max-width: 599px) {
-    &__kpis {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    &__kpi:first-child {
-      grid-column: 1 / -1;
-    }
   }
 }

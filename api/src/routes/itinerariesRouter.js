@@ -61,6 +61,7 @@ export const createItinerariesRouter = () => {
     // The same for everyone, so the CDN keeps them instead of asking the database on every visit.
     router.get("/stats",        publicCache(SLOW_CHANGING_CACHE_SECONDS), itinerariesController.getStats.bind(itinerariesController));
     router.get("/destinations", publicCache(SLOW_CHANGING_CACHE_SECONDS), itinerariesController.getDestinations.bind(itinerariesController));
+    router.get("/countries",    publicCache(SLOW_CHANGING_CACHE_SECONDS), itinerariesController.getCountries.bind(itinerariesController));
     router.get("/places-in-bounds", publicCache(FAST_CHANGING_CACHE_SECONDS), itinerariesController.getPlacesInBounds.bind(itinerariesController));
     router.get("/featured",     publicCache(FAST_CHANGING_CACHE_SECONDS, { variesByLanguage: true }), itinerariesController.featuredItineraries.bind(itinerariesController));
     router.get("/feed",         authenticate, itinerariesController.getFeed.bind(itinerariesController));

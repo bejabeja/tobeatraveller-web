@@ -7,6 +7,7 @@ jest.mock("../../services/feedback", () => ({ getFeedback: jest.fn(), updateFeed
 jest.mock("../../components/featureLoadState/FeatureLoadState", () => ({ onRetry }) => <button onClick={onRetry}>retry</button>);
 jest.mock("../../components/LoadingButton", () => ({ children, onClick }) => <button onClick={onClick}>{children}</button>);
 
+import toast from "react-hot-toast";
 import { getFeedback, updateFeedbackStatus } from "../../services/feedback";
 import InternalFeedback from "./InternalFeedback";
 
@@ -138,5 +139,15 @@ describe("InternalFeedback", () => {
 
     await waitFor(() => expect(getFeedback).toHaveBeenCalledTimes(2));
     expect(await screen.findByText("The map does not load")).toBeInTheDocument();
+  });
+
+  // Regression: the English of a request that failed reached the screen.
+  it("gives its own message, not the English of the request, when a change could not be saved", async () => {
+    updateFeedbackStatus.mockRejectedValue(new Error("Failed to update the feedback"));
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("button", { name: "admin.feedbackMarkDone" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("admin.feedbackUpdateError"));
   });
 });

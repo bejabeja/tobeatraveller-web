@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key, vars) => (vars ? `${key}:${Object.values(vars).join("/")}` : key), i18n: { language: "en" } }) }));
@@ -15,6 +15,9 @@ const report = (overrides = {}) => ({
   id: "r1", status: "open", reason: "spam", targetType: "comment", targetId: "c1", targetExcerpt: "buy now!!",
   targetOwnerUsername: "bob", reporterUsername: "ana", details: null, createdAt: "2026-10-06T10:00:00Z", ...overrides,
 });
+
+// As parseError leaves it: the API's own words in apiMessage.
+const refusedWith = (apiMessage) => Object.assign(new Error(apiMessage), { status: 409, apiMessage });
 
 const renderPage = () => render(<MemoryRouter><InternalReports /></MemoryRouter>);
 
@@ -63,12 +66,12 @@ describe("InternalReports", () => {
   });
 
   it("says when the decision could not be saved and keeps the report in the queue", async () => {
-    decideReport.mockRejectedValue(new Error("This report was already decided"));
+    decideReport.mockRejectedValue(refusedWith("validation.reportAlreadyDecided"));
     renderPage();
 
     fireEvent.click(await screen.findByRole("button", { name: "admin.reportDismiss" }));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("This report was already decided"));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("validation.reportAlreadyDecided"));
     expect(getReports).toHaveBeenCalledTimes(1);
   });
 
@@ -100,13 +103,53 @@ describe("InternalReports", () => {
 
     it("says it could not be done, and keeps the report as it was", async () => {
       getReports.mockResolvedValue({ reports: [report({ status: "removed" })], totalCount: 1 });
-      reinstateReport.mockRejectedValue(new Error("Only a removal can be reinstated"));
+      reinstateReport.mockRejectedValue(refusedWith("validation.reportNotRemoved"));
       renderPage();
 
       fireEvent.click(await screen.findByRole("button", { name: "admin.reportReinstate" }));
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Only a removal can be reinstated"));
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("validation.reportNotRemoved"));
       expect(getReports).toHaveBeenCalledTimes(1);
     });
+  });
+
+  // Regression: the English of a request that failed reached the screen.
+  it("gives its own message, not the English of the request, when the API said nothing", async () => {
+    decideReport.mockRejectedValue(new Error("Failed to decide the report"));
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("button", { name: "admin.reportDismiss" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("admin.reportDecideError"));
+  });
+
+  // Regression: the answer for the filter left behind, arriving last, replaced the list of the one chosen.
+  it("keeps the list of the filter chosen last when an earlier answer arrives late", async () => {
+    let answerOpen;
+    getReports
+      .mockReturnValueOnce(new Promise((resolve) => { answerOpen = resolve; }))
+      .mockResolvedValueOnce({ reports: [report({ id: "r2", targetExcerpt: "one of all" })], totalCount: 1 });
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "admin.reportsFilterAll" }));
+    expect(await screen.findByText("one of all")).toBeInTheDocument();
+    await act(async () => answerOpen({ reports: [report()], totalCount: 1 }));
+
+    expect(screen.getByText("one of all")).toBeInTheDocument();
+    expect(screen.queryByText("buy now!!")).not.toBeInTheDocument();
+  });
+
+  it("reloads the filter on screen when it was changed while a decision was being saved", async () => {
+    let answerDecision;
+    decideReport.mockReturnValueOnce(new Promise((resolve) => { answerDecision = resolve; }));
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "admin.reportDismiss" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "admin.reportsFilterAll" }));
+    await waitFor(() => expect(getReports).toHaveBeenCalledTimes(2));
+    await act(async () => answerDecision(null));
+
+    await waitFor(() => expect(getReports).toHaveBeenCalledTimes(3));
+    expect(getReports).toHaveBeenLastCalledWith({ status: undefined, limit: 20 });
   });
 });

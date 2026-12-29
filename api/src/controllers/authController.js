@@ -1,7 +1,7 @@
 import { AuthError } from '../errors/AuthError.js';
 import { NotFoundError } from '../errors/NotFoundError.js';
 import { ValidationError } from '../errors/ValidationError.js';
-import { loginSchema, signupSchema, forgotPasswordSchema, resetPasswordSchema, verifyEmailSchema, changeUnverifiedEmailSchema } from '../utils/schemasValidation.js';
+import { loginSchema, signupSchema, forgotPasswordSchema, passwordResetLinkSchema, resetPasswordSchema, verifyEmailSchema, changeUnverifiedEmailSchema } from '../utils/schemasValidation.js';
 import { getRequestContext } from '../utils/requestContext.js';
 
 export class AuthController {
@@ -103,6 +103,16 @@ export class AuthController {
         }
     }
 
+    async checkPasswordResetLink(req, res, next) {
+        const result = passwordResetLinkSchema.safeParse(req.body);
+        if (!result.success) return next(new ValidationError("Invalid token"));
+        try {
+            return res.status(200).json({ email: await this.authService.emailOfPasswordResetLink(result.data.token) });
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async resetPassword(req, res, next) {
         const result = resetPasswordSchema.safeParse(req.body);
         if (!result.success) {
@@ -112,8 +122,10 @@ export class AuthController {
             ));
         }
         try {
-            await this.authService.resetPassword(result.data.token, result.data.newPassword, getRequestContext(req));
-            return res.status(200).json({ message: "Password updated successfully" });
+            const user = await this.authService.resetPassword(result.data.token, result.data.newPassword, getRequestContext(req));
+            const { accessToken, refreshToken } = await this.authService.openSession(user);
+            this.authService.setAuthCookies(res, accessToken, refreshToken);
+            return res.status(200).json({ user });
         } catch (error) {
             next(error);
         }

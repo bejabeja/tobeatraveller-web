@@ -32,6 +32,14 @@ describe('MaintenanceRemindersService.sendMaintenanceReminders', () => {
         ]);
     });
 
+    it('waits until as many days before as the owner asked for', async () => {
+        vehicleRepository.findRemindersToCheck.mockResolvedValue([reminder({ dueOn: '2026-12-26', notifyDaysBefore: 7 })]);
+
+        const result = await new MaintenanceRemindersService(vehicleRepository, notificationsService).sendMaintenanceReminders(NOW);
+
+        expect(result).toEqual({ reminded: 0 });
+    });
+
     it('does not tell again about the same due at the same stage, but does once it is reached', async () => {
         vehicleRepository.findRemindersToCheck.mockResolvedValue([
             reminder({ id: 'told', dueOn: '2026-12-20', notifiedFor: 'soon:2026-12-20:' }),

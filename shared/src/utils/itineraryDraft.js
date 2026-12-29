@@ -23,13 +23,16 @@ export const hasItineraryDraftProgress = ({ title, destination, places } = {}) =
 
 // Photos are not part of it: files do not fit in the small storage a draft
 // goes to, and are added again when it is restored.
-export const serializeItineraryDraft = ({ values, days, step, pace }, now = new Date()) => JSON.stringify({
+export const serializeItineraryDraft = ({ values, days, step, pace, view, interests, intention }, now = new Date()) => JSON.stringify({
     version: ITINERARY_DRAFT_VERSION,
     savedAt: now.toISOString(),
     values,
     days,
     step,
     pace,
+    view,
+    interests,
+    intention,
 });
 
 // Anything that cannot be trusted (another version of the app wrote it, it
@@ -56,5 +59,8 @@ export const parseItineraryDraft = (raw, now = new Date()) => {
         days: Array.isArray(data.days) && data.days.length > 0 ? data.days : [1],
         step: Number.isInteger(data.step) && data.step >= 0 ? data.step : 0,
         pace: data.pace,
+        view: data.view,
+        interests: data.interests,
+        intention: data.intention,
     };
 };

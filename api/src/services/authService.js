@@ -200,7 +200,7 @@ export class AuthService {
 
         await this.passwordResetRepository.save({ userId: user.id, tokenHash, expiresAt });
 
-        this.emailService?.sendPasswordReset({ username: user.username, email: user.email, token, language: user.language })
+        this.emailService?.sendPasswordReset({ email: user.email, token, language: user.language })
             .catch(err => logger.error('[email] password reset failed:', err));
 
         this.auditLogService?.log({
@@ -210,13 +210,30 @@ export class AuthService {
         });
     }
 
-    async resetPassword(token, newPassword, { ip, userAgent } = {}) {
+    async _findPasswordResetLink(token) {
         const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
         const record = await this.passwordResetRepository.findByTokenHash(tokenHash);
+        if (!record) throw new NotFoundError('Invalid or expired token');
+        return record;
+    }
 
-        if (!record) {
-            throw new NotFoundError('Invalid or expired token');
-        }
+    // Whose password the link changes, without spending it.
+    async emailOfPasswordResetLink(token) {
+        const record = await this._findPasswordResetLink(token);
+        const { email } = await this._ownerOf(record);
+        return email;
+    }
+
+    async _ownerOf(record) {
+        const user = await this.userRepository.getUserById(record.user_id);
+        if (!user) throw new NotFoundError('Invalid or expired token');
+        return user;
+    }
+
+    // Gives back the account, to sign it in: the link proved its email is theirs.
+    async resetPassword(token, newPassword, { ip, userAgent } = {}) {
+        const record = await this._findPasswordResetLink(token);
+        const user = await this._ownerOf(record);
         // Taken before the password changes, so the same link opened twice at once sets it once.
         const claimed = await this.passwordResetRepository.markAsUsed(record.id);
         if (!claimed) {
@@ -233,6 +250,8 @@ export class AuthService {
             actorId: record.user_id, action: AUDIT_EVENTS.PASSWORD_RESET_COMPLETED,
             ipAddress: ip, userAgent,
         });
+
+        return user.toSimpleDTO();
     }
 
     // The password is already changed by now: not being able to say so must not undo it.

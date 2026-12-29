@@ -18,7 +18,7 @@ import ExperienceStartDate from "./ExperienceStartDate";
 import EditableStep from "./EditableStep";
 import StepEditSheet from "./StepEditSheet";
 import VisibilityPicker from "./VisibilityPicker";
-import { CATEGORY_EMOJI } from "./experienceSteps";
+import { getCategoryIcon } from "../../assets/icons";
 import { MAX_DAYS, MAX_TRAVELERS, MIN_DAYS, MIN_TRAVELERS } from "./useExperienceForm";
 import AiGeneratingNotice from "../../components/aiGeneratingNotice/AiGeneratingNotice";
 import "./CreateExperience.scss";
@@ -88,9 +88,11 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
             {form.destResults.length > 0 && (
               <ul className="cexp__search-results">
                 {form.destResults.map((r, i) => (
-                  <li key={i} onClick={() => form.selectDest(r)}>
-                    <strong>{r.name}</strong>
-                    <small>{r.label}</small>
+                  <li key={i}>
+                    <button type="button" onClick={() => form.selectDest(r)}>
+                      <strong>{r.name}</strong>
+                      <small>{r.label}</small>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -134,7 +136,9 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
           <div className="cexp__section">
             <label className="cexp__label">{ce("soulOfTrip")}</label>
             <div className="cexp__cat-grid">
-              {itineraryCategories.filter(c => c.value !== "other").map(cat => (
+              {itineraryCategories.filter(c => c.value !== "other").map(cat => {
+                const Icon = getCategoryIcon(cat.value);
+                return (
                 <button
                   key={cat.value}
                   type="button"
@@ -142,11 +146,12 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
                   aria-pressed={form.category === cat.value}
                   onClick={() => form.setCategory(form.category === cat.value ? NO_TRIP_CATEGORY : cat.value)}
                 >
-                  <span className="cexp__cat-card-emoji">{CATEGORY_EMOJI[cat.value]}</span>
+                  <Icon className="cexp__cat-card-icon" aria-hidden="true" />
                   <span className="cexp__cat-card-name">{t(`tripCategories.${cat.value}`)}</span>
                   <span className="cexp__cat-card-desc">{ce(`catDetails.${cat.value}`)}</span>
                 </button>
-              ))}
+                );
+              })}
             </div>
           </div>
 

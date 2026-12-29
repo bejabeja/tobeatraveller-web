@@ -9,6 +9,10 @@ export const filterItineraries = (itineraries, filters) => {
             tripCategoryForFilter(itinerary.category) !== filters.category.toLowerCase()
         ) return false;
 
+        if (filters.country && itinerary.location?.countryCode !== filters.country) return false;
+        if (filters.withVehicle && !itinerary.vehicleType) return false;
+        if (filters.vehicleType && itinerary.vehicleType !== filters.vehicleType) return false;
+
         const budget = parseFloat(itinerary.budget || "0");
         const budgetMin = parseFloat(filters.budgetMin);
         const budgetMax = parseFloat(filters.budgetMax);

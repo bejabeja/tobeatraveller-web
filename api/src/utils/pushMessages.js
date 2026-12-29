@@ -13,6 +13,10 @@ const PUSH_MESSAGES = {
             title: 'New comment',
             body: `${actorUsername} commented on "${itineraryTitle}"`,
         }),
+        comment_reply: ({ actorUsername, itineraryTitle }) => ({
+            title: 'New reply',
+            body: `${actorUsername} replied to you on "${itineraryTitle}"`,
+        }),
         like: ({ actorUsername, itineraryTitle }) => ({
             title: 'New like',
             body: `${actorUsername} liked "${itineraryTitle}"`,
@@ -57,6 +61,10 @@ const PUSH_MESSAGES = {
             title: 'Nuevo comentario',
             body: `${actorUsername} comentó en "${itineraryTitle}"`,
         }),
+        comment_reply: ({ actorUsername, itineraryTitle }) => ({
+            title: 'Nueva respuesta',
+            body: `${actorUsername} te respondió en "${itineraryTitle}"`,
+        }),
         like: ({ actorUsername, itineraryTitle }) => ({
             title: 'Nuevo me gusta',
             body: `A ${actorUsername} le gustó "${itineraryTitle}"`,
@@ -98,6 +106,10 @@ const PUSH_MESSAGES = {
         comment: ({ actorUsername, itineraryTitle }) => ({
             title: 'Nouveau commentaire',
             body: `${actorUsername} a commenté « ${itineraryTitle} »`,
+        }),
+        comment_reply: ({ actorUsername, itineraryTitle }) => ({
+            title: 'Nouvelle réponse',
+            body: `${actorUsername} t’a répondu sur « ${itineraryTitle} »`,
         }),
         like: ({ actorUsername, itineraryTitle }) => ({
             title: "Nouveau j'aime",
@@ -141,6 +153,10 @@ const PUSH_MESSAGES = {
             title: 'Nuovo commento',
             body: `${actorUsername} ha commentato "${itineraryTitle}"`,
         }),
+        comment_reply: ({ actorUsername, itineraryTitle }) => ({
+            title: 'Nuova risposta',
+            body: `${actorUsername} ti ha risposto in "${itineraryTitle}"`,
+        }),
         like: ({ actorUsername, itineraryTitle }) => ({
             title: 'Nuovo mi piace',
             body: `A ${actorUsername} piace "${itineraryTitle}"`,
@@ -182,6 +198,10 @@ const PUSH_MESSAGES = {
         comment: ({ actorUsername, itineraryTitle }) => ({
             title: 'Neuer Kommentar',
             body: `${actorUsername} hat „${itineraryTitle}“ kommentiert`,
+        }),
+        comment_reply: ({ actorUsername, itineraryTitle }) => ({
+            title: 'Neue Antwort',
+            body: `${actorUsername} hat dir bei „${itineraryTitle}“ geantwortet`,
         }),
         like: ({ actorUsername, itineraryTitle }) => ({
             title: 'Neues Like',

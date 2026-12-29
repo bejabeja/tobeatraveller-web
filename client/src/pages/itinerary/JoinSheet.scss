@@ -1,0 +1,43 @@
+.join-sheet {
+  &__text {
+    color: var(--text-paragraph-color);
+  }
+
+  // White with the "G" in colour, as Google's sign-in guidelines ask.
+  &__google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    min-height: 48px;
+    border: 1.5px solid var(--control-border-color);
+    border-radius: var(--radius-md);
+    background: var(--white-color);
+    color: var(--text-color);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--text-color);
+    }
+  }
+
+  &__email {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  &__login {
+    text-align: center;
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+
+    a {
+      display: inline-block;
+      padding: 0.7rem 0.25rem;
+      color: var(--accent-color);
+      font-weight: var(--weight-semibold);
+      text-decoration: none;
+    }
+  }
+}

@@ -188,8 +188,11 @@ const monthKeyAt = (offset, firstMonthIndex) => {
     return `${year}-${String((monthIndex % 12) + 1).padStart(2, '0')}`;
 };
 
-const buildBuckets = (entries, firstDay, lastDay, days) => {
-    if (days <= DAILY_BUCKETS_MAX_DAYS) {
+// By day inside one month or a short range chosen on purpose; otherwise by month, so a few
+// weeks across two months already compare one with the other.
+const buildBuckets = (entries, firstDay, lastDay, days, isChosenRange) => {
+    const isWithinOneMonth = firstDay.slice(0, 7) === lastDay.slice(0, 7);
+    if (days <= DAILY_BUCKETS_MAX_DAYS && (isChosenRange || isWithinOneMonth)) {
         const totals = new Map();
         for (const entry of entries) totals.set(entry.entryDate.slice(0, 10), (totals.get(entry.entryDate.slice(0, 10)) ?? 0) + entry.amount);
         const buckets = [];
@@ -236,7 +239,7 @@ export const getVanLogSpendingByCurrency = (entries, { dateFrom, dateTo } = {}) 
             const spanDays = Math.max(1, toDayNumber(lastDay) - toDayNumber(firstDay) + 1);
             const total = currencyEntries.reduce((sum, entry) => sum + entry.amount, 0);
             const spendingDays = new Set(days).size;
-            const { granularity, buckets } = buildBuckets(currencyEntries, firstDay, lastDay, spanDays);
+            const { granularity, buckets } = buildBuckets(currencyEntries, firstDay, lastDay, spanDays, Boolean(dateFrom && dateTo));
             return {
                 currency,
                 total,

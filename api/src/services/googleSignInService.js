@@ -13,8 +13,8 @@ export class GoogleSignInService {
     }
 
     // The account that signs in with this Google account, or the one with its email when Google
-    // answers for that address. With neither, the account is made once they pick a username and
-    // accept the terms. `emailInUse`: an account has the address, but Google cannot vouch for it
+    // answers for that address. With neither, the account is made once they accept
+    // the terms. `emailInUse`: an account has the address, but Google cannot vouch for it
     // still being the same person's, so it is opened with its password.
     async signIn({ googleId, email, name, emailManagedByGoogle }, { ip, userAgent } = {}) {
         const linkedUser = await this.userRepository.findByGoogleId(googleId);
@@ -52,9 +52,9 @@ export class GoogleSignInService {
         return user.id;
     }
 
-    async createAccount({ googleId, email, referralCode }, { username, termsAccepted, language, campaign }, context = {}) {
+    async createAccount({ googleId, email, name, referralCode }, { termsAccepted, language, campaign }, context = {}) {
         const user = await this.userService.createWithGoogle(
-            { googleId, email, username, termsAccepted, referralCode, language, campaign }, context
+            { googleId, email, name, termsAccepted, referralCode, language, campaign }, context
         );
         return user.toSimpleDTO();
     }

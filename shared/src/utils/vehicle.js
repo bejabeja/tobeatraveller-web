@@ -31,6 +31,11 @@ export const VEHICLE_FUEL_TYPES = ['diesel', 'petrol', 'lpg', 'electric', 'hybri
 export const MAINTENANCE_KINDS = ['oil', 'itv', 'insurance', 'tyres', 'service', 'timing_belt', 'gas', 'other'];
 export const MAINTENANCE_STATUSES = Object.freeze({ OVERDUE: 'overdue', SOON: 'soon', OK: 'ok' });
 
+// How many days ahead a person can ask to be told. Keep in sync with
+// api/src/utils/vehicleConstants.js#MAINTENANCE_NOTICE_DAYS.
+export const MAINTENANCE_NOTICE_DAYS = [7, 14, 30];
+export const DEFAULT_MAINTENANCE_NOTICE_DAYS = 14;
+
 export const MAINTENANCE_KIND_EMOJI = {
     oil: '🛢️', itv: '📋', insurance: '🛡️', tyres: '🛞', service: '🔧', timing_belt: '⚙️', gas: '🔥', other: '📝',
 };

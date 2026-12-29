@@ -4,7 +4,8 @@ import { useParams } from "react-router-dom";
 import { usernameFromHandle } from "@tobeatraveller/shared";
 import { getUserByUsername } from "../../services/users";
 import NotFound from "../error/NotFound";
-import Profile, { ProfileLoadingSkeleton } from "./Profile";
+import Profile from "./Profile";
+import { ProfileLoadingSkeleton } from "./ProfileSkeleton";
 
 // /@tbat: the profile by name, the address people share and say out loud.
 // Any other one-segment address that isn't a page of its own lands here too.

@@ -16,7 +16,7 @@ const renderModal = () => {
   return onClose;
 };
 
-const clickOutside = () => fireEvent.click(document.querySelector(".supply-form__backdrop"));
+const clickOutside = () => fireEvent.click(document.querySelector(".sheet__backdrop"));
 
 describe("SupplyFormModal: leaving", () => {
   it("closes at once, with a click outside, when nothing was written", () => {
@@ -48,5 +48,33 @@ describe("SupplyFormModal: leaving", () => {
 
     expect(onClose).not.toHaveBeenCalled();
     expect(document.getElementById("name")).toHaveValue("Garrafas de agua");
+  });
+});
+
+describe("SupplyFormModal: a name already in the supplies", () => {
+  const WATER = { name: "Agua", unit: "liters", category: "food" };
+
+  beforeEach(() => {
+    render(
+      <MemoryRouter>
+        <SupplyFormModal title="supplies.addItem" saveLabel="common.save" listType="shopping" existingItems={[WATER]} onClose={jest.fn()} onSave={jest.fn()} />
+      </MemoryRouter>
+    );
+    fireEvent.change(document.getElementById("name"), { target: { value: "agu" } });
+  });
+
+  // Regression: it only took a click, so it could not be chosen without a pointer.
+  it("can be chosen with the keyboard", () => {
+    fireEvent.keyDown(document.getElementById("name"), { key: "ArrowDown" });
+    fireEvent.keyDown(document.getElementById("name"), { key: "Enter" });
+
+    expect(document.getElementById("name")).toHaveValue("Agua");
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
+  });
+
+  it("can still be chosen with a click", () => {
+    fireEvent.click(screen.getByRole("option", { name: /Agua/ }));
+
+    expect(document.getElementById("name")).toHaveValue("Agua");
   });
 });

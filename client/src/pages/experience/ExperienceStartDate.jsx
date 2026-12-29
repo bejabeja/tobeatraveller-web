@@ -29,7 +29,7 @@ const ExperienceStartDate = ({ startDate, days, onChange }) => {
         )}
       </div>
       {valid && (
-        <span className="cexp__date-range">📅 {formatTripDates(startDate, experienceDates(startDate, days).endDate, i18n.language)}</span>
+        <span className="cexp__date-range">{formatTripDates(startDate, experienceDates(startDate, days).endDate, i18n.language)}</span>
       )}
     </div>
   );

@@ -1,102 +1,96 @@
 .legal {
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
   max-width: 760px;
-  padding-top: 2.5rem;
-  padding-bottom: 4rem;
-
-  &__header {
-    margin-bottom: 2.5rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 2px solid var(--border-color, #e8ecf0);
-  }
 
   &__title {
-    font-size: 2rem;
-    font-weight: 800;
-    color: var(--text-primary-color, #111827);
-    margin: 0 0 0.4rem;
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
   }
 
   &__meta {
-    font-size: 0.875rem;
-    color: var(--text-secondary-color, #6b7280);
-    margin: 0;
+    margin-top: var(--space-2xs);
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
   }
 
-  &__body {
+  &__tabs {
     display: flex;
-    flex-direction: column;
-    gap: 2rem;
+    gap: var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  &__tab {
+    display: flex;
+    align-items: center;
+    width: auto;
+    min-height: 44px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary-color);
+    text-decoration: none;
+
+    &--active {
+      border-color: var(--text-color);
+      color: var(--text-color);
+      font-weight: var(--weight-bold);
+    }
   }
 
   &__section {
-    &-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-primary-color, #111827);
-      margin: 0 0 0.75rem;
-    }
+    // Reached from the index, its title stays clear of the bar at the top.
+    scroll-margin-top: calc(var(--app-bar-height) + var(--space-md));
+  }
 
-    &-body {
+  &__section-title {
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-section);
+    font-weight: var(--weight-bold);
+    line-height: 1.3;
+  }
+
+  &__index {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      display: block;
+      padding: var(--space-xs) 0;
+      color: var(--accent-color);
+      font-weight: var(--weight-semibold);
+      text-decoration: none;
+    }
+  }
+
+  &__section-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    line-height: 1.6;
+    color: var(--text-paragraph-color);
+    overflow-wrap: anywhere;
+
+    ul {
       display: flex;
       flex-direction: column;
-      gap: 0.6rem;
-
-      p {
-        font-size: 0.9rem;
-        line-height: 1.7;
-        color: var(--text-secondary-color, #374151);
-        margin: 0;
-      }
-
-      ul {
-        margin: 0;
-        padding-left: 1.4rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
-
-        li {
-          font-size: 0.9rem;
-          line-height: 1.6;
-          color: var(--text-secondary-color, #374151);
-        }
-      }
-
-      // Underlined: inside a paragraph, colour alone does not say it is a link.
-      a {
-        color: var(--primary-color);
-        text-decoration: underline;
-        text-underline-offset: 2px;
-
-        &:hover {
-          text-decoration-thickness: 2px;
-        }
-      }
-
-      strong {
-        color: var(--text-primary-color, #111827);
-        font-weight: 600;
-      }
+      gap: var(--space-xs);
+      margin: 0;
+      padding-left: 1.4rem;
     }
-  }
 
-  &__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 3rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border-color, #e8ecf0);
-  }
-
-  &__link {
-    font-size: 0.875rem;
-    color: var(--primary-color);
-    text-decoration: none;
-
-    &:hover {
+    // Underlined: inside a paragraph, colour alone does not say it is a link.
+    a {
+      color: var(--accent-color);
       text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    strong {
+      color: var(--text-color);
+      font-weight: var(--weight-semibold);
     }
   }
 }

@@ -16,6 +16,6 @@ describe("PrivacyPolicy", () => {
   it("dates the policy in the reader's language", () => {
     render(<MemoryRouter><PrivacyPolicy /></MemoryRouter>);
 
-    expect(screen.getByText("legalPrivacy.lastUpdated: 19 décembre 2026")).toBeInTheDocument();
+    expect(screen.getByText("legalPrivacy.lastUpdated: 29 décembre 2026")).toBeInTheDocument();
   });
 });

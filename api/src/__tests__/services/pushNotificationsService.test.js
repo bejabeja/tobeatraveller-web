@@ -85,6 +85,70 @@ describe('PushNotificationsService.sendNotificationPush()', () => {
         expect(sentMessages()[0].data).toMatchObject({ type: 'friend_stamp', actorId: 'u2', countryCode: 'PT' });
     });
 
+    describe('to a browser', () => {
+        const browser = { token: 'https://fcm.googleapis.com/x', platform: 'web', locale: 'es', keys: { p256dh: 'key', auth: 'secret' } };
+        let sendToBrowser;
+
+        beforeEach(() => {
+            sendToBrowser = vi.fn().mockResolvedValue(true);
+            service = new PushNotificationsService(pushTokensRepository, userRepository, itineraryRepository, sendToBrowser);
+            pushTokensRepository.findByUserId.mockResolvedValue([browser]);
+        });
+
+        it('sends the words in its language and the page to open', async () => {
+            await service.sendNotificationPush({ userId: 'u1', actorId: 'u2', type: 'comment', itineraryId: 'i1', commentId: 'c1' });
+
+            expect(sendToBrowser).toHaveBeenCalledWith(browser, {
+                title: 'Nuevo comentario', body: 'jane comentó en "Picos de Europa"', path: '/itinerary/i1/comments#comment-c1',
+            });
+            expect(fetchMock).not.toHaveBeenCalled();
+        });
+
+        it('opens the answer when someone replies to a comment', async () => {
+            await service.sendNotificationPush({ userId: 'u1', actorId: 'u2', type: 'comment_reply', itineraryId: 'i1', commentId: 'c1' });
+
+            expect(sendToBrowser).toHaveBeenCalledWith(browser, {
+                title: 'Nueva respuesta', body: 'jane te respondió en "Picos de Europa"', path: '/itinerary/i1/comments#comment-c1',
+            });
+        });
+
+        it('opens the van from a maintenance reminder', async () => {
+            await service.sendNotificationPush({ userId: 'u1', actorId: 'u1', type: 'maintenance_due', remainingCount: 1 });
+
+            expect(sendToBrowser).toHaveBeenCalledWith(browser, expect.objectContaining({ path: '/vehicle' }));
+        });
+
+        // It is turned on with the promise of only what matters.
+        it('leaves out likes, which the phone app still gets', async () => {
+            pushTokensRepository.findByUserId.mockResolvedValue([browser, device('ExponentPushToken[a]')]);
+
+            await service.sendNotificationPush({ userId: 'u1', actorId: 'u2', type: 'like', itineraryId: 'i1' });
+
+            expect(sendToBrowser).not.toHaveBeenCalled();
+            expect(sentMessages()).toEqual([expect.objectContaining({ to: 'ExponentPushToken[a]' })]);
+        });
+
+        // Regression: the phone app got nothing when a browser could not be forgotten.
+        it('still tells the phone app when forgetting a browser fails', async () => {
+            pushTokensRepository.findByUserId.mockResolvedValue([browser, device('ExponentPushToken[a]')]);
+            sendToBrowser.mockResolvedValue(false);
+            pushTokensRepository.deleteTokens.mockRejectedValue(new Error('database down'));
+
+            await expect(service.sendNotificationPush({ userId: 'u1', actorId: 'u2', type: 'comment', itineraryId: 'i1' }))
+                .rejects.toThrow('database down');
+
+            expect(sentMessages()).toEqual([expect.objectContaining({ to: 'ExponentPushToken[a]' })]);
+        });
+
+        it('forgets a browser that no longer exists', async () => {
+            sendToBrowser.mockResolvedValue(false);
+
+            await service.sendNotificationPush({ userId: 'u1', actorId: 'u1', type: 'maintenance_due', remainingCount: 1 });
+
+            expect(pushTokensRepository.deleteTokens).toHaveBeenCalledWith([browser.token]);
+        });
+    });
+
     // Badge names only exist in the apps' translations.
     it("tells a follower about a friend's new badge without naming it", async () => {
         pushTokensRepository.findByUserId.mockResolvedValue([device('ExponentPushToken[es]', 'es')]);

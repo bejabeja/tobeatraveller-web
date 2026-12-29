@@ -6,11 +6,14 @@ jest.mock("react-redux", () => ({ useDispatch: () => mockDispatch, useSelector: 
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }) }));
 jest.mock("../../store/auth/authSelectors.js", () => ({ selectIsAuthenticated: () => true }));
 jest.mock("../../hooks/usePageMeta.js", () => ({ usePageMeta: jest.fn() }));
-jest.mock("../../components/home/WorldMap.jsx", () => () => <div data-testid="world-map" />);
-jest.mock("../../components/filters/Filters.jsx", () => ({ onChange }) => (
+jest.mock("./ExploreMap", () => ({ __esModule: true, default: ({ filters }) => <div data-testid="map">{JSON.stringify(filters)}</div> }));
+jest.mock("../../services/itineraries", () => ({ getRouteCountries: () => Promise.resolve([]) }));
+
+jest.mock("../../components/filters/Filters.jsx", () => ({ filters, onChange }) => (
   <>
+    <span data-testid="filters">{JSON.stringify(filters)}</span>
     <button type="button" onClick={() => onChange({})}>reset filters</button>
-    <button type="button" onClick={() => onChange({ query: "Lisbon", category: "relax" })}>search Lisbon</button>
+    <button type="button" onClick={() => onChange({ query: "Lisbon", idealFor: "nature" })}>search Lisbon</button>
   </>
 ));
 jest.mock("../../components/itineraries/ItinerariesSection.jsx", () => () => null);
@@ -27,9 +30,7 @@ jest.mock("@tobeatraveller/shared", () => ({
   selectExploreTotalItems: () => 0,
   selectExploreTotalPages: () => 1,
   formatNumber: (value) => String(value),
-  exploreTripCategories: [{ value: "family" }, { value: "relax" }],
-  VEHICLE_TYPES: ["camper_van", "converted_van", "motorhome"],
-  VEHICLE_TYPE_EMOJI: {},
+  countryName: (code) => code,
 }));
 
 import Explore from "./Explore";
@@ -51,42 +52,37 @@ const renderExplore = (path = "/explore") => render(
 beforeEach(() => jest.clearAllMocks());
 
 describe("Explore: the map", () => {
-  it("offers the world map to whoever has not searched yet", () => {
-    renderExplore();
+  it("opens on the list, and changes to the map of the same search", async () => {
+    renderExplore("/explore?country=PT");
+    expect(screen.queryByTestId("map")).not.toBeInTheDocument();
 
-    expect(screen.getByTestId("world-map")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "explore.map" })[0]);
+
+    expect(await screen.findByTestId("map")).toHaveTextContent('"country":"PT"');
+    expect(screen.getByTestId("address")).toHaveTextContent("view=map");
   });
 
-  it("lets them hide it, and show it again", () => {
-    renderExplore();
+  it("opens on the map from an address that says so, and goes back to the list", async () => {
+    renderExplore("/explore?view=map");
+    expect(await screen.findByTestId("map")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "explore.hideMap" }));
-    expect(screen.queryByTestId("world-map")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "explore.showMap" }));
+    fireEvent.click(screen.getByRole("button", { name: "explore.list" }));
 
-    expect(screen.getByTestId("world-map")).toBeInTheDocument();
+    expect(screen.queryByTestId("map")).not.toBeInTheDocument();
+    expect(screen.getByTestId("address")).toHaveTextContent(/^\/explore$/);
   });
 
-  // The map above the results pushed the routes below the first screen of a phone.
-  it("keeps it closed on a phone, with a way to open it", () => {
-    window.matchMedia = jest.fn(() => ({ matches: true }));
-    try {
-      renderExplore();
+  // The pills are not on the map: a country left on would hide routes without a word.
+  it("says on the map which country is on, and takes it off from there", async () => {
+    renderExplore("/explore?view=map&country=PT");
 
-      expect(screen.queryByTestId("world-map")).not.toBeInTheDocument();
-      fireEvent.click(screen.getByRole("button", { name: "explore.showMap" }));
-      expect(screen.getByTestId("world-map")).toBeInTheDocument();
-    } finally {
-      delete window.matchMedia;
-    }
+    fireEvent.click(screen.getByRole("button", { name: "explore.removeFilter: PT" }));
+
+    expect(await screen.findByTestId("map")).not.toHaveTextContent("country");
   });
+});
 
-  it("steps aside once they search, so the results are what they see", () => {
-    renderExplore("/explore?location=Lisboa");
-
-    expect(screen.queryByTestId("world-map")).not.toBeInTheDocument();
-  });
-
+describe("Explore: a destination chosen on the world map", () => {
   // Regression-in-waiting: a pin on the map goes to /explore?location=..., which when already
   // on Explore is the same page: nothing happened.
   it("searches the destination chosen on the map while already on the page", () => {
@@ -95,14 +91,12 @@ describe("Explore: the map", () => {
     fireEvent.click(screen.getByRole("link", { name: "pick Lisboa on the map" }));
 
     expect(mockDispatch).toHaveBeenCalledWith({ type: "init-explore", params: expect.objectContaining({ query: "Lisboa" }) });
-    expect(screen.queryByTestId("world-map")).not.toBeInTheDocument();
   });
 
   // Regression-in-waiting: after clearing the filters the address still said Lisboa, so the same pin was the same address.
   it("searches the same destination again when it is chosen again after clearing the filters", () => {
     renderExplore("/explore?location=Lisboa");
     fireEvent.click(screen.getByRole("button", { name: "reset filters" }));
-    expect(screen.getByTestId("world-map")).toBeInTheDocument();
     mockDispatch.mockClear();
 
     fireEvent.click(screen.getByRole("link", { name: "pick Lisboa on the map" }));
@@ -113,11 +107,10 @@ describe("Explore: the map", () => {
 
 describe("Explore: trips in a vehicle", () => {
   // Regression: Explore opened on "All", with trips of every kind before the routes in a vehicle.
-  it("opens on them, with the map, when nothing else is asked for", () => {
+  it("opens on them when nothing else is asked for", () => {
     renderExplore();
 
     expect(mockDispatch).toHaveBeenCalledWith({ type: "init-explore", params: expect.objectContaining({ withVehicle: "true" }) });
-    expect(screen.getByTestId("world-map")).toBeInTheDocument();
   });
 
   it("shows every trip from an address that asks for them all", () => {
@@ -126,17 +119,8 @@ describe("Explore: trips in a vehicle", () => {
     expect(mockDispatch).toHaveBeenCalledWith({ type: "init-explore", params: expect.not.objectContaining({ withVehicle: "true" }) });
   });
 
-  it("drops only the vehicle filter from its chip, and the address keeps that every trip was asked for", () => {
-    renderExplore("/explore?category=relax");
-
-    fireEvent.click(screen.getAllByRole("button", { name: "explore.removeFilter" })[0]);
-
-    expect(screen.getByTestId("address")).toHaveTextContent("trips=all");
-    expect(screen.getByTestId("address")).toHaveTextContent("category=relax");
-  });
-
   it("goes back to the trips in a vehicle when every filter is cleared", () => {
-    renderExplore("/explore?trips=all&category=relax");
+    renderExplore("/explore?trips=all&idealFor=nature");
 
     fireEvent.click(screen.getByRole("button", { name: "explore.clearAll" }));
 
@@ -167,20 +151,20 @@ describe("Explore: dropping one filter", () => {
     renderExplore();
     fireEvent.click(screen.getByRole("button", { name: "search Lisbon" }));
 
-    fireEvent.click(screen.getAllByRole("button", { name: "explore.removeFilter" })[1]);
+    fireEvent.click(screen.getByRole("button", { name: "explore.removeFilter: explore.nature" }));
 
     expect(screen.getByTestId("address")).toHaveTextContent("location=Lisbon");
-    expect(screen.getByTestId("address")).not.toHaveTextContent("category=relax");
+    expect(screen.getByTestId("address")).not.toHaveTextContent("idealFor=nature");
   });
 });
 
 describe("Explore: filters and sort in the address", () => {
   it("opens as it was left: the filters and the sort come from the address", () => {
-    renderExplore("/explore?category=relax&budgetMax=500&sort=cheapest");
+    renderExplore("/explore?season=summer&durationMax=5&sort=cheapest");
 
     expect(mockDispatch).toHaveBeenCalledWith({
       type: "init-explore",
-      params: expect.objectContaining({ category: "relax", budgetMax: "500", sortBy: "cheapest" }),
+      params: expect.objectContaining({ season: "summer", durationMax: "5", sortBy: "cheapest" }),
     });
   });
 
@@ -188,14 +172,15 @@ describe("Explore: filters and sort in the address", () => {
     renderExplore();
 
     expect(mockDispatch).toHaveBeenCalledWith({ type: "init-explore", params: expect.objectContaining({ sortBy: "featured" }) });
-    expect(screen.getByRole("button", { name: "explore.sortFeatured" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("combobox", { name: "explore.sortBy" })).toHaveTextContent("explore.sortFeatured");
     expect(screen.getByTestId("address")).toHaveTextContent(/^\/explore$/);
   });
 
   it("writes the sort to the address, so going back from a trip finds it", () => {
     renderExplore();
 
-    fireEvent.click(screen.getByRole("button", { name: "explore.sortLiked" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "explore.sortBy" }));
+    fireEvent.click(screen.getByRole("option", { name: "explore.sortLiked" }));
 
     expect(screen.getByTestId("address")).toHaveTextContent("/explore?sort=liked");
   });
@@ -207,7 +192,7 @@ describe("Explore: filters and sort in the address", () => {
 
     expect(screen.getByTestId("address")).toHaveTextContent("utm_source=newsletter");
     expect(screen.getByTestId("address")).toHaveTextContent("location=Lisbon");
-    expect(screen.getByTestId("address")).toHaveTextContent("category=relax");
+    expect(screen.getByTestId("address")).toHaveTextContent("idealFor=nature");
   });
 
   // The router can show the page's own write of the address after the filters have moved on (typing
@@ -232,15 +217,14 @@ describe("Explore: nothing found", () => {
   it("clears the filters from where it says nothing was found", () => {
     renderExplore("/explore?location=Lisboa");
 
-    fireEvent.click(screen.getByRole("button", { name: "explore.clearFiltersLink" }));
+    fireEvent.click(screen.getByRole("button", { name: "search.seeAllRoutes" }));
 
     expect(screen.getByTestId("address")).toHaveTextContent(/^\/explore$/);
-    expect(screen.getByTestId("world-map")).toBeInTheDocument();
   });
 
-  it("offers to create a trip when there are none yet", () => {
+  it("offers to plan a route with AI when there are none yet", () => {
     renderExplore();
 
-    expect(screen.getByRole("link", { name: "itinerariesSection.createTrip" })).toHaveAttribute("href", "/create-itinerary");
+    expect(screen.getByRole("link", { name: "search.planWithAI" })).toHaveAttribute("href", "/create-itinerary");
   });
 });

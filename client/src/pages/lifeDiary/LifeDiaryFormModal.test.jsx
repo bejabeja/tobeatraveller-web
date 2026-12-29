@@ -4,8 +4,10 @@ import { MemoryRouter } from "react-router-dom";
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
 jest.mock("../../services/lifeDiary", () => ({ createLifeDiaryEntry: jest.fn(), updateLifeDiaryEntry: jest.fn() }));
-jest.mock("../../offline/outbox", () => ({ newEntityId: () => "new-entry-id", runOrQueue: jest.fn() }));
-jest.mock("../itinerary/sectionsForm/GalleryUpload", () => () => null);
+jest.mock("../../offline/outbox", () => ({ newEntityId: jest.fn(() => "new-entry-id"), runOrQueue: jest.fn() }));
+jest.mock("../itinerary/sectionsForm/GalleryUpload", () => ({ images, onChange }) => (
+  <button type="button" onClick={() => onChange([...images, new File(["x"], "sagres.jpg")])}>add photo</button>
+));
 jest.mock("../../components/form/AutocompleteObjectInput", () => () => null);
 jest.mock("../../components/form/SubmitButton", () => () => <button type="submit">save</button>);
 jest.mock("../../components/form/InputForm", () => {
@@ -21,14 +23,14 @@ import LifeDiaryFormModal from "./LifeDiaryFormModal";
 import toast from "react-hot-toast";
 import { CHANGE_KINDS, COLLECTIONS } from "@tobeatraveller/shared";
 import { createLifeDiaryEntry } from "../../services/lifeDiary";
-import { runOrQueue } from "../../offline/outbox";
+import { newEntityId, runOrQueue } from "../../offline/outbox";
 
 const renderForm = (onClose = jest.fn()) => {
   render(<MemoryRouter><LifeDiaryFormModal onClose={onClose} onSaved={jest.fn()} /></MemoryRouter>);
   return onClose;
 };
 
-const clickOutside = () => fireEvent.click(document.querySelector(".life-diary-form__backdrop"));
+const clickOutside = () => fireEvent.click(document.querySelector(".sheet__backdrop"));
 
 describe("LifeDiaryFormModal: leaving", () => {
   it("closes at once, with a click outside, when nothing was written", () => {
@@ -107,6 +109,40 @@ describe("LifeDiaryFormModal: an empty page", () => {
   });
 });
 
+// Regression: the server had saved the entry but its answer was lost, and trying again made a second one.
+describe("LifeDiaryFormModal: trying again an entry with photos", () => {
+  const sentIds = () => createLifeDiaryEntry.mock.calls.map(([formData]) => JSON.parse(formData.get("entry")).id);
+  const save = async (times) => {
+    fireEvent.click(screen.getByRole("button", { name: "save" }));
+    await waitFor(() => expect(createLifeDiaryEntry).toHaveBeenCalledTimes(times));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(times));
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    newEntityId.mockReturnValueOnce("first-id").mockReturnValueOnce("second-id");
+    createLifeDiaryEntry.mockRejectedValue(Object.assign(new Error("Timeout"), { isNetworkError: true }));
+    renderForm();
+    fireEvent.click(screen.getByRole("button", { name: "add photo" }));
+  });
+  afterEach(() => newEntityId.mockReset().mockReturnValue("new-entry-id"));
+
+  it("sends the same id, so the API does not save it twice", async () => {
+    await save(1);
+    await save(2);
+
+    expect(sentIds()).toEqual(["first-id", "first-id"]);
+  });
+
+  it("sends another id when something was written meanwhile, so the change is not lost", async () => {
+    await save(1);
+    fireEvent.change(screen.getByLabelText("lifeDiary.bestMomentLabel"), { target: { value: "Atardecer en Sagres" } });
+    await save(2);
+
+    expect(sentIds()).toEqual(["first-id", "second-id"]);
+  });
+});
+
 describe("LifeDiaryFormModal: saving without a connection", () => {
   beforeEach(() => jest.clearAllMocks());
 
@@ -127,5 +163,29 @@ describe("LifeDiaryFormModal: saving without a connection", () => {
     }));
     expect(createLifeDiaryEntry).not.toHaveBeenCalled();
     expect(toast.success).toHaveBeenCalledWith("offline.savedOffline");
+  });
+});
+
+describe("LifeDiaryFormModal: what most people leave empty", () => {
+  it("keeps it behind more details for a new entry", () => {
+    renderForm();
+    expect(screen.queryByLabelText("lifeDiary.memoriesLabel")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "vanLog.moreDetails" }));
+
+    expect(screen.getByLabelText("lifeDiary.memoriesLabel")).toBeInTheDocument();
+    expect(screen.getByLabelText("lifeDiary.dateLabel")).toBeInTheDocument();
+  });
+
+  it("shows it when the entry being edited has some of it, and lets it be deleted", () => {
+    const entry = { id: "l1", entryDate: "2026-09-21", bestMoment: "Sagres", memories: "Un día largo", wouldReturn: true, images: [] };
+    const onDelete = jest.fn();
+    render(<MemoryRouter><LifeDiaryFormModal entry={entry} onClose={jest.fn()} onSaved={jest.fn()} onDelete={onDelete} /></MemoryRouter>);
+
+    expect(screen.getByLabelText("lifeDiary.memoriesLabel")).toHaveValue("Un día largo");
+    expect(screen.getByRole("button", { name: "lifeDiary.wouldReturnYes" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "lifeDiary.deleteEntry" }));
+
+    expect(onDelete).toHaveBeenCalledWith(entry);
   });
 });

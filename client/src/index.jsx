@@ -10,6 +10,7 @@ import { setApiUrl, enableCookieSession, COLORS, CSS_VAR_MAP } from "@tobeatrave
 import { forgetStoredTokens } from "./services/auth";
 import { listenForInstallPrompt } from "./utils/installPrompt";
 import { registerServiceWorker } from "./utils/serviceWorker";
+import { countVisits } from "./utils/visitCount";
 import { preventIosFocusZoom } from "./utils/iosFocusZoom";
 
 // Sync CSS custom properties from shared COLORS, single source of truth
@@ -23,6 +24,8 @@ enableCookieSession();
 forgetStoredTokens();
 listenForInstallPrompt();
 registerServiceWorker();
+// Its script only exists on Vercel.
+if (import.meta.env.PROD) countVisits();
 preventIosFocusZoom();
 
 i18nReady.then(() => createRoot(document.getElementById("root")).render(

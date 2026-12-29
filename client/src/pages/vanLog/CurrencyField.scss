@@ -1,8 +1,8 @@
 .currency-field {
   &__back {
     width: fit-content;
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
     font-family: inherit;
     color: var(--text-secondary-color);
     background: none;
@@ -41,8 +41,8 @@
     width: auto;
     flex: 1;
     min-width: 5.5rem;
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: var(--text-body);
+    font-weight: var(--weight-bold);
     padding-left: 0.85rem;
     padding-right: 0.85rem;
   }

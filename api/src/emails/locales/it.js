@@ -1,29 +1,21 @@
 // Copy of the emails users get, in Italian. Keep the same keys as en.js.
 export const it = {
     layout: {
-        explore: 'Esplora',
-        community: 'Community',
         privacy: 'Privacy',
         contact: 'Contatti',
         rights: (year) => `&copy; ${year} ToBeATraveller. Tutti i diritti riservati.`,
     },
     welcome: {
-        subject: 'Ti diamo il benvenuto su ToBeATraveller 🚐',
+        subject: 'Ti diamo il benvenuto su ToBeATraveller',
         title: 'Ti diamo il benvenuto su ToBeATraveller',
         preheader: (username) => `Ciao ${username}, il tuo account è attivo. Inizia a mettere in ordine la tua vita in viaggio.`,
-        headline: (username) => `Ti diamo il benvenuto a bordo, ${username}! 🚐`,
-        intro: 'Il tuo account ToBeATraveller è attivo. Tieni in ordine la tua vita in viaggio e condividi i tuoi itinerari con altri viaggiatori.',
-        features: [
-            { emoji: '🧾', title: 'Tieni la rotta', description: 'Spese, scorte e diario in un unico posto' },
-            { emoji: '🗺️', title: 'Pianifica e condividi i tuoi itinerari', description: 'Costruiscili giorno per giorno, con o senza IA' },
-            { emoji: '👥', title: 'Conosci altri viaggiatori', description: 'Segui le persone i cui itinerari ti ispirano' },
-        ],
-        cta: 'Pianifica il tuo primo percorso →',
-        verifyIntro: 'Ancora un passaggio: conferma il tuo indirizzo e-mail così potremo contattarti riguardo al tuo account.',
-        verifyCta: 'Conferma la mia e-mail →',
-        questions: (contactLink) => `Hai domande? Rispondi a questa email o visita la nostra ${contactLink('pagina dei contatti')}.`,
-        footer: `Ricevi questa email perché hai creato un account su ToBeATraveller.<br/>
-                 Se non l'hai creato tu, puoi ignorarla.`,
+        headline: (username) => `Ciao, ${username}. Il tuo posto in viaggio è pronto`,
+        ready: 'Il tuo account è pronto.',
+        readyInBeta: 'Il tuo account è pronto ed è gratis durante la beta aperta.',
+        firstStep: "Per prima cosa: dicci dove vai e l'IA ti prepara tappe, km al giorno e dove dormire.",
+        cta: 'Pianificare il mio primo percorso',
+        confirm: (confirmLink) => `E quando puoi, ${confirmLink('conferma la tua email')}: così potremo contattarti riguardo al tuo account.`,
+        footer: "Ricevi questa email perché hai creato un account su tobeatraveller.com. Se non l'hai creato tu, puoi ignorarla.",
     },
     verifyEmail: {
         subject: 'Conferma il tuo indirizzo e-mail',
@@ -31,24 +23,21 @@ export const it = {
         preheader: 'Conferma la tua e-mail per completare la configurazione del tuo account ToBeATraveller',
         headline: 'Conferma la tua e-mail',
         intro: (username) => `Ciao ${username}, conferma che questo è il tuo indirizzo e-mail così potremo contattarti riguardo al tuo account. Basta un clic.`,
-        cta: 'Conferma la mia e-mail →',
-        expiry: '⏱ Questo link scade tra <strong>48 ore</strong>. Se è scaduto, accedi e richiedine uno nuovo dall\'avviso in alto.',
+        cta: 'Conferma la mia e-mail',
+        expiry: 'Questo link scade tra <strong>48 ore</strong>. Se è scaduto, accedi e richiedine uno nuovo dall\'avviso in alto.',
         fallback: 'Se il pulsante non funziona, copia e incolla questo indirizzo nel browser:',
         footer: `Ricevi questa e-mail perché questo indirizzo è stato usato per creare un account su ToBeATraveller.<br/>
                  Se non sei stato tu, puoi ignorare questa e-mail.`,
     },
     passwordReset: {
-        subject: 'Reimposta la tua password',
-        title: 'Reimposta la tua password',
-        preheader: 'Reimposta la password di ToBeATraveller',
-        headline: 'Reimposta la tua password',
-        intro: (username) => `Ciao ${username}, abbiamo ricevuto una richiesta di reimpostazione della password del tuo account ToBeATraveller.
-                  Tocca il pulsante qui sotto per sceglierne una nuova.`,
-        cta: 'Reimposta la password →',
-        expiry: (newLinkLink) => `⏱ Questo link scade tra <strong>1 ora</strong>. Se è scaduto, puoi ${newLinkLink('richiederne uno nuovo')}.`,
-        fallback: 'Se il pulsante non funziona, copia e incolla questo indirizzo nel browser:',
-        footer: `Se non hai chiesto di reimpostare la password, puoi ignorare questa email.<br/>
-                 La tua password resterà invariata.`,
+        subject: 'Crea una nuova password',
+        title: 'Crea una nuova password',
+        preheader: "Il link scade tra 1 ora. Se non l'hai chiesto tu, ignora questa email: la tua password non cambia.",
+        headline: 'Crea una nuova password',
+        intro: (email) => `Hai chiesto di cambiare la password di ${email}.`,
+        expiry: "Il link scade tra 1 ora. Se non l'hai chiesto tu, ignora questa email: la tua password non cambia.",
+        cta: 'Crea nuova password',
+        footer: 'Per sicurezza, non ti chiederemo mai la password via email.',
     },
     passwordChanged: {
         subject: 'La tua password è stata cambiata',
@@ -94,13 +83,13 @@ export const it = {
                  Se non l'hai chiesto tu, scrivici subito a ${emailLink}.`,
     },
     referralReward: {
-        subject: 'Hai appena ottenuto 1 mese di Premium 🎁',
+        subject: 'Hai appena ottenuto 1 mese di Premium',
         title: 'Premio per invito sbloccato',
         preheader: (friendUsername) => `${friendUsername} ha condiviso il suo primo viaggio, quindi avete ottenuto entrambi 1 mese di Premium.`,
-        headline: 'Hai appena ottenuto 1 mese di Premium! 🎁',
+        headline: 'Hai appena ottenuto 1 mese di Premium!',
         intro: (username, friendUsername) => `Ciao ${username}, @${friendUsername} ha appena condiviso il suo primo viaggio su ToBeATraveller
                   dopo l'iscrizione con il tuo link di invito. Per ringraziarti, avete ottenuto entrambi 1 mese di Premium gratis.`,
-        cta: 'Invita altre persone →',
+        cta: 'Invita altre persone',
         footer: 'Ricevi questa email perché qualcuno si è iscritto a ToBeATraveller con il tuo link di invito e ha condiviso il suo primo viaggio.',
     },
     trialEnding: {
@@ -110,8 +99,8 @@ export const it = {
         headline: (date) => `La tua prova gratuita termina il ${date}`,
         introNoCard: (username) => `Ciao ${username}, la tua prova di Premium sta per finire. Non ti verrà addebitato nulla: se non fai nulla, quel giorno passi al piano gratuito e tutto ciò che hai salvato resta nel tuo account (il piano gratuito ha dei limiti). Per mantenere Premium senza limiti, abbonati prima.`,
         introWithCard: (username) => `Ciao ${username}, la tua prova di Premium sta per finire. Dato che hai aggiunto un metodo di pagamento, quel giorno inizierà il tuo abbonamento e la carta verrà addebitata. Se non vuoi, annulla prima dalla tua pagina di fatturazione.`,
-        ctaNoCard: 'Mantieni Premium →',
-        ctaWithCard: 'Gestisci il mio abbonamento →',
+        ctaNoCard: 'Mantieni Premium',
+        ctaWithCard: 'Gestisci il mio abbonamento',
         footer: 'Ricevi questa e-mail perché hai iniziato una prova gratuita di Premium su ToBeATraveller.',
     },
     trialEnded: {
@@ -120,7 +109,7 @@ export const it = {
         preheader: 'Ora sei nel piano gratuito. Tutto ciò che hai salvato è ancora qui.',
         headline: 'La tua prova di Premium è terminata',
         intro: (username) => `Ciao ${username}, la tua prova gratuita è terminata e ora sei nel piano gratuito. Tutto ciò che hai salvato resta nel tuo account e puoi continuare a usare gli strumenti entro i limiti gratuiti. Se vuoi tornare a Premium senza limiti, puoi abbonarti quando vuoi.`,
-        cta: 'Vedi i piani Premium →',
+        cta: 'Vedi i piani Premium',
         footer: 'Ricevi questa e-mail perché la tua prova gratuita di Premium su ToBeATraveller è terminata.',
     },
     contactConfirmation: {
@@ -132,7 +121,7 @@ export const it = {
                   di solito entro 1 o 2 giorni lavorativi.`,
         whileYouWait: `Nel frattempo, esplora gli itinerari della community
                   o inizia a pianificare il tuo prossimo viaggio.`,
-        cta: 'Esplora i viaggi →',
+        cta: 'Esplora i viaggi',
         footer: `Ricevi questa email perché ci hai inviato un messaggio dal modulo di contatto di ToBeATraveller.<br/>
                  Rispondi a questa email se vuoi aggiungere qualcosa.`,
     },

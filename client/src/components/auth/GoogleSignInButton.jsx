@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { googleSignInUrl } from "../../services/auth";
+import { rememberTermsSeen } from "../../utils/googleSignupTerms";
 
 // Google's "G", in its own colours, as its sign-in guidelines ask.
 export const GoogleLogo = () => (
@@ -11,12 +12,13 @@ export const GoogleLogo = () => (
   </svg>
 );
 
-const GoogleSignInButton = ({ returnTo, referralCode }) => {
+// `showsTerms`: the page has the terms of a new account in it.
+const GoogleSignInButton = ({ returnTo, referralCode, showsTerms = false }) => {
   const { t } = useTranslation();
 
   return (
     <>
-      <a className="auth__google" href={googleSignInUrl({ returnTo, referralCode })}>
+      <a className="auth__google" href={googleSignInUrl({ returnTo, referralCode })} onClick={() => rememberTermsSeen(showsTerms)}>
         <GoogleLogo />
         <span>{t("auth.continueWithGoogle")}</span>
       </a>

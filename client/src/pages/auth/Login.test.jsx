@@ -12,8 +12,7 @@ jest.mock("react-redux", () => ({
 const mockT = (key) => key;
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: mockT }) }));
 jest.mock("../../components/navbar/LanguageSwitcher", () => () => null);
-jest.mock("../../store/auth/authActions", () => ({ loginUser: jest.fn(), setImageAuthLoaded: jest.fn() }));
-jest.mock("../../utils/preloadImg", () => ({ preloadImg: jest.fn() }));
+jest.mock("../../store/auth/authActions", () => ({ loginUser: jest.fn() }));
 jest.mock("../../utils/devBuild", () => ({ IS_DEV_BUILD: false }));
 jest.mock("react-hot-toast", () => ({ toast: { error: jest.fn() } }));
 
@@ -51,7 +50,7 @@ describe("Login, reached from something that needs an account", () => {
   it("brings them back to that page after creating an account instead", () => {
     renderLogin({ redirectTo: "/itinerary/abc", reason: "like" });
 
-    fireEvent.click(screen.getByRole("link", { name: /auth.createAccountLink/ }));
+    fireEvent.click(screen.getByRole("link", { name: /auth.createFree/ }));
 
     expect(screen.getByText("sign up, back to /itinerary/abc")).toBeInTheDocument();
   });
@@ -93,7 +92,7 @@ it("leaves no sign-in page behind to go back to", async () => {
   );
   fireEvent.change(screen.getByLabelText("auth.emailLabel"), { target: { value: "ana@example.com" } });
   fireEvent.change(screen.getByLabelText("auth.passwordLabel"), { target: { value: "secret123" } });
-  fireEvent.click(screen.getByRole("button", { name: "auth.signIn" }));
+  fireEvent.click(screen.getByRole("button", { name: "nav.login" }));
   fireEvent.click(await screen.findByRole("button", { name: "back" }));
 
   await waitFor(() => expect(screen.getByText("explore page")).toBeInTheDocument());
@@ -114,7 +113,7 @@ it("goes back to the page that asked for an account, leaving no second copy of i
   );
   fireEvent.change(screen.getByLabelText("auth.emailLabel"), { target: { value: "ana@example.com" } });
   fireEvent.change(screen.getByLabelText("auth.passwordLabel"), { target: { value: "secret123" } });
-  fireEvent.click(screen.getByRole("button", { name: "auth.signIn" }));
+  fireEvent.click(screen.getByRole("button", { name: "nav.login" }));
   fireEvent.click(await screen.findByRole("button", { name: "back from the trip" }));
 
   await waitFor(() => expect(screen.getByText("explore page")).toBeInTheDocument());
@@ -133,7 +132,7 @@ it("leaves no sign-in page behind when they switch to creating an account", () =
     </MemoryRouter>
   );
 
-  fireEvent.click(screen.getByRole("link", { name: /auth.createAccountLink/ }));
+  fireEvent.click(screen.getByRole("link", { name: /auth.createFree/ }));
   fireEvent.click(screen.getByRole("button", { name: "back from sign-up" }));
 
   expect(screen.getByText("the trip")).toBeInTheDocument();

@@ -1,10 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }),
 }));
 jest.mock("@tobeatraveller/shared", () => ({ formatDate: () => "" }));
+jest.mock("../../components/featureLoadState/FeatureLoadState", () => ({ onRetry }) => <button onClick={onRetry}>retry</button>);
 jest.mock("./auditEntryDescriptions", () => ({ describeEntry: (entry) => entry.action }));
 jest.mock("../../services/itineraries", () => ({ getItinerariesByUserId: jest.fn() }));
 jest.mock("../../services/auditLog", () => ({ getRecentAuditLog: jest.fn() }));
@@ -55,4 +56,15 @@ it("ignores a stale response from a previously opened user", async () => {
   // Give the stale .then() a chance to run before asserting it had no effect.
   await new Promise((r) => setTimeout(r, 50));
   expect(screen.queryByText("Jane's trip")).not.toBeInTheDocument();
+});
+
+// Regression: when it could not be loaded there was no way on but closing it.
+it("loads again when asked to after a failure", async () => {
+  getItinerariesByUserId.mockReset().mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce([{ id: "t1", title: "Asturias" }]);
+  getRecentAuditLog.mockReset().mockResolvedValue({ entries: [] });
+  renderModal({ id: "jane-1", username: "jane" });
+
+  fireEvent.click(await screen.findByRole("button", { name: "retry" }));
+
+  expect(await screen.findByText("Asturias")).toBeInTheDocument();
 });

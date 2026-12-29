@@ -3,16 +3,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  Alert, findNodeHandle, Image, KeyboardAvoidingView, Linking, Platform, ScrollView, Share,
+  Alert, findNodeHandle, Image, KeyboardAvoidingView, Platform, ScrollView, Share,
   StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
-// Map only on native, react-native-maps doesn't support web
-const MapView = Platform.OS !== 'web' ? require('react-native-maps').default : null;
-const Marker  = Platform.OS !== 'web' ? require('react-native-maps').Marker  : null;
 import { ItineraryDetailSkeleton } from '../../components/Skeleton';
 import PublishedNotice from '../../components/PublishedNotice';
 import TripPhoto from '../../components/TripPhoto';
@@ -20,18 +17,19 @@ import CoverCredit from '../../components/CoverCredit';
 import { SIGN_IN_REASONS, useSignInPrompt } from '../../components/SignInPrompt';
 import TripListsSection from '../../components/TripListsSection';
 import ReportModal from '../../components/ReportModal';
-import { COLORS, shadow, textShadow } from '../../utils/styles';
-import { getStepConfig } from '../../utils/stepConfig';
 import { WEB_URL } from '../../utils/config';
 import {
   addComment, addFavorite, checkIsFavorite, checkIsLiked, cloneItinerary, deleteComment,
-  deleteItinerary, getCommentsPage, COMMENTS_PAGE_SIZE,
+  deleteItinerary, getCommentsPage, COMMENTS_PAGE_SIZE, nextCommentsOffset, withCommentsPage, withPostedComment,
   getItineraryById, getUserById, isNotFoundError, removeFavorite, setItineraryVisibility, toggleLike, userFacingError,
-  selectIsAuthenticated, selectMe, MAX_COMMENT_LENGTH, updateCommentsCount, setUserInfo, setUserInfoItineraries,
-  COMMENT_HIGHLIGHT_DURATION_MS, formatBudgetAmount, formatTimeAgo, formatTripDates, placeDirectionsUrl, tripCategoryLabelKey, ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES, VEHICLE_TYPE_EMOJI,
+  selectAuthUser, selectIsAuthenticated, selectMe, MAX_COMMENT_LENGTH, updateCommentsCount, setUserInfo, setUserInfoItineraries,
+  COMMENT_HIGHLIGHT_DURATION_MS, formatBudgetAmount, formatTimeAgo, formatTripDates, tripCategoryLabelKey, ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES, VEHICLE_TYPE_EMOJI,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import { EDIT_FOCUS_PLACES } from './editFocus';
+import ItineraryMap from './ItineraryMap';
+import { styles } from './itineraryScreenStyles';
+import TimelineStep from './TimelineStep';
 
 
 // "Other" says nothing about the trip, so it gets no badge.
@@ -45,6 +43,8 @@ const ItineraryScreen = ({ route, navigation }) => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const promptSignIn = useSignInPrompt();
   const me = useSelector(selectMe);
+  // From the session, known from the start: their profile (me) comes later, or not at all.
+  const myId = useSelector(selectAuthUser)?.id;
 
   const insets = useSafeAreaInsets();
 
@@ -125,17 +125,14 @@ const ItineraryScreen = ({ route, navigation }) => {
   const loadMoreComments = () => {
     setLoadingMoreComments(true);
     setLoadMoreCommentsFailed(false);
-    getCommentsPage(itinerary.id, { limit: COMMENTS_PAGE_SIZE, offset: comments.length })
+    getCommentsPage(itinerary.id, { limit: COMMENTS_PAGE_SIZE, offset: nextCommentsOffset(comments) })
       .then((page) => {
         // An empty page is the end, whatever the total says: asking again would never end.
         if (page.comments.length === 0) {
           setCommentsTotal(comments.length);
           return;
         }
-        setComments((prev) => {
-          const known = new Set(prev.map((comment) => comment.id));
-          return [...prev, ...page.comments.filter((comment) => !known.has(comment.id))];
-        });
+        setComments((prev) => withCommentsPage(prev, page.comments));
         syncCommentsCount(page.totalCount);
       })
       .catch(() => setLoadMoreCommentsFailed(true))
@@ -193,7 +190,7 @@ const ItineraryScreen = ({ route, navigation }) => {
     </View>
   );
 
-  const isMyItinerary = me?.id === itinerary.userId;
+  const isMyItinerary = myId === itinerary.userId;
   const hasBudget = itinerary.budget !== null && itinerary.budget !== undefined && itinerary.budget !== '';
   const budget = parseFloat(itinerary.budget);
   // Both with the currency, as the language writes it: "500 € · 250 € por persona".
@@ -218,7 +215,7 @@ const ItineraryScreen = ({ route, navigation }) => {
       await setItineraryVisibility(itinerary.id, true);
       setItinerary((current) => ({ ...current, isPublic: true }));
       // The profile keeps its own list of the person's trips, as creating or editing one does.
-      if (me?.id) dispatch(setUserInfo(me.id));
+      if (myId) dispatch(setUserInfo(myId));
       dispatch(setUserInfoItineraries());
     } catch (error) {
       Alert.alert(t('errors.somethingWrong'), userFacingError(t, error, t('itinerary.publishFailed')));
@@ -289,7 +286,7 @@ const ItineraryScreen = ({ route, navigation }) => {
     try {
       const cloned = await cloneItinerary(itinerary.id);
       trackEvent(ANALYTICS_EVENTS.TRIP_CLONED);
-      if (me?.id) dispatch(setUserInfoItineraries());
+      if (myId) dispatch(setUserInfoItineraries());
       Alert.alert(t('itinerary.cloneSuccess'));
       navigation.navigate(cloned.source === 'experience' ? 'EditExperience' : 'EditItinerary', { id: cloned.id });
     } catch {
@@ -317,7 +314,7 @@ const ItineraryScreen = ({ route, navigation }) => {
           onPress: async () => {
             try {
               await deleteItinerary(itinerary.id);
-              if (me?.id) dispatch(setUserInfo(me.id));
+              if (myId) dispatch(setUserInfo(myId));
               dispatch(setUserInfoItineraries());
               navigation.goBack();
             } catch {
@@ -335,7 +332,7 @@ const ItineraryScreen = ({ route, navigation }) => {
     try {
       const created = await addComment(itinerary.id, commentText.trim());
       trackEvent(ANALYTICS_EVENTS.COMMENT_POSTED);
-      setComments(prev => [...prev, created]);
+      setComments(prev => withPostedComment(prev, created));
       syncCommentsCount(commentsTotal + 1);
       setCommentText('');
     } catch {
@@ -649,7 +646,7 @@ const ItineraryScreen = ({ route, navigation }) => {
                   {(comment.createdAt || comment.postedAgo) && (
                     <Text style={styles.commentTime}>{comment.createdAt ? formatTimeAgo(t, comment.createdAt) : comment.postedAgo}</Text>
                   )}
-                  {(me?.id === comment.user?.id || me?.id === itinerary.userId) && (
+                  {(myId === comment.user?.id || myId === itinerary.userId) && (
                     <TouchableOpacity
                       onPress={() => handleDeleteComment(comment.id)}
                       style={styles.commentDeleteBtn}
@@ -660,7 +657,7 @@ const ItineraryScreen = ({ route, navigation }) => {
                       <Text style={styles.commentDeleteText}>✕</Text>
                     </TouchableOpacity>
                   )}
-                  {isAuthenticated && me?.id !== comment.user?.id && (
+                  {isAuthenticated && myId !== comment.user?.id && (
                     reportedCommentIds.has(comment.id) ? (
                       <Text style={styles.commentTime}>{t('report.reported')}</Text>
                     ) : (
@@ -717,146 +714,6 @@ const ItineraryScreen = ({ route, navigation }) => {
   );
 };
 
-// ─── Timeline step ────────────────────────────────────────────────────────────
-const TimelineStep = ({ place, isLast }) => {
-  const { t } = useTranslation();
-  const cfg = getStepConfig(place.category);
-  const dimColor = cfg.color + '25';
-  const directionsUrl = placeDirectionsUrl(place);
-  return (
-    <View style={tl.row}>
-      <View style={tl.col}>
-        <View style={[tl.dot, { backgroundColor: cfg.color }]}>
-          <Ionicons name={cfg.icon} size={13} color="#fff" />
-        </View>
-        {!isLast && <View style={tl.connector} />}
-      </View>
-      <View style={[tl.content, isLast && tl.contentLast]}>
-        <View style={[tl.badge, { backgroundColor: dimColor }]}>
-          <Text style={[tl.badgeText, { color: cfg.color }]}>{t(`placeCategories.${cfg.key}`).toUpperCase()}</Text>
-        </View>
-        <Text style={tl.name}>{place.name}</Text>
-        {place.description ? <Text style={tl.desc}>{place.description}</Text> : null}
-        {place.address ? (
-          <View style={tl.addressRow}>
-            <Ionicons name="location-outline" size={11} color="#9CA3AF" />
-            <Text style={tl.address}>{place.address}</Text>
-          </View>
-        ) : null}
-        {directionsUrl ? (
-          <TouchableOpacity
-            style={tl.directions}
-            onPress={() => Linking.openURL(directionsUrl)}
-            accessibilityRole="link"
-            accessibilityLabel={t('itinerary.directions')}
-          >
-            <Ionicons name="navigate-outline" size={18} color={COLORS.primary} />
-          </TouchableOpacity>
-        ) : null}
-      </View>
-    </View>
-  );
-};
-
-const tl = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 12 },
-  col: { width: 28, alignItems: 'center' },
-  dot: {
-    width: 28, height: 28, borderRadius: 14,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-  },
-  connector: { width: 2, flex: 1, minHeight: 12, backgroundColor: '#E5E7EB', marginVertical: 3 },
-  content: { flex: 1, paddingBottom: 20, paddingTop: 1, paddingRight: 36 },
-  contentLast: { paddingBottom: 4 },
-  badge: {
-    alignSelf: 'flex-start', borderRadius: 6,
-    paddingVertical: 2, paddingHorizontal: 7, marginBottom: 5,
-  },
-  badgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.6 },
-  name: { fontSize: 14, fontWeight: '700', color: '#111827', marginBottom: 4, lineHeight: 20 },
-  desc: { fontSize: 13, color: '#6b7280', lineHeight: 19, marginBottom: 2 },
-  addressRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 3 },
-  address: { fontSize: 12, color: '#6b7280' },
-  directions: {
-    position: 'absolute', top: 0, right: 0, width: 36, height: 36,
-    alignItems: 'center', justifyContent: 'center',
-  },
-});
-
-// ─── Map component (native only) ─────────────────────────────────────────────
-const ItineraryMap = ({ places, location, t }) => {
-  const mapRef = useRef(null);
-  const validPlaces = places.filter(p => p.latitude && p.longitude);
-
-  const initialRegion = (() => {
-    if (validPlaces.length === 0) return null;
-    const lats = validPlaces.map(p => parseFloat(p.latitude));
-    const lons = validPlaces.map(p => parseFloat(p.longitude));
-    const minLat = Math.min(...lats), maxLat = Math.max(...lats);
-    const minLon = Math.min(...lons), maxLon = Math.max(...lons);
-    return {
-      latitude: (minLat + maxLat) / 2,
-      longitude: (minLon + maxLon) / 2,
-      latitudeDelta: Math.max(maxLat - minLat, 0.02) * 1.4,
-      longitudeDelta: Math.max(maxLon - minLon, 0.02) * 1.4,
-    };
-  })();
-
-  if (!initialRegion || !MapView) return null;
-
-  return (
-    <View style={mapStyles.section}>
-      <Text style={mapStyles.title}>{t('itinerary.tripArea')}</Text>
-      <View style={mapStyles.container}>
-        <MapView
-          ref={mapRef}
-          style={mapStyles.map}
-          initialRegion={initialRegion}
-          onMapReady={() => {
-            if (validPlaces.length > 1) {
-              mapRef.current?.fitToCoordinates(
-                validPlaces.map(p => ({
-                  latitude: parseFloat(p.latitude),
-                  longitude: parseFloat(p.longitude),
-                })),
-                { edgePadding: { top: 40, right: 40, bottom: 40, left: 40 }, animated: false }
-              );
-            }
-          }}
-        >
-          {validPlaces.map((place, i) => (
-            <Marker
-              key={i}
-              coordinate={{
-                latitude: parseFloat(place.latitude),
-                longitude: parseFloat(place.longitude),
-              }}
-              title={place.name}
-            >
-              <View style={mapStyles.marker}>
-                <Text style={mapStyles.markerText}>{i + 1}</Text>
-              </View>
-            </Marker>
-          ))}
-        </MapView>
-      </View>
-    </View>
-  );
-};
-
-const mapStyles = StyleSheet.create({
-  section: { marginBottom: 28 },
-  title: { fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 10 },
-  container: { borderRadius: 14, overflow: 'hidden', ...shadow(2, 0.08, 8, 2) },
-  map: { width: '100%', height: 240 },
-  marker: {
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: COLORS.primary, borderWidth: 2, borderColor: '#fff',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  markerText: { color: '#fff', fontSize: 11, fontWeight: '700' },
-});
-
 // ─── StatCard ─────────────────────────────────────────────────────────────────
 const StatCard = ({ icon, label, value, subvalue }) => (
   <View style={styles.statCard}>
@@ -866,194 +723,5 @@ const StatCard = ({ icon, label, value, subvalue }) => (
     {subvalue && <Text style={styles.statSubvalue}>{subvalue}</Text>}
   </View>
 );
-
-const styles = StyleSheet.create({
-  keyboardAvoider: { flex: 1 },
-  guestCta: {
-    margin: 16, marginTop: 8, padding: 20, borderRadius: 16,
-    backgroundColor: '#FFF7F2', alignItems: 'center',
-  },
-  guestCtaTitle: { fontSize: 17, fontWeight: '800', color: '#111827', textAlign: 'center' },
-  guestCtaText: { fontSize: 13, color: '#6b7280', textAlign: 'center', lineHeight: 19, marginTop: 6, marginBottom: 14 },
-  guestCtaButton: { backgroundColor: COLORS.primary, borderRadius: 999, paddingVertical: 11, paddingHorizontal: 26 },
-  guestCtaButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  guestCtaLogin: { fontSize: 13, color: '#6b7280', marginTop: 12 },
-  guestCtaLoginAccent: { color: COLORS.primary, fontWeight: '700' },
-  container: { flex: 1, backgroundColor: '#fff' },
-  errorScreen: { flex: 1, backgroundColor: '#fff' },
-  errorBackBtn: { position: 'absolute', left: 16, width: 40, padding: 4 },
-  errorBackBtnText: { fontSize: 20, color: '#374151' },
-  errorRetryBtn: { marginTop: 16, paddingVertical: 10, paddingHorizontal: 24, borderRadius: 999, backgroundColor: '#B5501B' },
-  errorRetryBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  errorText: { textAlign: 'center', marginTop: 60, color: '#6b7280', fontSize: 15 },
-
-  // Hero
-  heroContainer: { position: 'relative' },
-  heroImage: { width: '100%', height: 420 },
-  backBtn: {
-    position: 'absolute', left: 16,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)',
-    borderRadius: 22, width: 40, height: 40,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backBtnText: { color: '#fff', fontSize: 20, lineHeight: 22 },
-  heroActions: {
-    position: 'absolute', right: 16,
-    flexDirection: 'row', gap: 8,
-  },
-  actionBtn: {
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)',
-    borderRadius: 22, width: 40, height: 40,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  actionBtnSaved: {
-    backgroundColor: 'rgba(26,83,92,0.85)',
-    borderColor: 'rgba(111,199,190,0.3)',
-  },
-  actionBtnLiked: {
-    backgroundColor: 'rgba(230,57,70,0.85)',
-    borderColor: 'rgba(255,150,160,0.3)',
-  },
-  likeBtn: {
-    width: 'auto',
-    paddingHorizontal: 10,
-    flexDirection: 'row',
-    gap: 5,
-  },
-  likeCountText: { fontSize: 13, fontWeight: '700', color: '#fff' },
-  actionIcon: { fontSize: 17 },
-  heroContent: {
-    position: 'absolute', bottom: 0, left: 0, right: 0,
-    padding: 20, paddingBottom: 24,
-  },
-  badge: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(181, 80, 27,0.85)',
-    borderWidth: 1, borderColor: 'rgba(250,200,170,0.35)',
-    borderRadius: 14,
-    paddingVertical: 4, paddingHorizontal: 12, marginBottom: 10,
-  },
-  badgeText: { color: '#fff', fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
-  privateBadge: { backgroundColor: 'rgba(0,0,0,0.55)' },
-  privateBadgeText: { textTransform: 'none', letterSpacing: 0 },
-  heroTitle: {
-    fontSize: 26, fontWeight: '800', color: '#fff', marginBottom: 12,
-    lineHeight: 32,
-    ...textShadow(1, 0.4, 4),
-  },
-  heroMeta: { flexDirection: 'row', alignItems: 'center', gap: 14, flexWrap: 'wrap' },
-  authorRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  authorAvatar: {
-    width: 32, height: 32, borderRadius: 16,
-    backgroundColor: COLORS.accent,
-    borderWidth: 2, borderColor: 'rgba(255,255,255,0.5)',
-    alignItems: 'center', justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  authorAvatarImg: { width: 32, height: 32, borderRadius: 16 },
-  authorAvatarInitial: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  authorName: {
-    color: 'rgba(255,255,255,0.95)', fontSize: 14, fontWeight: '500',
-    ...textShadow(1, 0.3, 2),
-  },
-  heroDate: {
-    color: 'rgba(255,255,255,0.8)', fontSize: 13,
-    ...textShadow(1, 0.3, 2),
-  },
-
-  // Body
-  body: { padding: 20 },
-  section: { marginBottom: 28 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 12 },
-  placesEmpty: { padding: 16, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: '#d1d5db', alignItems: 'flex-start' },
-  placesEmptyText: { fontSize: 13, color: '#6b7280', lineHeight: 18, marginBottom: 12 },
-  placesEmptyButton: { backgroundColor: '#B5501B', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 18 },
-  placesEmptyButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  description: { fontSize: 14, color: '#374151', lineHeight: 22 },
-
-  // Stats
-  statsGrid: {
-    flexDirection: 'row', flexWrap: 'wrap', gap: 10,
-    marginBottom: 28,
-  },
-  statCard: {
-    flex: 1, minWidth: '44%',
-    backgroundColor: '#f8fafc', borderRadius: 12, padding: 14,
-    borderWidth: 1, borderColor: '#e5e7eb',
-  },
-  statIcon: { fontSize: 18, marginBottom: 4 },
-  statLabel: { fontSize: 11, color: '#6b7280', fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
-  statValue: { fontSize: 14, color: '#111827', fontWeight: '600', marginTop: 2 },
-  statSubvalue: { fontSize: 12, color: '#6b7280', marginTop: 1 },
-
-  // Day groups
-  dayHeader: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    marginTop: 20, marginBottom: 8,
-  },
-  dayHeaderDot: {
-    width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.primary,
-  },
-  dayLabel: {
-    fontSize: 11, fontWeight: '800', color: COLORS.primary,
-    textTransform: 'uppercase', letterSpacing: 1,
-  },
-  dayLine: { flex: 1, height: 1, backgroundColor: '#e5e7eb' },
-
-  // Comments
-  loginPrompt: {
-    color: COLORS.primary, fontSize: 14, marginBottom: 12,
-    textDecorationLine: 'underline',
-  },
-  commentsMore: { alignItems: 'center', marginTop: 8 },
-  commentsRetry: { color: '#B5501B', fontSize: 14, fontWeight: '700', marginBottom: 8 },
-  noComments: { color: '#6b7280', fontSize: 14, marginBottom: 8 },
-  commentForm: { flexDirection: 'row', gap: 10, marginBottom: 16 },
-  commentFormAvatar: {
-    width: 34, height: 34, borderRadius: 17,
-    backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0, overflow: 'hidden',
-  },
-  commentFormRight: { flex: 1 },
-  commentInput: {
-    borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 10,
-    paddingHorizontal: 12, paddingVertical: 8,
-    fontSize: 14, color: '#111827', minHeight: 40, maxHeight: 120,
-  },
-  commentFormActions: {
-    flexDirection: 'row', justifyContent: 'flex-end',
-    gap: 8, marginTop: 6,
-  },
-  commentCancel: { fontSize: 13, color: '#6b7280', paddingVertical: 6, paddingHorizontal: 10 },
-  commentPostBtn: {
-    backgroundColor: COLORS.primary, borderRadius: 8,
-    paddingVertical: 6, paddingHorizontal: 14,
-  },
-  commentPostBtnDisabled: { opacity: 0.5 },
-  commentPostBtnText: { color: '#fff', fontSize: 13, fontWeight: '600' },
-  commentCard: {
-    flexDirection: 'row', gap: 10,
-    paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
-  },
-  commentCardHighlighted: {
-    backgroundColor: COLORS.bgLight, marginHorizontal: -16, paddingHorizontal: 16,
-  },
-  commentAvatar: {
-    width: 34, height: 34, borderRadius: 17,
-    backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0, overflow: 'hidden',
-  },
-  commentAvatarImg: { width: 34, height: 34, borderRadius: 17 },
-  commentAvatarInitial: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  commentBody: { flex: 1 },
-  commentHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 },
-  commentAuthor: { fontSize: 13, fontWeight: '600', color: '#111827' },
-  commentTime: { fontSize: 12, color: '#6b7280', flex: 1 },
-  commentDeleteBtn: { padding: 4 },
-  commentDeleteText: { color: '#6b7280', fontSize: 12 },
-  commentContent: { fontSize: 14, color: '#374151', lineHeight: 20 },
-});
 
 export default ItineraryScreen;

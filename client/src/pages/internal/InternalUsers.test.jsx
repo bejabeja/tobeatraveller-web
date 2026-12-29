@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { chooseOption } from "../../testUtils/chooseOption";
 
 jest.mock("react-redux", () => ({ useSelector: (selector) => selector() }));
@@ -17,6 +17,7 @@ jest.mock("@tobeatraveller/shared", () => {
     ADMIN_NOTICE_MAX_LENGTH: 500,
     adminNoticeSchema: z.object({ message: z.string().min(3) }),
     ...jest.requireActual("../../../../shared/src/utils/roles.js"),
+    ...jest.requireActual("../../../../shared/src/utils/latestRequest.js"),
     userFacingError: (t, error, fallback) => fallback,
   };
 });
@@ -37,7 +38,7 @@ jest.mock("../../store/user/userInfoSelectors", () => ({ selectMe: () => null })
 jest.mock("../../utils/constants/constants", () => ({ generateAvatar: () => "avatar.svg" }));
 
 import toast from "react-hot-toast";
-import { getAllUsersForAdmin, sendAdminNotice, updateUserTier } from "../../services/users";
+import { deleteUserById, getAllUsersForAdmin, sendAdminNotice, updateUserTier } from "../../services/users";
 import InternalUsers from "./InternalUsers";
 
 const PAID_UNTIL = "2026-12-01T00:00:00.000Z";
@@ -171,4 +172,44 @@ describe("what an admin is offered for each account", () => {
     expect(screen.getByRole("combobox", { name: "jane" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "common.delete" })).toBeDisabled();
   });
+});
+
+// Regression: the answer for the filter left behind, arriving last, replaced the list of the one chosen.
+it("keeps the people of the filter chosen last when an earlier answer arrives late", async () => {
+  await renderWith(user());
+  let answerAdmins;
+  getAllUsersForAdmin
+    .mockReturnValueOnce(new Promise((resolve) => { answerAdmins = resolve; }))
+    .mockResolvedValueOnce({ users: [user({ id: "u3", username: "traveller" })], currentPage: 1, totalPages: 1 });
+
+  chooseOption(screen.getByRole("combobox", { name: "admin.allRoles" }), "admin");
+  chooseOption(screen.getByRole("combobox", { name: "admin.allRoles" }), "user");
+  expect(await screen.findByText("traveller")).toBeInTheDocument();
+  await act(async () => answerAdmins({ users: [user({ id: "u4", username: "boss" })], currentPage: 1, totalPages: 1 }));
+
+  expect(screen.getByText("traveller")).toBeInTheDocument();
+  expect(screen.queryByText("boss")).not.toBeInTheDocument();
+});
+
+// Regression: deleting the only person of the last page left it empty, with a button that did nothing.
+it("goes to the page before after deleting the only person of the last one", async () => {
+  deleteUserById.mockResolvedValue(undefined);
+  getAllUsersForAdmin.mockResolvedValue({ users: [user()], currentPage: 3, totalPages: 3 });
+  render(<InternalUsers />);
+  fireEvent.click(await screen.findByRole("button", { name: "common.delete" }));
+
+  fireEvent.click(screen.getByRole("button", { name: "common.confirm" }));
+
+  await waitFor(() => expect(getAllUsersForAdmin).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 })));
+});
+
+it("offers to clear the filters only when there are any", async () => {
+  getAllUsersForAdmin.mockResolvedValue({ users: [], currentPage: 1, totalPages: 0 });
+  render(<InternalUsers />);
+  await screen.findByText("admin.noUsers");
+  expect(screen.queryByRole("button", { name: "explore.clearFiltersLink" })).not.toBeInTheDocument();
+
+  chooseOption(screen.getByRole("combobox", { name: "admin.allRoles" }), "admin");
+
+  expect(await screen.findByRole("button", { name: "explore.clearFiltersLink" })).toBeInTheDocument();
 });

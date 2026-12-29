@@ -100,7 +100,6 @@ export const createDevRouter = () => {
         });
       } else if (type === 'password-reset') {
         await emailService.sendPasswordReset({
-          username: 'testuser',
           email: to,
           token: 'dev_test_token_not_real',
           language,

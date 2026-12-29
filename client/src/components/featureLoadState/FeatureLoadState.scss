@@ -7,33 +7,33 @@
 
   &__icon {
     font-size: 2.5rem;
-    color: var(--text-secondary-color, #666);
+    color: var(--text-secondary-color);
     margin-bottom: 0.75rem;
   }
 
   &__badge {
-    font-size: 0.75rem;
-    font-weight: 700;
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--primary-color, #B5501B);
+    color: var(--accent-color);
     margin-bottom: 0.5rem;
   }
 
   &__title {
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     margin-bottom: 0.5rem;
   }
 
   &__desc {
-    color: var(--text-secondary-color, #666);
+    color: var(--text-secondary-color);
     margin-bottom: 1.5rem;
   }
 
   &__trial {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--primary-color, #B5501B);
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    color: var(--accent-color);
     margin-top: -1rem;
     margin-bottom: 1.5rem;
   }

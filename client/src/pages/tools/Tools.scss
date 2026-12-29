@@ -1,0 +1,62 @@
+@use "../../components/SkeletonBase.scss";
+
+.tools {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-lg);
+  background: var(--white-color);
+
+  li + li {
+    border-top: 1px solid var(--border-color);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    color: var(--text-color);
+    text-decoration: none;
+  }
+
+  &__icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: var(--icon-surface);
+    font-size: 1.375rem;
+  }
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__name {
+    font-weight: var(--weight-semibold);
+  }
+
+  &__detail {
+    color: var(--text-secondary-color);
+    font-size: var(--text-small);
+    overflow-wrap: anywhere;
+  }
+
+  &__detail-skeleton {
+    width: 60%;
+    margin: 4px 0;
+  }
+
+  &__chevron {
+    flex-shrink: 0;
+    color: var(--text-secondary-color);
+  }
+}

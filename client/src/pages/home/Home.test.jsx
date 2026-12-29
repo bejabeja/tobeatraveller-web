@@ -1,27 +1,27 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-let mockAuthenticated = true;
-let mockMe = null;
-let mockFeed = [];
+let mockAuthenticated;
+let mockMe;
+let mockFeed;
+let mockFeedFailed;
+let mockStart;
+let mockVanTrips;
+const mockRetry = jest.fn();
 const mockDispatch = jest.fn(() => Promise.resolve());
 
 jest.mock("react-redux", () => ({ useDispatch: () => mockDispatch, useSelector: (selector) => selector() }));
-let mockFeaturedLanguage = "en";
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "en" } }) }));
 jest.mock("../../store/auth/authSelectors.js", () => ({ selectIsAuthenticated: () => mockAuthenticated }));
-let mockMeError = null;
-let mockVanTrips = [];
-let mockFeatured = [{ id: "f1", title: "Destacado" }];
-let mockFeaturedError = null;
+jest.mock("../../store/user/userInfoSelectors.js", () => ({ selectMe: () => mockMe }));
+jest.mock("../../hooks/useHomeStart.js", () => ({ useHomeStart: () => mockStart }));
 jest.mock("../../hooks/useVanTrips.js", () => ({ useVanTrips: () => mockVanTrips }));
-jest.mock("../../store/user/userInfoSelectors.js", () => ({ selectMe: () => mockMe, selectMeError: () => mockMeError }));
-jest.mock("../../components/featureShowcase/FeatureShowcase.jsx", () => () => null);
-jest.mock("../../components/hero/Hero.jsx", () => () => null);
-jest.mock("../../components/home/WorldMap.jsx", () => () => <div data-testid="world-map" />);
+jest.mock("../../components/landing/Landing.jsx", () => () => <div>landing</div>);
+jest.mock("../../components/home/HomeGreeting.jsx", () => () => null);
+jest.mock("../../components/home/NextTrip.jsx", () => () => <div>next-trip</div>);
+jest.mock("../../components/home/FirstSteps.jsx", () => () => <div>first-steps</div>);
 jest.mock("../../components/home/VanToday.jsx", () => () => <div>van-today</div>);
-jest.mock("../../components/home/HomeNews.jsx", () => () => <div>home-news</div>);
-jest.mock("../../components/users/UsersSection.jsx", () => () => null);
+jest.mock("../../components/installApp/InstallAppCard.jsx", () => () => null);
 jest.mock("../../components/LoadingButton.jsx", () => () => null);
 jest.mock("../../components/itineraries/ItinerariesSection.jsx", () => ({ itineraries, isLoading }) => (
   <div>{isLoading ? "skeleton" : `trips:${itineraries.map((trip) => trip.title).join(",")}`}</div>
@@ -29,18 +29,12 @@ jest.mock("../../components/itineraries/ItinerariesSection.jsx", () => ({ itiner
 jest.mock("../../utils/constants/constants.js", () => ({ FEATURES: { SHOW_HOME_STATS: false } }));
 jest.mock("@tobeatraveller/shared", () => ({
   ...jest.requireActual("@tobeatraveller/shared/src/utils/homeTab.js"),
-  initFeaturedItineraries: () => "init-featured",
-  initFeaturedUsers: () => "init-users",
   initFeed: () => "init-feed",
   initStats: () => "init-stats",
-  selectFeaturedItineraries: () => mockFeatured,
-  selectFeaturedItinerariesError: () => mockFeaturedError,
-  selectFeaturedItinerariesLanguage: () => mockFeaturedLanguage,
-  selectFeaturedItinerariesLoading: () => false,
-  selectFeaturedUsers: () => [],
-  selectFeaturedUsersLoading: () => false,
   selectFeed: () => mockFeed,
+  selectFeedFailed: () => mockFeedFailed,
   selectFeedLoading: () => false,
+  selectFeedLoadingMore: () => false,
   selectFeedPage: () => 1,
   selectFeedTotalPages: () => 1,
   selectStats: () => ({}),
@@ -49,164 +43,109 @@ jest.mock("@tobeatraveller/shared", () => ({
 import Home from "./Home";
 
 const renderHome = () => render(<MemoryRouter><Home /></MemoryRouter>);
-const FEED_TRIP = { id: "s1", title: "De alguien que sigo" };
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockAuthenticated = true;
   mockMe = { id: "u1", followingListIds: [] };
   mockFeed = [];
-  mockMeError = null;
-  mockVanTrips = [];
-  mockFeaturedLanguage = "en";
-  mockFeatured = [{ id: "f1", title: "Destacado" }];
-  mockFeaturedError = null;
-});
-
-describe("featured trips that could not be loaded", () => {
-  // Regression: a failed request looked like a site with no trips at all, and could not be asked again.
-  it("says they could not be loaded and asks again, instead of showing no trips", () => {
-    mockAuthenticated = false;
-    mockFeatured = [];
-    mockFeaturedError = "Error fetching featured itineraries";
-    renderHome();
-    mockDispatch.mockClear();
-
-    fireEvent.click(screen.getByRole("button", { name: "explore.tryAgain" }));
-
-    expect(screen.getByRole("alert")).toHaveTextContent("explore.errorMsg");
-    expect(screen.queryByText("trips:")).not.toBeInTheDocument();
-    expect(mockDispatch).toHaveBeenCalledWith("init-featured");
-  });
+  mockFeedFailed = false;
+  mockStart = { isStarting: false };
+  mockVanTrips = { trips: [{ id: "v1", title: "Costa portuguesa" }], isLoading: false, hasError: false, retry: mockRetry };
 });
 
 describe("Home for someone signed in", () => {
-  // Regression-in-waiting: it was the visitor's Home with a greeting on top, pitch and all.
-  it("leaves out the world map and the pitch lines written for visitors", async () => {
+  it("starts with their next trip and their van, and then the van routes with a way to all of them", () => {
     renderHome();
 
-    await screen.findByText("trips:Destacado");
-    expect(screen.queryByTestId("world-map")).not.toBeInTheDocument();
-    expect(screen.queryByText("home.featuredSubtitle")).not.toBeInTheDocument();
-    expect(screen.queryByText("home.exploreSubtitle")).not.toBeInTheDocument();
+    expect(screen.getByText("next-trip")).toBeInTheDocument();
+    expect(screen.getByText("van-today")).toBeInTheDocument();
+    expect(screen.getByText("trips:Costa portuguesa")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "home.seeAll" })).toHaveAttribute("href", "/explore");
   });
 
-  // The app is for van life: nobody has to say they live in a van to get its panel.
-  it("starts with what is theirs: their day in the van and what is new", async () => {
+  it("guides who is starting out instead of showing figures at zero", () => {
+    mockStart = { isStarting: true, hasTrip: false, hasVan: false };
+
     renderHome();
 
-    expect(await screen.findByText("home-news")).toBeInTheDocument();
-    expect(screen.getByText("van-today")).toBeInTheDocument();
+    expect(screen.getByText("first-steps")).toBeInTheDocument();
+    expect(screen.queryByText("van-today")).not.toBeInTheDocument();
+    expect(screen.getByText("home.inspiringTrips")).toBeInTheDocument();
+  });
+
+  it("shows neither until it is known which one it is", () => {
+    mockStart = { isStarting: undefined };
+
+    renderHome();
+
+    expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByText("first-steps")).not.toBeInTheDocument();
+    expect(screen.queryByText("van-today")).not.toBeInTheDocument();
+  });
+
+  it("says the routes could not be loaded and asks again, instead of showing none", () => {
+    mockVanTrips = { trips: [], isLoading: false, hasError: true, retry: mockRetry };
+    renderHome();
+
+    fireEvent.click(screen.getByRole("button", { name: "explore.tryAgain" }));
+
+    expect(mockRetry).toHaveBeenCalled();
+    expect(screen.queryByText("trips:")).not.toBeInTheDocument();
   });
 
   // Regression: Home opened on "Following", where most of the official routes are in English;
   // for the launch in Spain it opens on discovering, with the routes in Spanish first.
-  it("opens on discovering, also when the people they follow have shared trips", async () => {
-    mockMe = { id: "u1", followingListIds: [{ id: "u2" }] };
-    mockFeed = [FEED_TRIP];
-
+  it("opens on discovering, and shows the trips of who they follow when they choose that tab", () => {
+    mockFeed = [{ id: "s1", title: "De alguien que sigo" }];
     renderHome();
-
-    expect(await screen.findByText("trips:Destacado")).toBeInTheDocument();
     expect(screen.queryByText("trips:De alguien que sigo")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "home.tabFollowing" }));
+
+    expect(screen.getByText("trips:De alguien que sigo")).toBeInTheDocument();
   });
 
-  it("opens on discovering before the profile is known, without waiting for it", () => {
-    mockMe = null;
-
+  it("leads to people when they follow nobody", () => {
     renderHome();
 
-    expect(screen.getByText("trips:Destacado")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "home.tabFollowing" }));
+
+    expect(screen.getByText("home.notFollowing")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "home.seePeople" })).toHaveAttribute("href", "/explore/people");
   });
 
-  it("shows the trips of the people they follow when they choose that tab", async () => {
-    mockMe = { id: "u1", followingListIds: [{ id: "u2" }] };
-    mockFeed = [FEED_TRIP];
+  // Regression: a feed that could not be loaded looked like following nobody.
+  it("says the trips of who they follow could not be loaded, and asks again", () => {
+    mockFeedFailed = true;
+    renderHome();
+    fireEvent.click(screen.getByRole("button", { name: "home.tabFollowing" }));
+    mockDispatch.mockClear();
+
+    fireEvent.click(screen.getByRole("button", { name: "explore.tryAgain" }));
+
+    expect(mockDispatch).toHaveBeenCalledWith("init-feed");
+    expect(screen.queryByText("home.notFollowing")).not.toBeInTheDocument();
+  });
+
+  it("does not say they follow nobody when those they follow have no trips yet", () => {
+    mockMe = { id: "u1", followingListIds: ["u2"] };
     renderHome();
 
-    fireEvent.click(screen.getByRole("button", { name: /home.tabFollowing/ }));
+    fireEvent.click(screen.getByRole("button", { name: "home.tabFollowing" }));
 
-    await waitFor(() => expect(screen.getByText("trips:De alguien que sigo")).toBeInTheDocument());
+    expect(screen.getByText("home.noFeedTrips")).toBeInTheDocument();
+    expect(screen.queryByText("home.notFollowing")).not.toBeInTheDocument();
   });
-
 });
 
 describe("Home for a visitor", () => {
-  it("keeps the map and the pitch, which is what it is for", async () => {
+  it("is the landing, without asking for the shelves of whoever is in", () => {
     mockAuthenticated = false;
-    mockMe = null;
 
     renderHome();
 
-    expect(await screen.findByTestId("world-map")).toBeInTheDocument();
-    expect(screen.getByText("home.featuredSubtitle")).toBeInTheDocument();
-    expect(screen.queryByText("home-news")).not.toBeInTheDocument();
-    expect(screen.queryByText("van-today")).not.toBeInTheDocument();
-  });
-
-  it("puts the trips made by van first, with a way to see all of them", async () => {
-    mockAuthenticated = false;
-    mockMe = null;
-    mockVanTrips = [{ id: "v1", title: "Costa portuguesa en furgo" }];
-
-    renderHome();
-
-    expect(await screen.findByText("trips:Costa portuguesa en furgo")).toBeInTheDocument();
-    expect(screen.getByText("home.vanTrips")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "home.seeAllRoutes" })).toHaveAttribute("href", "/explore");
-    const shelves = screen.getAllByText(/^trips:/).map((shelf) => shelf.textContent);
-    expect(shelves[0]).toBe("trips:Costa portuguesa en furgo");
-  });
-
-  // Regression: "Van routes" and "Featured trips" showed the same three trips one above the other.
-  it("leaves out of the featured trips the ones already on the van shelf", async () => {
-    mockAuthenticated = false;
-    mockMe = null;
-    mockVanTrips = [{ id: "v1", title: "Asturias" }];
-    mockFeatured = [{ id: "v1", title: "Asturias" }, { id: "f2", title: "Picos" }];
-
-    renderHome();
-
-    expect(await screen.findByText("trips:Picos")).toBeInTheDocument();
-    expect(screen.getAllByText(/^trips:/).map((shelf) => shelf.textContent)).toEqual(["trips:Asturias", "trips:Picos"]);
-  });
-
-  it("shows no featured shelf when all of its trips are already on the van shelf", async () => {
-    mockAuthenticated = false;
-    mockMe = null;
-    mockVanTrips = [{ id: "v1", title: "Asturias" }];
-    mockFeatured = [{ id: "v1", title: "Asturias" }];
-
-    renderHome();
-
-    expect(await screen.findByText("trips:Asturias")).toBeInTheDocument();
-    expect(screen.queryByText("home.featuredTrips")).not.toBeInTheDocument();
-  });
-
-  it("shows no van shelf when there are no trips by van yet", async () => {
-    mockAuthenticated = false;
-    mockMe = null;
-
-    renderHome();
-
-    expect(await screen.findByTestId("world-map")).toBeInTheDocument();
-    expect(screen.queryByText("home.vanTrips")).not.toBeInTheDocument();
-  });
-});
-
-describe("Home featured routes", () => {
-  // Regression: after switching language the home page kept the official routes in the old one.
-  it("asks again for the featured routes it has in another language", () => {
-    mockFeaturedLanguage = "es";
-
-    renderHome();
-
-    expect(mockDispatch).toHaveBeenCalledWith("init-featured");
-  });
-
-  it("does not ask again for the featured routes it already has in this language", () => {
-    renderHome();
-
-    expect(mockDispatch).not.toHaveBeenCalledWith("init-featured");
+    expect(screen.getByText("landing")).toBeInTheDocument();
+    expect(mockDispatch).not.toHaveBeenCalled();
   });
 });

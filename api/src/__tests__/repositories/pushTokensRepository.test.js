@@ -24,7 +24,14 @@ describe('PushTokensRepository', () => {
         expect(query).toMatch(/ON CONFLICT \(token\) DO UPDATE/);
         expect(query).toMatch(/user_id = EXCLUDED\.user_id/);
         expect(query).toMatch(/last_seen_at = NOW\(\)/);
-        expect(params).toEqual(['mock-uuid', 'u2', 'ExponentPushToken[a]', 'ios', 'es']);
+        expect(params).toEqual(['mock-uuid', 'u2', 'ExponentPushToken[a]', 'ios', 'es', null, null]);
+    });
+
+    it('keeps the keys a browser needs its pushes encrypted with', async () => {
+        const keys = { p256dh: 'key', auth: 'secret' };
+        await repo.upsert({ userId: 'u2', token: 'https://fcm.googleapis.com/x', platform: 'web', locale: 'es', keys });
+
+        expect(client.query.mock.calls[0][1]).toEqual(['mock-uuid', 'u2', 'https://fcm.googleapis.com/x', 'web', 'es', 'key', 'secret']);
     });
 
     it('only unregisters the token when it belongs to the requesting user', async () => {
@@ -59,7 +66,7 @@ describe('PushTokensRepository', () => {
         const devices = await repo.findByUserId('u1');
 
         expect(devices).toEqual([
-            { token: 'ExponentPushToken[a]', platform: 'android', locale: 'en', createdAt, lastSeenAt: createdAt },
+            { token: 'ExponentPushToken[a]', platform: 'android', locale: 'en', keys: null, createdAt, lastSeenAt: createdAt },
         ]);
     });
 });

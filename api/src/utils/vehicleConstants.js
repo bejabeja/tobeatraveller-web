@@ -8,6 +8,9 @@ export const MAINTENANCE_STATUS = Object.freeze({ OVERDUE: 'overdue', SOON: 'soo
 
 // Far enough ahead to book a garage or an ITV slot, close enough not to nag for months.
 export const MAINTENANCE_SOON_DAYS = 30;
+// How many days ahead a person can ask to be told, never more than the above: the daily job looks no
+// further. Keep in sync with shared/src/utils/vehicle.js#MAINTENANCE_NOTICE_DAYS.
+export const MAINTENANCE_NOTICE_DAYS = [7, 14, MAINTENANCE_SOON_DAYS];
 export const MAINTENANCE_SOON_KM = 1000;
 
 // Far above a real van's list (oil, filters, ITV, insurance, tyres, belt, gas...).

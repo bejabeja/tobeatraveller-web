@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import ItineraryCard from "./ItineraryCard";
 
-jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
+jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }) }));
 jest.mock("../../../hooks/useLike", () => ({ useLike: (_id, likesCount) => ({ isLiked: false, likesCount, toggleLike: jest.fn() }) }));
 jest.mock("../../../hooks/useScrollReveal", () => ({ useScrollReveal: () => null }));
 
@@ -26,43 +26,40 @@ describe("ItineraryCard photo", () => {
   });
 });
 
-describe("ItineraryCard kind of vehicle", () => {
-  it("marks the vehicle the trip was slept in, so it is told apart in the list", () => {
-    renderCard({ ...TRIP, vehicleType: "car" });
+describe("ItineraryCard place", () => {
+  it("says the country in the reader's language", () => {
+    renderCard({ ...TRIP, location: { name: "Asturias", countryCode: "ES" } });
 
-    expect(screen.getByTitle("vehicle.types.car")).toHaveTextContent("🚗");
+    expect(screen.getByText("Asturias, España")).toBeInTheDocument();
   });
 
-  it("marks nothing on a trip that was not", () => {
-    renderCard({ ...TRIP, vehicleType: null });
+  it("does not repeat the country when the place is the country", () => {
+    renderCard({ ...TRIP, location: { name: "Portugal", countryCode: "PT" } });
 
-    expect(screen.queryByTitle(/vehicle.types/)).not.toBeInTheDocument();
+    expect(screen.getByText("Portugal")).toBeInTheDocument();
   });
 });
 
-// Regression-in-waiting: the heart and the speech bubble were announced as just a number.
-describe("ItineraryCard actions", () => {
-  it("says what the heart and the comments count are for", () => {
-    renderCard({ ...TRIP, commentsCount: 3 });
+// Regression-in-waiting: the heart was announced as just a number.
+describe("ItineraryCard likes and comments", () => {
+  it("says what the heart is for", () => {
+    renderCard(TRIP);
 
     expect(screen.getByRole("button", { name: "itinerary.like" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("link", { name: "comments.title: 3" })).toBeInTheDocument();
   });
-});
 
-describe("ItineraryCard likes and comments", () => {
   // Regression: a new catalogue showed "0" and "0" on every card, which made it look empty.
   it("shows no number while a trip has no likes or comments", () => {
-    const { container } = renderCard({ ...TRIP, likesCount: 0, commentsCount: 0 });
+    const { container } = renderCard(TRIP);
 
-    expect(container.querySelector(".itinerary-card__actions")).not.toHaveTextContent("0");
-    expect(screen.getByRole("button", { name: "itinerary.like" })).toBeInTheDocument();
+    expect(container).not.toHaveTextContent("0");
+    expect(screen.queryByRole("img", { name: "comments.title" })).not.toBeInTheDocument();
   });
 
   it("shows how many once there are some", () => {
-    const { container } = renderCard({ ...TRIP, likesCount: 3, commentsCount: 2 });
+    renderCard({ ...TRIP, likesCount: 3, commentsCount: 2 });
 
-    expect(container.querySelector(".itinerary-card__actions")).toHaveTextContent("3");
-    expect(container.querySelector(".itinerary-card__actions")).toHaveTextContent("2");
+    expect(screen.getByRole("button", { name: "itinerary.like" })).toHaveTextContent("3");
+    expect(screen.getByRole("img", { name: "comments.title" }).parentElement).toHaveTextContent("2");
   });
 });

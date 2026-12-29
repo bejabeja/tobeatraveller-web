@@ -2,30 +2,44 @@ import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import {
-  IoAddOutline, IoJournalOutline, IoLocationOutline, IoPencilOutline, IoTrashOutline,
-} from "react-icons/io5";
+import { IoAddOutline } from "react-icons/io5";
+import { LuNotebookText } from "react-icons/lu";
 import {
   applyPendingChanges, CHANGE_KINDS, COLLECTIONS, formatCalendarDay, isNetworkError, isPremiumRequiredError, LIFE_DIARY_PAGE_SIZE,
-  locationLine, refreshUnreadCountSoon, sortByEntryDateDesc,
+  refreshUnreadCountSoon, sortByEntryDateDesc,
 } from "@tobeatraveller/shared";
 import LoadingButton from "../../components/LoadingButton";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import { getLifeDiaryEntries, getLifeDiaryUsage } from "../../services/lifeDiary";
+import OfflineNotice from "../../components/offlineNotice/OfflineNotice";
 import PendingChangesNotice from "../../components/pendingChanges/PendingChangesNotice";
 import { runOrQueue } from "../../offline/outbox";
 import { useOutbox, useRefetchAfterSync } from "../../offline/useOutbox";
 import { selectAuthUser } from "../../store/auth/authSelectors";
 import { cacheGet, cacheSet, lifeDiaryCacheKey } from "../../utils/offlineCache";
+import LifeDiaryEntry from "./LifeDiaryEntry";
 import LifeDiaryFormModal from "./LifeDiaryFormModal";
+import ToolGroup from "../../components/toolPage/ToolGroup";
 import ToolHeader from "../../components/toolPage/ToolHeader";
-import ToolEmptyState from "../../components/toolPage/ToolEmptyState";
+import EmptyState from "../../components/emptyState/EmptyState";
+import { useQuickAdd } from "../../hooks/useQuickAdd";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import { putBack, useUndoableDelete } from "../../hooks/useUndoableDelete";
 import "./LifeDiary.scss";
 
-const ENTRY_DATE_FORMAT = { day: "numeric", month: "short", year: "numeric" };
+const MONTH_FORMAT = { month: "long", year: "numeric" };
+const MONTH_KEY_LENGTH = "2026-09".length;
 const SKELETON_ENTRIES = 3;
+
+// Entries come newest first, so each month's are already together.
+const groupByMonth = (entries) => {
+  const months = new Map();
+  entries.forEach((entry) => {
+    const month = entry.entryDate.slice(0, MONTH_KEY_LENGTH);
+    months.set(month, [...(months.get(month) ?? []), entry]);
+  });
+  return [...months.entries()];
+};
 
 const LifeDiary = () => {
   const { t, i18n } = useTranslation();
@@ -54,7 +68,6 @@ const LifeDiary = () => {
   // What waits out its undo window is hidden here too: one never sent lives only in the queue,
   // so taking it off the loaded list would leave it on screen.
   const entries = entriesWithPending.filter((entry) => !isPendingDelete(entry.id));
-  const [expandedId, setExpandedId] = useState(null);
   const [freeTierUsage, setFreeTierUsage] = useState(null);
 
   const loadEntries = () => {
@@ -118,6 +131,7 @@ const LifeDiary = () => {
   const openCreate = () => { setEditingEntry(null); setFormOpen(true); };
   const openEdit = (entry) => { setEditingEntry(entry); setFormOpen(true); };
   const closeForm = () => setFormOpen(false);
+  useQuickAdd(openCreate);
 
   const handleSaved = ({ queued } = {}) => {
     closeForm();
@@ -130,6 +144,7 @@ const LifeDiary = () => {
   // Undo puts back the loaded copy, not the one with waiting changes on top: those are still
   // in the queue and would show twice.
   const removeEntry = (entry) => {
+    closeForm();
     const index = serverEntries.findIndex((item) => item.id === entry.id);
     const loadedEntry = serverEntries[index];
     setEntries((prev) => prev.filter((item) => item.id !== entry.id));
@@ -152,8 +167,6 @@ const LifeDiary = () => {
     });
   };
 
-  const toggleExpanded = (id) => setExpandedId((prev) => (prev === id ? null : id));
-
   if (error) {
     return (
       <section className="section__container">
@@ -162,107 +175,45 @@ const LifeDiary = () => {
     );
   }
 
+  const isEmpty = !loading && entries.length === 0;
+
   return (
-    <section className="life-diary section__container">
+    <section className="life-diary tool-page section__container">
+      <OfflineNotice showsKeptCopy={showingCached} />
       <ToolHeader
         title={d("title")}
-        description={d("purpose")}
         usage={freeTierUsage}
         usageLabel={freeTierUsage && d("freeTierUsage", { used: freeTierUsage.used, limit: freeTierUsage.limit })}
-        actionLabel={d("addEntry")}
+        actionLabel={d("newEntryShort")}
+        actionName={d("newEntry")}
         ActionIcon={IoAddOutline}
-        onAction={openCreate}
+        onAction={isEmpty ? undefined : openCreate}
       />
-
-      {showingCached && <p className="life-diary__cached" role="status">{t("common.showingCachedData")}</p>}
       <PendingChangesNotice />
 
       {loading ? (
         <div className="life-diary__entries" role="status" aria-busy="true" aria-label={t("common.loading")}>
           {Array.from({ length: SKELETON_ENTRIES }, (_, i) => (
             <div key={i} className="life-diary__entry">
-              <div className="life-diary__entry-place">
-                <span className="skeleton skeleton--text short" />
-                <span className="skeleton skeleton--text life-diary__entry-date-skeleton" />
-              </div>
-              <div className="skeleton skeleton--text tagline" />
-              <div className="skeleton skeleton--text tagline-short" />
+              <span className="skeleton skeleton--text short" />
+              <span className="skeleton skeleton--text tagline" />
+              <span className="skeleton skeleton--text tagline-short" />
             </div>
           ))}
         </div>
-      ) : entries.length === 0 ? (
-        <ToolEmptyState Icon={IoJournalOutline} text={d("noEntries")} actionLabel={d("addEntry")} onAction={openCreate} />
+      ) : isEmpty ? (
+        <EmptyState Icon={LuNotebookText} title={d("emptyTitle")} text={d("emptyText")}>
+          <button type="button" className="btn btn--primary" onClick={openCreate}>{d("newEntry")}</button>
+        </EmptyState>
       ) : (
-        <div className="life-diary__entries">
-          {entries.map((entry) => {
-            const expanded = expandedId === entry.id;
-            const hasMore = entry.lessonLearned || entry.memories || entry.peopleMet;
-            return (
-              <article key={entry.id} className="life-diary__entry">
-                <div className="life-diary__entry-top">
-                  <div className="life-diary__entry-place">
-                    {entry.location?.name && (
-                      <span className="life-diary__entry-location">
-                        <IoLocationOutline className="life-diary__entry-location-icon" /> {locationLine(entry.location)}
-                      </span>
-                    )}
-                    <span className="life-diary__entry-date">{formatCalendarDay(entry.entryDate, i18n.language, ENTRY_DATE_FORMAT)}</span>
-                    {entry._pending && (
-                      <span className={`life-diary__entry-pending${entry._syncFailed ? " life-diary__entry-pending--failed" : ""}`}>
-                        {t(entry._syncFailed ? "offline.notSynced" : "offline.pendingSync")}
-                      </span>
-                    )}
-                  </div>
-                  <div className="life-diary__entry-actions">
-                    <button type="button" onClick={() => openEdit(entry)} aria-label={t("common.edit")}>
-                      <IoPencilOutline />
-                    </button>
-                    <button type="button" onClick={() => removeEntry(entry)} aria-label={t("common.delete")}>
-                      <IoTrashOutline />
-                    </button>
-                  </div>
-                </div>
-
-                {entry.images?.length > 0 && (
-                  <div className="life-diary__entry-photos">
-                    {entry.images.map((image) => (
-                      <img key={image.id} src={image.photoUrl} alt="" className="life-diary__entry-photo" />
-                    ))}
-                  </div>
-                )}
-
-                {entry.bestMoment && (
-                  <p className="life-diary__entry-excerpt">"{entry.bestMoment}"</p>
-                )}
-
-                {entry.wouldReturn !== null && (
-                  <span className={`life-diary__badge ${entry.wouldReturn ? "life-diary__badge--yes" : "life-diary__badge--no"}`}>
-                    {entry.wouldReturn ? d("wouldReturnBadge") : d("wouldNotReturnBadge")}
-                  </span>
-                )}
-
-                {expanded && (
-                  <div className="life-diary__entry-details">
-                    {entry.lessonLearned && (
-                      <p><strong>{d("lessonLearnedLabel")}:</strong> {entry.lessonLearned}</p>
-                    )}
-                    {entry.memories && (
-                      <p className="life-diary__entry-memories">{entry.memories}</p>
-                    )}
-                    {entry.peopleMet && (
-                      <p><strong>{d("peopleMetLabel")}:</strong> {entry.peopleMet}</p>
-                    )}
-                  </div>
-                )}
-
-                {hasMore && (
-                  <button type="button" className="life-diary__read-more" onClick={() => toggleExpanded(entry.id)}>
-                    {expanded ? t("common.close") : d("readMore")}
-                  </button>
-                )}
-              </article>
-            );
-          })}
+        <div className="life-diary__groups" data-private>
+          {groupByMonth(entries).map(([month, monthEntries]) => (
+            <ToolGroup key={month} title={formatCalendarDay(`${month}-01`, i18n.language, MONTH_FORMAT)}>
+              <div className="life-diary__entries">
+                {monthEntries.map((entry) => <LifeDiaryEntry key={entry.id} entry={entry} onEdit={openEdit} />)}
+              </div>
+            </ToolGroup>
+          ))}
           {!showingCached && serverEntries.length < totalCount && (
             <div className="life-diary__more">
               <LoadingButton onClick={loadMore} isLoading={loadingMore}>{t("common.loadMore")}</LoadingButton>
@@ -276,6 +227,7 @@ const LifeDiary = () => {
           entry={editingEntry}
           onClose={closeForm}
           onSaved={handleSaved}
+          onDelete={removeEntry}
           initialCapReached={!editingEntry && atFreeTierCap}
         />
       )}

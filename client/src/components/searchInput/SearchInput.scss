@@ -18,23 +18,30 @@
   // `.filters input`) don't override the room left for the icons.
   & &__field {
     width: 100%;
-    padding: 0.65rem 2rem 0.65rem 2.5rem;
-    border: 1px solid var(--border-color, #e8ecf0);
-    border-radius: 10px;
-    font-size: 0.95rem;
+    min-height: 44px;
+    padding: 0.65rem 44px 0.65rem 2.5rem;
+    text-overflow: ellipsis;
+    border: 1.5px solid var(--control-border-color);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
     font-family: inherit;
-    background-color: var(--white-color, #fff);
+    background-color: var(--white-color);
     color: var(--text-color);
     transition: all 0.25s;
 
+    // Empty, there is no clear button to leave room for.
+    &:placeholder-shown {
+      padding-right: var(--space-2xs);
+    }
+
     &::placeholder {
-      color: #6b7280;
+      color: var(--text-secondary-color);
     }
 
     &:focus {
       outline: none;
-      border-color: var(--primary-color);
-      box-shadow: 0 0 0 3px rgba(181, 80, 27, 0.15);
+      border-color: var(--accent-color);
+      box-shadow: var(--focus-ring);
     }
 
     // The clear button below replaces the browser's own.
@@ -45,14 +52,15 @@
 
   &__clear {
     position: absolute;
-    right: 0.75rem;
+    right: 0;
     top: 50%;
     transform: translateY(-50%);
-    width: fit-content;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border: none;
     background: none;
-    font-size: 0.85rem;
+    font-size: var(--text-small);
     line-height: 1;
     color: var(--text-secondary-color);
     cursor: pointer;

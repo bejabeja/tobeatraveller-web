@@ -1,0 +1,33 @@
+.page-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  border-bottom: 1px solid var(--border-color);
+
+  &__tab {
+    align-self: flex-end;
+    width: auto;
+    min-height: 44px;
+    margin-bottom: -1px;
+    padding: 0;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--text-secondary-color);
+    font-family: inherit;
+    font-size: var(--text-body);
+    text-align: left;
+    cursor: pointer;
+
+    &--active {
+      border-color: var(--text-color);
+      color: var(--text-color);
+      font-weight: var(--weight-semibold);
+    }
+  }
+
+  &__end {
+    margin-left: auto;
+    padding-bottom: var(--space-2xs);
+  }
+}

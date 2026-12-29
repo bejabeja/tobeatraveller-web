@@ -21,6 +21,12 @@ export const markNotificationsRead = async () => {
     return res.json();
 };
 
+export const markNotificationRead = async (id) => {
+    const res = await authFetch(`${base()}/${id}/read`, { method: 'PATCH' });
+    if (!res.ok) throw new Error('Failed to mark as read');
+    return res.json();
+};
+
 export const fetchNotificationPreferences = async () => {
     const res = await authFetch(`${base()}/preferences`);
     if (!res.ok) throw new Error('Failed to fetch notification preferences');

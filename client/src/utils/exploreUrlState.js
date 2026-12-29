@@ -1,17 +1,15 @@
-import { exploreTripCategories, VEHICLE_TYPES } from "@tobeatraveller/shared";
+import { IDEAL_FOR, SEASONS } from "./routeFilters";
 
 // What Explore keeps in the address, so the page comes back the same after opening a trip and
 // going back, and a search can be shared. The place keeps the name it already had: the map
 // and the home search link to /explore?location=...
 const PARAM_BY_FILTER = {
   query: "location",
-  category: "category",
-  budgetMin: "budgetMin",
-  budgetMax: "budgetMax",
+  country: "country",
   durationMin: "durationMin",
   durationMax: "durationMax",
-  travelersCount: "travelers",
-  vehicleType: "vehicle",
+  season: "season",
+  idealFor: "idealFor",
   withVehicle: "trips",
 };
 const SORT_PARAM = "sort";
@@ -24,15 +22,21 @@ export const WITH_VEHICLE_ON = "true";
 // the address only says so when someone chose to see every trip.
 const ALL_TRIPS = "all";
 export const DEFAULT_EXPLORE_FILTERS = { withVehicle: WITH_VEHICLE_ON };
-const TRAVELERS_COUNTS = ["solo", "couple", "group", "large"];
-const NUMBER_FILTERS = ["budgetMin", "budgetMax", "durationMin", "durationMax"];
-const NUMBER_PATTERN = /^\d+(\.\d+)?$/;
+const DURATION_FILTERS = ["durationMin", "durationMax"];
+const DAYS_PATTERN = /^\d+$/;
+const COUNTRY_CODE_PATTERN = /^[A-Z]{2}$/;
+
+export const EXPLORE_PATH = "/explore";
+export const EXPLORE_PEOPLE_PATH = "/explore/people";
+
+export const MAP_VIEW = "map";
+export const VIEW_PARAM = "view";
 
 const isValidFilter = (filter, value) => {
-  if (filter === "category") return exploreTripCategories.some((category) => category.value === value);
-  if (filter === "vehicleType") return VEHICLE_TYPES.includes(value);
-  if (filter === "travelersCount") return TRAVELERS_COUNTS.includes(value);
-  if (NUMBER_FILTERS.includes(filter)) return NUMBER_PATTERN.test(value);
+  if (filter === "season") return SEASONS.includes(value);
+  if (filter === "idealFor") return IDEAL_FOR.includes(value);
+  if (filter === "country") return COUNTRY_CODE_PATTERN.test(value);
+  if (DURATION_FILTERS.includes(filter)) return DAYS_PATTERN.test(value);
   return true;
 };
 

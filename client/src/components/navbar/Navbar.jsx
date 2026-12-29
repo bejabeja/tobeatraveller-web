@@ -1,151 +1,81 @@
-import { useEffect, useId, useState } from "react";
+import { useState } from "react";
 import { GoHome, GoSignIn } from "react-icons/go";
 import {
   IoAddOutline,
-  IoBookOutline,
-  IoBusOutline,
-  IoBriefcaseOutline,
-  IoCartOutline,
   IoChatbubbleEllipsesOutline,
-  IoCarOutline,
-  IoChevronBack,
-  IoChevronDownOutline,
-  IoChevronForward,
-  IoChevronForward as IoChevronForwardOutline,
   IoCompassOutline,
-  IoJournalOutline,
+  IoBriefcaseOutline,
   IoNotificationsOutline,
-  IoPeopleOutline,
+  IoPersonOutline,
   IoSearchOutline,
+  IoShieldCheckmarkOutline,
 } from "react-icons/io5";
 import { useSelector } from "react-redux";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { selectBillingConfirmedOn, selectUnreadCount } from "@tobeatraveller/shared";
+import { ADMIN_ROLES, selectBillingConfirmedOn, selectUnreadCount } from "@tobeatraveller/shared";
+import AddSheet from "./AddSheet";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { selectIsAuthenticated } from "../../store/auth/authSelectors";
-import { selectMe } from "../../store/user/userInfoSelectors";
-import { generateAvatar } from "../../utils/constants/constants";
+import { selectMe, selectMyItineraries } from "../../store/user/userInfoSelectors";
 import { returnToState } from "../../utils/returnTo";
-import { optimizedImageUrl } from "../../utils/imageUrl";
-import { trackEvent } from "../../utils/analytics";
-import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
-import Dialog from "../dialog/Dialog";
+import { useIsTablet } from "../../hooks/useScreen";
+import { SEARCH_PATH } from "../../utils/searchPath";
+import { SOCIAL_ROUTES_PATH } from "../../utils/socialRoutesPath";
+import { INTERNAL_PANEL_PATH } from "../../utils/internalPanelPath";
+import { ROAD_TOOLS, TOOLS_PATH } from "../../utils/roadTools";
 import FeedbackDialog from "../feedback/FeedbackDialog";
 import "./Navbar.scss";
 
-
-// The tools of the road: the four the subscription page sells (see PREMIUM_FEATURES in
-// @tobeatraveller/shared), free up to a limit so none carries a "Premium" badge, and the van.
 // One way to create a trip, by hand or with AI from its places step: no choice to make first.
 const CREATE_TRIP_PATH = "/create-itinerary";
+const SETTINGS_PATH = "/settings";
 
-const ROAD_TOOLS = [
-  { to: "/van-log", Icon: IoBookOutline, labelKey: "nav.vanLog" },
-  { to: "/supplies", Icon: IoCartOutline, labelKey: "nav.supplies" },
-  { to: "/packing-checklist", Icon: IoBriefcaseOutline, labelKey: "nav.packingChecklist", iconClassName: "nav-icon--briefcase" },
-  { to: "/life-diary", Icon: IoJournalOutline, labelKey: "nav.lifeDiary" },
-  { to: "/vehicle", Icon: IoCarOutline, labelKey: "nav.vehicle" },
-];
+// On a phone these pages start with their own greeting, way back, tabs or search, not with the logo.
+const PATHS_WITH_THEIR_OWN_TOP = /^\/(|notifications|settings|internal(\/[^/]+)?|invite|subscription|contact|create-itinerary|tools|van-log|supplies|life-diary|vehicle|packing-checklist(\/[^/]+)?|explore(\/people)?|@[^/]+|(friend-)?profile\/[^/]+(\/[^/]+)?)\/?$/;
 
-// Below this, the sidebar auto-collapses to its icon-only rail (tablet-width
-// viewports get a persistent-but-compact nav instead of the full 240px one,
-// which felt like a phone-in-landscape/small-tablet got the desktop layout
-// with zero adaptation); at or above it, full width is the default. Reuses
-// the exact same ":root.sidebar-collapsed" CSS the manual toggle already
-// drives (Navbar.scss), no new breakpoint needed there. Only applies until
-// the user makes an explicit choice via the collapse toggle, which is then
-// remembered regardless of width.
-const SIDEBAR_AUTO_COLLAPSE_BELOW_WIDTH = 900;
-const SIDEBAR_COLLAPSED_STORAGE_KEY = "sidebar-collapsed";
+// The trips and people of Explore, and what opens from them.
+const EXPLORED_PATHS = /^\/(explore|search|itinerary\/(?!edit\/)|friend-profile\/|profile\/(?!edit\/)|@)/;
 
-const Navbar = ({ onOpenSearch, pageFailed = false }) => {
+const Navbar = () => {
   const { t } = useTranslation();
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const userMe     = useSelector(selectMe);
   const isBetaFree = !useSelector(selectBillingConfirmedOn);
   const unreadCount = useSelector(selectUnreadCount);
+  const userMe = useSelector(selectMe);
+  const myItineraries = useSelector(selectMyItineraries);
   const location   = useLocation();
 
-  const [toolsOpen, setToolsOpen]       = useState(false);
+  const [isAdding, setIsAdding]         = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [isCollapsed, setIsCollapsed]   = useState(() => {
-    const stored = localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY);
-    return stored !== null ? stored === "true" : window.innerWidth < SIDEBAR_AUTO_COLLAPSE_BELOW_WIDTH;
-  });
+  const isTablet = useIsTablet();
 
   const isAuthRoute = ["/login", "/register"].includes(location.pathname);
   const isHomePage = location.pathname === "/";
+  const isSearchPage = location.pathname === SEARCH_PATH;
 
-  useEffect(() => {
-    setToolsOpen(false);
-  }, [location]);
+  const isOnATool = [TOOLS_PATH, ...ROAD_TOOLS.map(({ to }) => to)].some((path) => location.pathname.startsWith(path));
 
-  const toolsSheetTitleId = useId();
-  const isOnATool = ROAD_TOOLS.some(({ to }) => location.pathname.startsWith(to));
+  // Reached from Explore, or by a link: the menu keeps saying where they are.
+  const isOnMyOwn = Boolean(userMe && location.pathname.startsWith(`/profile/${userMe.id}`))
+    || myItineraries?.some(({ id }) => location.pathname.startsWith(`/itinerary/${id}`));
+  const isInExplore = EXPLORED_PATHS.test(location.pathname) && !isOnMyOwn;
 
-  // Home's hero photo runs full-bleed behind the marketing nav (see
-  // .marketing-navbar--overlay); the nav starts transparent over it and
-  // becomes a solid bar once the hero is scrolled past.
-  const [isScrolledPastHero, setIsScrolledPastHero] = useState(false);
-  useEffect(() => {
-    if (!isHomePage) return;
-    const handleScroll = () => setIsScrolledPastHero(window.scrollY > 40);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [isHomePage]);
-  const isTransparentNav = isHomePage && !isScrolledPastHero && !pageFailed;
+  // Until it is known who they are, the settings, which load it.
+  const myProfilePath = userMe ? `/profile/${userMe.id}` : SETTINGS_PATH;
+  const isOnMyAccount = [myProfilePath, SETTINGS_PATH, INTERNAL_PANEL_PATH, "/profile/edit", "/invite", "/subscription", "/contact"].some((path) => location.pathname.startsWith(path));
 
-  // Anonymous visitors get the horizontal marketing nav (see the ternary
-  // below), never the collapsible sidebar, so this class must not linger on
-  // <html> from a previous logged-in session, or the marketing nav's
-  // ".side-content" would inherit the collapsed sidebar's 64px width rule.
-  useEffect(() => {
-    if (!isAuthenticated) {
-      document.documentElement.classList.remove("sidebar-collapsed");
-      return;
-    }
-    document.documentElement.classList.toggle("sidebar-collapsed", isCollapsed);
-  }, [isCollapsed, isAuthenticated]);
+  // The landing has its own two ways on, and nothing else to move between.
+  const isLanding = (isHomePage || location.pathname === SOCIAL_ROUTES_PATH) && !isAuthenticated;
 
-  // Keeps the tablet-width auto-collapse live as the window is resized, but
-  // only until the user has clicked the toggle once: from then on
-  // toggleSidebar() below is the only thing allowed to touch isCollapsed, so
-  // an explicit preference is never silently overridden by a resize.
-  useEffect(() => {
-    const handleResize = () => {
-      if (localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) !== null) return;
-      setIsCollapsed(window.innerWidth < SIDEBAR_AUTO_COLLAPSE_BELOW_WIDTH);
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const toggleSidebar = () => {
-    setIsCollapsed((collapsed) => {
-      const next = !collapsed;
-      localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, next);
-      return next;
-    });
-  };
-
+  // Signed out it stays: it is where the account is offered.
+  const hidesPhoneBar = isAuthRoute || isSearchPage || (isAuthenticated && PATHS_WITH_THEIR_OWN_TOP.test(location.pathname));
 
   return (
     <>
-      {/* Mobile: fixed top header */}
-      {!isAuthRoute && (
-        <header className={`mobile-header${isAuthenticated ? "" : " mobile-header--guest"}`}>
-          {/* Was the bottom-nav's "+"; on Van Log/Supplies/Packing checklist/
-              Life diary that row also shows the page's own "+ Add x" button,
-              so the same icon in the same bar opened two unrelated things.
-              Living up here instead of in the bottom-nav's icon row keeps it
-              reachable without sitting next to that page-specific button. */}
-          {isAuthenticated && (
-            <Link to={CREATE_TRIP_PATH} className="mobile-header__create" aria-label={t("nav.createTrip")}>
-              <IoAddOutline className="mobile-header__create-icon" />
-            </Link>
-          )}
+      {/* Mobile: fixed top header. The search has its own box in its place. */}
+      {!hidesPhoneBar && (
+        <header className={`mobile-header${isAuthenticated ? "" : " mobile-header--guest"}${isLanding ? " mobile-header--landing" : ""}`}>
           <Link to="/" className="logo">
             <img src="/logo.svg" alt="ToBeATraveller" className="logo__full" height="28" />
           </Link>
@@ -154,9 +84,9 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
               the only other persistent chrome on small screens. */}
           {/* Its tab in the bottom bar went to the tools, used every day on the road. */}
           {isAuthenticated && (
-            <button type="button" className="mobile-header__search" onClick={onOpenSearch} aria-label={t("globalSearch.trigger")}>
+            <Link to={SEARCH_PATH} className="mobile-header__search" aria-label={t("globalSearch.trigger")}>
               <IoSearchOutline className="mobile-header__search-icon" />
-            </button>
+            </Link>
           )}
           {isAuthenticated && (
             <Link to="/notifications" className="mobile-header__notif" aria-label={t("nav.notifications")}>
@@ -167,7 +97,7 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
             </Link>
           )}
           {/* Anonymous visitors have no sidebar/marketing-nav on mobile web
-              (both hidden below 480px), so without this the language switch
+              (both hidden below 768px), so without this the language switch
               added to the marketing nav wasn't reachable here at all. */}
           {/* Signed out on a phone there was no way to sign up but the URL.
               Beside the language, with the logo to the left: centred, the
@@ -177,7 +107,9 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
               <div className="mobile-header__lang">
                 <LanguageSwitcher />
               </div>
-              <Link to="/register" className="btn btn--primary mobile-header__register">{t(isBetaFree ? "nav.joinFree" : "nav.signUpShort")}</Link>
+              {isLanding
+                ? <Link to="/login" className="mobile-header__login">{t("nav.login")}</Link>
+                : <Link to="/register" className="btn btn--primary mobile-header__register">{t(isBetaFree ? "nav.joinFree" : "nav.signUpShort")}</Link>}
             </div>
           )}
         </header>
@@ -205,35 +137,32 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
               <GoHome className="nav-icon" />
               <span>{t("nav.home")}</span>
             </NavLink>
-            <NavLink to="/explore" className="nav-item" title={t("nav.explore")}>
+            <Link to="/explore" className={`nav-item${isInExplore ? " active" : ""}`} aria-current={isInExplore ? "page" : undefined} title={t("nav.explore")}>
               <IoCompassOutline className="nav-icon" />
               <span>{t("nav.explore")}</span>
-            </NavLink>
-            {/* Was reachable only via Home's "People you may like -> See
-                all" link once logged in (the guest marketing nav shows it
-                as a top-level item, the authenticated sidebar didn't), so a
-                social app's own directory of people had no persistent nav
-                entry for the users who'd actually use it day to day. */}
-            <NavLink to="/community" className="nav-item" title={t("community.title")}>
-              <IoPeopleOutline className="nav-icon" />
-              <span>{t("community.title")}</span>
-            </NavLink>
+            </Link>
           </div>
 
           <div className="nav-section">
             <h3>{t("nav.yourTools")}</h3>
             {ROAD_TOOLS.map((tool) => {
-              const { to, Icon, labelKey, iconClassName } = tool;
+              const { to, Icon, labelKey, shortLabelKey } = tool;
               return (
                 <NavLink key={to} to={to} className="nav-item" title={t(labelKey)}>
-                  <Icon className={iconClassName ? `nav-icon ${iconClassName}` : "nav-icon"} />
-                  <span>{t(labelKey)}</span>
+                  <Icon className="nav-icon" />
+                  <span>{t(isTablet ? shortLabelKey : labelKey)}</span>
                 </NavLink>
               );
             })}
           </div>
 
           <div className="navbar__bottom">
+            {ADMIN_ROLES.includes(userMe?.role) && (
+              <NavLink to={INTERNAL_PANEL_PATH} className="nav-item" title={t("admin.dashboardTitle")}>
+                <IoShieldCheckmarkOutline className="nav-icon" />
+                <span>{t(isTablet ? "admin.dashboardShortTitle" : "admin.dashboardTitle")}</span>
+              </NavLink>
+            )}
             <button
               type="button"
               className="nav-item navbar__feedback"
@@ -243,50 +172,33 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
               <IoChatbubbleEllipsesOutline className="nav-icon" />
               <span>{t("feedback.entry")}</span>
             </button>
-            <button
-              className="navbar__toggle"
-              onClick={toggleSidebar}
-              title={isCollapsed ? t("nav.expandSidebar") : t("nav.collapseSidebar")}
-            >
-              {isCollapsed ? <IoChevronForward className="nav-icon" /> : <IoChevronBack className="nav-icon" />}
-              <span>{t("nav.collapse")}</span>
-            </button>
           </div>
         </nav>
       ) : (
-        /* Desktop: horizontal top nav for anonymous, marketing-facing pages.
-           On Home it overlays the hero photo (transparent, white logo) and
-           becomes a solid bar once scrolled past the hero. */
-        <nav
-          className={`marketing-navbar${isHomePage ? " marketing-navbar--overlay" : ""}${isTransparentNav ? " marketing-navbar--transparent" : ""}`}
-        >
+        /* Desktop: horizontal top nav for whoever has no account. */
+        <nav className="marketing-navbar">
           <div className="marketing-navbar__inner">
             <Link to="/" className="logo marketing-navbar__logo">
               <img
-                src={isTransparentNav ? "/logo-white.svg" : "/logo.svg"}
+                src="/logo.svg"
                 alt="ToBeATraveller"
                 className="logo__full"
                 height="34"
               />
             </Link>
 
-            <div className="marketing-navbar__links">
-              <NavLink to="/explore" className="marketing-navbar__link">{t("nav.explore")}</NavLink>
-              <NavLink to="/community" className="marketing-navbar__link">{t("community.title")}</NavLink>
-              <NavLink to="/subscription" className="marketing-navbar__link">{t(isBetaFree ? "nav.subscriptionBeta" : "nav.subscription")}</NavLink>
-            </div>
-
             <div className="marketing-navbar__auth">
               <LanguageSwitcher />
-              <Link to="/login" state={returnToState(location)} className="marketing-navbar__login">{t("nav.login")}</Link>
-              <Link to="/register" state={returnToState(location)} className="btn btn--primary marketing-navbar__register">{t("nav.createAccountBtn")}</Link>
+              <NavLink to="/explore" className="marketing-navbar__link">{t("nav.exploreRoutes")}</NavLink>
+              <Link to="/login" state={returnToState(location)} className="marketing-navbar__link">{t("nav.login")}</Link>
+              <Link to="/register" state={returnToState(location)} className="btn btn--outline marketing-navbar__register">{t("nav.createAccountBtn")}</Link>
             </div>
           </div>
         </nav>
       )}
 
       {/* Mobile: bottom tab bar */}
-      <nav className="bottom-nav">
+      {!isLanding && <nav className="bottom-nav">
         <NavLink to="/" className="bottom-nav__item" end>
           <GoHome className="bottom-nav__icon" />
           <span>{t("nav.home")}</span>
@@ -295,80 +207,46 @@ const Navbar = ({ onOpenSearch, pageFailed = false }) => {
           <IoCompassOutline className="bottom-nav__icon" />
           <span>{t("nav.explore")}</span>
         </NavLink>
-        {/* What is done every day on the road, a tap away instead of inside "Me". */}
         {isAuthenticated && (
           <button
             type="button"
-            className={`bottom-nav__item${isOnATool ? " active" : ""}`}
-            onClick={() => setToolsOpen(true)}
+            className="bottom-nav__item bottom-nav__item--create"
+            onClick={() => setIsAdding(true)}
             aria-haspopup="dialog"
+            aria-label={t("nav.add")}
           >
-            <IoBusOutline className="bottom-nav__icon" />
-            <span>{t("nav.onTheRoad")}</span>
+            <span className="bottom-nav__create-mark"><IoAddOutline aria-hidden="true" /></span>
           </button>
         )}
-        {/* For everyone: signed out, its preview of people is itself an
-            invitation to join. The plans stay a link away, in the footer. */}
-        <NavLink to="/community" className="bottom-nav__item">
-          <IoPeopleOutline className="bottom-nav__icon" />
-          <span>{t("community.title")}</span>
-        </NavLink>
+        {/* What is done every day on the road, a tap away instead of inside the profile. */}
+        {isAuthenticated && (
+          <Link to={TOOLS_PATH} className={`bottom-nav__item${isOnATool ? " active" : ""}`}>
+            <IoBriefcaseOutline className="bottom-nav__icon" />
+            <span>{t("nav.tools")}</span>
+          </Link>
+        )}
         {!isAuthenticated && (
-          <button type="button" className="bottom-nav__item" onClick={onOpenSearch}>
+          <NavLink to={SEARCH_PATH} className="bottom-nav__item">
             <IoSearchOutline className="bottom-nav__icon" />
             <span>{t("globalSearch.trigger")}</span>
-          </button>
+          </NavLink>
         )}
         {isAuthenticated ? (
-          <NavLink to="/account" className="bottom-nav__item">
-            {/* Own avatar instead of a generic icon, like Instagram/TikTok/X's
-                profile tab, so this slot reads as "yours" at a glance. */}
-            <img
-              src={optimizedImageUrl(userMe?.avatarUrl, { width: 48 }) || generateAvatar(userMe?.username)}
-              alt=""
-              className="bottom-nav__avatar"
-            />
-            <span>{t("nav.me")}</span>
-          </NavLink>
+          <Link to={myProfilePath} className={`bottom-nav__item${isOnMyAccount ? " active" : ""}`}>
+            <IoPersonOutline className="bottom-nav__icon" />
+            <span>{t("nav.profile")}</span>
+          </Link>
         ) : (
           <NavLink to="/login" state={returnToState(location)} className="bottom-nav__item">
             <GoSignIn className="bottom-nav__icon" />
             <span>{t("nav.login")}</span>
           </NavLink>
         )}
-      </nav>
+      </nav>}
 
       {isAuthenticated && <FeedbackDialog isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />}
 
-      {toolsOpen && (
-        <Dialog onClose={() => setToolsOpen(false)} labelledBy={toolsSheetTitleId} backdropClassName="create-sheet__backdrop" className="create-sheet">
-          <div className="create-sheet__handle" aria-hidden="true" />
-          <h2 id={toolsSheetTitleId} className="create-sheet__title">{t("nav.yourTools")}</h2>
-
-          {ROAD_TOOLS.map(({ to, Icon, labelKey }, index) => (
-            <Link
-              key={to}
-              to={to}
-              autoFocus={index === 0}
-              className="create-sheet__option create-sheet__option--tool"
-              onClick={() => trackEvent(ANALYTICS_EVENTS.TOOL_OPENED_FROM_TAB_BAR, { tool: to })}
-            >
-              <div className="create-sheet__option-icon">
-                <Icon size={24} aria-hidden="true" />
-              </div>
-              <div className="create-sheet__option-text">
-                <strong>{t(labelKey)}</strong>
-              </div>
-              <IoChevronForwardOutline size={16} className="create-sheet__option-arrow" aria-hidden="true" />
-            </Link>
-          ))}
-
-          <button type="button" className="create-sheet__cancel" onClick={() => setToolsOpen(false)}>
-            {t("nav.createSheetCancel")}
-          </button>
-        </Dialog>
-      )}
-
+      {isAdding && <AddSheet onClose={() => setIsAdding(false)} />}
     </>
   );
 };

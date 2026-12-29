@@ -1,72 +1,83 @@
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { IoCheckmarkCircle, IoCheckmarkOutline, IoLocationOutline, IoTrashOutline } from "react-icons/io5";
+import { IoCheckmarkCircle, IoLocationOutline } from "react-icons/io5";
 import { stepNameHintKey } from "@tobeatraveller/shared";
+import FilterPill from "../../components/filters/FilterPill";
+import DeleteLink from "../../components/form/DeleteLink";
 import UseCurrentLocationButton from "../../components/form/UseCurrentLocationButton";
-import { getStepCfg, MOOD_DEFS } from "./experienceSteps";
+import Sheet from "../../components/sheet/Sheet";
 import { placeCategoriesToPick } from "../../utils/constants/constants";
-import Dialog from "../../components/dialog/Dialog";
+import { getStepCfg, MOODS } from "./experienceSteps";
+import "../../components/form/InputForm.scss";
 
 // The sheet to edit one moment of the plan; `form` is what useExperienceForm returns.
 const StepEditSheet = ({ form }) => {
   const { t } = useTranslation();
-  const titleId = useId();
   const ce = (key, vars) => t(`createExperience.${key}`, vars);
   const { editDraft, setEditDraft, editingKey, locQuery, locResults, locSearching, locating } = form;
   const hasPlace = Boolean(editDraft?.lat || editDraft?.lon) && !locResults.length;
 
-  return (
-    <Dialog onClose={form.closeEdit} labelledBy={titleId} backdropClassName="cexp__modal-backdrop" className="cexp__modal-sheet">
-      <div className="cexp__modal-handle" aria-hidden="true" />
-      <h3 id={titleId} className="cexp__modal-title">{ce("editMoment")}</h3>
+  const change = (fields) => setEditDraft((draft) => ({ ...draft, ...fields }));
 
-      <div className="cexp__modal-section-label">{ce("typeLabel")}</div>
-      <div className="cexp__modal-types">
-        {placeCategoriesToPick(editDraft?.category).map(({ value: type }) => {
-          const tc = getStepCfg(type);
-          const on = editDraft?.category === type;
-          return (
-            <button
-              key={type} type="button"
-              className={`cexp__type-chip ${on ? "cexp__type-chip--on" : ""}`}
-              style={on ? { background: tc.color, borderColor: tc.color } : { borderColor: tc.color + "55" }}
-              onClick={() => setEditDraft(d => ({ ...d, category: type }))}
-            >
-              <tc.Icon size={12} color={on ? "#fff" : tc.color} />
-              <span style={{ color: on ? "#fff" : tc.color }}>{t(`placeCategories.${tc.key}`)}</span>
-            </button>
-          );
-        })}
+  return (
+    <Sheet
+      title={ce("editMoment")}
+      onClose={form.closeEdit}
+      footer={(
+        <>
+          <button type="button" className="btn btn--secondary sheet__cancel" onClick={form.closeEdit}>{t("common.cancel")}</button>
+          <button type="button" className="btn btn--primary" onClick={form.saveEdit}>{ce("done")}</button>
+        </>
+      )}
+    >
+      <div className="filter-group" role="group" aria-label={ce("typeLabel")}>
+        <span className="input__label" aria-hidden="true">{ce("typeLabel")}</span>
+        <div className="filter-group__options">
+          {placeCategoriesToPick(editDraft?.category).map(({ value }) => {
+            const { Icon, key } = getStepCfg(value);
+            return (
+              <FilterPill key={value} isOn={editDraft?.category === value} onClick={() => change({ category: value })}>
+                <Icon aria-hidden="true" /> {t(`placeCategories.${key}`)}
+              </FilterPill>
+            );
+          })}
+        </div>
       </div>
 
-      <input
-        className="cexp__modal-input"
-        value={editDraft?.name ?? ""}
-        onChange={e => setEditDraft(d => ({ ...d, name: e.target.value }))}
-        placeholder={t(stepNameHintKey(editDraft?.category) ?? "createExperience.nameMomentHint")}
-        maxLength={100}
-        autoFocus
-      />
+      <div className="input">
+        <label htmlFor="moment-name" className="input__label">{ce("momentName")}</label>
+        <input
+          id="moment-name"
+          className="input__field"
+          value={editDraft?.name ?? ""}
+          onChange={(event) => change({ name: event.target.value })}
+          placeholder={t(stepNameHintKey(editDraft?.category) ?? "createExperience.nameMomentHint")}
+          maxLength={100}
+          autoFocus
+        />
+      </div>
 
-      <div className="cexp__modal-section-label"><IoLocationOutline size={11} /> {ce("locationLabel")}</div>
-      <div className="cexp__modal-loc">
-        <div className={`cexp__search-box cexp__search-box--modal ${hasPlace ? "cexp__search-box--ok" : ""}`}>
-          <IoLocationOutline size={15} className="cexp__search-icon" />
+      <div className="input cexp__moment-place">
+        <label htmlFor="moment-place" className="input__label">{ce("locationLabel")}</label>
+        <div className="cexp__search-box">
+          <IoLocationOutline className="cexp__search-icon" aria-hidden="true" />
           <input
+            id="moment-place"
             className="cexp__search-input"
             value={locQuery}
-            onChange={e => form.handleLocInput(e.target.value)}
+            onChange={(event) => form.handleLocInput(event.target.value)}
             placeholder={ce("locationPlaceholder")}
           />
           {locSearching && <span className="cexp__spinner" />}
-          {hasPlace && <IoCheckmarkCircle size={14} className="cexp__search-check" />}
+          {hasPlace && <IoCheckmarkCircle className="cexp__search-check" aria-hidden="true" />}
         </div>
         {locResults.length > 0 && (
           <ul className="cexp__search-results">
-            {locResults.map((r, i) => (
-              <li key={i} onClick={() => form.selectLoc(r)}>
-                <strong>{r.name}</strong>
-                <small>{r.label}</small>
+            {locResults.map((result, index) => (
+              <li key={index}>
+                <button type="button" onClick={() => form.selectLoc(result)}>
+                  <strong>{result.name}</strong>
+                  <small>{result.label}</small>
+                </button>
               </li>
             ))}
           </ul>
@@ -74,51 +85,45 @@ const StepEditSheet = ({ form }) => {
         <UseCurrentLocationButton onClick={form.fillStepFromCurrentLocation} loading={locating} />
       </div>
 
-      <textarea
-        className="cexp__modal-textarea"
-        value={editDraft?.description ?? ""}
-        onChange={e => setEditDraft(d => ({ ...d, description: e.target.value }))}
-        placeholder={ce("detailsHint")}
-        rows={2}
-        maxLength={500}
-      />
-
-      <div className="cexp__modal-section-label">{ce("theFeeling")}</div>
-      <div className="cexp__mood-row">
-        {MOOD_DEFS.map(m => {
-          const on = editDraft?.mood === m.key;
-          return (
-            <button
-              key={m.key} type="button"
-              className={`cexp__mood-chip ${on ? "cexp__mood-chip--on" : ""}`}
-              onClick={() => setEditDraft(d => ({ ...d, mood: d.mood === m.key ? null : m.key }))}
-            >
-              <span>{m.emoji}</span>
-              <span>{ce(`moods.${m.key}`)}</span>
-            </button>
-          );
-        })}
+      <div className="input">
+        <label htmlFor="moment-details" className="input__label">{ce("momentDetails")}</label>
+        <textarea
+          id="moment-details"
+          className="input__field"
+          value={editDraft?.description ?? ""}
+          onChange={(event) => change({ description: event.target.value })}
+          placeholder={ce("detailsHint")}
+          rows={2}
+          maxLength={500}
+        />
       </div>
 
-      <div className="cexp__modal-section-label">{ce("yourStory")}</div>
-      <textarea
-        className="cexp__modal-textarea cexp__modal-textarea--note"
-        value={editDraft?.personalNote ?? ""}
-        onChange={e => setEditDraft(d => ({ ...d, personalNote: e.target.value }))}
-        placeholder={ce("whyPlaceHint")}
-        rows={2}
-        maxLength={300}
-      />
-
-      <div className="cexp__modal-actions">
-        <button type="button" className="cexp__modal-remove" onClick={() => form.removeStep(editingKey)}>
-          <IoTrashOutline size={14} /> {ce("remove")}
-        </button>
-        <button type="button" className="cexp__modal-done" onClick={form.saveEdit}>
-          <IoCheckmarkOutline size={14} /> {ce("done")}
-        </button>
+      <div className="filter-group" role="group" aria-label={ce("theFeeling")}>
+        <span className="input__label" aria-hidden="true">{ce("theFeeling")}</span>
+        <div className="filter-group__options">
+          {MOODS.map((mood) => (
+            <FilterPill key={mood} isOn={editDraft?.mood === mood} onClick={() => change({ mood: editDraft?.mood === mood ? null : mood })}>
+              {ce(`moods.${mood}`)}
+            </FilterPill>
+          ))}
+        </div>
       </div>
-    </Dialog>
+
+      <div className="input">
+        <label htmlFor="moment-story" className="input__label">{ce("yourStory")}</label>
+        <textarea
+          id="moment-story"
+          className="input__field"
+          value={editDraft?.personalNote ?? ""}
+          onChange={(event) => change({ personalNote: event.target.value })}
+          placeholder={ce("whyPlaceHint")}
+          rows={2}
+          maxLength={300}
+        />
+      </div>
+
+      <DeleteLink onClick={() => form.removeStep(editingKey)}>{ce("remove")}</DeleteLink>
+    </Sheet>
   );
 };
 

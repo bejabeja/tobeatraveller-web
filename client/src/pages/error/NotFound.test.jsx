@@ -14,15 +14,15 @@ describe("NotFound", () => {
   it("says the page does not exist, without presenting it as an error", () => {
     renderPage();
 
-    expect(screen.getByRole("heading", { name: "errors.pageNotFoundTitle" })).toBeInTheDocument();
-    expect(screen.getByText("errors.pageNotFound")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "errors.wrongWayTitle" })).toBeInTheDocument();
+    expect(screen.getByText("errors.wrongWayText")).toBeInTheDocument();
     expect(screen.queryByText("errors.title")).not.toBeInTheDocument();
   });
 
   it("offers a way on: explore the trips or go back home", () => {
     renderPage();
 
-    expect(screen.getByRole("link", { name: "nav.explore" })).toHaveAttribute("href", "/explore");
+    expect(screen.getByRole("link", { name: "errors.seeRoutes" })).toHaveAttribute("href", "/explore");
     expect(screen.getByRole("link", { name: "errors.backHome" })).toHaveAttribute("href", "/");
   });
 
@@ -35,6 +35,6 @@ describe("NotFound", () => {
   it("gives the tab its own title", () => {
     renderPage();
 
-    expect(usePageMeta).toHaveBeenCalledWith({ title: "errors.pageNotFoundTitle", description: "errors.pageNotFound" });
+    expect(usePageMeta).toHaveBeenCalledWith({ title: "errors.pageNotFoundTitle", description: "errors.wrongWayText" });
   });
 });

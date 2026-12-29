@@ -17,13 +17,13 @@
 
 .modal {
   background: var(--white-color);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   width: 100%;
   max-width: 420px;
   // Never taller than the window (a phone turned sideways): the body scrolls
   // instead, with the title and the buttons always in sight.
   max-height: 100%;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-floating);
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -33,15 +33,6 @@
   @keyframes modalIn {
     from { opacity: 0; transform: scale(0.92) translateY(8px); }
     to   { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  &--danger {
-    .modal__header {
-      border-bottom-color: color-mix(in srgb, var(--error-color) 15%, transparent);
-    }
-    .modal__title {
-      color: var(--error-color);
-    }
   }
 
   &__header {
@@ -54,8 +45,8 @@
   }
 
   &__title {
-    font-size: 1.05rem;
-    font-weight: 700;
+    font-size: var(--text-card);
+    font-weight: var(--weight-semibold);
     color: var(--text-color);
     margin: 0;
     flex: 1;
@@ -66,7 +57,7 @@
     border: none;
     cursor: pointer;
     color: var(--text-secondary-color);
-    font-size: 0.85rem;
+    font-size: var(--text-small);
     width: 28px;
     height: 28px;
     border-radius: 50%;
@@ -83,22 +74,16 @@
   }
 
   &__description {
-    font-size: 0.9rem;
+    font-size: var(--text-body);
     color: var(--text-secondary-color);
     line-height: 1.6;
     margin: 0;
-    padding: 1rem 1.5rem;
   }
 
   &__body {
     padding: 1rem 1.5rem;
     overflow-y: auto;
     min-height: 0;
-  }
-
-  // Avoid doubling the gap when a body follows a description.
-  &__description + &__body {
-    padding-top: 0;
   }
 
   &__actions {
@@ -108,17 +93,5 @@
     padding: 1rem 1.5rem 1.25rem;
     border-top: 1px solid var(--border-color);
     margin-top: auto;
-  }
-
-  &__btn-cancel {
-    min-width: 80px;
-  }
-
-  &__btn-confirm {
-    min-width: 100px;
-  }
-
-  &__input-wrap {
-    padding: 0 1.5rem 0.5rem;
   }
 }

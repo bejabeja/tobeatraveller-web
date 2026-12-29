@@ -1,3 +1,4 @@
+import { IoDocumentTextOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "@tobeatraveller/shared";
 import "./ItineraryDraftPrompt.scss";
@@ -11,7 +12,7 @@ const ItineraryDraftPrompt = ({ draft, onContinue, onDiscard }) => {
 
   return (
     <div className="draft-prompt" role="region" aria-labelledby="draft-prompt-title">
-      <span className="draft-prompt__emoji" aria-hidden="true">📝</span>
+      <IoDocumentTextOutline className="draft-prompt__icon" aria-hidden="true" />
       <h1 id="draft-prompt-title" className="draft-prompt__title">{t("createItinerary.draftTitle")}</h1>
       <p className="draft-prompt__desc">{t("createItinerary.draftDesc", { title: name, date: savedOn })}</p>
       <div className="draft-prompt__actions">

@@ -3,7 +3,6 @@ import { GoPerson, GoSignOut } from "react-icons/go";
 import {
   IoCardOutline,
   IoChatbubbleEllipsesOutline,
-  IoChevronDownOutline,
   IoDownloadOutline,
   IoGiftOutline,
   IoMailOutline,
@@ -18,6 +17,7 @@ import { selectBillingConfirmedOn, selectUnreadCount } from "@tobeatraveller/sha
 import { selectMe, selectMeLoading } from "../../store/user/userInfoSelectors.js";
 import { generateAvatar } from "../../utils/constants/constants";
 import { optimizedImageUrl } from "../../utils/imageUrl.js";
+import { SEARCH_PATH } from "../../utils/searchPath";
 import { useLogout } from "../../hooks/useLogout";
 import FeedbackDialog from "../feedback/FeedbackDialog";
 import AddToHomeScreenSteps from "../installApp/AddToHomeScreenSteps";
@@ -25,7 +25,7 @@ import { useInstallApp } from "../../hooks/useInstallApp";
 import NotificationsPanel from "./NotificationsPanel";
 import "./Topbar.scss";
 
-// Desktop-only (>=480px, see Topbar.scss) counterpart to the mobile "Yo"
+// Desktop-only (>=768px, see Topbar.scss) counterpart to the mobile "Yo"
 // panel: Notifications, Mi cuenta and Suscripcion used to be their own rows
 // in the sidebar (Navbar.jsx), permanently on screen no matter the page,
 // which duplicated whatever a routed page (e.g. Account.jsx) showed for the
@@ -33,7 +33,7 @@ import "./Topbar.scss";
 // section staying put (that's product nav, not account chrome). The search
 // trigger moved here too (was its own row in the sidebar) since it's a
 // global action, not a page destination.
-const Topbar = ({ onOpenSearch }) => {
+const Topbar = () => {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -57,10 +57,10 @@ const Topbar = ({ onOpenSearch }) => {
 
   return (
     <section className="topbar">
-      <button type="button" className="topbar__search-trigger" onClick={onOpenSearch}>
+      <Link to={SEARCH_PATH} className="topbar__search-trigger">
         <IoSearchOutline className="topbar__search-trigger-icon" />
         <span>{t("globalSearch.placeholder")}</span>
-      </button>
+      </Link>
 
       <div className="topbar__actions">
         <div className="topbar__notif-wrap">
@@ -83,7 +83,6 @@ const Topbar = ({ onOpenSearch }) => {
           {userMeLoading ? (
             <div className="topbar-skeleton">
               <div className="skeleton topbar-skeleton-avatar" />
-              <div className="skeleton skeleton--text short" />
             </div>
           ) : (
             <button
@@ -97,8 +96,6 @@ const Topbar = ({ onOpenSearch }) => {
                 alt={userMe?.username ? `@${userMe.username}` : ""}
                 className="topbar__avatar"
               />
-              <span>{userMe?.username}</span>
-              <IoChevronDownOutline className="topbar__trigger-chevron" aria-hidden="true" />
             </button>
           )}
 

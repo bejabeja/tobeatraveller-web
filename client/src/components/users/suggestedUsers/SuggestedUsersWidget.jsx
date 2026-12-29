@@ -28,7 +28,7 @@ const SuggestedUsersWidget = () => {
     <div className="suggested-users">
       <div className="suggested-users__header">
         <h2 className="suggested-users__title">{t("profile.peopleToFollow")}</h2>
-        <Link to="/community" className="suggested-users__see-more">{t("profile.seeMorePeople")}</Link>
+        <Link to="/explore/people" className="suggested-users__see-more">{t("profile.seeMorePeople")}</Link>
       </div>
       <div className="suggested-users__list">
         {loading
@@ -60,7 +60,7 @@ const SuggestedUserRow = ({ user }) => {
         )}
       </Link>
       <button
-        className={`btn suggested-users__follow-btn${isFollowing ? " btn--secondary" : " btn--primary"}`}
+        className={`btn suggested-users__follow-btn${isFollowing ? " btn--secondary btn--sm" : " btn--outline"}`}
         onClick={toggleFollow}
         disabled={isLoadingFollow}
       >

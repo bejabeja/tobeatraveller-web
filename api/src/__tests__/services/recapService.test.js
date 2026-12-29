@@ -14,7 +14,9 @@ describe('RecapService', () => {
             getDaysOnRoad: vi.fn().mockResolvedValue(0),
             getTrips: vi.fn().mockResolvedValue({ count: 0, longest: null }),
             getVanLog: vi.fn().mockResolvedValue({ entries: 0, nights: 0, refuels: 0, liters: 0 }),
+            getSpending: vi.fn().mockResolvedValue([]),
             getDiary: vi.fn().mockResolvedValue({ entries: 0, wouldReturn: 0 }),
+            getBestMoment: vi.fn().mockResolvedValue(null),
             getBadgesEarned: vi.fn().mockResolvedValue([]),
             findUsersWithActivity: vi.fn().mockResolvedValue([]),
         };
@@ -54,8 +56,10 @@ describe('RecapService', () => {
             ]);
             recapRepository.getDaysOnRoad.mockResolvedValue(87);
             recapRepository.getTrips.mockResolvedValue({ count: 2, longest: { title: 'Portugal coast', days: 21 } });
-            recapRepository.getVanLog.mockResolvedValue({ entries: 40, nights: 25, refuels: 9, liters: 412.7 });
+            recapRepository.getVanLog.mockResolvedValue({ entries: 40, nights: 25, refuels: 9, liters: 412.7, kilometers: 3200 });
+            recapRepository.getSpending.mockResolvedValue([{ currency: 'EUR', total: 140, topCategory: 'groceries' }]);
             recapRepository.getDiary.mockResolvedValue({ entries: 15, wouldReturn: 11 });
+            recapRepository.getBestMoment.mockResolvedValue({ text: 'El atardecer', place: 'Sagres', date: '2026-09-26' });
             recapRepository.getBadgesEarned.mockResolvedValue(['countries_1']);
 
             const recap = await service.getMyRecap('user-1', at('2026-12-05'));
@@ -67,8 +71,10 @@ describe('RecapService', () => {
                 countries: { codes: ['PT', 'ES', 'FR'], newCodes: ['PT', 'FR'], privateCodes: ['FR'], top: { code: 'PT', days: 20 } },
                 daysOnRoad: 87,
                 trips: { count: 2, longest: { title: 'Portugal coast', days: 21 } },
-                vanLog: { entries: 40, nights: 25, refuels: 9, liters: 413 },
+                vanLog: { entries: 40, nights: 25, refuels: 9, liters: 413, kilometers: 3200 },
+                spending: [{ currency: 'EUR', total: 140, topCategory: 'groceries' }],
                 diary: { entries: 15, wouldReturn: 11 },
+                bestMoment: { text: 'El atardecer', place: 'Sagres', date: '2026-09-26' },
                 badges: ['countries_1'],
             });
         });

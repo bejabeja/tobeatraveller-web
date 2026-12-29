@@ -103,13 +103,13 @@ describe('GoogleSignInService.createAccount', () => {
         const userService = { createWithGoogle: vi.fn().mockResolvedValue(accountFor()) };
         const service = new GoogleSignInService({}, userService, { log: vi.fn() });
         const pending = { googleId: 'google-123', email: 'paula@example.com', name: 'Paula', referralCode: 'friend' };
-        const chosen = { username: 'paula', termsAccepted: true, ageConfirmed: true, language: 'es', campaign: { source: 'instagram' } };
+        const chosen = { termsAccepted: true, ageConfirmed: true, language: 'es', campaign: { source: 'instagram' } };
 
         const user = await service.createAccount(pending, chosen, context);
 
         expect(user).toEqual({ id: 'user-1', username: 'paula' });
         expect(userService.createWithGoogle).toHaveBeenCalledWith({
-            googleId: 'google-123', email: 'paula@example.com', username: 'paula', termsAccepted: true,
+            googleId: 'google-123', email: 'paula@example.com', name: 'Paula', termsAccepted: true,
             referralCode: 'friend', language: 'es', campaign: { source: 'instagram' },
         }, context);
     });

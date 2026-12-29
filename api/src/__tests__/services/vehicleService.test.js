@@ -49,6 +49,16 @@ describe('VehicleService.createReminder', () => {
 });
 
 describe('VehicleService.completeReminder', () => {
+    it('keeps the notice and the note for the next time', async () => {
+        const repository = repositoryWith({
+            findReminder: async () => reminderFrom({ kind: 'itv', dueOn: '2026-12-20', intervalMonths: 12, notifyDaysBefore: 7, note: 'Taller' }),
+        });
+
+        await new VehicleService(repository).completeReminder('u1', 'r1', {}, TODAY);
+
+        expect(repository.updateReminder).toHaveBeenCalledWith('u1', 'r1', expect.objectContaining({ notifyDaysBefore: 7, note: 'Taller' }));
+    });
+
     it('brings a repeating one back an interval after it was done, at the odometer as best known', async () => {
         const repository = repositoryWith({
             findReminder: async () => reminderFrom({ kind: 'oil', dueKm: 150000, dueOn: '2026-12-01', intervalKm: 15000, intervalMonths: 12 }),
@@ -93,6 +103,18 @@ describe('VehicleService.completeReminder', () => {
 });
 
 describe('VehicleService.updateReminder', () => {
+    // The phone app does not send them yet: editing there must not wipe what was chosen on the web.
+    it('keeps the notice and the note when they are left out, and changes them when sent', async () => {
+        const repository = repositoryWith({ findReminder: async () => reminderFrom({ notifyDaysBefore: 7, note: 'Taller' }) });
+        const service = new VehicleService(repository);
+
+        await service.updateReminder('u1', 'r1', { kind: 'oil', dueKm: 160000 }, TODAY);
+        await service.updateReminder('u1', 'r1', { kind: 'oil', dueKm: 160000, notifyDaysBefore: 14, note: null }, TODAY);
+
+        expect(repository.updateReminder).toHaveBeenNthCalledWith(1, 'u1', 'r1', expect.objectContaining({ notifyDaysBefore: 7, note: 'Taller' }));
+        expect(repository.updateReminder).toHaveBeenNthCalledWith(2, 'u1', 'r1', expect.objectContaining({ notifyDaysBefore: 14, note: null }));
+    });
+
     it('keeps when it was last done', async () => {
         const repository = repositoryWith({ findReminder: async () => reminderFrom({ lastDoneOn: '2026-01-10', lastDoneKm: 120000 }) });
 

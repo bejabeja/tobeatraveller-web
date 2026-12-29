@@ -1,173 +1,92 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { usePageMeta } from "../../hooks/usePageMeta";
-import { useDispatch, useSelector } from "react-redux";
-import { Link, useSearchParams } from "react-router-dom";
-import { resetPassword, userFacingError } from "@tobeatraveller/shared";
+import { useDispatch } from "react-redux";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { checkPasswordResetLink, PASSWORD_MIN_LENGTH, userFacingError } from "@tobeatraveller/shared";
 import { PasswordInputForm } from "../../components/form/PasswordInputForm";
 import SubmitButton from "../../components/form/SubmitButton";
-import { setImageAuthLoaded } from "../../store/auth/authActions";
-import { selectimageAuthLoaded } from "../../store/auth/authSelectors";
-import { authImage } from "../../utils/constants/constants";
-import { preloadImg } from "../../utils/preloadImg";
+import Notice from "../../components/notice/Notice";
+import Spinner from "../../components/spinner/Spinner";
+import { usePageMeta } from "../../hooks/usePageMeta";
+import { setNewPassword } from "../../store/auth/authActions";
 import { resetPasswordSchema } from "../../utils/schemasValidation";
-import LanguageSwitcher from "../../components/navbar/LanguageSwitcher";
-import "./Auth.scss";
+import AuthPage from "./AuthPage";
+
+// What the API answers to a link that is spent, out of date or cut short.
+const DEAD_LINK_STATUSES = [400, 404];
+const isDeadLink = (error) => DEAD_LINK_STATUSES.includes(error.status);
 
 const ResetPassword = () => {
   const { t } = useTranslation();
-  usePageMeta({ title: t("auth.setNewPassword"), description: t("auth.setNewPasswordSubtitle") });
+  usePageMeta({ title: t("auth.newPasswordTitle"), description: t("auth.newPasswordThenIn") });
   const dispatch = useDispatch();
-  const imageAuthLoaded = useSelector(selectimageAuthLoaded);
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
-  const [success, setSuccess] = useState(false);
+  const [link, setLink] = useState({ status: token ? "checking" : "dead", email: null });
   const [serverError, setServerError] = useState(null);
 
+  // Said on opening it, not after they have thought of a new password.
   useEffect(() => {
-    if (imageAuthLoaded) return;
-    preloadImg(authImage, () => {
-      dispatch(setImageAuthLoaded());
-    });
-  }, [dispatch, imageAuthLoaded]);
+    if (!token) return undefined;
+    let cancelled = false;
+    checkPasswordResetLink(token)
+      .then(({ email }) => { if (!cancelled) setLink({ status: "good", email }); })
+      // Not being able to ask is not a bad link: they can still try.
+      .catch((error) => { if (!cancelled) setLink({ status: isDeadLink(error) ? "dead" : "good", email: null }); });
+    return () => { cancelled = true; };
+  }, [token]);
 
   const {
     control,
     handleSubmit,
-    trigger,
-    formState: { errors, isSubmitting, touchedFields },
-  } = useForm({
-    resolver: zodResolver(resetPasswordSchema),
-    mode: "onBlur",
-    defaultValues: { newPassword: "", confirmPassword: "" },
-  });
-
-  const newPasswordValue = useWatch({ control, name: "newPassword" });
-
-  useEffect(() => {
-    if (touchedFields.confirmPassword) trigger("confirmPassword");
-  }, [newPasswordValue, trigger, touchedFields.confirmPassword]);
-
-  if (!token) {
-    return (
-      <section className="auth">
-        <div className="auth__lang"><LanguageSwitcher /></div>
-        <div className={`auth__bg ${imageAuthLoaded ? "loaded" : ""}`} />
-
-        <div className={`auth__visual ${imageAuthLoaded ? "auth__visual--loaded" : ""}`}>
-          <Link to="/" className="auth__brand">
-            <img src="/logo-white.svg" alt="ToBeATraveller" height="28" />
-          </Link>
-          <div className="auth__tagline">
-            <h2>{t("auth.taglineResetPassword")}</h2>
-            <p>{t("auth.taglineResetPasswordSub")}</p>
-          </div>
-        </div>
-
-        <div className="auth__panel">
-          <div className="auth__form" style={{ textAlign: "center" }}>
-            <p style={{ fontSize: "0.9rem", color: "var(--text-color)", marginBottom: "1rem" }}>
-              {t("errors.invalidLink")}
-            </p>
-            <Link to="/forgot-password">
-              <strong>{t("auth.requestNewLink")} →</strong>
-            </Link>
-          </div>
-        </div>
-      </section>
-    );
-  }
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: zodResolver(resetPasswordSchema), mode: "onBlur", defaultValues: { newPassword: "" } });
 
   const onSubmit = async ({ newPassword }) => {
     setServerError(null);
     try {
-      await resetPassword(token, newPassword);
-      setSuccess(true);
+      await dispatch(setNewPassword(token, newPassword));
+      navigate("/", { replace: true });
     } catch (error) {
-      setServerError(userFacingError(t, error, t("errors.somethingWrong")));
+      if (isDeadLink(error)) setLink({ status: "dead", email: null });
+      else setServerError(userFacingError(t, error, t("errors.somethingWrong")));
     }
   };
 
+  if (link.status === "checking") return <Spinner />;
+
+  if (link.status === "dead") {
+    return (
+      <AuthPage title={t("auth.linkExpiredTitle")} subtitle={t("auth.linkExpiredText")} back={{ to: "/login" }}>
+        <Link to="/forgot-password" replace className="btn btn--primary auth__submit">{t("auth.linkExpiredAsk")}</Link>
+      </AuthPage>
+    );
+  }
+
   return (
-    <section className="auth">
-      <div className="auth__lang"><LanguageSwitcher /></div>
-      <div className={`auth__bg ${imageAuthLoaded ? "loaded" : ""}`} />
-
-      <div className={`auth__visual ${imageAuthLoaded ? "auth__visual--loaded" : ""}`}>
-        <Link to="/" className="auth__brand">
-          <img src="/logo-white.svg" alt="ToBeATraveller" height="28" />
-        </Link>
-        <div className="auth__tagline">
-          <h2>{t("auth.taglineResetPassword")}</h2>
-          <p>{t("auth.taglineResetPasswordSub")}</p>
-        </div>
-      </div>
-
-      <div className="auth__panel">
-        <form onSubmit={handleSubmit(onSubmit)} className="auth__form" noValidate>
-          <Link to="/" className="auth__form-logo">
-            <img src="/logo.svg" alt="ToBeATraveller" height="28" />
-          </Link>
-
-          <div className="auth__form-header">
-            <h1 className="auth__form-title">{t("auth.setNewPassword")}</h1>
-            <p className="auth__form-subtitle">{t("auth.setNewPasswordSubtitle")}</p>
-          </div>
-
-          {success ? (
-            <div style={{ padding: "1rem 0" }}>
-              <p style={{ fontSize: "0.9rem", lineHeight: 1.6, color: "var(--text-color)", marginBottom: "0.75rem" }}>
-                {t("auth.passwordUpdated")}
-              </p>
-              <div className="auth__form-link" style={{ paddingTop: "0.75rem" }}>
-                <Link to="/login">
-                  <strong>{t("auth.signIn")} →</strong>
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <>
-              <PasswordInputForm
-                name="newPassword"
-                label={t("auth.newPasswordLabel")}
-                control={control}
-                error={errors.newPassword}
-                autoComplete="new-password"
-                hint={t("errors.passwordMin")}
-              />
-              <PasswordInputForm
-                name="confirmPassword"
-                label={t("auth.confirmNewPasswordLabel")}
-                control={control}
-                error={errors.confirmPassword}
-                autoComplete="new-password"
-              />
-
-              <div className="auth__form-error" role="alert" aria-live="assertive">
-                {serverError ? (
-                  <>
-                    {serverError}{" "}
-                    <Link to="/forgot-password" style={{ color: "var(--primary-color)", fontWeight: 600 }}>
-                      {t("auth.requestNewLink")}
-                    </Link>
-                    .
-                  </>
-                ) : (
-                  " "
-                )}
-              </div>
-
-              <div className="auth__form-link">
-                <SubmitButton label={t("auth.updatePassword")} loading={isSubmitting} />
-                <Link to="/login">{t("auth.backToLogin")}</Link>
-              </div>
-            </>
-          )}
-        </form>
-      </div>
-    </section>
+    <AuthPage
+      title={t("auth.newPasswordTitle")}
+      subtitle={link.email ? t("auth.newPasswordFor", { email: link.email }) : t("auth.newPasswordThenIn")}
+      isSubtitlePrivate={Boolean(link.email)}
+      back={{ to: "/login" }}
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="auth__form" noValidate>
+        <PasswordInputForm
+          name="newPassword"
+          label={t("auth.newPasswordLabel")}
+          control={control}
+          error={errors.newPassword}
+          autoComplete="new-password"
+          hint={t("errors.atLeastChars", { min: PASSWORD_MIN_LENGTH })}
+        />
+        {serverError && <Notice kind="error">{serverError}</Notice>}
+        <SubmitButton label={t("auth.newPasswordSave")} loading={isSubmitting} className="auth__submit" />
+      </form>
+      <p className="auth__terms">{t("auth.newPasswordExpiry")}</p>
+    </AuthPage>
   );
 };
 

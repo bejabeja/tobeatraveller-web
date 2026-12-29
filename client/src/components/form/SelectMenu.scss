@@ -1,4 +1,5 @@
 .select-menu__button {
+  min-height: 44px;
   width: 100%;
   min-width: 0;
   display: flex;
@@ -8,19 +9,19 @@
   font-family: inherit;
   color: var(--text-color);
   background: var(--white-color);
-  border: 1px solid var(--border-color);
+  border: 1.5px solid var(--control-border-color);
   cursor: pointer;
   transition: border-color 0.2s, box-shadow 0.2s;
 
   &:hover {
-    border-color: var(--primary-color);
+    border-color: var(--text-color);
   }
 
   &:focus-visible,
   &--open {
     outline: none;
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(181, 80, 27, 0.15);
+    border-color: var(--accent-color);
+    box-shadow: var(--focus-ring);
   }
 
   &--invalid {
@@ -29,18 +30,18 @@
 
   // A form field: as wide as its row.
   &--field {
-    font-size: 0.9rem;
-    font-weight: 500;
-    border-radius: 10px;
-    padding: 0.65rem 0.9rem;
+    min-height: 52px;
+    font-size: 1rem;
+    border-radius: var(--radius-md);
+    padding: 0.65rem 1rem;
   }
 
   // A small one inside a row of other controls, or in a table of settings.
   &--compact {
     width: fit-content;
-    font-size: 0.85rem;
-    font-weight: 500;
-    border-radius: 8px;
+    font-size: var(--text-small);
+    font-weight: var(--weight-medium);
+    border-radius: var(--radius-sm);
     padding: 0.4rem 0.6rem;
   }
 
@@ -56,14 +57,14 @@
   // A filter in a toolbar: sized to its content, like the buttons beside it.
   &--pill {
     width: fit-content;
-    font-size: 0.85rem;
-    font-weight: 600;
-    border-radius: 999px;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    border-radius: var(--radius-pill);
     padding: 0.5rem 0.9rem;
 
     &.select-menu__button--filled {
-      color: var(--primary-color);
-      border-color: var(--primary-color);
+      color: var(--accent-color);
+      border-color: var(--accent-color);
     }
   }
 }
@@ -115,8 +116,8 @@
   list-style: none;
   overflow-y: auto;
   background: var(--white-color);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius-md);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
 }
 
@@ -124,9 +125,9 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   color: var(--text-color);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 0.55rem 0.7rem;
   cursor: pointer;
 
@@ -135,8 +136,8 @@
   }
 
   &--selected {
-    font-weight: 700;
-    color: var(--primary-color);
+    font-weight: var(--weight-bold);
+    color: var(--accent-color);
   }
 }
 

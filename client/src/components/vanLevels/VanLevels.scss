@@ -1,92 +1,100 @@
 .van-levels {
-  background: var(--white-color);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 1rem 1.25rem;
-  margin-bottom: 1.5rem;
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--accent-light);
 
-  &__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    margin-bottom: 0.75rem;
-  }
-
+  // Beside the shopping list on a computer; above it, where the three gauges speak for themselves.
   &__title {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--text-color);
-  }
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-body);
+    font-weight: var(--weight-bold);
 
-  &__updated {
-    font-size: 0.8rem;
-    color: var(--text-secondary-color);
+    @media (max-width: 1023px) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
 
   &__list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
+    display: grid;
+    gap: var(--space-xs) var(--space-lg);
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   &__row {
-    display: grid;
-    grid-template-columns: minmax(7rem, 1fr) minmax(6rem, auto) minmax(10rem, 14rem);
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
-
-    @media (max-width: 560px) {
-      grid-template-columns: 1fr auto;
-
-      .van-levels__steps {
-        grid-column: 1 / -1;
-      }
-    }
+    justify-content: space-between;
+    gap: 0 var(--space-sm);
   }
 
   &__name {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    font-weight: 600;
-    color: var(--text-color);
+    gap: var(--space-xs);
+    font-weight: var(--weight-semibold);
 
     svg {
-      width: fit-content;
-      color: var(--primary-color);
-      font-size: 1.1rem;
+      color: var(--accent-color);
+      font-size: 1.125rem;
     }
   }
 
   &__value {
-    font-size: 0.85rem;
     color: var(--text-secondary-color);
-    text-align: right;
+    font-size: var(--text-small);
+
+    &--known {
+      color: var(--text-color);
+      font-weight: var(--weight-semibold);
+    }
   }
 
   &__steps {
     display: grid;
+    flex: 0 0 100%;
     grid-template-columns: repeat(5, 1fr);
-    gap: 0.25rem;
   }
 
+  // Taller to the touch than what is seen, which is only the bar inside.
   &__step {
-    height: 1.6rem;
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    background: var(--surface-color);
+    height: 44px;
+    padding: 7px 3px;
+    border: none;
+    background: none;
     cursor: pointer;
 
-    &--filled {
-      background: var(--primary-color);
-      border-color: var(--primary-color);
+    &::before {
+      content: "";
+      display: block;
+      height: 100%;
+      border-radius: var(--radius-sm);
+      background: var(--secondary-color);
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--primary-color);
-      outline-offset: 2px;
+    &:first-child {
+      padding-left: 0;
+    }
+
+    &:last-child {
+      padding-right: 0;
+    }
+
+    &:hover::before {
+      background: var(--control-border-color);
+    }
+
+    &--filled::before,
+    &--filled:hover::before {
+      background: var(--accent-color);
     }
   }
 }

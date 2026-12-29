@@ -15,11 +15,19 @@
   flex-shrink: 0;
 }
 
+// Beside the language and the way to sign up, there is no room for it whole on a narrow phone.
+.mobile-header--guest .logo__full {
+  @media (max-width: 400px) {
+    height: 22px;
+  }
+}
+
 /* ── Mobile: fixed top header ── */
 .mobile-header {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  padding: 0 var(--page-gutter);
   position: fixed;
   top: 0;
   left: 0;
@@ -31,21 +39,26 @@
   // so the map never paints over the nav while scrolling past it.
   z-index: 1500;
 
-  @media (min-width: 480px) {
+  @media (min-width: 768px) {
     display: none;
+  }
+
+  &--landing {
+    background-color: var(--page-color);
+    border-bottom: none;
   }
 }
 
 .mobile-header__notif {
   position: absolute;
-  right: 1rem;
+  right: 0.75rem;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   color: var(--text-color);
 }
 
@@ -56,14 +69,14 @@
 // Beside the notifications, the room of an icon and a gap to their left.
 .mobile-header__search {
   position: absolute;
-  right: calc(1rem + 36px + 0.25rem);
+  right: calc(0.75rem + 44px);
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   background: none;
   border: none;
   cursor: pointer;
@@ -74,37 +87,17 @@
   font-size: 1.35rem;
 }
 
-.mobile-header__create {
-  position: absolute;
-  left: 1rem;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--primary-color);
-}
-
-.mobile-header__create-icon {
-  font-size: 1.6rem;
-}
-
 .nav-badge {
   position: absolute;
   top: -6px;
   right: -8px;
-  background: var(--error-color, #d62839);
-  color: #fff;
+  background: var(--error-color);
+  color: var(--white-color);
   font-size: 0.6rem;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   min-width: 16px;
   height: 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -118,15 +111,15 @@
 .navbar {
   display: none;
 
-  @media (min-width: 480px) {
+  @media (min-width: 768px) {
     display: flex;
     position: fixed;
     top: 0;
     left: 0;
-    width: 240px;
+    width: 248px;
     height: 100vh;
     background-color: var(--white-color);
-    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.06);
+    border-right: 1px solid var(--border-color);
     padding: 1.5rem 1rem 1rem;
     flex-direction: column;
     align-items: flex-start;
@@ -135,7 +128,6 @@
     overflow-x: hidden;
     // Above Leaflet's own panes/controls (z-index up to 1000, see WorldMap).
     z-index: 1500;
-    transition: width 0.2s ease, padding 0.2s ease;
   }
 }
 
@@ -151,155 +143,19 @@
   flex-shrink: 0;
 }
 
-.navbar__toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0.5rem 0.75rem;
-  border-radius: 8px;
-  color: var(--text-secondary-color);
-  font-size: 0.875rem;
-  font-family: inherit;
-  font-weight: 500;
-  width: 100%;
-  transition: background-color 0.2s, color 0.2s;
-
-  &:hover {
-    background-color: rgba(181, 80, 27, 0.07);
-    color: var(--primary-color);
-  }
-
-  span {
-    width: auto;
-  }
-
-  .nav-icon {
-    font-size: 1rem;
-    width: 1em;
-    height: 1em;
-    flex-shrink: 0;
-  }
-}
-
-/* The briefcase-outline glyph's inner divider line and clasp detail are too
-   thin to read at nav-icon size (16-19px); thicken just those shapes rather
-   than switching to a filled icon, which would look inconsistent next to the
-   rest of the outline nav icons. */
-.nav-icon--briefcase {
-  rect, path {
-    stroke-width: 40px;
-  }
-}
-
-/* ── Collapsed sidebar ── */
-:root.sidebar-collapsed {
-  .navbar {
-    width: 64px;
-    padding: 1.5rem 0.75rem 1rem;
-    align-items: center;
-  }
-
-  .navbar__logo .logo__full {
-    display: none;
-  }
-
-  .navbar__logo .logo__mark {
-    display: block;
-  }
-
-  .nav-section {
-    align-items: center;
-
-    h3 {
-      display: none;
-    }
-  }
-
-  .nav-item {
-    justify-content: center;
-    padding: 0.6rem;
-    width: auto;
-
-    span {
-      display: none;
-    }
-  }
-
-  .nav-create {
-    justify-content: center;
-    padding: 0.65rem;
-    width: auto;
-    border-radius: 50%;
-
-    span {
-      display: none;
-    }
-  }
-
-  .navbar__bottom {
-    align-items: center;
-  }
-
-  .navbar__toggle {
-    justify-content: center;
-    padding: 0.5rem;
-    width: auto;
-
-    span {
-      display: none;
-    }
-  }
-}
-
 /* ── Desktop: horizontal top nav for anonymous, marketing-facing pages ── */
 .marketing-navbar {
   display: none;
 
-  @media (min-width: 480px) {
+  @media (min-width: 768px) {
     display: flex;
     position: sticky;
     top: 0;
     width: 100%;
-    background-color: var(--white-color);
-    border-bottom: 1px solid var(--border-color);
-    transition: background-color 0.25s ease, border-color 0.25s ease;
+    background-color: var(--page-color);
     // Above Leaflet's own panes/controls (z-index up to 1000, see WorldMap),
     // so the map never paints over the nav while scrolling past it.
     z-index: 1500;
-  }
-
-  // Home only: floats over the full-bleed hero photo instead of sitting
-  // above it in normal flow (removing it from .side-content's layout lets
-  // the hero slide up to fill that space, starting at the true viewport top).
-  &--overlay {
-    @media (min-width: 480px) {
-      position: fixed;
-      top: 0;
-      left: 0;
-    }
-  }
-
-  &--transparent {
-    @media (min-width: 480px) {
-      background-color: transparent;
-      border-bottom-color: transparent;
-    }
-
-    .marketing-navbar__link,
-    .marketing-navbar__login,
-    .lang-switcher__chevron {
-      color: rgba(255, 255, 255, 0.72);
-    }
-
-    .marketing-navbar__link:hover,
-    .marketing-navbar__link.active,
-    .marketing-navbar__login:hover {
-      color: var(--white-color);
-    }
   }
 
   // Matches .section__container (index.scss) exactly, so the logo/links line
@@ -307,60 +163,29 @@
   // its own, different horizontal padding.
   &__inner {
     display: flex;
-    flex-wrap: wrap;
-    row-gap: 0.5rem;
-    // Below 900px, __links takes its own full row (see its flex-basis: 100%),
-    // leaving only logo + auth on this one; space-between is what actually
-    // pushes auth to the right edge on that row (it used to come for free
-    // from __links being flex:1 and filling the gap between them).
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    max-width: 1200px;
+    max-width: calc(var(--content-width) + 2 * var(--page-gutter));
     margin: 0 auto;
-    padding: 1.35rem 1rem;
+    padding: 1.35rem var(--page-gutter);
     gap: 0.75rem;
-
-    @media (min-width: 600px) {
-      padding: 1.35rem 2rem;
-    }
   }
 
   &__logo {
     flex-shrink: 0;
   }
 
-  // A real flex child (flex: 1) taking the space between the logo and the
-  // auth block on a wide desktop, where logo + links + the full auth block
-  // (language switch + login + register) comfortably share one line.
-  &__links {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    gap: 1.75rem;
-
-    // Whether those three fit alongside a full auth block on one line
-    // depends on exact translated string widths per language, and left to
-    // flexbox's shrink math this kept landing badly at tablet widths:
-    // first an outright overlap, then "Suscripción" squeezed onto two
-    // lines, then the auth block awkwardly dropping to its own line mid-row.
-    // Below 900px, skip the guesswork: give this its own full-width,
-    // centered row on purpose, with logo + auth sharing the row above.
-    @media (max-width: 899px) {
-      flex-basis: 100%;
-      order: 1;
-      gap: 1rem;
-    }
-  }
-
   &__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     width: auto;
     white-space: nowrap;
     color: var(--text-color);
     text-decoration: none;
-    font-weight: 600;
-    font-size: 0.95rem;
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-body);
     transition: color 0.2s;
 
     &:hover,
@@ -374,30 +199,25 @@
     align-items: center;
     width: fit-content;
     flex-shrink: 0;
-    gap: 1rem;
+    gap: var(--space-lg);
   }
 
-  &__login {
-    width: auto;
-    white-space: nowrap;
-    color: var(--text-secondary-color);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.9rem;
-    transition: color 0.2s;
+  // The one thing to do from here, on every public page: in the colour of the main button.
+  & &__register {
+    padding: 0.55rem 1.1rem;
+    border-color: var(--primary-color);
+    color: var(--primary-color);
 
     &:hover {
-      color: var(--primary-color);
+      background: var(--primary-light);
+      border-color: var(--primary-color-hover);
+      color: var(--primary-color-hover);
     }
-  }
-
-  &__register {
-    padding: 0.55rem 1.1rem;
   }
 }
 
 // Shared by the marketing top nav (anonymous, desktop/tablet) and the mobile
-// header (anonymous, <480px, see .mobile-header__lang): a plain class rather
+// header (anonymous, <768px, see .mobile-header__lang): a plain class rather
 // than nested under .marketing-navbar since it's the only way to switch
 // language on mobile web, which otherwise had none at all.
 
@@ -413,8 +233,8 @@
   width: 100%;
 
   h3 {
-    font-size: 0.7rem;
-    font-weight: 700;
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--text-secondary-color);
@@ -429,20 +249,21 @@
   gap: 0.5rem;
   color: var(--text-color);
   text-decoration: none;
-  font-size: 1rem;
+  font-size: var(--text-body);
   transition: color 0.2s, background-color 0.2s;
+  min-height: 44px;
   padding: 0.5rem 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   width: 100%;
 
   &:hover {
-    color: var(--primary-color);
-    background-color: rgba(181, 80, 27, 0.07);
+    background-color: var(--page-color);
   }
 
+  // The darker orange: the text needs it to be read on the pale one.
   &.active {
-    color: var(--primary-color);
-    font-weight: 600;
+    color: var(--primary-color-hover);
+    font-weight: var(--weight-semibold);
     background-color: var(--primary-light);
 
     .nav-icon {
@@ -456,17 +277,6 @@
     height: 1em;
     flex-shrink: 0;
   }
-
-  &__icon-wrap {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.2rem;
-    height: 1.2rem;
-    flex-shrink: 0;
-  }
-
 }
 
 .nav-create {
@@ -476,148 +286,26 @@
   gap: 0.35rem;
   border: none;
   cursor: pointer;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
   padding: 0.6rem 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   width: 100%;
-  background-color: var(--primary-color);
+  min-height: 48px;
+  // Petrol: it is on every page, and orange is for the page's own main button.
+  background-color: var(--accent-color);
   color: var(--white-color);
   font-family: inherit;
   text-decoration: none;
-  transition: opacity 0.2s;
+  transition: background-color 0.2s;
 
-  &:hover { opacity: 0.85; }
+  &:hover { background-color: var(--accent-color-dark); }
 
   .nav-icon {
     width: 1.1rem;
     height: 1.1rem;
     flex-shrink: 0;
   }
-}
-
-/* ── Bottom sheet (the tools) ── */
-.create-sheet__backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.45);
-  // Above the bars fixed to the window (1500), the cookie notice (1600) and
-  // the maps (1000): its own options must never sit under them.
-  z-index: 1700;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  animation: cs-backdrop 0.2s ease;
-  // While the sheet slides up it is still below the window as its first option takes the
-  // focus: a layer that can scroll scrolls up to show it and then back down (seen on iOS).
-  // `clip` cannot be scrolled at all; the sheet scrolls itself if it does not fit.
-  overflow: clip;
-}
-
-@keyframes cs-backdrop {
-  from { background: transparent; }
-  to   { background: rgba(0,0,0,0.45); }
-}
-
-.create-sheet {
-  width: 100%;
-  max-width: 520px;
-  background: var(--white-color);
-  border-radius: 24px 24px 0 0;
-  padding: 1rem 1.25rem calc(2rem + env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  box-shadow: 0 -8px 30px rgba(0,0,0,0.12);
-  animation: cs-up 0.25s cubic-bezier(0.32, 0.72, 0, 1);
-  max-height: 100%;
-  overflow-y: auto;
-
-  svg { flex-shrink: 0; }
-
-  &__handle {
-    width: 36px;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--border-color);
-    margin: 0 auto 0.25rem;
-  }
-
-  &__title {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--text-color);
-    margin: 0 0 0.25rem;
-  }
-
-  &__option {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem;
-    border-radius: 14px;
-    border: 1.5px solid var(--border-color);
-    background: var(--surface-color);
-    cursor: pointer;
-    text-align: left;
-    font-family: inherit;
-    transition: border-color 0.15s, background 0.15s;
-
-    &--tool {
-      text-decoration: none;
-      padding: 0.75rem 1rem;
-      .create-sheet__option-icon { background: rgba(26,83,92,0.12); color: #1A535C; }
-      &:hover { border-color: #1A535C; background: rgba(26,83,92,0.04); }
-    }
-  }
-
-  &__option-icon {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  &__option-text {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-
-    strong { font-size: 1rem; font-weight: 700; color: var(--text-color); }
-    span   { font-size: 0.8rem; color: var(--text-secondary-color); line-height: 1.35; }
-  }
-
-  &__option-arrow {
-    color: var(--border-color);
-    font-size: 1.1rem;
-    flex-shrink: 0;
-  }
-
-  &__cancel {
-    width: 100%;
-    padding: 0.75rem;
-    background: none;
-    border: none;
-    font-size: 0.9rem;
-    color: var(--text-secondary-color);
-    cursor: pointer;
-    font-family: inherit;
-    font-weight: 500;
-    transition: color 0.1s;
-
-    &:hover { color: var(--text-color); }
-  }
-}
-
-@keyframes cs-up {
-  from { transform: translateY(100%); }
-  to   { transform: translateY(0); }
 }
 
 /* ── Mobile: fixed bottom tab bar ── */
@@ -628,14 +316,14 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 60px;
+  height: calc(64px + env(safe-area-inset-bottom));
   background-color: var(--white-color);
   border-top: 1px solid var(--border-color);
   // Above Leaflet's own panes/controls (z-index up to 1000, see WorldMap).
   z-index: 1500;
   padding-bottom: env(safe-area-inset-bottom);
 
-  @media (min-width: 480px) {
+  @media (min-width: 768px) {
     display: none;
   }
 
@@ -649,8 +337,8 @@
     gap: 3px;
     text-decoration: none;
     color: var(--text-secondary-color);
-    font-size: 0.68rem;
-    font-weight: 500;
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
     font-family: inherit;
     transition: color 0.2s;
     height: 100%;
@@ -665,29 +353,34 @@
 
     &.active {
       color: var(--primary-color);
+      font-weight: var(--weight-semibold);
+
+      .bottom-nav__icon {
+        background: var(--primary-light);
+      }
     }
   }
 
+  // Wide enough for the pill behind the one of the current page.
   &__icon {
-    font-size: 1.35rem;
     flex-shrink: 0;
+    width: 3.25rem;
+    height: 1.75rem;
+    padding: 0.1875rem 0;
+    border-radius: var(--radius-pill);
   }
+}
 
-  // Ring lights up the same way the other tabs' icons recolor on .active,
-  // since color doesn't apply to an <img>.
-  &__avatar {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-    border: 1.5px solid transparent;
-    transition: border-color 0.2s;
-  }
-
-  &__item.active &__avatar {
-    border-color: var(--primary-color);
-  }
+.bottom-nav__create-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  background: var(--accent-color);
+  color: var(--white-color);
+  font-size: 1.5rem;
 }
 
 .navbar__bottom {
@@ -708,18 +401,6 @@
   cursor: pointer;
 }
 
-.loading-placeholder {
-  gap: 1.5rem;
-  line-height: 1.5;
-  filter: blur(5px);
-
-  p {
-    display: flex;
-    flex-direction: row;
-    gap: 1rem;
-  }
-}
-
 // Signed out: the logo to the left, the language and sign-up to the right.
 .mobile-header--guest {
   justify-content: space-between;
@@ -736,7 +417,94 @@
   gap: 0.5rem;
 }
 
+.mobile-header__login {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-color);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
 .mobile-header__register {
   padding: 0.5em 0.9em;
-  font-size: 0.8rem;
+  font-size: var(--text-small);
+}
+
+/* ── Tablet: the same menu, narrow, with a short name under each icon ── */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .navbar {
+    width: 80px;
+    padding: 1rem 0.25rem;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .navbar__logo {
+    margin-bottom: 0;
+
+    .logo__full {
+      display: none;
+    }
+
+    .logo__mark {
+      display: block;
+      width: 36px;
+      height: 36px;
+    }
+  }
+
+  .nav-section {
+    align-items: center;
+
+    h3 {
+      display: none;
+    }
+  }
+
+  .nav-item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 52px;
+    padding: var(--space-2xs) 0;
+    font-size: var(--text-label);
+    line-height: 1.2;
+    text-align: center;
+
+    .nav-icon {
+      font-size: 1.35rem;
+    }
+
+    span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .nav-create {
+    width: 56px;
+    min-height: 48px;
+    padding: 0;
+
+    .nav-icon {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    span {
+      display: none;
+    }
+  }
+
+  .navbar__bottom {
+    align-items: center;
+  }
+
+  // A whole sentence, too long to go under an icon: its title says it.
+  .navbar__feedback span {
+    display: none;
+  }
 }

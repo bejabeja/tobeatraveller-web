@@ -1,0 +1,238 @@
+.subscription {
+  &__disclaimer {
+    text-align: center;
+    margin: 16px 0 0;
+    color: var(--text-secondary-color);
+    font-size: var(--text-small);
+  }
+
+  &__cta {
+    width: 100%;
+    display: inline-flex;
+    justify-content: center;
+  }
+
+  &__already-premium {
+    text-align: center;
+    background: var(--success-light);
+    border-radius: var(--radius-lg);
+    padding: 40px 24px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+
+    h2 {
+      margin: 8px 0 8px;
+      font-size: var(--text-section);
+      color: var(--text-color);
+    }
+
+    p {
+      margin: 0;
+      color: var(--text-secondary-color);
+      font-size: var(--text-small);
+    }
+  }
+
+  &__already-premium-icon {
+    width: 1em;
+    height: 1em;
+    font-size: 36px;
+    color: var(--success-color);
+  }
+
+  &__already-premium-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  // The page for someone who is Premium: no photo selling what they already
+  // have, just their own subscription.
+  &__account-header {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 2.5rem 1rem 0.5rem;
+  }
+
+  &__account-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    color: var(--text-color);
+  }
+
+  &__account-icon {
+    width: 1em;
+    height: 1em;
+    color: var(--accent-color);
+  }
+
+  // More specific than the cards' own paragraph style, so it needs no !important.
+  &__already-premium &__manage-hint,
+  &__canceled &__manage-hint {
+    margin: 12px auto 0;
+    max-width: 420px;
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+
+  // Not the green "you're set" card: the subscription is ending, and the way
+  // back is what the card is for.
+  &__canceled {
+    text-align: center;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 40px 24px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+
+    h2 {
+      margin: 8px 0 8px;
+      font-size: var(--text-section);
+      color: var(--text-color);
+    }
+
+    p {
+      margin: 0;
+      color: var(--text-secondary-color);
+      font-size: var(--text-small);
+      line-height: 1.6;
+    }
+  }
+
+  &__canceled-icon {
+    width: 1em;
+    height: 1em;
+    font-size: 36px;
+    color: var(--text-secondary-color);
+  }
+
+  &__activating {
+    text-align: center;
+    background: var(--primary-light);
+    border-radius: var(--radius-lg);
+    padding: 40px 24px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+
+    h2 {
+      margin: 8px 0 8px;
+      font-size: var(--text-section);
+      color: var(--text-color);
+    }
+
+    p {
+      margin: 0;
+      color: var(--text-secondary-color);
+      font-size: var(--text-small);
+    }
+  }
+
+  &__activating-icon {
+    width: 1em;
+    height: 1em;
+    font-size: 36px;
+    color: var(--accent-color);
+  }
+
+  // Same height as the cards it stands in for, so nothing jumps when it loads.
+  &__state-skeleton {
+    width: 100%;
+    max-width: 520px;
+    height: 230px;
+    margin: 0 auto;
+    border-radius: var(--radius-lg);
+  }
+
+  // Warmer/on-brand treatment (not the green "you're set" one above) on
+  // purpose: this is a retention moment, not a confirmation - the trial was
+  // canceled but nothing has been charged yet, so the CTA is the whole point.
+  &__win-back {
+    text-align: center;
+    background: var(--primary-light);
+    border: 1.5px solid var(--accent-color);
+    border-radius: var(--radius-lg);
+    padding: 40px 24px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+
+    h2 {
+      margin: 8px 0 8px;
+      font-size: var(--text-section);
+      color: var(--text-color);
+    }
+
+    p {
+      margin: 0;
+      color: var(--text-secondary-color);
+      font-size: var(--text-small);
+      line-height: 1.6;
+
+      &.subscription__win-back-reminder {
+        margin-top: 10px;
+        font-weight: var(--weight-semibold);
+        color: var(--text-color);
+      }
+    }
+  }
+
+  &__win-back-icon {
+    width: 1em;
+    height: 1em;
+    font-size: 36px;
+    color: var(--accent-color);
+  }
+
+  &__win-back-cta {
+    margin-top: 24px;
+    padding: 0.95rem 2.2rem;
+  }
+
+  // Distinct from both the green "you're set" and the orange "come back"
+  // treatments above: this is a warning, the user's card actually failed.
+  &__payment-failed {
+    text-align: center;
+    background: color-mix(in srgb, var(--error-color) 10%, transparent);
+    border: 1.5px solid var(--error-color);
+    border-radius: var(--radius-lg);
+    padding: 40px 24px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+
+    h2 {
+      margin: 8px 0 8px;
+      font-size: var(--text-section);
+      color: var(--text-color);
+    }
+
+    p {
+      margin: 0;
+      color: var(--text-secondary-color);
+      font-size: var(--text-small);
+      line-height: 1.6;
+    }
+  }
+
+  &__payment-failed-icon {
+    width: 1em;
+    height: 1em;
+    font-size: 36px;
+    color: var(--error-color);
+  }
+
+  &__payment-failed-cta {
+    margin-top: 24px;
+  }
+}

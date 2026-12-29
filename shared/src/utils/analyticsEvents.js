@@ -55,6 +55,7 @@ export const TRIP_SHARE_SOURCES = Object.freeze({
 });
 
 export const TRIP_SHARE_METHODS = Object.freeze({
+    WHATSAPP: 'whatsapp',
     NATIVE: 'native',
     COPY: 'copy',
 });
@@ -95,23 +96,26 @@ export const PASSPORT_VIEWERS = Object.freeze({
 
 const REFERRAL_PARAM = /([?&]ref=)[^&#]*/g;
 const REDACTED_REFERRAL_CODE = 'shared';
+const TOKEN_PARAM = /([?&]token=)[^&#]*/g;
+const REDACTED_TOKEN = 'hidden';
 
 // A referral code is the username of whoever shared the link, who never
 // agreed to this visitor's analytics: it is replaced before anything leaves
 // the browser. Who referred whom is already recorded in our own database.
-export const withoutReferralCode = (value) => (
-    typeof value === 'string' ? value.replace(REFERRAL_PARAM, `$1${REDACTED_REFERRAL_CODE}`) : value
+// The token of a link sent by email (new password, confirm the email) opens the account.
+export const withoutPrivateParams = (value) => (
+    typeof value === 'string' ? value.replace(REFERRAL_PARAM, `$1${REDACTED_REFERRAL_CODE}`).replace(TOKEN_PARAM, `$1${REDACTED_TOKEN}`) : value
 );
 
 const redactValues = (properties) => (
     properties
-        ? Object.fromEntries(Object.entries(properties).map(([key, value]) => [key, withoutReferralCode(value)]))
+        ? Object.fromEntries(Object.entries(properties).map(([key, value]) => [key, withoutPrivateParams(value)]))
         : properties
 );
 
 // PostHog `before_send` hook: URLs travel in the event properties and in the
 // person properties it sets ($set / $set_once, e.g. the initial URL).
-export const redactReferralCodes = (event) => {
+export const redactPrivateParams = (event) => {
     if (!event) return event;
     const properties = redactValues(event.properties);
     return {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { IoCheckmarkOutline } from "react-icons/io5";
 import { MdOutlineCameraAlt } from "react-icons/md";
 import { shrinkImage } from "../../../utils/shrinkImage";
 import "./ImageUpload.scss";
@@ -51,7 +52,7 @@ const ImageUpload = ({ onUpload, imageUrl: initialImageUrl, isComplete }) => {
     <div className="image-upload-container">
       <h2 className="form__subtitle">
         {f("coverPhotoTitle")}
-        {isComplete && <span className="form__section-check">✓</span>}
+        {isComplete && <IoCheckmarkOutline className="form__section-check" aria-hidden="true" />}
       </h2>
 
       {!previewUrl ? (

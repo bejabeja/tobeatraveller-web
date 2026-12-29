@@ -309,6 +309,16 @@ describe('getVanLogSpendingByCurrency', () => {
         ]);
     });
 
+    it('compares two months even when little more than days apart, unless that range was chosen', () => {
+        const entries = [entry('2026-02-25', 10), entry('2026-03-04', 7)];
+
+        const [byMonth] = getVanLogSpendingByCurrency(entries);
+        const [byDay] = getVanLogSpendingByCurrency(entries, { dateFrom: '2026-02-25', dateTo: '2026-03-04' });
+
+        expect(byMonth.buckets).toEqual([{ key: '2026-02', total: 10 }, { key: '2026-03', total: 7 }]);
+        expect(byDay.granularity).toBe('day');
+    });
+
     it('keeps only the latest twelve months', () => {
         const [eur] = getVanLogSpendingByCurrency([entry('2024-01-15', 10), entry('2026-03-20', 7)]);
 

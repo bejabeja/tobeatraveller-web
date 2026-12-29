@@ -6,6 +6,8 @@ jest.mock("../../services/users", () => ({ getUserByUsername: jest.fn() }));
 jest.mock("./Profile", () => ({
   __esModule: true,
   default: ({ id }) => <p>profile:{id}</p>,
+}));
+jest.mock("./ProfileSkeleton", () => ({
   ProfileLoadingSkeleton: () => <p>profile-skeleton</p>,
 }));
 
@@ -50,7 +52,7 @@ describe("ProfileByHandle", () => {
   it("treats any other unknown address as a missing page, without asking the API", () => {
     renderAt("/pricing");
 
-    expect(screen.getByText("errors.pageNotFound")).toBeInTheDocument();
+    expect(screen.getByText("errors.wrongWayText")).toBeInTheDocument();
     expect(getUserByUsername).not.toHaveBeenCalled();
   });
 });

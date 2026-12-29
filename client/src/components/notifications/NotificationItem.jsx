@@ -1,15 +1,38 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BADGE_EMOJI, countryFlag, countryName, formatTimeAgo, passportSharePath, RECAP_SOURCES } from "@tobeatraveller/shared";
+import {
+  IoCalendarOutline, IoChatbubbleOutline, IoEarthOutline, IoGiftOutline, IoHeartOutline, IoMegaphoneOutline, IoPersonAddOutline, IoRibbonOutline,
+} from "react-icons/io5";
+import { LuCaravan, LuListChecks } from "react-icons/lu";
+import { useDispatch } from "react-redux";
+import { countryName, formatTimeAgo, passportSharePath, readNotification, RECAP_SOURCES } from "@tobeatraveller/shared";
 import { recapPath } from "../recap/recapPath";
-import { optimizedImageUrl } from "../../utils/imageUrl";
 import "./NotificationItem.scss";
+
+const COMMENT_TYPES = ["comment", "comment_reply"];
+
+const TYPE_ICONS = {
+  follow: IoPersonAddOutline,
+  like: IoHeartOutline,
+  comment: IoChatbubbleOutline,
+  comment_reply: IoChatbubbleOutline,
+  referral_reward: IoGiftOutline,
+  badge_earned: IoRibbonOutline,
+  recap_ready: IoCalendarOutline,
+  trip_packing: LuListChecks,
+  maintenance_due: LuCaravan,
+  country_stamp: IoEarthOutline,
+  friend_stamp: IoEarthOutline,
+  admin_notice: IoMegaphoneOutline,
+};
 
 // Shared by the full notifications page and the Topbar's notifications
 // panel, so the row markup and the type-to-sentence logic stay in one
 // place instead of drifting apart between the two surfaces.
 const NotificationItem = ({ notification: n, onClick }) => {
   const { t, i18n } = useTranslation();
+  const dispatch = useDispatch();
+  const Icon = TYPE_ICONS[n.type] ?? IoMegaphoneOutline;
 
   const others = n.count > 1 && t("notifications.andOthers", { count: n.count - 1 });
   const verb = (key) => t(`notifications.${n.count > 1 ? `${key}Plural` : key}`);
@@ -18,18 +41,19 @@ const NotificationItem = ({ notification: n, onClick }) => {
     follow:  () => <><strong>@{n.actor?.username}</strong>{others}{verb("startedFollowing")}</>,
     like:    () => <><strong>@{n.actor?.username}</strong>{others}{verb("liked")}<em>{n.itinerary?.title}</em></>,
     comment: () => <><strong>@{n.actor?.username}</strong>{others}{verb("commented")}<em>{n.itinerary?.title}</em></>,
-    referral_reward: () => <>🎁 {t("notifications.referralRewardPrefix")} <strong>@{n.actor?.username}</strong> {t("notifications.referralRewardSuffix")}</>,
-    badge_earned: () => <>{BADGE_EMOJI[n.badgeId]} {t("notifications.badgeEarned")}<strong>{t(`badges.${n.badgeId}.name`)}</strong></>,
+    comment_reply: () => <><strong>@{n.actor?.username}</strong>{others}{verb("repliedToYou")}<em>{n.itinerary?.title}</em></>,
+    referral_reward: () => <>{t("notifications.referralRewardPrefix")} <strong>@{n.actor?.username}</strong> {t("notifications.referralRewardSuffix")}</>,
+    badge_earned: () => <>{t("notifications.badgeEarned")}<strong>{t(`badges.${n.badgeId}.name`)}</strong></>,
     recap_ready: () => <>{t("notifications.recapReady")}<strong>{t("notifications.recapReadyCta")}</strong></>,
-    trip_packing: () => <>🎒 <strong>{n.itinerary?.title}</strong>{t("notifications.tripPacking")}</>,
-    maintenance_due: () => <>🔧 {t("notifications.maintenanceDue")}</>,
-    country_stamp: () => <>{t("notifications.countryStamp")}<strong>{countryFlag(n.countryCode)} {countryName(n.countryCode, i18n.language)}</strong></>,
+    trip_packing: () => <><strong>{n.itinerary?.title}</strong>{t("notifications.tripPacking")}</>,
+    maintenance_due: () => <>{t("notifications.maintenanceDue")}</>,
+    country_stamp: () => <>{t("notifications.countryStamp")}<strong>{countryName(n.countryCode, i18n.language)}</strong></>,
     friend_stamp: () => (n.countryCode
-      ? <><strong>@{n.actor?.username}</strong>{others}{verb("friendAddedCountry")}<strong>{countryFlag(n.countryCode)} {countryName(n.countryCode, i18n.language)}</strong></>
-      : <><strong>@{n.actor?.username}</strong>{others}{verb("friendEarnedBadge")}<strong>{BADGE_EMOJI[n.badgeId]} {t(`badges.${n.badgeId}.name`)}</strong></>),
+      ? <><strong>@{n.actor?.username}</strong>{others}{verb("friendAddedCountry")}<strong>{countryName(n.countryCode, i18n.language)}</strong></>
+      : <><strong>@{n.actor?.username}</strong>{others}{verb("friendEarnedBadge")}<strong>{t(`badges.${n.badgeId}.name`)}</strong></>),
     // Free text written by staff, not a translated template; the sender's
-    // personal account isn't shown (see the avatar override below either).
-    admin_notice: () => <>📢 {n.message}</>,
+    // personal account isn't shown.
+    admin_notice: () => <>{n.message}</>,
   };
   const label = TYPE_LABELS[n.type]?.();
 
@@ -54,18 +78,17 @@ const NotificationItem = ({ notification: n, onClick }) => {
               : n.type === "admin_notice"
                 ? "#"
                 : n.itinerary?.id
-                  ? `/itinerary/${n.itinerary.id}${n.type === "comment" && n.commentId ? `#comment-${n.commentId}` : ""}`
+                  ? `/itinerary/${n.itinerary.id}${COMMENT_TYPES.includes(n.type) && n.commentId ? `/comments#comment-${n.commentId}` : ""}`
                   : "#";
 
+  const open = () => {
+    if (!n.isRead) dispatch(readNotification(n.id));
+    onClick?.();
+  };
+
   return (
-    <Link to={href} className={`notif-item${n.isRead ? "" : " notif-item--unread"}`} onClick={onClick}>
-      <img
-        src={n.type === "admin_notice" ? "/logo-mark.svg" : optimizedImageUrl(n.actor?.avatarUrl, { width: 48 })}
-        alt={n.type === "admin_notice" ? "" : n.actor?.username}
-        loading="lazy"
-        className="notif-item__avatar"
-        onError={(e) => { e.currentTarget.src = `https://ui-avatars.com/api/?name=${n.actor?.username}&background=random&color=fff`; }}
-      />
+    <Link to={href} className={`notif-item${n.isRead ? "" : " notif-item--unread"}`} onClick={open}>
+      <span className="notif-item__icon" aria-hidden="true"><Icon /></span>
       <div className="notif-item__body">
         <p className="notif-item__text">{label}</p>
         <span className="notif-item__time">{n.lastActivityAt ? formatTimeAgo(t, n.lastActivityAt) : n.postedAgo}</span>
@@ -80,7 +103,7 @@ export default NotificationItem;
 // One row as it will look, while the notifications arrive.
 export const NotificationItemSkeleton = () => (
   <div className="notif-item notif-item--skeleton" aria-hidden="true">
-    <div className="skeleton notif-item__avatar" />
+    <div className="skeleton notif-item__icon" />
     <div className="notif-item__body">
       <div className="skeleton notif-item__line-skeleton" />
       <div className="skeleton notif-item__line-skeleton notif-item__line-skeleton--short" />

@@ -1,3 +1,4 @@
+import { IoEarthOutline, IoLockClosedOutline } from "react-icons/io5";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -18,7 +19,7 @@ const VisibilityForm = ({ control, publishNotice }) => {
               className={`form__visibility-option ${field.value ? "selected" : ""}`}
               onClick={() => field.onChange(true)}
             >
-              <span className="form__visibility-icon">🌍</span>
+              <IoEarthOutline className="form__visibility-icon" aria-hidden="true" />
               <span className="form__visibility-label">{f("visibilityPublic")}</span>
               <span className="form__visibility-desc">{f("visibilityPublicDesc")}</span>
             </button>
@@ -27,7 +28,7 @@ const VisibilityForm = ({ control, publishNotice }) => {
               className={`form__visibility-option ${!field.value ? "selected" : ""}`}
               onClick={() => field.onChange(false)}
             >
-              <span className="form__visibility-icon">🔒</span>
+              <IoLockClosedOutline className="form__visibility-icon" aria-hidden="true" />
               <span className="form__visibility-label">{f("visibilityPrivate")}</span>
               <span className="form__visibility-desc">{f("visibilityPrivateDesc")}</span>
             </button>

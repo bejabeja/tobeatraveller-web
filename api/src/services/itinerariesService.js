@@ -49,6 +49,10 @@ export class ItinerariesService {
         return this.itinerariesRepository.getDestinations();
     }
 
+    async getCountries() {
+        return this.itinerariesRepository.getCountries();
+    }
+
     async getPlacesInBounds(bounds) {
         return this.placesRepository.getPlacesInBounds(bounds);
     }

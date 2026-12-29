@@ -1,10 +1,12 @@
-import { fetchNotifications, fetchUnreadCount, markNotificationsRead } from '../../services/notifications.js';
+import { fetchNotifications, fetchUnreadCount, markNotificationRead, markNotificationsRead } from '../../services/notifications.js';
 
 export const START_LOADING_NOTIFICATIONS = '@notifications/startLoading';
 export const SET_NOTIFICATIONS = '@notifications/set';
 export const SET_NOTIFICATIONS_ERROR = '@notifications/error';
 export const SET_UNREAD_COUNT = '@notifications/setUnreadCount';
 export const MARK_ALL_READ = '@notifications/markAllRead';
+export const READ_NOTIFICATION = '@notifications/read';
+export const READ_ALL_NOTIFICATIONS = '@notifications/readAll';
 export const START_LOADING_MORE_NOTIFICATIONS = '@notifications/startLoadingMore';
 export const APPEND_NOTIFICATIONS = '@notifications/append';
 export const APPEND_NOTIFICATIONS_ERROR = '@notifications/appendError';
@@ -63,4 +65,23 @@ export const markAllNotificationsRead = () => async (dispatch) => {
         await markNotificationsRead();
         dispatch({ type: MARK_ALL_READ });
     } catch {}
+};
+
+// The one they opened. Shown as read at once: they are already leaving the list.
+export const readNotification = (id) => async (dispatch) => {
+    dispatch({ type: READ_NOTIFICATION, payload: id });
+    try {
+        await markNotificationRead(id);
+    } catch {}
+};
+
+// Asked for with its own button, so the list on screen turns read too. Resolves to whether it could.
+export const readAllNotifications = () => async (dispatch) => {
+    try {
+        await markNotificationsRead();
+        dispatch({ type: READ_ALL_NOTIFICATIONS });
+        return true;
+    } catch {
+        return false;
+    }
 };

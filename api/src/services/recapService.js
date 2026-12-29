@@ -30,12 +30,14 @@ export class RecapService {
         if (year === null) return { available: false };
 
         const { from, to } = yearRange(year);
-        const [countries, daysOnRoad, trips, vanLog, diary, badges] = await Promise.all([
+        const [countries, daysOnRoad, trips, vanLog, spending, diary, bestMoment, badges] = await Promise.all([
             this.recapRepository.getCountries(userId, from, to),
             this.recapRepository.getDaysOnRoad(userId, from, to),
             this.recapRepository.getTrips(userId, from, to),
             this.recapRepository.getVanLog(userId, from, to),
+            this.recapRepository.getSpending(userId, from, to),
             this.recapRepository.getDiary(userId, from, to),
+            this.recapRepository.getBestMoment(userId, from, to),
             this.recapRepository.getBadgesEarned(userId, from, to),
         ]);
 
@@ -54,7 +56,9 @@ export class RecapService {
             daysOnRoad,
             trips,
             vanLog: { ...vanLog, liters: Math.round(vanLog.liters) },
+            spending,
             diary,
+            bestMoment,
             badges,
         };
     }

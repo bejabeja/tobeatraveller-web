@@ -3,7 +3,7 @@ import { useEffect } from "react";
 const DEFAULT_TITLE = "ToBeATraveller";
 const DEFAULT_PAGE_TITLE = "ToBeATraveller: your life on the road";
 const DEFAULT_DESCRIPTION = "For life in a camper van or a motorhome: track fuel and costs, keep your pantry stocked, plan road trips with AI and share routes with other vanlifers.";
-const DEFAULT_IMAGE_PATH = "/images/hero.jpg";
+const DEFAULT_IMAGE_PATH = "/images/share-default.jpg";
 const DESCRIPTION_MAX_LENGTH = 160;
 
 const setMetaTag = (key, content, attr = "name") => {

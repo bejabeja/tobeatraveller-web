@@ -4,13 +4,16 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { DELETION_TOAST_OPTIONS } from "../../utils/toastOptions";
 import { useTranslation } from "react-i18next";
-import { ADMIN_NOTICE_MAX_LENGTH, ADMIN_ROLES, adminNoticeSchema, formatDate, isIndefinitePremium, SUPERADMIN_ROLE, userFacingError } from "@tobeatraveller/shared";
-import { IoEyeOutline, IoMailOutline, IoTrashOutline } from "react-icons/io5";
+import { ADMIN_NOTICE_MAX_LENGTH, ADMIN_ROLES, adminNoticeSchema, createLatestRequestTracker, formatDate, isIndefinitePremium, SUPERADMIN_ROLE, userFacingError } from "@tobeatraveller/shared";
+import { IoEyeOutline, IoMailOutline, IoPeopleOutline, IoTrashOutline } from "react-icons/io5";
 import { useSelector } from "react-redux";
 import { TextAreaForm } from "../../components/form/InputForm";
+import EmptyState from "../../components/emptyState/EmptyState";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import Modal from "../../components/modal/Modal";
+import SearchInput from "../../components/searchInput/SearchInput";
 import SelectMenu from "../../components/form/SelectMenu";
+import Sheet from "../../components/sheet/Sheet";
 import useDebouncedEffect from "../../hooks/useDebounced";
 import { deleteUserById, getAllUsersForAdmin, sendAdminNotice, updateUserRole, updateUserTier } from "../../services/users";
 import { selectAuthUser } from "../../store/auth/authSelectors";
@@ -27,6 +30,7 @@ const REMOVE_PREMIUM = "free";
 const GIFT_PREFIX = "gift:";
 const TIER_FILTER_PREMIUM = "premium";
 const TIER_FILTER_FREE = "free";
+
 const InternalUsers = () => {
   const { t, i18n } = useTranslation();
   const authUser = useSelector(selectAuthUser);
@@ -56,6 +60,8 @@ const InternalUsers = () => {
   const [detailUser, setDetailUser] = useState(null);
   const [noticeUser, setNoticeUser] = useState(null);
   const [sendingNotice, setSendingNotice] = useState(false);
+  // A slower answer to an earlier search or filter must not replace the one of the last.
+  const [requests] = useState(createLatestRequestTracker);
 
   const noticeForm = useForm({
     resolver: zodResolver(adminNoticeSchema),
@@ -63,6 +69,7 @@ const InternalUsers = () => {
   });
 
   const loadUsers = (targetPage = 1, name = searchName, sort = sortBy, role = roleFilter, tier = tierFilter) => {
+    const requestId = requests.start();
     setLoading(true);
     getAllUsersForAdmin({
       searchName: name,
@@ -73,13 +80,14 @@ const InternalUsers = () => {
       isPremium: tier === TIER_FILTER_PREMIUM ? true : tier === TIER_FILTER_FREE ? false : undefined,
     })
       .then((res) => {
+        if (!requests.isLatest(requestId)) return;
         setUsers(res.users);
         setPage(res.currentPage);
         setTotalPages(res.totalPages);
         setError(null);
       })
-      .catch(() => setError("error"))
-      .finally(() => setLoading(false));
+      .catch(() => { if (requests.isLatest(requestId)) setError("error"); })
+      .finally(() => { if (requests.isLatest(requestId)) setLoading(false); });
   };
 
   useDebouncedEffect(() => loadUsers(1, searchName, sortBy, roleFilter, tierFilter), [searchName, sortBy, roleFilter, tierFilter], 400);
@@ -141,7 +149,8 @@ const InternalUsers = () => {
       if (pendingAction.kind === "delete") {
         await deleteUserById(pendingAction.user.id);
         toast.success(t("admin.userDeleted"), DELETION_TOAST_OPTIONS);
-        loadUsers(page);
+        const wasLastOfPage = users.length === 1 && page > 1;
+        loadUsers(wasLastOfPage ? page - 1 : page);
       } else {
         await applyRoleChange(pendingAction.user, pendingAction.newRole);
       }
@@ -153,18 +162,29 @@ const InternalUsers = () => {
     }
   };
 
+  const closeNotice = () => {
+    setNoticeUser(null);
+    noticeForm.reset();
+  };
+
   const submitNotice = async ({ message }) => {
     setSendingNotice(true);
     try {
       await sendAdminNotice(noticeUser.id, message);
       toast.success(t("admin.noticeSent"));
-      setNoticeUser(null);
-      noticeForm.reset();
+      closeNotice();
     } catch (err) {
       toast.error(userFacingError(t, err, t("admin.noticeSendError")));
     } finally {
       setSendingNotice(false);
     }
+  };
+
+  const isFiltered = Boolean(searchName || roleFilter || tierFilter);
+  const clearFilters = () => {
+    setSearchName("");
+    setRoleFilter("");
+    setTierFilter("");
   };
 
   if (error) {
@@ -184,18 +204,11 @@ const InternalUsers = () => {
     : null;
 
   return (
-    <section className="internal-users">
-      <div className="internal-users__header">
-        <input
-          type="text"
-          className="internal-users__search"
-          value={searchName}
-          onChange={(e) => setSearchName(e.target.value)}
-          placeholder={t("community.searchPlaceholder")}
-        />
+    <section className="internal-panel">
+      <div className="internal-panel__filters internal-users__filters">
+        <SearchInput value={searchName} onChange={setSearchName} placeholder={t("community.searchPlaceholder")} />
         <SelectMenu
           variant="compact"
-          className="internal-users__sort"
           ariaLabel={t("community.sortAZ")}
           options={[
             { value: "username", label: t("community.sortAZ") },
@@ -207,7 +220,6 @@ const InternalUsers = () => {
         />
         <SelectMenu
           variant="compact"
-          className="internal-users__filter-role"
           ariaLabel={t("admin.allRoles")}
           options={[
             { value: "", label: t("admin.allRoles") },
@@ -218,7 +230,6 @@ const InternalUsers = () => {
         />
         <SelectMenu
           variant="compact"
-          className="internal-users__filter-tier"
           ariaLabel={t("admin.allTiers")}
           options={[
             { value: "", label: t("admin.allTiers") },
@@ -231,7 +242,7 @@ const InternalUsers = () => {
       </div>
 
       {loading ? (
-        <div className="internal-users__list" role="status" aria-busy="true" aria-label={t("common.loading")}>
+        <div className="internal-panel__list" role="status" aria-busy="true" aria-label={t("common.loading")}>
           {Array.from({ length: SKELETON_ROWS }, (_, i) => (
             <div key={i} className="internal-users__row">
               <div className="skeleton internal-users__avatar" />
@@ -239,15 +250,21 @@ const InternalUsers = () => {
                 <div className="skeleton skeleton--text username" />
                 <div className="skeleton skeleton--text trips" />
               </div>
-              <div className="skeleton internal-users__select-skeleton" />
-              <div className="skeleton internal-users__select-skeleton" />
+              <div className="internal-users__selects">
+                <div className="skeleton internal-users__select-skeleton" />
+                <div className="skeleton internal-users__select-skeleton" />
+              </div>
             </div>
           ))}
         </div>
       ) : users.length === 0 ? (
-        <p className="internal-users__empty">{t("admin.noUsers")}</p>
+        <EmptyState Icon={IoPeopleOutline} text={t("admin.noUsers")}>
+          {isFiltered && (
+            <button type="button" className="btn btn--secondary" onClick={clearFilters}>{t("explore.clearFiltersLink")}</button>
+          )}
+        </EmptyState>
       ) : (
-        <div className="internal-users__list">
+        <div className="internal-panel__list">
           {users.map((user) => {
             const manageable = canManage(user);
             const roleOptions = grantableRoles.includes(user.role)
@@ -266,68 +283,70 @@ const InternalUsers = () => {
                 <div className="internal-users__info">
                   <span className="internal-users__username">
                     {user.username}
-                    {user.isPremium ? ` · ${t("admin.premium")}` : ""}
+                    {user.isPremium && <span className="internal-panel__tag">{tierStatus(user)}</span>}
                   </span>
-                  <span className="internal-users__meta">{user.email}</span>
-                  <span className="internal-users__meta">
+                  <span className="internal-panel__meta">{user.email}</span>
+                  <span className="internal-panel__meta">
                     {t("admin.joined", { date: shortDate(user.createdAt) })}
                     {" · "}
                     {t("admin.itinerariesCount", { count: user.totalItineraries })}
                   </span>
                 </div>
-                <SelectMenu
-                  variant="compact"
-                  className="internal-users__role-select"
-                  ariaLabel={user.username}
-                  disabled={!manageable || updatingRoleId === user.id}
-                  options={roleOptions.map((role) => ({ value: role, label: t(`admin.roleName.${role}`, role) }))}
-                  value={user.role}
-                  onChange={(role) => handleRoleChange(user, role)}
-                />
-                <SelectMenu
-                  variant="compact"
-                  className="internal-users__tier-select"
-                  ariaLabel={t("admin.premium")}
-                  placeholder={tierStatus(user)}
-                  disabled={updatingTierId === user.id}
-                  options={[
-                    ...GIFT_PREMIUM_MONTHS.map((months) => ({
-                      value: `${GIFT_PREFIX}${months}`,
-                      label: t("admin.giftPremiumMonths", { count: months }),
-                    })),
-                    { value: GIFT_PREFIX, label: t("admin.giftPremiumIndefinite") },
-                    ...(user.isPremium ? [{ value: REMOVE_PREMIUM, label: t("admin.removePremium") }] : []),
-                  ]}
-                  value=""
-                  onChange={(value) => handleTierChange(user, value)}
-                />
-                <button
-                  type="button"
-                  className="internal-users__detail"
-                  onClick={() => setDetailUser(user)}
-                  aria-label={t("admin.userDetailTitle", { username: user.username })}
-                >
-                  <IoEyeOutline />
-                </button>
-                <button
-                  type="button"
-                  className="internal-users__notice"
-                  onClick={() => setNoticeUser(user)}
-                  disabled={user.id === currentUserId}
-                  aria-label={t("admin.sendNotice")}
-                >
-                  <IoMailOutline />
-                </button>
-                <button
-                  type="button"
-                  className="internal-users__delete"
-                  onClick={() => setPendingAction({ kind: "delete", user })}
-                  disabled={!manageable}
-                  title={onlySuperadmin}
-                  aria-label={t("common.delete")}
-                >
-                  <IoTrashOutline />
-                </button>
+                <div className="internal-users__selects">
+                  <SelectMenu
+                    variant="compact"
+                    ariaLabel={user.username}
+                    disabled={!manageable || updatingRoleId === user.id}
+                    options={roleOptions.map((role) => ({ value: role, label: t(`admin.roleName.${role}`, role) }))}
+                    value={user.role}
+                    onChange={(role) => handleRoleChange(user, role)}
+                  />
+                  <SelectMenu
+                    variant="compact"
+                    ariaLabel={t("admin.premium")}
+                    placeholder={tierStatus(user)}
+                    disabled={updatingTierId === user.id}
+                    options={[
+                      ...GIFT_PREMIUM_MONTHS.map((months) => ({
+                        value: `${GIFT_PREFIX}${months}`,
+                        label: t("admin.giftPremiumMonths", { count: months }),
+                      })),
+                      { value: GIFT_PREFIX, label: t("admin.giftPremiumIndefinite") },
+                      ...(user.isPremium ? [{ value: REMOVE_PREMIUM, label: t("admin.removePremium") }] : []),
+                    ]}
+                    value=""
+                    onChange={(value) => handleTierChange(user, value)}
+                  />
+                </div>
+                <div className="internal-users__actions">
+                  <button
+                    type="button"
+                    className="internal-users__action"
+                    onClick={() => setDetailUser(user)}
+                    aria-label={t("admin.userDetailTitle", { username: user.username })}
+                  >
+                    <IoEyeOutline />
+                  </button>
+                  <button
+                    type="button"
+                    className="internal-users__action"
+                    onClick={() => setNoticeUser(user)}
+                    disabled={user.id === currentUserId}
+                    aria-label={t("admin.sendNotice")}
+                  >
+                    <IoMailOutline />
+                  </button>
+                  <button
+                    type="button"
+                    className="internal-users__action internal-users__action--danger"
+                    onClick={() => setPendingAction({ kind: "delete", user })}
+                    disabled={!manageable}
+                    title={onlySuperadmin}
+                    aria-label={t("common.delete")}
+                  >
+                    <IoTrashOutline />
+                  </button>
+                </div>
               </div>
             );
           })}
@@ -335,12 +354,12 @@ const InternalUsers = () => {
       )}
 
       {totalPages > 1 && (
-        <div className="internal-users__pagination">
-          <button type="button" disabled={page <= 1} onClick={() => loadUsers(page - 1)}>
+        <div className="internal-panel__more">
+          <button type="button" className="btn btn--secondary btn--sm" disabled={page <= 1} onClick={() => loadUsers(page - 1)}>
             {t("admin.previous")}
           </button>
-          <span>{t("admin.pageOf", { page, totalPages })}</span>
-          <button type="button" disabled={page >= totalPages} onClick={() => loadUsers(page + 1)}>
+          <span className="internal-panel__meta">{t("admin.pageOf", { page, totalPages })}</span>
+          <button type="button" className="btn btn--secondary btn--sm" disabled={page >= totalPages} onClick={() => loadUsers(page + 1)}>
             {t("admin.next")}
           </button>
         </div>
@@ -358,22 +377,25 @@ const InternalUsers = () => {
 
       <UserDetailModal user={detailUser} onClose={() => setDetailUser(null)} />
 
-      <Modal
-        isOpen={!!noticeUser}
-        onClose={() => { setNoticeUser(null); noticeForm.reset(); }}
-        onConfirm={noticeForm.handleSubmit(submitNotice)}
-        title={noticeUser ? t("admin.sendNoticeTitle", { username: noticeUser.username }) : ""}
-        confirmText={t("admin.sendNotice")}
-        loading={sendingNotice}
-      >
-        <TextAreaForm
-          name="message"
-          control={noticeForm.control}
-          error={noticeForm.formState.errors.message}
-          placeholder={t("admin.sendNoticePlaceholder")}
-          maxLength={ADMIN_NOTICE_MAX_LENGTH}
-        />
-      </Modal>
+      {noticeUser && (
+        <Sheet
+          title={t("admin.sendNoticeTitle", { username: noticeUser.username })}
+          onClose={closeNotice}
+          footer={(
+            <button type="button" className="btn btn--primary" disabled={sendingNotice} aria-busy={sendingNotice} onClick={noticeForm.handleSubmit(submitNotice)}>
+              {sendingNotice ? t("common.loading") : t("admin.sendNotice")}
+            </button>
+          )}
+        >
+          <TextAreaForm
+            name="message"
+            control={noticeForm.control}
+            error={noticeForm.formState.errors.message}
+            placeholder={t("admin.sendNoticePlaceholder")}
+            maxLength={ADMIN_NOTICE_MAX_LENGTH}
+          />
+        </Sheet>
+      )}
     </section>
   );
 };

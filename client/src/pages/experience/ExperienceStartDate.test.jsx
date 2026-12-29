@@ -17,7 +17,7 @@ describe("ExperienceStartDate", () => {
   it("shows when the experience runs from the day chosen and its days", () => {
     render(<ExperienceStartDate startDate="2026-10-30" days={5} onChange={jest.fn()} />);
 
-    expect(screen.getByText(/📅/).textContent).toMatch(/30.*3/);
+    expect(screen.getByText(/30.*3/)).toBeInTheDocument();
   });
 
   it("passes on the day chosen", () => {

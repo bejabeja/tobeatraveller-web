@@ -2,6 +2,8 @@ import {
     APPEND_NOTIFICATIONS,
     APPEND_NOTIFICATIONS_ERROR,
     MARK_ALL_READ,
+    READ_ALL_NOTIFICATIONS,
+    READ_NOTIFICATION,
     SET_NOTIFICATIONS,
     SET_NOTIFICATIONS_ERROR,
     SET_UNREAD_COUNT,
@@ -52,6 +54,16 @@ export const notificationsReducer = (state = initialState, action) => {
         // when it was opened, the point of opening it.
         case MARK_ALL_READ:
             return { ...state, unreadCount: 0 };
+        case READ_NOTIFICATION: {
+            const wasUnread = state.data.some(({ id, isRead }) => id === action.payload && !isRead);
+            return {
+                ...state,
+                data: state.data.map((notification) => (notification.id === action.payload ? { ...notification, isRead: true } : notification)),
+                unreadCount: Math.max(0, state.unreadCount - (wasUnread ? 1 : 0)),
+            };
+        }
+        case READ_ALL_NOTIFICATIONS:
+            return { ...state, data: state.data.map((notification) => ({ ...notification, isRead: true })), unreadCount: 0 };
         default:
             return state;
     }

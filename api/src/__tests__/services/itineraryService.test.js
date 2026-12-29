@@ -32,7 +32,7 @@ describe('ItineraryService', () => {
       expect(placesRepository.getPlacesByItineraryId).toHaveBeenCalledWith('itin-1');
       expect(itinerary.addPlace).toHaveBeenCalledWith(place);
       expect(itinerary.toDTO).toHaveBeenCalled();
-      expect(result).toEqual({ id: 'itin-1', title: 'My trip', places: [] });
+      expect(result).toEqual({ id: 'itin-1', title: 'My trip', places: [], savedTripId: null });
     });
 
     it('throws NotFoundError when itinerary does not exist', async () => {
@@ -66,6 +66,15 @@ describe('ItineraryService', () => {
       await expect(service.getItineraryById('itin-1', 'user-1')).resolves.toBeDefined();
     });
 
+    it("says which of the viewer's trips is their copy of it", async () => {
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ userId: 'owner-1', isPublic: true }));
+      placesRepository.getPlacesByItineraryId.mockResolvedValue([]);
+      itinerariesRepository.findCopyId.mockResolvedValue('copy-1');
+
+      await expect(service.getItineraryById('itin-1', 'viewer-1')).resolves.toMatchObject({ savedTripId: 'copy-1' });
+      expect(itinerariesRepository.findCopyId).toHaveBeenCalledWith('itin-1', 'viewer-1');
+    });
+
     it('attaches gallery images to the itinerary', async () => {
       const itinerary = makeItinerary();
       const image = { id: 'img-1', photoUrl: 'https://cloudinary.com/a.jpg', photoPublicId: 'pub-a', orderIndex: 0 };
@@ -81,6 +90,31 @@ describe('ItineraryService', () => {
   });
 
   describe('cloneItinerary()', () => {
+    // Regression: keeping the same route twice left two copies of it among one's trips.
+    it('returns the copy they already have of a route instead of making another', async () => {
+      const source = makeItinerary({ id: 'itin-1', userId: 'owner-1', isPublic: true });
+      const copy = makeItinerary({ id: 'copy-1', userId: 'cloner-1' });
+      itinerariesRepository.findById.mockImplementation(async (id) => (id === 'copy-1' ? copy : source));
+      placesRepository.getPlacesByItineraryId.mockResolvedValue([]);
+      itinerariesRepository.findCopyId.mockResolvedValue('copy-1');
+
+      await service.cloneItinerary('itin-1', 'cloner-1');
+
+      expect(itinerariesRepository.create).not.toHaveBeenCalled();
+      expect(copy.toDTO).toHaveBeenCalled();
+    });
+
+    it("duplicates one's own trip as many times as asked", async () => {
+      itinerariesRepository.findById.mockResolvedValue(makeItinerary({ id: 'itin-1', userId: 'user-1' }));
+      placesRepository.getPlacesByItineraryId.mockResolvedValue([]);
+      itinerariesRepository.create.mockResolvedValue(makeItinerary({ id: 'itin-2', userId: 'user-1' }));
+      itinerariesRepository.findCopyId.mockResolvedValue('itin-0');
+
+      await service.cloneItinerary('itin-1', 'user-1');
+
+      expect(itinerariesRepository.create).toHaveBeenCalledTimes(1);
+    });
+
     it('clones a public itinerary from another user', async () => {
       const source = makeItinerary({
         id: 'itin-1',

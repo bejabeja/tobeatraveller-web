@@ -11,6 +11,7 @@ import { errorHandler } from './src/middlewares/errorHandler.js';
 import { createAuthRouter } from './src/routes/authRouter.js';
 import { createAuditLogRouter } from './src/routes/auditLogRouter.js';
 
+import { createEmailPreviewRouter } from './src/routes/emailPreviewRouter.js';
 import { createEmailRouter } from './src/routes/emailRouter.js';
 import { createCommentsRouter } from "./src/routes/commentsRouter.js";
 import { createNotificationsRouter } from "./src/routes/notificationsRouter.js";
@@ -94,6 +95,7 @@ app.use('/recap', createRecapRouter());
 // And the daily stamping of the countries of trips starting today.
 app.use('/badges', createBadgesRouter());
 
+app.use('/email-previews', createEmailPreviewRouter());
 app.use('/', createEmailRouter());
 if (config.nodeEnv !== 'production') {
     const { createDevRouter } = await import('./src/routes/devRouter.js');

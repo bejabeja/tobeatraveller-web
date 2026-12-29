@@ -1,5 +1,6 @@
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { IoCheckmarkOutline } from "react-icons/io5";
 import { getCategoryIcon } from "../../../assets/icons";
 import AutocompleteObjectInput from "../../../components/form/AutocompleteObjectInput";
 import { InputForm, TextAreaForm } from "../../../components/form/InputForm";
@@ -14,7 +15,7 @@ const BasicInfoForm = ({ control, errors, disabled = false, isComplete, vehicleT
     <div className="form__basic-info">
       <h2 className="form__subtitle">
         {f("basicInfo")}
-        {isComplete && <span className="form__section-check">✓</span>}
+        {isComplete && <IoCheckmarkOutline className="form__section-check" aria-hidden="true" />}
       </h2>
       <div className="form__row-group">
         <InputForm

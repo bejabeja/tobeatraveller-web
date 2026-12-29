@@ -1,0 +1,29 @@
+.tool-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+
+  &__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: 0 var(--space-2xs);
+    color: var(--text-secondary-color);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__title {
+    min-width: 0;
+    font: inherit;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  &__detail {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

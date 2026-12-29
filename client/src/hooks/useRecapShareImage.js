@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { passportUrl, RECAP_SHARE_FIGURE_LABEL_KEYS, recapShareFigures, summarizeRecapForSharing } from "@tobeatraveller/shared";
+import { passportUrl, summarizeRecapForSharing } from "@tobeatraveller/shared";
+import { cardFigures, cardLongestTrip } from "../utils/recapStory";
 import { useReferralCode } from "./useReferralCode";
 import { createRecapShareImage } from "../utils/recapShareImage";
 
 const EMPTY_IMAGE = { blob: null, previewUrl: null };
 
-// The recap's share image: figures only (see summarizeRecapForSharing), and
-// the countries only the owner sees just when `includePrivate`. Its link
+// The recap's share image: figures and the longest trip, with what only the
+// owner sees just when `includePrivate`. Its link
 // leads to the owner's passport, crediting them with any sign-up.
 export const useRecapShareImage = (recap, owner, enabled, { includePrivate = false } = {}) => {
   const { t } = useTranslation();
@@ -24,22 +25,15 @@ export const useRecapShareImage = (recap, owner, enabled, { includePrivate = fal
     let previewUrl = null;
 
     const summary = summarizeRecapForSharing(recap, owner.username, { includePrivate });
-    const tiles = recapShareFigures(summary).map(({ key, value }) => ({
-      value,
-      label: t(RECAP_SHARE_FIGURE_LABEL_KEYS[key], { count: value }),
-      note: key === "countries" && summary.newCountryCount > 0
-        ? t("recap.statNewCountries", { count: summary.newCountryCount })
-        : null,
-    }));
-
+    const longestTrip = cardLongestTrip(recap, { includePrivate });
     createRecapShareImage({
-      summary,
-      tiles,
-      displayUrl: window.location.host,
-      labels: {
-        kicker: `${t("recap.shareKicker", { year: summary.year })} · ToBeATraveller`,
-        moreCountries: t("passport.moreCountries", { count: summary.hiddenCountries }),
+      title: t("recap.shareKicker", { year: summary.year }),
+      figures: cardFigures(summary).map(({ labelKey, value }) => ({ value, label: t(labelKey, { count: value }) })),
+      longestTrip: longestTrip && {
+        label: t("recap.longestTripLabel"),
+        text: `${longestTrip.title} · ${t("recap.days", { count: longestTrip.days })}`,
       },
+      signature: `@${owner.username} · ${window.location.host}`,
     })
       .then((blob) => {
         if (cancelled) return;

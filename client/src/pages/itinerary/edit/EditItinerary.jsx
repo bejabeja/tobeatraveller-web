@@ -60,7 +60,7 @@ const EditItinerary = () => {
     control,
     handleSubmit,
     reset,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty, isSubmitting },
     watch,
     setValue,
   } = useForm({
@@ -223,7 +223,7 @@ const EditItinerary = () => {
     formData.append("itinerary", JSON.stringify(body));
 
     await toast.promise(updateItinerary(id, formData), {
-      loading: t("itinerary.updateItineraryBtn") + "...",
+      loading: t("common.saveChanges") + "...",
       success: t("itinerary.updatedSuccess"),
       error: (error) => tripSaveError(t, error, t("errors.somethingWrong")),
     });
@@ -313,6 +313,8 @@ const EditItinerary = () => {
             <button
               type="button"
               className="btn btn--primary"
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
               onClick={handleSubmit(async (data) => {
                 try {
                   await editItinerary(data);
@@ -321,7 +323,7 @@ const EditItinerary = () => {
                 }
               })}
             >
-              {t("itinerary.updateItineraryBtn")}
+              {t("common.saveChanges")}
             </button>
           </div>
         )}

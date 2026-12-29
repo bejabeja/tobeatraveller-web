@@ -1,15 +1,44 @@
+// On a phone the cover goes up to the top, with its own way back; and someone else's trip has its
+// button where the bottom bar would be.
+@media (max-width: 767px) {
+  body:has(.itinerary) {
+    --app-bar-height: 0px;
+
+    .mobile-header {
+      display: none;
+    }
+  }
+
+  // The bar with the button takes its place, so what sits on it (the cookie notice) leaves it free.
+  body:has(.itinerary--with-bar) {
+    --app-bottom-bar-height: calc(48px + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
+
+    .bottom-nav {
+      display: none;
+    }
+  }
+}
+
+// What it costs to save it goes under the button of whoever has no account.
+@media (max-width: 767px) {
+  body:has(.itinerary__save-note) {
+    --app-bottom-bar-height: calc(48px + 1.75rem + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
+  }
+}
+
 .itinerary {
   position: relative;
   z-index: 0;
 
   &__hero {
     position: relative;
-    z-index: 2;
+    // Over the day pills: on a phone it holds the bar with the main button.
+    z-index: 6;
     width: 100%;
     // Grows with its content instead of a fixed height: with a long title and the copy button,
     // a short phone pushed the title up under the back and like buttons, which the top padding keeps clear.
     min-height: max(55vh, 320px);
-    padding-top: calc(1rem + 40px + 0.75rem);
+    padding-top: calc(1rem + 44px + 0.75rem + env(safe-area-inset-top));
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -32,7 +61,7 @@
   &__hero-content {
     position: relative;
     z-index: 1;
-    padding: 1.5rem 2rem 2rem;
+    padding: var(--space-lg) var(--page-gutter);
     color: white;
     display: flex;
     flex-direction: column;
@@ -40,8 +69,8 @@
   }
 
   &__hero-title {
-    font-size: 2rem;
-    font-weight: 800;
+    font-size: 1.625rem;
+    font-weight: var(--weight-bold);
     line-height: 1.2;
     letter-spacing: -0.02em;
     margin: 0;
@@ -53,9 +82,6 @@
     align-items: center;
     gap: 1rem;
     flex-wrap: wrap;
-    margin-top: 0.25rem;
-    padding-top: 0.6rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
   }
 
   &__hero-author {
@@ -64,8 +90,8 @@
     gap: 0.45rem;
     color: white;
     text-decoration: none;
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
     transition: opacity 0.2s;
 
     &:hover {
@@ -84,8 +110,8 @@
     &--fallback {
       background-color: var(--primary-color);
       color: white;
-      font-size: 0.7rem;
-      font-weight: 700;
+      font-size: var(--text-label);
+      font-weight: var(--weight-bold);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -93,40 +119,80 @@
     }
   }
 
-  // Text and not only an icon: the action that makes a route your own trip, and a phone has no tooltip.
-  &__clone-btn {
-    align-self: flex-start;
-    display: inline-flex;
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  &__hero-foot {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem;
-    margin-top: 0.4rem;
-    padding: 0.55rem 1rem;
-    border: none;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
-    color: var(--primary-color);
-    font-size: 0.9rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s ease;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
 
-    &:hover {
-      background: white;
+  // Keeping the route is the one orange button of the page: on a phone, always at hand.
+  &__main-action {
+    .btn {
+      min-height: 48px;
     }
 
-    &:focus-visible {
-      outline: 2px solid white;
-      outline-offset: 2px;
+    @media (max-width: 767px) {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1400;
+      padding: var(--space-sm) var(--page-gutter) calc(var(--space-sm) + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-color);
+      background: var(--white-color);
+
+      .btn {
+        width: 100%;
+      }
     }
+  }
+
+  &__save-note {
+    margin-top: var(--space-2xs);
+    color: var(--text-secondary-color);
+    font-size: var(--text-small);
+    line-height: 1.5rem;
+    text-align: center;
+    white-space: nowrap;
+
+    @media (max-width: 389px) {
+      font-size: var(--text-label);
+    }
+
+    @media (min-width: 768px) {
+      display: none;
+    }
+  }
+
+  &__hero-do {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  &__hero-logo {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 var(--space-sm);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.94);
   }
 
   &__hero-date {
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    font-size: 0.8rem;
-    opacity: 0.8;
-    margin-left: auto;
+    font-size: var(--text-small);
+    opacity: 0.9;
 
     svg {
       width: 0.85rem;
@@ -137,14 +203,14 @@
 
   &__hero-back {
     position: absolute;
-    top: 1rem;
+    top: calc(1rem + env(safe-area-inset-top));
     left: 1rem;
     z-index: 5;
   }
 
   &__hero-actions {
     position: absolute;
-    top: 1rem;
+    top: calc(1rem + env(safe-area-inset-top));
     right: 1rem;
     display: flex;
     gap: 0.75rem;
@@ -153,48 +219,49 @@
   }
 
   &__badge {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     background-color: rgba(255, 255, 255, 0.18);
     backdrop-filter: blur(6px);
     color: white;
-    font-size: 0.75rem;
+    font-size: var(--text-label);
     padding: 0.2rem 0.65rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid rgba(255, 255, 255, 0.3);
-    font-weight: 700;
+    font-weight: var(--weight-bold);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     width: fit-content;
+  }
 
-    &--private {
-      text-transform: none;
-      letter-spacing: normal;
-      margin-top: 0.4rem;
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding-top: var(--space-md);
+
+    @media (min-width: 768px) {
+      gap: var(--section-gap);
+      padding-top: var(--space-lg);
     }
   }
 
-  &__body {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-    margin-top: 2.5rem;
+  &__top {
+    display: grid;
+    gap: var(--space-lg);
+
+    @media (min-width: 1024px) {
+      grid-template-columns: minmax(0, 1fr) 360px;
+    }
+
+    &:empty {
+      display: none;
+    }
   }
 
-  &__main {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
+  &__overview {
     min-width: 0;
-  }
-
-  &__sidebar {
-    flex-shrink: 0;
-  }
-
-  &__sidebar-sticky {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
   }
 
   &__section {
@@ -204,74 +271,24 @@
   }
 
   &__section-title {
-    font-size: 1.15rem;
-    font-weight: 700;
+    font-size: var(--text-section);
+    font-weight: var(--weight-bold);
     color: var(--text-color);
     margin: 0;
   }
 
   &__description {
-    color: var(--text-secondary-color);
-    line-height: 1.7;
+    color: var(--text-paragraph-color);
+    line-height: 1.6;
     margin: 0;
-  }
+    white-space: pre-line;
 
-  &__stats {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-
-    &--separated {
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border-color, #e8ecf0);
-    }
-  }
-
-  &__stat {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.35rem;
-    background: var(--white-color, #fff);
-    border: 1px solid var(--border-color, #e8ecf0);
-    border-radius: 12px;
-    padding: 1rem 1.25rem;
-
-    &-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: rgba(181, 80, 27, 0.08);
-      color: var(--primary-color);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-      margin-bottom: 0.15rem;
-    }
-
-    &-label,
-    &-value {
-      overflow-wrap: break-word;
-      hyphens: manual;
-    }
-
-    &-label {
-      font-size: 0.75rem;
-      color: var(--text-secondary-color);
-      font-weight: 500;
-    }
-
-    &-value {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-color);
-    }
-
-    &-subvalue {
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--text-secondary-color);
+    &--cut {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      overflow: hidden;
     }
   }
 
@@ -280,10 +297,9 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
-    margin-top: 2rem;
-    padding: 1.5rem;
-    border: 1px dashed var(--border-color);
-    border-radius: 12px;
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    background: var(--white-color);
 
     p {
       margin: 0 0 0.5rem;
@@ -294,163 +310,69 @@
       width: auto;
     }
   }
+}
 
-  &__places {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
+.trip-summary {
+  display: flex;
+  padding: var(--space-md) 0;
+  border-radius: var(--radius-lg);
+  background: var(--white-color);
 
-  &__places-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  &__day-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+  // As wide as each needs: "1.200 km" beside a "2".
+  &__figure {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 var(--space-sm);
 
     & + & {
-      margin-top: 0.75rem;
+      border-left: 1px solid var(--border-color);
+    }
+
+    @media (min-width: 768px) {
+      flex-basis: 0;
+      padding: 0 var(--space-lg);
     }
   }
 
-  &__day-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-
-    &::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border-color);
-    }
+  &__label {
+    font-size: var(--text-label);
+    color: var(--text-secondary-color);
   }
 
-  &__day-label {
-    font-size: 0.78rem;
-    font-weight: 800;
-    color: var(--primary-color);
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    white-space: nowrap;
-  }
-
-  &__comments {
-    margin-top: 1rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border-color, #e8ecf0);
+  &__value {
+    margin: 0;
+    font-size: var(--text-card);
+    font-weight: var(--weight-bold);
+    line-height: 1.3;
   }
 }
 
-.place {
-  position: relative;
+.comments-link {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  background: var(--white-color, #fff);
-  border: 1px solid var(--border-color, #e8ecf0);
-  border-left: 3px solid var(--primary-color);
-  border-radius: 10px;
-  padding: 1rem 1.25rem;
-  transition: background 0.15s ease, border-left-color 0.15s ease;
-  cursor: default;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--white-color);
+  color: var(--text-color);
+  text-decoration: none;
 
-  &:hover {
-    background: rgba(181, 80, 27, 0.04);
-    border-left-color: #005f92;
+  svg {
+    flex-shrink: 0;
+    font-size: 1.25rem;
   }
 
-  &--compact {
-    padding: 0.75rem 1.25rem;
-  }
-
-  &--selected {
-    background: rgba(181, 80, 27, 0.06);
-    border-left-color: #005f92;
-  }
-
-  &__content {
+  &__text {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    gap: 0.5rem;
+    min-width: 0;
   }
 
-  &__header {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-
-  &__number {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--primary-color);
-    color: white;
-    font-size: 0.75rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  &__icon {
-    width: 1.1rem;
-    height: 1.1rem;
-    min-width: 1.1rem;
-    color: var(--primary-color);
-    flex-shrink: 0;
-  }
-
-  &__name {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--text-color);
-    margin: 0;
-  }
-
-  &__description {
-    font-size: 0.875rem;
+  &__hint {
     color: var(--text-secondary-color);
-    line-height: 1.6;
-    margin: 0;
-    padding-left: 2.1rem;
-  }
-
-  &__address {
-    font-size: 0.8rem;
-    color: var(--text-secondary-color);
-    margin: 0;
-    padding-left: 2.1rem;
-  }
-
-  &__directions {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.6rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    font-size: 1.15rem;
-    color: var(--primary-color);
-    transition: background 0.15s ease;
-
-    &:hover,
-    &:focus-visible {
-      background: rgba(0, 0, 0, 0.06);
-    }
-  }
-
-  &--with-directions &__content {
-    padding-right: 2rem;
+    font-size: var(--text-small);
   }
 }
 
@@ -461,9 +383,9 @@
   border-radius: 50%;
   padding: 0;
   cursor: pointer;
-  color: var(--primary-color);
-  width: 40px;
-  height: 40px;
+  color: var(--text-color);
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -471,20 +393,12 @@
   text-decoration: none;
 
   svg {
-    font-size: 1.1rem;
+    font-size: 1.25rem;
   }
 
   &:hover {
     transform: scale(1.08);
     background: white;
-  }
-
-  &.danger {
-    color: var(--error-color);
-  }
-
-  &.saved {
-    color: var(--accent-color);
   }
 }
 
@@ -492,79 +406,194 @@
   width: auto;
   padding: 0 0.8rem;
   gap: 0.35rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 
   &.active {
-    color: #d62839;
+    color: var(--error-color);
   }
 }
 
 .itinerary__like-count {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
   color: var(--text-color);
 }
 
 .itinerary__like-btn.active .itinerary__like-count {
-  color: #d62839;
+  color: var(--error-color);
+}
+
+@media (min-width: 1024px) {
+  .itinerary__hero-title {
+    font-size: 2.75rem;
+  }
+}
+
+.own-trip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  & &__delete {
+    width: 44px;
+    padding: 0;
+    color: var(--error-color);
+
+    svg {
+      margin: 0;
+    }
+  }
+}
+
+.trip-spending {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--white-color);
+  color: var(--text-color);
+  text-decoration: none;
+
+  &__label {
+    font-size: var(--text-label);
+    color: var(--text-secondary-color);
+  }
+
+  &__amount {
+    font-size: 1.5rem;
+    font-weight: var(--weight-bold);
+    line-height: 1.3;
+  }
+
+  &:hover &__amount {
+    color: var(--accent-color);
+  }
+}
+
+@media (max-width: 767px) {
+  // One's own trip is to work on: a card with its name, not a whole cover.
+  .itinerary--own .itinerary__hero {
+    width: auto;
+    min-height: 220px;
+    margin: calc(var(--space-sm) + env(safe-area-inset-top)) var(--page-gutter) 0;
+    padding-top: calc(1rem + 44px + 0.75rem);
+    border-radius: var(--radius-lg);
+
+    .hero-carousel,
+    .itinerary__hero-overlay {
+      border-radius: inherit;
+      overflow: hidden;
+    }
+
+    .itinerary__hero-back,
+    .itinerary__hero-actions {
+      top: 1rem;
+    }
+  }
 }
 
 @media (min-width: 768px) {
   .itinerary {
-    &__hero {
-      min-height: 62vh;
-    }
-
-    &__hero-title {
-      font-size: 2.6rem;
+    // The menu says where they are: no way back over the photo, and what can be done, at its foot.
+    &__hero-back {
+      display: none;
     }
 
     &__hero-content {
-      padding: 2rem 2.5rem 2.5rem;
+      padding: var(--space-lg);
     }
 
-    &__body {
-      flex-direction: row;
-      align-items: flex-start;
-      gap: 2.5rem;
+    & &__hero-actions {
+      position: static;
+      gap: var(--space-xs);
     }
 
-    &__main {
-      flex: 1 1 0;
-    }
+    &__figures {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
 
-    // As tall as the trip beside it: the sticky part inside needs room to move.
-    &__sidebar {
-      width: 340px;
-      align-self: stretch;
-    }
+      .trip-summary {
+        flex: 1;
+      }
 
-    &__sidebar-sticky {
-      position: sticky;
-      top: calc(var(--app-bar-height) + 1.5rem);
+      // Beside the button there is less room: each as wide as it needs again.
+      @media (max-width: 1023px) {
+        .trip-summary__figure {
+          flex-basis: auto;
+          padding: 0 var(--space-sm);
+          white-space: nowrap;
+        }
+      }
     }
-
   }
 }
 
-// Beside the sidebar, four fixed columns left each card so narrow that words were split
-// ("Presu-puest-o"), and as many as fit left three in a row and the fourth alone below it
-// up to this width. Below it they stay two by two; from here all four fit in a row.
-@media (min-width: 1200px) {
-  .itinerary__stats {
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+// A card on a tablet; and one's own trip, to work on, on a computer too.
+@mixin hero-card {
+  width: calc(100% - 2 * var(--page-gutter));
+  max-width: var(--content-width);
+  min-height: 270px;
+  margin: var(--page-gutter) auto 0;
+  padding-top: var(--space-lg);
+  border-radius: var(--radius-lg);
+
+  .hero-carousel,
+  .itinerary__hero-overlay {
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .itinerary__hero-title {
+    font-size: var(--text-page);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .itinerary__hero {
+    @include hero-card;
   }
 }
 
 @media (min-width: 1024px) {
   .itinerary {
-    &__sidebar {
-      width: 380px;
+    &__hero {
+      min-height: 420px;
+      padding-top: var(--space-xl);
+    }
+
+    &__hero-content {
+      width: 100%;
+      max-width: calc(var(--content-width) + 2 * var(--page-gutter));
+      margin: 0 auto;
+      padding: var(--space-xl) var(--page-gutter);
+    }
+
+    &__columns .trip-summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md) 0;
+
+      &__figure {
+        padding: 0 var(--space-md);
+        border-left: none;
+      }
     }
   }
-}
 
-.place:focus-visible {
-  outline: 2px solid var(--primary-color);
-  outline-offset: 2px;
+  .itinerary--own .itinerary__hero {
+    @include hero-card;
+
+    .itinerary__hero-content {
+      padding: var(--space-lg);
+    }
+  }
 }

@@ -1,0 +1,213 @@
+// On a phone the account is always offered, where the bottom bar would be.
+@media (max-width: 767px) {
+  body:has(.social-routes__join) {
+    --app-bottom-bar-height: calc(48px + 1.75rem + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
+
+    .bottom-nav {
+      display: none;
+    }
+  }
+}
+
+.social-routes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+
+  &__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-xl);
+  }
+
+  &__title {
+    max-width: 560px;
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    line-height: 1.15;
+
+    @media (min-width: 1024px) {
+      font-size: var(--text-cover);
+      letter-spacing: -0.02em;
+    }
+  }
+
+  &__text {
+    max-width: 560px;
+    margin-top: var(--space-xs);
+    color: var(--text-paragraph-color);
+    line-height: 1.5;
+  }
+
+  &__join {
+    flex-shrink: 0;
+    text-align: center;
+
+    .btn {
+      min-height: 48px;
+      padding-inline: var(--space-xl);
+    }
+
+    p {
+      margin-top: var(--space-2xs);
+      color: var(--text-secondary-color);
+      font-size: var(--text-small);
+      line-height: 1.5rem;
+    }
+
+    @media (max-width: 767px) {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1400;
+      padding: var(--space-sm) var(--page-gutter) calc(var(--space-sm) + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-color);
+      background: var(--white-color);
+
+      .btn {
+        width: 100%;
+      }
+    }
+  }
+
+  &__list {
+    display: grid;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    @media (min-width: 1024px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &__skeleton {
+    height: 110px;
+    border-radius: var(--radius-lg);
+
+    @media (min-width: 768px) {
+      height: 300px;
+    }
+  }
+
+  &__card,
+  &__all {
+    height: 100%;
+    border-radius: var(--radius-lg);
+    color: var(--text-color);
+    text-decoration: none;
+  }
+
+  &__card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs);
+    background: var(--white-color);
+
+    @media (min-width: 768px) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+  }
+
+  &__all {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2xs);
+    padding: var(--space-lg);
+    border: 1px dashed var(--control-border-color);
+  }
+
+  &__photo {
+    flex-shrink: 0;
+    width: 84px;
+    height: 84px;
+    border-radius: var(--radius-md);
+    background: var(--accent-light);
+    object-fit: cover;
+
+    @media (min-width: 768px) {
+      width: 100%;
+      height: 170px;
+      border-radius: 0;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+    min-width: 0;
+
+    @media (min-width: 768px) {
+      padding: var(--space-md);
+    }
+  }
+
+  &__kind {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    width: auto;
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-light);
+    color: var(--accent-color);
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  &__name {
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  &__detail {
+    color: var(--text-secondary-color);
+    font-size: var(--text-small);
+  }
+
+  &__see {
+    margin-top: auto;
+    padding-top: var(--space-xs);
+    color: var(--accent-color);
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__all &__see {
+    margin-top: 0;
+  }
+
+  &__card &__see {
+    @media (max-width: 767px) {
+      display: none;
+    }
+  }
+
+  &__chevron {
+    flex-shrink: 0;
+    color: var(--text-secondary-color);
+
+    @media (min-width: 768px) {
+      display: none;
+    }
+  }
+}

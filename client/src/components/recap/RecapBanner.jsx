@@ -1,3 +1,4 @@
+import { IoChevronForward } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
@@ -19,8 +20,12 @@ const RecapBanner = ({ source }) => {
 
   return (
     <Link to={recapPath(source)} className="recap-banner">
-      <span className="recap-banner__title">{t("recap.bannerTitle", { year })}</span>
-      <span className="recap-banner__cta">{t("recap.bannerCta")} →</span>
+      <span className="recap-banner__text">
+        <strong>{t("recap.title", { year })}</strong>
+        <span>{t("recap.bannerText")}</span>
+      </span>
+      <span className="recap-banner__see">{t("recap.bannerSee")}</span>
+      <IoChevronForward aria-hidden="true" />
     </Link>
   );
 };

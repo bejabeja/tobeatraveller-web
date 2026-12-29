@@ -69,7 +69,8 @@ export class Itinerary {
                 name: row.location_name,
                 label: row.location_label,
                 lat: row.latitude,
-                lon: row.longitude
+                lon: row.longitude,
+                countryCode: row.location_country_code ?? null
             },
             startDate: row.start_date,
             endDate: row.end_date,

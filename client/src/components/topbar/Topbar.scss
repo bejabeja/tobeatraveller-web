@@ -1,15 +1,15 @@
 .topbar {
   display: none;
 
-  @media (min-width: 480px) {
+  @media (min-width: 768px) {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    height: 60px;
+    height: 64px;
     flex-shrink: 0;
-    padding: 0 1.5rem;
-    background-color: var(--white-color);
+    padding: 0 var(--page-gutter);
+    background-color: var(--page-color);
     border-bottom: 1px solid var(--border-color);
     position: sticky;
     top: 0;
@@ -27,24 +27,26 @@
   align-items: center;
   gap: 0.5rem;
   // flex (not width: 100%, see the min-width: 0 note above) so this grows up
-  // to 320px and shrinks safely instead of claiming the whole topbar's width
+  // to its limit and shrinks safely instead of claiming the whole topbar's width
   // and colliding with .topbar__actions.
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 320px;
-  padding: 0.5rem 0.75rem;
-  background: var(--surface-color, #f1f5f9);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 10px;
+  max-width: 440px;
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  text-decoration: none;
+  background: var(--white-color);
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius-sm);
   color: var(--text-secondary-color);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
 
   &:hover {
-    border-color: var(--primary-color);
+    border-color: var(--accent-color);
     color: var(--text-color);
   }
 
@@ -78,8 +80,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   background: none;
   border: none;
   cursor: pointer;
@@ -95,28 +97,14 @@
 }
 
 .topbar__trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: var(--text-color);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
-
-}
-
-// Same chevron as LanguageSwitcher, the app's existing "this opens a
-// dropdown" affordance, so the account trigger doesn't look like a plain
-// link next to it.
-.topbar__trigger-chevron {
-  width: 1em;
-  height: 1em;
-  font-size: 0.75rem;
-  color: var(--text-secondary-color);
-  flex-shrink: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
 }
 
 .topbar__avatar {
@@ -134,7 +122,7 @@
   min-width: 200px;
   background: var(--white-color);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   padding: 0.4rem;
   opacity: 0;
@@ -160,10 +148,10 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.6rem 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--text-color);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
   text-decoration: none;
   transition: background-color 0.15s;
 

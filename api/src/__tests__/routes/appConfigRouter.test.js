@@ -11,9 +11,11 @@ const respondTo = () => {
 
 describe('GET /config', () => {
     const billingWasEnabled = config.billingEnabled;
+    const publicKeyBefore = config.webPushPublicKey;
 
     afterEach(() => {
         config.billingEnabled = billingWasEnabled;
+        config.webPushPublicKey = publicKeyBefore;
     });
 
     it('tells the clients billing is off while every tool is free', () => {
@@ -22,12 +24,24 @@ describe('GET /config', () => {
         const res = respondTo();
 
         expect(res.status).toHaveBeenCalledWith(200);
-        expect(res.json).toHaveBeenCalledWith({ billingEnabled: false });
+        expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ billingEnabled: false }));
     });
 
     it('tells the clients billing is on once Stripe is set up', () => {
         config.billingEnabled = true;
 
-        expect(respondTo().json).toHaveBeenCalledWith({ billingEnabled: true });
+        expect(respondTo().json).toHaveBeenCalledWith(expect.objectContaining({ billingEnabled: true }));
+    });
+
+    it('gives the public push key, and only that one', () => {
+        config.webPushPublicKey = 'public';
+
+        expect(respondTo().json).toHaveBeenCalledWith({ billingEnabled: expect.any(Boolean), webPushPublicKey: 'public' });
+    });
+
+    it('says there is no push key while pushes are not set up', () => {
+        config.webPushPublicKey = undefined;
+
+        expect(respondTo().json).toHaveBeenCalledWith(expect.objectContaining({ webPushPublicKey: null }));
     });
 });

@@ -1,8 +1,14 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import NotificationItem from "./NotificationItem.jsx";
 
 const mockT = (key) => key;
+const mockDispatch = jest.fn();
+jest.mock("react-redux", () => ({ useDispatch: () => mockDispatch }));
+jest.mock("@tobeatraveller/shared", () => ({
+  ...jest.requireActual("@tobeatraveller/shared"),
+  readNotification: (id) => `read-${id}`,
+}));
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: mockT, i18n: { language: "es" } }),
 }));
@@ -15,11 +21,36 @@ const notification = (overrides) => ({
 const renderItem = (n) => render(<MemoryRouter><NotificationItem notification={n} onClick={jest.fn()} /></MemoryRouter>);
 
 describe("NotificationItem", () => {
-  it("announces a new country by its flag and name, and opens its card ready to share", () => {
+  beforeEach(() => mockDispatch.mockClear());
+
+  it("marks as read the one they open", () => {
+    renderItem(notification({ type: "follow" }));
+
+    fireEvent.click(screen.getByRole("link"));
+
+    expect(mockDispatch).toHaveBeenCalledWith("read-n1");
+  });
+
+  it("does not mark again one already read", () => {
+    renderItem(notification({ type: "follow", isRead: true }));
+
+    fireEvent.click(screen.getByRole("link"));
+
+    expect(mockDispatch).not.toHaveBeenCalled();
+  });
+
+  it("announces a new country by its name, and opens its card ready to share", () => {
     renderItem(notification({ type: "country_stamp", countryCode: "IT" }));
 
-    expect(screen.getByText("🇮🇹 Italia")).toBeInTheDocument();
+    expect(screen.getByText("Italia")).toBeInTheDocument();
     expect(screen.getByRole("link")).toHaveAttribute("href", "/profile/user-1/passport?share=moment&country=IT");
+  });
+
+  it("tells who answered a comment and opens the answer", () => {
+    renderItem(notification({ type: "comment_reply", commentId: "c1", itinerary: { id: "trip-1", title: "Costa Vicentina" } }));
+
+    expect(screen.getByText(/notifications.repliedToYou/)).toBeInTheDocument();
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/itinerary/trip-1/comments#comment-c1");
   });
 
   it("tells about van maintenance due and opens the van", () => {
@@ -67,14 +98,14 @@ describe("NotificationItem", () => {
 
     expect(screen.getByText("@ana")).toBeInTheDocument();
     expect(screen.getByText("notifications.friendAddedCountry", { exact: false })).toBeInTheDocument();
-    expect(screen.getByText("🇵🇹 Portugal")).toBeInTheDocument();
+    expect(screen.getByText("Portugal")).toBeInTheDocument();
     expect(screen.getByRole("link")).toHaveAttribute("href", "/profile/ana-1/passport");
   });
 
-  it("tells about a friend's new badge by its emoji and name", () => {
+  it("tells about a friend's new badge by its name", () => {
     renderItem(notification({ type: "friend_stamp", badgeId: "explorer", actor: { id: "ana-1", username: "ana" } }));
 
-    expect(screen.getByText("🧭 badges.explorer.name")).toBeInTheDocument();
+    expect(screen.getByText("badges.explorer.name")).toBeInTheDocument();
     expect(screen.getByRole("link")).toHaveAttribute("href", "/profile/ana-1/passport");
   });
 
@@ -93,9 +124,9 @@ describe("NotificationItem", () => {
   // The admin's own text, verbatim, not a translated template; and the
   // sender's personal account isn't shown, so this doesn't link anywhere.
   it("shows an admin notice's message as written, without the sender's identity", () => {
-    const { container } = renderItem(notification({ type: "admin_notice", message: "Please review your last trip" }));
+    renderItem(notification({ type: "admin_notice", message: "Please review your last trip" }));
 
-    expect(screen.getByText("📢 Please review your last trip")).toBeInTheDocument();
-    expect(container.querySelector("img")).toHaveAttribute("src", "/logo-mark.svg");
+    expect(screen.getByText("Please review your last trip")).toBeInTheDocument();
+    expect(screen.queryByText(/jane/)).not.toBeInTheDocument();
   });
 });

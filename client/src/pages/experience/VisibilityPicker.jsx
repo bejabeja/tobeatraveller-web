@@ -1,3 +1,4 @@
+import { IoEarthOutline, IoLockClosedOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 
 const VisibilityPicker = ({ isPublic, onChange }) => {
@@ -12,7 +13,7 @@ const VisibilityPicker = ({ isPublic, onChange }) => {
           className={`cexp__visibility-opt ${isPublic ? "cexp__visibility-opt--on" : ""}`}
           onClick={() => onChange(true)}
         >
-          <span>🌍</span>
+          <IoEarthOutline aria-hidden="true" />
           <span className="cexp__visibility-opt-name">{ce("visibilityPublic")}</span>
           <span className="cexp__visibility-opt-desc">{ce("visibilityPublicDesc")}</span>
         </button>
@@ -21,7 +22,7 @@ const VisibilityPicker = ({ isPublic, onChange }) => {
           className={`cexp__visibility-opt ${!isPublic ? "cexp__visibility-opt--on" : ""}`}
           onClick={() => onChange(false)}
         >
-          <span>🔒</span>
+          <IoLockClosedOutline aria-hidden="true" />
           <span className="cexp__visibility-opt-name">{ce("visibilityPrivate")}</span>
           <span className="cexp__visibility-opt-desc">{ce("visibilityPrivateDesc")}</span>
         </button>

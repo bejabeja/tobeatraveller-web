@@ -1,0 +1,47 @@
+.home-greeting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-md);
+
+  &__title {
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  &__text {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--text-secondary-color);
+  }
+
+  &__bell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    color: var(--text-color);
+    font-size: 1.5rem;
+
+    // The top bar has its own.
+    @media (min-width: 768px) {
+      display: none;
+    }
+  }
+
+  &__dot {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--page-color);
+    border-radius: 50%;
+    background: var(--primary-color);
+  }
+}

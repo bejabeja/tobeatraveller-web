@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { IoLockClosedOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { describePassportMoment, MOMENT_KINDS, selectAppConfigLoaded, selectBillingConfirmedOff } from "@tobeatraveller/shared";
@@ -6,8 +7,8 @@ import { useMomentShareImage } from "../../hooks/useMomentShareImage";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS, PASSPORT_SHARE_SOURCES } from "../../utils/analyticsEvents";
 import ShareImageActions from "../share/ShareImageActions";
-import Dialog from "../dialog/Dialog";
-import "../modal/Modal.scss";
+import Notice from "../notice/Notice";
+import Sheet from "../sheet/Sheet";
 import "./PassportShareDialog.scss";
 
 const SHARE_FILE_NAME = "tobeatraveller-new-stamp.png";
@@ -35,27 +36,36 @@ const MomentShareDialog = ({ moment, owner, isOpen, onClose, onShareWholePasspor
     : t("passport.momentShareBadgeText", { badge: name });
 
   return (
-    <Dialog onClose={onClose} labelledBy="moment-share-title" backdropClassName="modal__backdrop" className="modal passport-share">
-      <div className="modal__header">
-        <h2 id="moment-share-title" className="modal__title">{t("passport.momentShareTitle")}</h2>
-        <button className="modal__close" onClick={onClose} aria-label={t("common.cancel")}>✕</button>
-      </div>
-
+    <Sheet
+      title={t("passport.momentShareTitle")}
+      onClose={onClose}
+      className="passport-share"
+      footer={(
+        <ShareImageActions
+          blob={blob}
+          previewUrl={previewUrl}
+          url={url}
+          fileName={SHARE_FILE_NAME}
+          shareText={shareText}
+          loading={loading}
+          onShared={(method) => trackEvent(ANALYTICS_EVENTS.PASSPORT_SHARED, { method, ...trackingProps })}
+        />
+      )}
+    >
       <div className="passport-share__layout">
         <div className="passport-share__media">
-          {loading && !previewUrl && <div className="passport-share__skeleton" />}
+          {loading && !previewUrl && <div className="skeleton passport-share__skeleton" />}
           {error && <p className="error-message">{t("passport.shareError")}</p>}
           {previewUrl && <img className="passport-share__preview" src={previewUrl} alt={t("passport.momentShareTitle")} />}
         </div>
         <div className="passport-share__side">
           <div className="passport-share__section">
             {moment.isPrivate && (
-              <p className="passport-share__private" role="status">
-                <span aria-hidden="true">🔒</span>
+              <Notice kind="warning" Icon={IoLockClosedOutline}>
                 {moment.kind === MOMENT_KINDS.COUNTRY ? t("passport.momentPrivateCountry") : t("passport.momentPrivateBadge")}
-              </p>
+              </Notice>
             )}
-            <button type="button" className="passport-share__switch" onClick={onShareWholePassport}>
+            <button type="button" className="btn btn--link passport-share__switch" onClick={onShareWholePassport}>
               {t("passport.momentFullPassport")}
             </button>
           </div>
@@ -65,18 +75,9 @@ const MomentShareDialog = ({ moment, owner, isOpen, onClose, onShareWholePasspor
               <p className="passport-share__reward">{t(betaWording ? "passport.betaShareReward" : "passport.shareReward")}</p>
             </div>
           )}
-          <ShareImageActions
-            blob={blob}
-            previewUrl={previewUrl}
-            url={url}
-            fileName={SHARE_FILE_NAME}
-            shareText={shareText}
-            loading={loading}
-            onShared={(method) => trackEvent(ANALYTICS_EVENTS.PASSPORT_SHARED, { method, ...trackingProps })}
-          />
         </div>
       </div>
-    </Dialog>
+    </Sheet>
   );
 };
 

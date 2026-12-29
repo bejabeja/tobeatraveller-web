@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IoAddOutline, IoListOutline } from "react-icons/io5";
+import { IoAddOutline } from "react-icons/io5";
+import { LuListChecks } from "react-icons/lu";
 import { useSelector } from "react-redux";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
-  isNetworkError, isPackingListCapReachedError, localCalendarDay, PACKING_TEMPLATES, packingTemplateItems, suggestedTemplateForTrip,
+  isNetworkError, isPackingListCapReachedError, localCalendarDay, PACKING_TEMPLATES, packingTemplateItems, packingTemplateOptions, suggestedTemplateForTrip,
   toAppLanguage, tripsToLinkTo, userFacingError,
 } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
-import ToolEmptyState from "../../components/toolPage/ToolEmptyState";
+import EmptyState from "../../components/emptyState/EmptyState";
 import ToolHeader from "../../components/toolPage/ToolHeader";
 import { createPackingList, getPackingLists } from "../../services/packingChecklist";
 import { selectMyItineraries, selectMyItinerariesLoaded } from "../../store/user/userInfoSelectors";
@@ -20,11 +21,15 @@ import { cacheGet, cacheSet, packingListsCacheKey } from "../../utils/offlineCac
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../utils/analyticsEvents";
 import PackingListFormModal from "./PackingListFormModal";
+import PackingProgress from "./PackingProgress";
+import OfflineNotice from "../../components/offlineNotice/OfflineNotice";
 import PendingChangesNotice from "../../components/pendingChanges/PendingChangesNotice";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
+import "../../components/filters/FilterPill.scss";
 import "./PackingLists.scss";
 
-const SKELETON_CARDS = 3;
+const SKELETON_ROWS = 3;
+const READY_TEMPLATES = packingTemplateOptions.filter(({ id }) => id !== PACKING_TEMPLATES.EMPTY);
 // ?forTrip=<id> opens the new list already for that trip (from the home
 // card or the trip's page).
 const FOR_TRIP_PARAM = "forTrip";
@@ -47,6 +52,7 @@ const PackingLists = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [capReached, setCapReached] = useState(false);
   const [showingCached, setShowingCached] = useState(false);
   const cacheKey = packingListsCacheKey(useSelector(selectAuthUser)?.id);
@@ -105,10 +111,20 @@ const PackingLists = () => {
     } catch (err) {
       if (isPackingListCapReachedError(err)) {
         setCapReached(true);
+        setFormOpen(true);
         return;
       }
       toast.error(userFacingError(t, err, p("saveError")));
     }
+  };
+
+  const templateName = (template) => p(`templates.${template}.name`);
+
+  // One tap: the list is made with the template's things and name, and opens to take out what is not needed.
+  const createFromTemplate = async (template) => {
+    setCreating(true);
+    await createList({ name: templateName(template), template, itineraryId: null });
+    setCreating(false);
   };
 
   if (error) {
@@ -119,56 +135,77 @@ const PackingLists = () => {
     );
   }
 
+  const isEmpty = !loading && lists.length === 0;
+
   return (
-    <section className="packing-lists section__container">
+    <section className="packing-lists tool-page section__container">
+      <OfflineNotice showsKeptCopy={showingCached} />
       <ToolHeader
         title={p("title")}
-        description={p("purpose")}
         usage={usage}
         usageLabel={usage && p("freeTierUsage", { used: usage.used, limit: usage.limit })}
-        actionLabel={p("newList")}
+        actionLabel={p("newListShort")}
+        actionName={p("newList")}
         ActionIcon={IoAddOutline}
-        onAction={openForm}
+        onAction={isEmpty ? undefined : openForm}
       />
-
-      {showingCached && <p className="packing-lists__cached" role="status">{t("common.showingCachedData")}</p>}
       <PendingChangesNotice />
 
       {loading ? (
-        <div className="packing-lists__grid" role="status" aria-busy="true" aria-label={t("common.loading")}>
-          {Array.from({ length: SKELETON_CARDS }, (_, i) => (
-            <div key={i} className="packing-lists__card packing-lists__card--skeleton">
-              <span className="skeleton skeleton--text packing-lists__card-name-skeleton" />
-              <span className="skeleton skeleton--text short" />
+        <div className="packing-lists__rows" role="status" aria-busy="true" aria-label={t("common.loading")}>
+          {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+            <div key={i} className="packing-lists__row">
+              <span className="skeleton skeleton--text packing-lists__name-skeleton" />
+              <PackingProgress checked={0} total={0} />
             </div>
           ))}
         </div>
-      ) : lists.length === 0 ? (
-        <ToolEmptyState Icon={IoListOutline} text={p("noLists")} actionLabel={p("newList")} onAction={openForm} />
+      ) : isEmpty ? (
+        <EmptyState Icon={LuListChecks} title={p("emptyTitle")} text={p("emptyText")}>
+          <button type="button" className="btn btn--primary" onClick={() => createFromTemplate(PACKING_TEMPLATES.DEPARTURE)} disabled={creating}>
+            {p("useTemplate", { name: templateName(PACKING_TEMPLATES.DEPARTURE) })}
+          </button>
+          <button type="button" className="btn btn--secondary" onClick={openForm}>{p("blankList")}</button>
+        </EmptyState>
       ) : (
-        <ul className="packing-lists__grid">
-          {lists.map(progressOf).map((list) => {
-            const done = list.itemCount > 0 && list.checkedCount === list.itemCount;
-            return (
-              <li key={list.id}>
-                <Link to={`/packing-checklist/${list.id}`} className={`packing-lists__card${done ? " packing-lists__card--done" : ""}`}>
-                  <span className="packing-lists__card-name">{list.name}</span>
-                  {list.itinerary && <span className="packing-lists__card-trip">{p("forTrip", { title: list.itinerary.title })}</span>}
-                  <span className="packing-lists__card-meta">
-                    {list.itemCount === 0
-                      ? p("listEmpty")
-                      : p("listProgress", { checked: list.checkedCount, total: list.itemCount })}
-                  </span>
-                  {list.itemCount > 0 && (
-                    <span className="packing-lists__card-bar" aria-hidden="true">
-                      <span style={{ width: `${(list.checkedCount / list.itemCount) * 100}%` }} />
+        <div className="tool-columns">
+          <div className="tool-columns__main">
+            <ul className="packing-lists__rows">
+              {lists.map(progressOf).map((list) => (
+                <li key={list.id}>
+                  <Link to={`/packing-checklist/${list.id}`} className="packing-lists__row">
+                    <span className="packing-lists__row-top">
+                      <span className="packing-lists__row-name">{list.name}</span>
+                      <span className={`packing-lists__row-count${list.checkedCount > 0 ? " packing-lists__row-count--started" : ""}`}>
+                        {list.itemCount === 0
+                          ? p("listEmpty")
+                          : p("count", { checked: list.checkedCount, total: list.itemCount })}
+                      </span>
                     </span>
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                    {list.itinerary && <span className="packing-lists__row-trip">{p("forTrip", { title: list.itinerary.title })}</span>}
+                    <PackingProgress checked={list.checkedCount} total={list.itemCount} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* With the free lists used up there is no room for another: the top offers Premium. */}
+          {!atFreeLimit && (
+            <div className="tool-columns__side">
+              <section className="packing-lists__templates" aria-labelledby="packing-templates-title">
+                <h2 id="packing-templates-title" className="packing-lists__templates-title">{p("startFromTemplate")}</h2>
+                <div className="packing-lists__templates-options">
+                  {READY_TEMPLATES.map(({ id }) => (
+                    <button key={id} type="button" className="filter-chip" onClick={() => createFromTemplate(id)} disabled={creating}>
+                      <IoAddOutline aria-hidden="true" /> {templateName(id)}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </div>
+          )}
+        </div>
       )}
 
       {formOpen && (

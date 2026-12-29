@@ -1,0 +1,71 @@
+.explore-map {
+  display: grid;
+  gap: var(--space-md);
+
+  &__map {
+    height: 420px;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  &__routes {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border-radius: var(--radius-lg);
+    background: var(--white-color);
+    text-align: center;
+  }
+
+  // The map takes the whole screen of a phone; over it, the route chosen.
+  @media (max-width: 767px) {
+    display: block;
+    position: relative;
+
+    &__map {
+      height: calc(100dvh - var(--app-bar-height) - var(--app-bottom-bar-height) - env(safe-area-inset-bottom));
+      border-radius: 0;
+    }
+
+    &__routes,
+    &__empty {
+      position: absolute;
+      // Above the «See list» button.
+      bottom: 80px;
+      left: var(--page-gutter);
+      right: var(--page-gutter);
+      box-shadow: var(--shadow-floating);
+      border-radius: var(--radius-lg);
+    }
+
+    .route-row:not(.route-row--selected) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) 320px;
+
+    &__map,
+    &__routes {
+      height: max(420px, calc(100dvh - var(--app-bar-height) - 300px));
+    }
+
+    &__routes {
+      overflow-y: auto;
+    }
+  }
+}

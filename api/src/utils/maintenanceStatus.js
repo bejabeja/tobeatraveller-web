@@ -7,11 +7,12 @@ const daysBetween = (fromDay, toDay) => Math.round((Date.parse(`${toDay}T00:00:0
 // How a reminder stands today: overdue, soon or ok, by its date or its km, whichever is nearer.
 // Without a known odometer a reminder due at some km can't be told apart from ok, so it reads ok
 // and `kmLeft` is null: the app then shows the km it is due at instead of how many are left.
-export const maintenanceStatusOf = ({ dueOn, dueKm }, { today, currentKm }) => {
+// "Soon" by date starts as many days before as the person asked to be told.
+export const maintenanceStatusOf = ({ dueOn, dueKm, notifyDaysBefore = MAINTENANCE_SOON_DAYS }, { today, currentKm }) => {
     const daysLeft = dueOn ? daysBetween(today, dueOn) : null;
     const kmLeft = dueKm != null && currentKm != null ? dueKm - currentKm : null;
     const reached = (daysLeft !== null && daysLeft <= 0) || (kmLeft !== null && kmLeft <= 0);
-    const near = (daysLeft !== null && daysLeft <= MAINTENANCE_SOON_DAYS) || (kmLeft !== null && kmLeft <= MAINTENANCE_SOON_KM);
+    const near = (daysLeft !== null && daysLeft <= notifyDaysBefore) || (kmLeft !== null && kmLeft <= MAINTENANCE_SOON_KM);
     const status = reached ? MAINTENANCE_STATUS.OVERDUE : near ? MAINTENANCE_STATUS.SOON : MAINTENANCE_STATUS.OK;
     return { status, daysLeft, kmLeft };
 };

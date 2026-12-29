@@ -8,14 +8,18 @@ import { generateAvatar } from "../utils/avatar.js";
 import { countryCodeFromIp } from "../utils/geoLookup.js";
 import { signupDeviceFromUserAgent } from "../utils/signupDevice.js";
 import { assertCurrentPassword } from "../utils/currentPassword.js";
+import { finishAfterResponse } from "../utils/afterResponse.js";
 import { logger } from "../utils/logger.js";
 import { AUDIT_EVENTS } from "../utils/auditEvents.js";
 import { ACTIVE_SUBSCRIPTION_STATUSES } from "../models/subscription.js";
 import { ROLES, STAFF_ROLES } from "../utils/roles.js";
+import { generatedUsername } from "../utils/generatedUsername.js";
 import { referralCodeFromUsername } from "../utils/referralCode.js";
+import { TERMS_VERSION } from "../utils/termsVersion.js";
 import { isUsernameChange, USERNAME_CHANGE_COOLDOWN_DAYS, usernameChangeAvailableAt } from "../utils/usernameChange.js";
 
 const SIGNUP_RECENT_DAYS = 30;
+const USERNAME_ATTEMPTS = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // A staff-granted premium with no end date: far enough out to behave as
@@ -78,11 +82,11 @@ export class UserService {
     }
 
     async create(userData, context = {}) {
-        await this._ensureUsernameAvailable(userData.username);
         await this._ensureEmailAvailable(userData.email);
+        const username = await this._usernameForNewUser(userData);
 
         const hashedPassword = await bcrypt.hash(userData.password, 10);
-        const savedUser = await this._saveNewUser({ ...userData, password: hashedPassword }, context);
+        const savedUser = await this._saveNewUser({ ...userData, username, password: hashedPassword }, context);
 
         const verifyToken = await this._issueVerificationToken(savedUser.id);
         this._welcomeNewUser(savedUser, { verifyToken, referralCode: userData.referralCode });
@@ -92,11 +96,11 @@ export class UserService {
     // Google has confirmed the email is theirs, so there is nothing to confirm, and no password
     // until they set one.
     async createWithGoogle(userData, context = {}) {
-        await this._ensureUsernameAvailable(userData.username);
         await this._ensureEmailAvailable(userData.email);
+        const username = await this._usernameForNewUser(userData);
 
         const savedUser = await this._saveNewUser(
-            { ...userData, password: null, googleId: userData.googleId, emailVerifiedAt: new Date() }, context
+            { ...userData, username, password: null, googleId: userData.googleId, emailVerifiedAt: new Date() }, context
         );
         this._welcomeNewUser(savedUser, { verifyToken: undefined, referralCode: userData.referralCode });
         return savedUser;
@@ -114,6 +118,7 @@ export class UserService {
             location: location || null,
             avatarUrl: generateAvatar(username),
             termsAcceptedAt: termsAccepted ? new Date() : null,
+            termsVersion: termsAccepted ? TERMS_VERSION : null,
             signupCountryCode: await countryCodeFromIp(ip),
             signupUserAgent: userAgent || null,
             signupUtmSource: campaign?.source || null,
@@ -131,8 +136,8 @@ export class UserService {
         this.emailService?.sendWelcome({ username, email, verifyToken, language })
             .catch(err => logger.error('[email] welcome failed:', err));
 
-        if (referralCode) {
-            this.referralService?.registerSignup(referralCode, savedUser.id)
+        if (referralCode && this.referralService) {
+            finishAfterResponse(this.referralService.registerSignup(referralCode, savedUser.id))
                 .catch(err => logger.error('[referral] register signup failed:', err));
         }
     }
@@ -655,6 +660,18 @@ export class UserService {
         const existing = await this.userRepository.findByName(username);
         if (existing && existing.id !== currentUserId) return false;
         return !(await this.userRepository.isReferralCodeTakenByOther(referralCodeFromUsername(username), currentUserId));
+    }
+
+    async _usernameForNewUser({ username, name }) {
+        if (username) {
+            await this._ensureUsernameAvailable(username);
+            return username;
+        }
+        for (let attempt = 0; attempt < USERNAME_ATTEMPTS; attempt++) {
+            const candidate = generatedUsername(name);
+            if (await this.isUsernameAvailable(candidate)) return candidate;
+        }
+        throw new Error("No free username could be generated");
     }
 
     // A name that was someone's invite code (their old username, kept for a

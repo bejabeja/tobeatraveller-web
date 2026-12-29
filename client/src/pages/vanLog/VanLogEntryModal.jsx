@@ -1,42 +1,52 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { IoChevronDown, IoLockClosedOutline, IoMapOutline } from "react-icons/io5";
+import { IoLockClosedOutline } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import {
   initialVanLogTripId, isVanLogCapReachedError, localCalendarDay, translateValidationMessage, tripsToLinkTo,
-  vanLogCategories, vanLogCategoryEmoji, vanLogEntryToFormValues, vanLogFormValuesToPayload, userFacingError,
+  vanLogCategories, vanLogEntryToFormValues, vanLogFormValuesToPayload, userFacingError,
   decimalPlaceholder, CHANGE_KINDS, COLLECTIONS,
 } from "@tobeatraveller/shared";
-import { InputForm, TextAreaForm } from "../../components/form/InputForm";
+import { InputForm } from "../../components/form/InputForm";
+import FilterPill from "../../components/filters/FilterPill";
 import AutocompleteObjectInput from "../../components/form/AutocompleteObjectInput";
 import SelectMenu from "../../components/form/SelectMenu";
 import SubmitButton from "../../components/form/SubmitButton";
+import DetailsToggle from "../../components/form/DetailsToggle";
+import DeleteLink from "../../components/form/DeleteLink";
 import { selectMyItineraries } from "../../store/user/userInfoSelectors";
 import { removeVanLogReceiptPhoto, uploadVanLogReceiptPhoto } from "../../services/vanLogs";
 import { newEntityId, runOrQueue } from "../../offline/outbox";
 import { vanLogEntrySchema } from "../../utils/schemasValidation";
 import CurrencyField from "./CurrencyField";
 import ReceiptPhotoInput from "./ReceiptPhotoInput";
-import Dialog from "../../components/dialog/Dialog";
+import Sheet from "../../components/sheet/Sheet";
+import EmptyState from "../../components/emptyState/EmptyState";
 import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
+import { useCurrentLocation } from "../../hooks/useCurrentLocation";
 import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
+import { useGeocodeSearch } from "../../hooks/useGeocodeSearch";
 import "./VanLogEntryModal.scss";
 
 const AMOUNT_DECIMALS = 2;
 
-// One modal for creating and editing an expense, so both look and behave the
-// same. Without `entry` it starts on the quick path (category + amount, the
-// rest behind "more details"); with one it opens with everything filled in
-// and the details already showing.
-const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = false, defaultItineraryId = "" }) => {
+const NOTES_MAX_LENGTH = 1000;
+const COMMON_CATEGORIES = ["fuel", "overnight_stay", "groceries", "water_fresh", "maintenance", "other"];
+const OTHER_CATEGORIES = vanLogCategories.map(({ value }) => value).filter((value) => !COMMON_CATEGORIES.includes(value));
+// The fields behind "more details": an error in one of them has to be seen.
+const DETAIL_FIELDS = ["title", "pricePerLiter", "odometerKm"];
+
+// One sheet for creating and editing an expense, so both look and behave the same: the amount
+// first, what most expenses need in sight, and the rest behind "more details".
+const VanLogEntryModal = ({ entry = null, onClose, onSaved, onDelete, initialCapReached = false, defaultItineraryId = "" }) => {
   const { t, i18n } = useTranslation();
-  const titleId = useId();
   const isEditing = Boolean(entry);
-  const [expanded, setExpanded] = useState(isEditing);
+  const [expanded, setExpanded] = useState(Boolean(entry?.receiptPhotoUrl || entry?.pricePerLiter != null || entry?.odometerKm != null));
+  const [showsAllCategories, setShowsAllCategories] = useState(false);
   const initialReceiptPhotoUrl = entry?.receiptPhotoUrl ?? null;
   const [receiptPhoto, setReceiptPhoto] = useState(initialReceiptPhotoUrl);
   const trips = tripsToLinkTo(useSelector(selectMyItineraries), localCalendarDay());
@@ -49,14 +59,37 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
   // the user fills out the form and submits. Editing never creates an entry,
   // so it is never blocked by it.
   const [capReached, setCapReached] = useState(!isEditing && initialCapReached);
-  const { control, register, handleSubmit, setValue, formState: { errors, isSubmitting, isDirty } } = useForm({
+  const { control, register, handleSubmit, getValues, resetField, setValue, formState: { errors, isSubmitting, isDirty } } = useForm({
     resolver: zodResolver(vanLogEntrySchema),
     defaultValues: vanLogEntryToFormValues(entry),
   });
-  const category = useWatch({ control, name: "category" });
+  const [category, amount] = useWatch({ control, name: ["category", "amount"] });
+  const { getLocationIfPermitted } = useCurrentLocation();
+  const { reverseGeocode } = useGeocodeSearch();
   const hasUnsavedChanges = !capReached
     && (isDirty || receiptPhoto !== initialReceiptPhotoUrl || itineraryId !== initialItineraryId);
   const { requestClose, confirmingDiscard, keepEditing } = useDiscardConfirmation(hasUnsavedChanges, onClose);
+
+  // Where they are, when they already let the app know: it can be changed, and it is not
+  // something written that leaving would lose.
+  useEffect(() => {
+    if (isEditing || capReached) return undefined;
+    let cancelled = false;
+    getLocationIfPermitted()
+      .then((coords) => (coords ? reverseGeocode(coords) : null))
+      .then((place) => {
+        if (place && !cancelled && !getValues("location")?.name) resetField("location", { defaultValue: place });
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- asked once, on opening
+
+  const chosenOutOfCommon = category && !COMMON_CATEGORIES.includes(category) ? [category] : [];
+  const shownCategories = [...COMMON_CATEGORIES, ...(showsAllCategories ? OTHER_CATEGORIES : chosenOutOfCommon)];
+  const amountPlaceholder = decimalPlaceholder(i18n.language, AMOUNT_DECIMALS);
+  const showsDetails = expanded || DETAIL_FIELDS.some((field) => errors[field]);
+  // Already set to a trip, or being edited, the trip is in sight; otherwise it is one more detail.
+  const showsTrip = trips.length > 0 && (isEditing || Boolean(initialItineraryId));
 
   const categoryLabel = (value) => {
     const fallback = vanLogCategories.find(c => c.value === value)?.label ?? value;
@@ -105,91 +138,104 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
     }
   };
 
+  const tripField = (
+    <div>
+      <span className="input__label" aria-hidden="true">{t("vanLog.tripLabel")}</span>
+      <SelectMenu
+        ariaLabel={t("vanLog.tripLabel")}
+        options={[{ value: "", label: t("vanLog.noTrip") }, ...trips.map((trip) => ({ value: trip.id, label: trip.title }))]}
+        value={itineraryId}
+        onChange={setItineraryId}
+      />
+    </div>
+  );
+
   return (
     <>
-    <Dialog onClose={requestClose} labelledBy={titleId} backdropClassName="van-log-form__backdrop" className="van-log-form__panel">
-      <div className="van-log-form__header">
-        <h2 id={titleId}>{t(isEditing ? "vanLog.editEntry" : "vanLog.quickAdd")}</h2>
-        <button type="button" className="van-log-form__close" onClick={requestClose} aria-label={t("common.close")}>✕</button>
-      </div>
-
-      {capReached ? (
-        <div className="van-log-form__cap-reached">
-          <IoLockClosedOutline className="van-log-form__cap-reached-icon" aria-hidden="true" />
-          <p className="van-log-form__cap-reached-title">{t("vanLog.capReachedTitle")}</p>
-          <p className="van-log-form__cap-reached-desc">{t("vanLog.capReachedDesc")}</p>
-          <Link to="/subscription" className="btn btn--primary">{t("premium.requiredCta")}</Link>
-        </div>
-      ) : (
-      <form className="van-log-form__body" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <label className="van-log-entry-modal__amount-label" htmlFor="van-log-entry-amount">
-          {t("vanLog.amountLabel")}
-        </label>
-        <div className="van-log-entry-modal__amount-row">
-          <input
-            id="van-log-entry-amount"
-            className="van-log-entry-modal__amount-input"
-            type="number"
-            step="0.01"
-            min="0"
-            inputMode="decimal"
-            placeholder={decimalPlaceholder(i18n.language, AMOUNT_DECIMALS)}
-            {...register("amount")}
-            aria-invalid={Boolean(errors.amount)}
-            autoFocus={!isEditing}
-          />
-          <CurrencyField
-            label={t("vanLog.currencyLabel")}
-            name="currency"
-            control={control}
-            error={errors.currency}
-            compact
-          />
-        </div>
-        {errors.amount && <div className="input__error">{translateValidationMessage(t, errors.amount.message)}</div>}
-
-        <span className="van-log-entry-modal__amount-label">{t("vanLog.categoryLabel")}</span>
-        <div className="van-log-entry-modal__grid" role="group" aria-label={t("vanLog.categoryLabel")}>
-          {vanLogCategories.map(({ value }) => (
-            <button
-              key={value}
-              type="button"
-              className={`van-log-entry-modal__category${category === value ? " van-log-entry-modal__category--active" : ""}`}
-              aria-pressed={category === value}
-              onClick={() => setValue("category", value, { shouldValidate: true, shouldDirty: true })}
-            >
-              <span className="van-log-entry-modal__category-emoji">{vanLogCategoryEmoji[value] ?? "📍"}</span>
-              <span className="van-log-entry-modal__category-label">{categoryLabel(value)}</span>
-            </button>
-          ))}
-        </div>
-        {errors.category && <div className="input__error">{translateValidationMessage(t, errors.category.message)}</div>}
-
-        {trips.length > 0 && (
-          <SelectMenu
-            Icon={IoMapOutline}
-            ariaLabel={t("vanLog.tripLabel")}
-            placeholder={t("vanLog.tripLabel")}
-            options={[{ value: "", label: t("vanLog.noTrip") }, ...trips.map((trip) => ({ value: trip.id, label: trip.title }))]}
-            value={itineraryId}
-            onChange={setItineraryId}
-          />
+      <Sheet
+        as={capReached ? "div" : "form"}
+        title={isEditing ? entry.title || categoryLabel(entry.category) : t("vanLog.newEntry")}
+        onClose={requestClose}
+        onSubmit={capReached ? undefined : handleSubmit(onSubmit)}
+        noValidate={!capReached}
+        footer={!capReached && (
+          <>
+            <button type="button" className="btn btn--secondary sheet__cancel" onClick={requestClose}>{t("common.cancel")}</button>
+            <SubmitButton loading={isSubmitting} label={t(isEditing ? "common.saveChanges" : "vanLog.saveEntry")} />
+          </>
         )}
+      >
+      {capReached ? (
+        <EmptyState Icon={IoLockClosedOutline} title={t("vanLog.capReachedTitle")} text={t("vanLog.capReachedDesc")}>
+          <Link to="/subscription" className="btn btn--primary">{t("premium.requiredCta")}</Link>
+        </EmptyState>
+      ) : (
+      <>
+        <div className="van-log-entry-modal__amount">
+          <label className="van-log-entry-modal__amount-label" htmlFor="van-log-entry-amount">
+            {t("vanLog.amountLabel")}
+          </label>
+          <div className="van-log-entry-modal__amount-row">
+            <input
+              id="van-log-entry-amount"
+              className="van-log-entry-modal__amount-input"
+              style={{ width: `${(amount || amountPlaceholder).length + 0.5}ch` }}
+              type="number"
+              step="0.01"
+              min="0"
+              inputMode="decimal"
+              placeholder={amountPlaceholder}
+              {...register("amount")}
+              aria-invalid={Boolean(errors.amount)}
+              autoFocus={!isEditing}
+            />
+            <CurrencyField label={t("vanLog.currencyLabel")} name="currency" control={control} error={errors.currency} compact />
+          </div>
+          {errors.amount && <div className="input__error" role="alert">{translateValidationMessage(t, errors.amount.message)}</div>}
+        </div>
 
-        <ReceiptPhotoInput value={receiptPhoto} onChange={setReceiptPhoto} />
+        <div>
+          <span className="input__label" aria-hidden="true">{t("vanLog.categoryLabel")}</span>
+          <div className="van-log-entry-modal__categories" role="group" aria-label={t("vanLog.categoryLabel")}>
+            {shownCategories.map((value) => (
+              <FilterPill key={value} isOn={category === value} onClick={() => setValue("category", value, { shouldValidate: true, shouldDirty: true })}>
+                {categoryLabel(value)}
+              </FilterPill>
+            ))}
+            {!showsAllCategories && (
+              <button type="button" className="filter-chip van-log-entry-modal__more" onClick={() => setShowsAllCategories(true)}>{t("vanLog.moreCategories")}</button>
+            )}
+          </div>
+          {errors.category && <div className="input__error" role="alert">{translateValidationMessage(t, errors.category.message)}</div>}
+        </div>
 
-        <button
-          type="button"
-          className="van-log-entry-modal__expand-toggle"
-          onClick={() => setExpanded((prev) => !prev)}
-          aria-expanded={expanded}
-        >
-          {expanded ? t("vanLog.lessDetails") : t("vanLog.moreDetails")}
-          <IoChevronDown className={`van-log-entry-modal__expand-icon${expanded ? " van-log-entry-modal__expand-icon--open" : ""}`} />
-        </button>
+        <div className="van-log-entry-modal__pair">
+          <InputForm label={t("vanLog.dateLabel")} name="entryDate" control={control} error={errors.entryDate} type="date" />
+          <AutocompleteObjectInput
+            label={t("vanLog.whereLabel")}
+            name="location"
+            control={control}
+            error={errors.location}
+            placeholder={t("vanLog.wherePlaceholder")}
+          />
+        </div>
 
-        {expanded && (
-          <div className="van-log-entry-modal__expanded">
+        <InputForm
+          label={t("vanLog.noteLabel")}
+          name="notes"
+          control={control}
+          error={errors.notes}
+          placeholder={t("vanLog.notePlaceholder")}
+          maxLength={NOTES_MAX_LENGTH}
+          counterFrom={0.8}
+        />
+
+        {showsTrip && tripField}
+
+        <DetailsToggle isOpen={showsDetails} onToggle={() => setExpanded((prev) => !prev)} />
+
+        {showsDetails && (
+          <>
             <InputForm
               label={t("vanLog.titleLabel")}
               name="title"
@@ -198,17 +244,10 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
               placeholder={t("vanLog.titlePlaceholder")}
             />
 
-            <InputForm
-              label={t("vanLog.dateLabel")}
-              name="entryDate"
-              control={control}
-              error={errors.entryDate}
-              type="date"
-              required
-            />
+            {!showsTrip && trips.length > 0 && tripField}
 
             {category === "fuel" && (
-              <>
+              <div className="van-log-entry-modal__pair">
                 <InputForm
                   label={t("vanLog.pricePerLiterLabel")}
                   name="pricePerLiter"
@@ -217,47 +256,26 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, initialCapReached = 
                   type="number"
                   inputProps={{ step: "0.001", min: "0" }}
                 />
-                <div>
-                  <InputForm
-                    label={t("vanLog.odometerLabel")}
-                    name="odometerKm"
-                    control={control}
-                    error={errors.odometerKm}
-                    type="number"
-                    inputProps={{ step: "1", min: "0", inputMode: "numeric" }}
-                  />
-                  <p className="van-log-entry-modal__hint">{t("vanLog.odometerHint")}</p>
-                </div>
-              </>
+                <InputForm
+                  label={t("vanLog.odometerLabel")}
+                  name="odometerKm"
+                  control={control}
+                  error={errors.odometerKm}
+                  type="number"
+                  inputProps={{ step: "1", min: "0", inputMode: "numeric" }}
+                />
+                <p className="van-log-entry-modal__hint">{t("vanLog.odometerHint")}</p>
+              </div>
             )}
 
-            <AutocompleteObjectInput
-              label={t("vanLog.locationLabel")}
-              name="location"
-              control={control}
-              error={errors.location}
-              placeholder={t("vanLog.locationPlaceholder")}
-            />
-
-            <TextAreaForm
-              label={t("vanLog.notesLabel")}
-              name="notes"
-              control={control}
-              error={errors.notes}
-              maxLength={1000}
-            />
-          </div>
+            <ReceiptPhotoInput value={receiptPhoto} onChange={setReceiptPhoto} />
+          </>
         )}
 
-        <div className="van-log-form__actions">
-          <button type="button" className="btn btn--ghost" onClick={requestClose}>
-            {t("common.cancel")}
-          </button>
-          <SubmitButton loading={isSubmitting} disabled={!category} label={t(isEditing ? "common.save" : "vanLog.quickAdd")} />
-        </div>
-      </form>
+        {isEditing && <DeleteLink onClick={() => onDelete(entry)}>{t("vanLog.deleteEntry")}</DeleteLink>}
+      </>
       )}
-    </Dialog>
+      </Sheet>
       <DiscardChangesModal isOpen={confirmingDiscard} onKeepEditing={keepEditing} onDiscard={onClose} />
     </>
   );

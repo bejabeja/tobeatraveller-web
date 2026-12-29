@@ -1,90 +1,133 @@
 @use "../../components/SkeletonBase.scss";
 
-.follow-list {
+.follows {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: var(--space-md);
 
-  &__title {
-    font-size: 1.8rem;
-    font-weight: 600;
-  }
-
-  &__grid {
-    display: grid;
-    gap: 1.5rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-  }
-}
-
-.follow-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem;
-  background-color: var(--white-color);
-  border-radius: 1rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  color: inherit;
-  transition: all 0.2s ease-in-out;
-
-  &:hover {
-    background-color: var(--secondary-color);
-    transform: translateY(-2px);
-  }
-
-  &__link {
+  &__back {
     display: flex;
     align-items: center;
-    text-decoration: none;
-    color: inherit;
-    flex-grow: 1;
-  }
-
-  &__avatar {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-  }
-
-  &__info {
-    margin-left: 1rem;
-    display: flex;
-    flex-direction: column;
     justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -12px;
+    color: var(--text-color);
+    font-size: 1.375rem;
+
+    @media (min-width: 768px) {
+      display: none;
+    }
   }
 
-  &__name {
-    font-size: 1.1rem;
-    font-weight: 500;
-    margin: 0;
+  &__title {
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
   }
 
   &__username {
-    font-size: 0.9rem;
+    margin-top: var(--space-2xs);
     color: var(--text-secondary-color);
-    margin: 0;
   }
 
+  &__tabs {
+    display: flex;
+    gap: var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  &__tab {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    min-height: 44px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary-color);
+    text-decoration: none;
+
+    &--active {
+      border-color: var(--text-color);
+      color: var(--text-color);
+      font-weight: var(--weight-semibold);
+    }
+  }
+
+  &__list {
+    max-width: 640px;
+    margin: 0;
+    padding: 0 var(--space-md);
+    border-radius: var(--radius-lg);
+    background: var(--white-color);
+    list-style: none;
+  }
+
+  &__skeleton {
+    height: 44px;
+    margin: var(--space-md) 0;
+    border-radius: var(--radius-md);
+  }
 }
 
-.follow-card--skeleton:hover {
-  background-color: var(--white-color);
-  transform: none;
-}
+.follow-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
 
-// Shrinks like the name does, so the card keeps its width.
-.follow-card__info--skeleton {
-  flex: 1;
-  min-width: 0;
-}
+  & + & {
+    border-top: 1px solid var(--border-color);
+  }
 
-.follow-card__button-skeleton {
-  width: 64px;
-  height: 36px;
-  border-radius: 8px;
-  flex-shrink: 0;
+  .btn {
+    flex-shrink: 0;
+  }
+
+  &__person {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-sm);
+    min-width: 0;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  &__avatar {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__username,
+  &__bio {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__username {
+    font-weight: var(--weight-semibold);
+  }
+
+  &__bio {
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+  }
 }

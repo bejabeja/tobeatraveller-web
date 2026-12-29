@@ -1,14 +1,11 @@
 .published-notice {
-  margin: 1.25rem 0;
   padding: 1.25rem 1.5rem;
-  background: var(--white-color, #fff);
-  border: 1px solid var(--border-color, #e8ecf0);
-  border-left: 4px solid var(--primary-color);
-  border-radius: 12px;
+  background: var(--white-color);
+  border-radius: var(--radius-lg);
 
   &__title {
     margin: 0 0 0.25rem;
-    font-size: 1.1rem;
+    font-size: var(--text-card);
   }
 
   &__text {

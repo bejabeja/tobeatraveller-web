@@ -1,11 +1,12 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import "./App.scss";
 import CookieConsentBanner from "./components/cookieConsent/CookieConsentBanner";
 import Footer from "./components/footer/Footer";
-import GlobalSearch from "./components/navbar/GlobalSearch";
 import Navbar from "./components/navbar/Navbar";
+import { useIsPhone } from "./hooks/useScreen";
+import { SOCIAL_ROUTES_PATH } from "./utils/socialRoutesPath";
 import EmailVerificationBanner from "./components/emailVerification/EmailVerificationBanner";
 import Topbar from "./components/topbar/Topbar";
 import Spinner from "./components/spinner/Spinner";
@@ -26,6 +27,7 @@ import {
   selectAppConfigFailed,
   ADMIN_ROLES,
 } from "@tobeatraveller/shared";
+import { useRenewPush } from "./hooks/useRenewPush";
 import { useOutboxSync } from "./offline/useOutbox";
 import { useCanonicalUrl } from "./hooks/useCanonicalUrl";
 import { useScrollToTopOnNavigate } from "./hooks/useScrollToTopOnNavigate";
@@ -58,26 +60,27 @@ const GoogleSignedIn = lazyWithReload(() => import("./pages/auth/GoogleSignedIn"
 const GoogleSignup = lazyWithReload(() => import("./pages/auth/GoogleSignup"));
 const ResetPassword = lazyWithReload(() => import("./pages/auth/ResetPassword"));
 const Explore = lazyWithReload(() => import("./pages/explore/Explore"));
-const Community = lazyWithReload(() => import("./pages/community/Community"));
+const Search = lazyWithReload(() => import("./pages/search/Search"));
+const ExplorePeople = lazyWithReload(() => import("./pages/explore/ExplorePeople"));
 const Contact = lazyWithReload(() => import("./pages/legal/Contact"));
 const VerifyEmail = lazyWithReload(() => import("./pages/auth/VerifyEmail"));
 const PrivacyPolicy = lazyWithReload(() => import("./pages/legal/PrivacyPolicy"));
 const Terms = lazyWithReload(() => import("./pages/legal/Terms"));
+const SocialRoutes = lazyWithReload(() => import("./pages/social/SocialRoutes"));
 const Profile = lazyWithReload(() => import("./pages/profile/Profile"));
 const ProfileByHandle = lazyWithReload(() => import("./pages/profile/ProfileByHandle"));
 const NotFound = lazyWithReload(() => import("./pages/error/NotFound"));
 const Itinerary = lazyWithReload(() => import("./pages/itinerary/Itinerary"));
-const FollowersList = lazyWithReload(() => import("./pages/follows/FollowersList"));
+const TripComments = lazyWithReload(() => import("./pages/itinerary/TripComments"));
+const Follows = lazyWithReload(() => import("./pages/follows/Follows"));
 const Passport = lazyWithReload(() => import("./pages/passport/Passport"));
 const Recap = lazyWithReload(() => import("./pages/recap/Recap"));
-const FollowingList = lazyWithReload(() => import("./pages/follows/FollowingList"));
-const Onboarding = lazyWithReload(() => import("./pages/onboarding/Onboarding"));
 const Notifications = lazyWithReload(() => import("./pages/notifications/Notifications"));
 const EditProfile = lazyWithReload(() => import("./pages/profile/EditProfile"));
 const Settings = lazyWithReload(() => import("./pages/settings/Settings"));
 const SubscriptionRoute = lazyWithReload(() => import("./pages/subscription/SubscriptionRoute"));
 const Referral = lazyWithReload(() => import("./pages/referral/Referral"));
-const Account = lazyWithReload(() => import("./pages/account/Account"));
+const Tools = lazyWithReload(() => import("./pages/tools/Tools"));
 const VanLog = lazyWithReload(() => import("./pages/vanLog/VanLog"));
 const Supplies = lazyWithReload(() => import("./pages/supplies/Supplies"));
 const Vehicle = lazyWithReload(() => import("./pages/vehicle/Vehicle"));
@@ -94,6 +97,7 @@ const InternalReferrals = lazyWithReload(() => import("./pages/internal/Internal
 const InternalReports = lazyWithReload(() => import("./pages/internal/InternalReports"));
 const InternalFeedback = lazyWithReload(() => import("./pages/internal/InternalFeedback"));
 const InternalSignups = lazyWithReload(() => import("./pages/internal/InternalSignups"));
+const InternalEmails = lazyWithReload(() => import("./pages/internal/InternalEmails"));
 const InternalLimits = lazyWithReload(() => import("./pages/internal/InternalLimits"));
 
 const App = () => {
@@ -106,8 +110,6 @@ const App = () => {
   const billingConfirmedOff = useSelector(selectBillingConfirmedOff);
   const appConfigLoaded = useSelector(selectAppConfigLoaded);
   const appConfigFailed = useSelector(selectAppConfigFailed);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [pageFailed, setPageFailed] = useState(false);
   const celebrations = useAchievementCelebrations(isAuthenticated ? userAuthenticated?.id : null, unreadCount);
 
   useCanonicalUrl(location.pathname);
@@ -115,6 +117,7 @@ const App = () => {
   // Countries marked as a visitor on a shared passport, saved once signed in.
   useSyncPendingDeclaredCountries(isAuthenticated ? userAuthenticated?.id : null);
   useSyncUserLanguage(isAuthenticated ? userAuthenticated?.id : null);
+  useRenewPush(isAuthenticated ? userAuthenticated?.id : null);
   useRetryAppConfig();
   const sessionUser = userMe ?? userAuthenticated;
   const mayEditOffline = Boolean(billingConfirmedOff || sessionUser?.isPremium || ADMIN_ROLES.includes(sessionUser?.role));
@@ -124,11 +127,6 @@ const App = () => {
     isAuthenticated ? userAuthenticated?.id : null,
     mayEditOffline || (appConfigLoaded && !appConfigFailed && userMe) ? mayEditOffline : null
   );
-
-  // Shared between Navbar's mobile bottom-nav trigger and Topbar's desktop
-  // trigger, which are siblings (not parent/child), so the modal itself
-  // lives here rather than inside either one.
-  useEffect(() => setSearchOpen(false), [location]);
 
   useEffect(() => {
     initAnalyticsIfConsented();
@@ -184,7 +182,8 @@ const App = () => {
     return () => clearTimeout(timeout);
   }, [dispatch, isAuthenticated, location.pathname]);
 
-  const publicRoutes = ["/", "/explore", "/community", "/subscription", "/privacy-policy", "/terms", "/contact"];
+  const isPhone = useIsPhone();
+  const publicRoutes = ["/", "/explore", "/explore/people", "/search", "/subscription", "/privacy-policy", "/terms", "/contact", SOCIAL_ROUTES_PATH];
 
   const isAuthRoute = ["/login", "/register", "/register/google", "/google/signed-in", "/forgot-password", "/reset-password"].includes(location.pathname);
 
@@ -203,10 +202,10 @@ const App = () => {
       <CustomToaster />
       <CookieConsentBanner />
       <div className={`side-content${isAuthRoute ? " side-content--hidden" : ""}`}>
-        <Navbar onOpenSearch={() => setSearchOpen(true)} pageFailed={pageFailed} />
+        <Navbar />
       </div>
       <div className={`main-content${isAuthRoute ? " main-content--auth" : ""}`}>
-        {isAuthenticated && !isAuthRoute && <Topbar onOpenSearch={() => setSearchOpen(true)} />}
+        {isAuthenticated && !isAuthRoute && <Topbar />}
         {isAuthenticated && !isAuthRoute && <EmailVerificationBanner />}
         <main className={`content${isPublicRoute ? " content--above-footer" : ""}`}>
           {/* Outside the boundary that starts afresh on each address: a new Suspense always shows its
@@ -214,7 +213,7 @@ const App = () => {
               then the page's own. Kept across pages, the router's transition keeps the page on screen
               until the next one's code is there, and that one shows only its own skeleton. */}
           <Suspense fallback={isAuthRoute ? <Spinner /> : <PageSkeleton />}>
-            <ErrorBoundary key={location.pathname} onFailedChange={setPageFailed}>
+            <ErrorBoundary key={location.pathname}>
               <Routes>
                 {/* public routes */}
                 <Route path="/login" element={<Login />} />
@@ -225,9 +224,13 @@ const App = () => {
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/" element={<Home />} />
                 <Route path="/explore" element={<Explore />} />
-                <Route path="/community" element={<Community />} />
+                <Route path="/explore/people" element={<ExplorePeople />} />
+                <Route path="/search" element={<Search />} />
+                {/* The address in the emails already sent. */}
+                <Route path="/community" element={<Navigate to="/explore/people" replace />} />
                 <Route path="/subscription" element={<SubscriptionRoute />} />
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path={SOCIAL_ROUTES_PATH} element={<SocialRoutes />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/verify-email" element={<VerifyEmail />} />
@@ -239,27 +242,26 @@ const App = () => {
                 {/* /@username. One segment, so it also catches unknown addresses and says so. */}
                 <Route path="/:handle" element={<ProfileByHandle />} />
                 <Route path="/itinerary/:id" element={<Itinerary />} />
-                <Route path="/profile/:id/followers" element={<FollowersList />} />
-                <Route path="/profile/:id/following" element={<FollowingList />} />
+                <Route path="/itinerary/:id/comments" element={<TripComments />} />
+                <Route path="/profile/:id/followers" element={<Follows list="followers" />} />
+                <Route path="/profile/:id/following" element={<Follows list="following" />} />
                 <Route path="/profile/:id/passport" element={<Passport />} />
 
                 {/* private routes */}
                 <Route element={<PrivateLayout />}>
-                  <Route path="/welcome" element={<Onboarding />} />
                   <Route path="/recap" element={<Recap />} />
                   <Route path="/notifications" element={<Notifications />} />
-                  <Route path="/account" element={<Account />} />
                   <Route path="/invite" element={<Referral />} />
-                  {/* Your trips live in your profile now; kept so saved links still land there. */}
+                  {/* Your trips and the ones you saved live in your profile; kept so old links still land there. */}
                   <Route
                     path="/my-itineraries"
                     element={<Navigate to={`/profile/${userAuthenticated?.id}`} replace />}
                   />
-                  {/* Saved trips live in your profile; kept so saved links still land there. */}
                   <Route
                     path="/itineraries/saved"
-                    element={<Navigate to={`/profile/${userAuthenticated?.id}?tab=saved`} replace />}
+                    element={<Navigate to={`/profile/${userAuthenticated?.id}`} replace />}
                   />
+                  <Route path="/tools" element={<Tools />} />
                   <Route path="/van-log" element={<VanLog />} />
                   <Route path="/supplies" element={<Supplies />} />
                   <Route path="/vehicle" element={<Vehicle />} />
@@ -283,6 +285,7 @@ const App = () => {
                       <Route path="reports" element={<InternalReports />} />
                       <Route path="feedback" element={<InternalFeedback />} />
                       <Route path="signups" element={<InternalSignups />} />
+                      <Route path="emails" element={<InternalEmails />} />
                       <Route path="limits" element={<InternalLimits />} />
                     </Route>
                   </Route>
@@ -293,10 +296,10 @@ const App = () => {
           </Suspense>
         </main>
 
-        {isPublicRoute && <Footer />}
+        {/* On a phone, signed in, all it has is in the settings and the bottom bar. */}
+        {isPublicRoute && !(isAuthenticated && isPhone) && <Footer />}
       </div>
 
-      <GlobalSearch isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
       {celebrations.celebration && !isAuthRoute && (
         <AchievementCelebration
           celebration={celebrations.celebration}

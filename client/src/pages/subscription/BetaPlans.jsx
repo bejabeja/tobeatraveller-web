@@ -1,40 +1,36 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import PageHeader from "../../components/pageHeader/PageHeader";
 import { usePageMeta } from "../../hooks/usePageMeta";
-import { preloadImg } from "../../utils/preloadImg";
-import { heroImage } from "../../utils/constants/constants";
-import FeatureShowcase from "../../components/featureShowcase/FeatureShowcase";
-import "./Subscription.scss";
+import { selectIsAuthenticated } from "../../store/auth/authSelectors";
+import "./BetaPlans.scss";
 
+// Only "free, all included" while nothing is charged: no prices or limits, which confused whoever
+// came from the campaign. The prices come back weeks before anything is charged.
 const BetaPlans = () => {
   const { t } = useTranslation();
+  const isAuthenticated = useSelector(selectIsAuthenticated);
   usePageMeta({ title: t("subscription.betaMetaTitle"), description: t("subscription.metaDescription") });
-  const [imageHeroLoaded, setImageHeroLoaded] = useState(false);
-
-  useEffect(() => {
-    preloadImg(heroImage, () => setImageHeroLoaded(true));
-  }, []);
 
   return (
-    <div className="subscription">
-      {/* The same van photo as the page with the plans, so the beta does not look like a different site. */}
-      <header className={`subscription__hero${imageHeroLoaded ? " loaded" : ""}`}>
-        <div className="subscription__hero-overlay" />
-        <div className="subscription__hero-content">
-          <h1 className="subscription__title">{t("subscription.betaTitle")}</h1>
-          <p className="subscription__subtitle">{t("subscription.betaSubtitle")}</p>
-          {/* Only "free, all included" while nothing is charged: no prices or limits, which confused
-              whoever came from the campaign. The prices come back weeks before anything is charged. */}
-          <p className="subscription__beta-founder">{t("subscription.betaFounderPerk")}</p>
-        </div>
-      </header>
+    <div className="beta-plans inner-page section__container">
+      <PageHeader title={t("settings.plans")} subtitle={t("subscription.betaOpen")} backTo="/" />
 
-      <div className="section__container">
-        <FeatureShowcase />
-      </div>
+      <section className="beta-plans__now">
+        <p className="beta-plans__label">{t("subscription.betaNow")}</p>
+        <h2 className="beta-plans__title">{t("subscription.betaAllFree")}</h2>
+        <p>{t("subscription.betaIncluded")}</p>
+        {!isAuthenticated && <Link to="/register" className="btn btn--primary beta-plans__join">{t("nav.joinFree")}</Link>}
+      </section>
 
-      <p className="subscription__help section__container">
+      <section className="beta-plans__later">
+        <h2 className="beta-plans__later-title">{t("subscription.betaLaterTitle")}</h2>
+        <p>{t("subscription.betaLaterText")}</p>
+        <p>{t("subscription.betaFounderPerk")}</p>
+      </section>
+
+      <p className="beta-plans__help">
         {t("subscription.betaHelpText")} <Link to="/contact">{t("subscription.helpLink")}</Link>
       </p>
     </div>

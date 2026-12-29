@@ -4,41 +4,42 @@ import { MemoryRouter } from "react-router-dom";
 let mockAuthenticated;
 
 let mockBillingOn = false;
+let mockRole = "user";
 jest.mock("react-redux", () => ({
   useSelector: (selector) => selector(),
 }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es", changeLanguage: jest.fn() } }) }));
 jest.mock("../../store/auth/authSelectors", () => ({ selectIsAuthenticated: () => mockAuthenticated }));
-jest.mock("../../store/user/userInfoSelectors", () => ({ selectMe: () => (mockAuthenticated ? { id: "u1", username: "tbat" } : null) }));
+jest.mock("../../store/user/userInfoSelectors", () => ({ selectMe: () => (mockAuthenticated ? { id: "u1", username: "tbat", role: mockRole } : null), selectMyItineraries: () => [{ id: "mine" }] }));
 jest.mock("@tobeatraveller/shared", () => ({
   ...jest.requireActual("../../../../shared/src/utils/constants/languages.js"),
   ...jest.requireActual("../../../../shared/src/utils/analyticsEvents.js"),
+  ...jest.requireActual("../../../../shared/src/utils/roles.js"),
   selectUnreadCount: () => 0,
   selectBillingConfirmedOn: () => mockBillingOn,
   generateAvatar: (username) => `avatar:${username}`,
 }));
 
-jest.mock("../../utils/analytics", () => ({ trackEvent: jest.fn() }));
 jest.mock("../feedback/FeedbackDialog", () => ({ isOpen }) => (isOpen ? <div role="dialog" aria-label="feedback.title" /> : null));
 
-import { trackEvent } from "../../utils/analytics";
 import Navbar from "./Navbar";
 
-const renderNavbar = () => render(<MemoryRouter initialEntries={["/explore"]}><Navbar onOpenSearch={jest.fn()} /></MemoryRouter>);
+const renderNavbar = () => render(<MemoryRouter initialEntries={["/explore"]}><Navbar /></MemoryRouter>);
 
 describe("Navbar signed out on a phone", () => {
   beforeEach(() => { mockAuthenticated = false; });
   afterEach(() => { mockBillingOn = false; });
 
   // Regression: there was no way to sign up but the URL, and the bottom bar
-  // gave the plans a tab while Community had none.
-  it("offers to create an account and takes the bottom bar to Community", () => {
+  // gave the plans a tab.
+  it("offers to create an account and leaves the people to a tab of Explore", () => {
     const { container } = renderNavbar();
 
     expect(within(container.querySelector(".mobile-header")).getByRole("link", { name: "nav.joinFree" }))
       .toHaveAttribute("href", "/register");
     const bottom = within(container.querySelector(".bottom-nav"));
-    expect(bottom.getByRole("link", { name: /community.title/ })).toHaveAttribute("href", "/community");
+    expect(bottom.getByRole("link", { name: /nav.explore/ })).toHaveAttribute("href", "/explore");
+    expect(bottom.queryByRole("link", { name: /community/ })).not.toBeInTheDocument();
     expect(bottom.queryByRole("link", { name: /nav.subscription/ })).not.toBeInTheDocument();
   });
 
@@ -62,6 +63,20 @@ describe("Navbar signed out on a phone", () => {
 
 describe("Navbar signed in", () => {
   beforeEach(() => { mockAuthenticated = true; });
+  afterEach(() => { mockRole = "user"; });
+
+  it.each(["admin", "superadmin"])("takes a %s to the internal panel", (role) => {
+    mockRole = role;
+    renderNavbar();
+
+    expect(screen.getByRole("link", { name: "admin.dashboardTitle" })).toHaveAttribute("href", "/internal");
+  });
+
+  it("does not show the internal panel to a traveller", () => {
+    renderNavbar();
+
+    expect(screen.queryByRole("link", { name: "admin.dashboardTitle" })).not.toBeInTheDocument();
+  });
 
   it("offers no account creation", () => {
     renderNavbar();
@@ -72,11 +87,21 @@ describe("Navbar signed in", () => {
   });
 
   // Regression: a sheet asked first whether to plan by hand or with AI, two forms doing the same.
-  it("goes straight to the trip form from the \"+\", with AI one of its steps", () => {
+  it("asks what to add from the middle of the bottom bar, each thing with its way in", () => {
     const { container } = renderNavbar();
 
-    expect(within(container.querySelector(".mobile-header")).getByRole("link", { name: "nav.createTrip" }))
-      .toHaveAttribute("href", "/create-itinerary");
+    fireEvent.click(within(container.querySelector(".bottom-nav")).getByRole("button", { name: "nav.add" }));
+
+    const sheet = screen.getByRole("dialog", { name: "addSheet.title" });
+    expect(within(sheet).getAllByRole("link").map((link) => link.getAttribute("href")))
+      .toEqual(["/create-itinerary", "/van-log", "/supplies", "/life-diary", "/vehicle"]);
+    fireEvent.click(within(sheet).getByRole("link", { name: /addSheet.expense/ }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("goes straight to the trip form from the sidebar", () => {
+    const { container } = renderNavbar();
+
     expect(within(container.querySelector(".navbar")).getByRole("link", { name: "nav.createTrip" }))
       .toHaveAttribute("href", "/create-itinerary");
   });
@@ -90,23 +115,47 @@ describe("Navbar signed in", () => {
   });
 });
 
-describe("Navbar over the home hero", () => {
+describe("Navbar for whoever has no account", () => {
   beforeEach(() => { mockAuthenticated = false; });
 
-  const renderHome = (props) => render(<MemoryRouter initialEntries={["/"]}><Navbar onOpenSearch={jest.fn()} {...props} /></MemoryRouter>);
+  const renderAt = (path) => render(<MemoryRouter initialEntries={[path]}><Navbar /></MemoryRouter>);
+  const phoneHeader = (container) => within(container.querySelector(".mobile-header"));
 
-  it("floats transparent, with the white logo, over the photo", () => {
-    const { container } = renderHome();
+  it("leaves the landing its own buttons: only signing in at the top, and no bottom bar", () => {
+    const { container } = renderAt("/");
 
-    expect(container.querySelector(".marketing-navbar")).toHaveClass("marketing-navbar--transparent");
+    expect(phoneHeader(container).getByRole("link", { name: "nav.login" })).toHaveAttribute("href", "/login");
+    expect(phoneHeader(container).queryByRole("link", { name: /nav.joinFree|nav.signUpShort/ })).not.toBeInTheDocument();
+    expect(container.querySelector(".bottom-nav")).not.toBeInTheDocument();
   });
 
-  // Regression: when the page failed to draw there was no photo, and the white links and logo
-  // were left on a white bar, so the menu could not be seen.
-  it("is a solid bar when the home page failed to draw and there is no photo behind it", () => {
-    const { container } = renderHome({ pageFailed: true });
+  it("offers to create the account and to move around on the other pages", () => {
+    const { container } = renderAt("/explore");
 
-    expect(container.querySelector(".marketing-navbar")).not.toHaveClass("marketing-navbar--transparent");
+    expect(phoneHeader(container).getByRole("link", { name: /nav.joinFree|nav.signUpShort/ })).toHaveAttribute("href", "/register");
+    expect(container.querySelector(".bottom-nav")).toBeInTheDocument();
+  });
+});
+
+describe("Navbar on a phone: the bar with the logo", () => {
+  const phoneHeader = (path) => render(<MemoryRouter initialEntries={[path]}><Navbar /></MemoryRouter>).container.querySelector(".mobile-header");
+
+  it.each(["/", "/notifications", "/explore", "/explore/people", "/@jane", "/profile/u1", "/profile/u1/followers", "/profile/u1/passport", "/profile/edit/u1", "/settings", "/invite", "/subscription", "/contact", "/tools", "/van-log", "/supplies", "/life-diary", "/vehicle", "/packing-checklist", "/packing-checklist/l1"])("leaves %s its own top when signed in", (path) => {
+    mockAuthenticated = true;
+
+    expect(phoneHeader(path)).not.toBeInTheDocument();
+  });
+
+  it("stays on the terms", () => {
+    mockAuthenticated = true;
+
+    expect(phoneHeader("/terms")).toBeInTheDocument();
+  });
+
+  it("stays for whoever has no account, as it is where one is offered", () => {
+    mockAuthenticated = false;
+
+    expect(phoneHeader("/explore")).toBeInTheDocument();
   });
 });
 
@@ -116,61 +165,77 @@ describe("Navbar on a phone: the tools a tap away", () => {
   // Regression: the tools used every day on the road were two taps away, inside "Me".
   it("gives the tools a tab of their own, and search a place in the header", () => {
     mockAuthenticated = true;
-    const { container } = renderNavbar();
+    const { container } = render(<MemoryRouter initialEntries={["/terms"]}><Navbar /></MemoryRouter>);
 
-    fireEvent.click(bottomBar(container).getByRole("button", { name: "nav.onTheRoad" }));
-    const sheet = screen.getByRole("dialog", { name: "nav.yourTools" });
-    expect(within(sheet).getByRole("link", { name: "nav.vanLog" })).toHaveAttribute("href", "/van-log");
-    expect(within(sheet).getByRole("link", { name: "nav.lifeDiary" })).toHaveAttribute("href", "/life-diary");
-
-    expect(bottomBar(container).queryByRole("button", { name: "globalSearch.trigger" })).not.toBeInTheDocument();
-    expect(within(container.querySelector(".mobile-header")).getByRole("button", { name: "globalSearch.trigger" })).toBeInTheDocument();
+    expect(bottomBar(container).getByRole("link", { name: "nav.tools" })).toHaveAttribute("href", "/tools");
+    expect(bottomBar(container).queryByRole("link", { name: "globalSearch.trigger" })).not.toBeInTheDocument();
+    expect(within(container.querySelector(".mobile-header")).getByRole("link", { name: "globalSearch.trigger" })).toHaveAttribute("href", "/search");
   });
 
-  it("closes the sheet on going to a tool, and counts which one", () => {
+  it("has five tabs signed in", () => {
     mockAuthenticated = true;
     const { container } = renderNavbar();
 
-    fireEvent.click(bottomBar(container).getByRole("button", { name: "nav.onTheRoad" }));
-    fireEvent.click(within(screen.getByRole("dialog", { name: "nav.yourTools" })).getByRole("link", { name: "nav.supplies" }));
-
-    expect(screen.queryByRole("dialog", { name: "nav.yourTools" })).not.toBeInTheDocument();
-    expect(trackEvent).toHaveBeenCalledWith("tool_opened_from_tab_bar", { tool: "/supplies" });
+    const tabs = Array.from(container.querySelectorAll(".bottom-nav__item"));
+    expect(tabs).toHaveLength(5);
+    expect(tabs[2]).toHaveAccessibleName("nav.add");
   });
 
   it("marks the tab while on one of the tools", () => {
     mockAuthenticated = true;
-    const { container } = render(<MemoryRouter initialEntries={["/supplies"]}><Navbar onOpenSearch={jest.fn()} /></MemoryRouter>);
+    const { container } = render(<MemoryRouter initialEntries={["/supplies"]}><Navbar /></MemoryRouter>);
 
-    expect(bottomBar(container).getByRole("button", { name: "nav.onTheRoad" })).toHaveClass("active");
+    expect(bottomBar(container).getByRole("link", { name: "nav.tools" })).toHaveClass("active");
   });
 
   it("keeps search in the bottom bar for whoever is signed out, who has no tools", () => {
     mockAuthenticated = false;
     const { container } = renderNavbar();
 
-    expect(bottomBar(container).getByRole("button", { name: "globalSearch.trigger" })).toBeInTheDocument();
-    expect(bottomBar(container).queryByRole("button", { name: "nav.onTheRoad" })).not.toBeInTheDocument();
+    expect(bottomBar(container).getByRole("link", { name: "globalSearch.trigger" })).toHaveAttribute("href", "/search");
+    expect(bottomBar(container).queryByRole("link", { name: "nav.tools" })).not.toBeInTheDocument();
   });
 });
 
-describe("Navbar link to the plans", () => {
-  beforeEach(() => { mockAuthenticated = false; });
-  afterEach(() => { mockBillingOn = false; });
-
-  // Regression: "Subscription" put people off while the beta is free for everyone, and it was
-  // also what the menu said until the API answered, then it changed to "Free beta".
-  it("says it is a free beta unless payments are known to be on", () => {
-    render(<MemoryRouter initialEntries={["/"]}><Navbar onOpenSearch={jest.fn()} /></MemoryRouter>);
-
-    expect(screen.getByRole("link", { name: "nav.subscriptionBeta" })).toHaveAttribute("href", "/subscription");
-    expect(screen.queryByRole("link", { name: "nav.subscription" })).not.toBeInTheDocument();
+describe("Navbar narrow, on a tablet", () => {
+  beforeEach(() => {
+    mockAuthenticated = true;
+    window.matchMedia = (query) => ({ matches: query.includes("max-width: 1023px"), addEventListener: jest.fn(), removeEventListener: jest.fn() });
   });
+  afterEach(() => { delete window.matchMedia; });
 
-  it("says subscription once payments are on", () => {
-    mockBillingOn = true;
-    render(<MemoryRouter initialEntries={["/"]}><Navbar onOpenSearch={jest.fn()} /></MemoryRouter>);
+  it("says under each icon what it is, in a name that fits", () => {
+    const { container } = renderNavbar();
 
-    expect(screen.getByRole("link", { name: "nav.subscription" })).toBeInTheDocument();
+    expect(within(container.querySelector(".navbar")).getByRole("link", { name: "nav.packingChecklistShort" })).toHaveAttribute("href", "/packing-checklist");
+  });
+});
+
+describe("Navbar on a phone: the profile", () => {
+  it.each(["/profile/u1", "/profile/u1/passport", "/settings", "/contact"])("opens their own profile, and marks it on %s", (path) => {
+    mockAuthenticated = true;
+    const { container } = render(<MemoryRouter initialEntries={[path]}><Navbar /></MemoryRouter>);
+
+    const tab = within(container.querySelector(".bottom-nav")).getByRole("link", { name: "nav.profile" });
+
+    expect(tab).toHaveAttribute("href", "/profile/u1");
+    expect(tab).toHaveClass("active");
+  });
+});
+
+describe("Navbar signed in on a computer", () => {
+  beforeEach(() => { mockAuthenticated = true; });
+
+  const isExploreMarked = (path) => {
+    const { container, unmount } = render(<MemoryRouter initialEntries={[path]}><Navbar /></MemoryRouter>);
+    const isMarked = within(container.querySelector(".navbar")).getByRole("link", { name: "nav.explore" }).classList.contains("active");
+    unmount();
+    return isMarked;
+  };
+
+  // These pages have no way back of their own there: the menu says where they are.
+  it("keeps Explore marked on what opens from it, and not on what is their own", () => {
+    ["/explore/people", "/search", "/itinerary/t9", "/profile/u9", "/@viajera"].forEach((path) => expect(isExploreMarked(path)).toBe(true));
+    ["/", "/itinerary/mine", "/itinerary/edit/t9", "/profile/u1", "/profile/edit/u1", "/van-log"].forEach((path) => expect(isExploreMarked(path)).toBe(false));
   });
 });

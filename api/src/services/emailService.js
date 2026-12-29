@@ -15,6 +15,7 @@ import { verifyEmailTemplate } from '../emails/templates/verifyEmail.js';
 import { trialEndedTemplate } from '../emails/templates/trialEnded.js';
 import { trialEndingTemplate } from '../emails/templates/trialEnding.js';
 import { welcomeTemplate } from '../emails/templates/welcome.js';
+import { finishAfterResponse } from '../utils/afterResponse.js';
 import { logger } from '../utils/logger.js';
 
 export class EmailService {
@@ -25,7 +26,12 @@ export class EmailService {
         this.contactRecipientEmail = config.contactRecipientEmail;
     }
 
-    async _send({ to, subject, html, replyTo }) {
+    // Most are sent without waiting for them, so as not to hold the answer.
+    _send(email) {
+        return finishAfterResponse(this._deliver(email));
+    }
+
+    async _deliver({ to, subject, html, replyTo }) {
         if (!this.apiKey) {
             logger.warn('[email] BREVO_API_KEY is not set, skipping email send');
             return;
@@ -55,7 +61,7 @@ export class EmailService {
 
     async sendWelcome({ username, email, verifyToken, language }) {
         const { subject, html } = welcomeTemplate({ username, verifyToken, language });
-        // The email invites people to answer it.
+        // Whoever answers their first email from us is read by the team.
         await this._send({ to: email, subject, html, replyTo: this.contactRecipientEmail });
     }
 
@@ -75,8 +81,8 @@ export class EmailService {
         await this._send({ to: email, subject, html });
     }
 
-    async sendPasswordReset({ username, email, token, language }) {
-        const { subject, html } = passwordResetTemplate({ username, token, language });
+    async sendPasswordReset({ email, token, language }) {
+        const { subject, html } = passwordResetTemplate({ email, token, language });
         await this._send({ to: email, subject, html });
     }
 

@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import client from '../db/clientPostgres.js';
 import { MaintenanceReminder, Vehicle } from '../models/vehicle.js';
+import { MAINTENANCE_SOON_DAYS } from '../utils/vehicleConstants.js';
 
 // The odometer as best known: the higher of the one typed in the profile and the last fill-up.
 const CURRENT_KM_SQL = (userColumn) => `GREATEST(
@@ -8,7 +9,7 @@ const CURRENT_KM_SQL = (userColumn) => `GREATEST(
     (SELECT MAX(odometer_km) FROM van_log_entries WHERE user_id = ${userColumn})
 )`;
 
-const REMINDER_COLUMNS = 'id, user_id, kind, label, due_on, due_km, interval_months, interval_km, last_done_on, last_done_km, notified_for';
+const REMINDER_COLUMNS = 'id, user_id, kind, label, due_on, due_km, interval_months, interval_km, notify_days_before, note, last_done_on, last_done_km, notified_for';
 
 export class VehicleRepository {
     async findByUserId(userId) {
@@ -58,25 +59,31 @@ export class VehicleRepository {
         return result.rows[0] ? MaintenanceReminder.fromDb(result.rows[0]) : null;
     }
 
-    async createReminder(userId, { kind, label, dueOn, dueKm, intervalMonths, intervalKm }) {
+    async createReminder(userId, { kind, label, dueOn, dueKm, intervalMonths, intervalKm, notifyDaysBefore, note }) {
         const result = await client.query(
-            `INSERT INTO vehicle_maintenance_reminders (id, user_id, kind, label, due_on, due_km, interval_months, interval_km)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            `INSERT INTO vehicle_maintenance_reminders (id, user_id, kind, label, due_on, due_km, interval_months, interval_km, notify_days_before, note)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
              RETURNING ${REMINDER_COLUMNS}`,
-            [uuidv4(), userId, kind, label ?? null, dueOn ?? null, dueKm ?? null, intervalMonths ?? null, intervalKm ?? null]
+            [
+                uuidv4(), userId, kind, label ?? null, dueOn ?? null, dueKm ?? null, intervalMonths ?? null, intervalKm ?? null,
+                notifyDaysBefore ?? MAINTENANCE_SOON_DAYS, note ?? null,
+            ]
         );
         return MaintenanceReminder.fromDb(result.rows[0]);
     }
 
     // A changed due is a new one to be told about, so what was told is forgotten.
-    async updateReminder(userId, reminderId, { kind, label, dueOn, dueKm, intervalMonths, intervalKm, lastDoneOn, lastDoneKm }) {
+    async updateReminder(userId, reminderId, { kind, label, dueOn, dueKm, intervalMonths, intervalKm, notifyDaysBefore, note, lastDoneOn, lastDoneKm }) {
         const result = await client.query(
             `UPDATE vehicle_maintenance_reminders
              SET kind = $3, label = $4, due_on = $5, due_km = $6, interval_months = $7, interval_km = $8,
-                 last_done_on = $9, last_done_km = $10, notified_for = NULL
+                 last_done_on = $9, last_done_km = $10, notify_days_before = $11, note = $12, notified_for = NULL
              WHERE id = $1 AND user_id = $2
              RETURNING ${REMINDER_COLUMNS}`,
-            [reminderId, userId, kind, label ?? null, dueOn ?? null, dueKm ?? null, intervalMonths ?? null, intervalKm ?? null, lastDoneOn ?? null, lastDoneKm ?? null]
+            [
+                reminderId, userId, kind, label ?? null, dueOn ?? null, dueKm ?? null, intervalMonths ?? null, intervalKm ?? null,
+                lastDoneOn ?? null, lastDoneKm ?? null, notifyDaysBefore ?? MAINTENANCE_SOON_DAYS, note ?? null,
+            ]
         );
         return result.rows[0] ? MaintenanceReminder.fromDb(result.rows[0]) : null;
     }

@@ -6,13 +6,13 @@
   padding: 0.85rem 1rem;
   background: var(--surface-color);
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   margin: 0.75rem 0;
 
   &__icon {
     flex-shrink: 0;
     font-size: 1.4rem;
-    color: var(--primary-color);
+    color: var(--text-paragraph-color);
   }
 
   &__text {
@@ -20,20 +20,20 @@
   }
 
   &__title {
-    font-weight: 600;
-    font-size: 0.9rem;
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-small);
     margin-bottom: 0.15rem;
   }
 
   &__desc {
-    font-size: 0.82rem;
+    font-size: var(--text-small);
     color: var(--text-secondary-color);
   }
 
   &__trial {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--primary-color);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    color: var(--accent-color);
     margin-top: 0.15rem;
   }
 
@@ -46,7 +46,7 @@
     cursor: pointer;
     padding: 0.3rem;
     border-radius: 50%;
-    font-size: 0.9rem;
+    font-size: var(--text-small);
 
     &:hover {
       background: var(--white-color);

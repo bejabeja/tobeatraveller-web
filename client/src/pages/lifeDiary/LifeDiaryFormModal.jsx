@@ -1,24 +1,33 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { IoLockClosedOutline } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import {
-  CHANGE_KINDS, COLLECTIONS, hasSomethingOnThePage, isLifeDiaryCapReachedError, isNetworkError, localCalendarDay, userFacingError,
+  CHANGE_KINDS, COLLECTIONS, createRetryEntityId, hasSomethingOnThePage, isLifeDiaryCapReachedError, isNetworkError, localCalendarDay, userFacingError,
 } from "@tobeatraveller/shared";
 import { InputForm, TextAreaForm } from "../../components/form/InputForm";
 import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
 import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
 import AutocompleteObjectInput from "../../components/form/AutocompleteObjectInput";
 import SubmitButton from "../../components/form/SubmitButton";
+import DetailsToggle from "../../components/form/DetailsToggle";
+import DeleteLink from "../../components/form/DeleteLink";
 import GalleryUpload from "../itinerary/sectionsForm/GalleryUpload";
 import { createLifeDiaryEntry, updateLifeDiaryEntry } from "../../services/lifeDiary";
 import { newEntityId, runOrQueue } from "../../offline/outbox";
 import { lifeDiaryEntrySchema } from "../../utils/schemasValidation";
-import Dialog from "../../components/dialog/Dialog";
+import Sheet from "../../components/sheet/Sheet";
+import EmptyState from "../../components/emptyState/EmptyState";
 import "./LifeDiaryFormModal.scss";
+
+const MOMENT_MAX_LENGTH = 500;
+const MEMORIES_MAX_LENGTH = 3000;
+const COUNTER_FROM = 0.8;
+// The fields behind "more details": an error in one of them has to be seen.
+const DETAIL_FIELDS = ["entryDate", "lessonLearned", "memories", "peopleMet"];
 
 const buildDefaultValues = (entry) => {
   const today = localCalendarDay();
@@ -51,9 +60,8 @@ const buildDefaultValues = (entry) => {
   };
 };
 
-const LifeDiaryFormModal = ({ entry, onClose, onSaved, initialCapReached = false }) => {
+const LifeDiaryFormModal = ({ entry, onClose, onSaved, onDelete, initialCapReached = false }) => {
   const { t } = useTranslation();
-  const titleId = useId();
   const d = (key, vars) => t(`lifeDiary.${key}`, vars);
   const isEditing = !!entry;
 
@@ -63,7 +71,10 @@ const LifeDiaryFormModal = ({ entry, onClose, onSaved, initialCapReached = false
   });
 
   const wouldReturn = watch("wouldReturn");
+  const [expanded, setExpanded] = useState(Boolean(entry?.lessonLearned || entry?.memories || entry?.peopleMet));
+  const showsDetails = expanded || DETAIL_FIELDS.some((field) => errors[field]);
   const [photos, setPhotos] = useState(entry?.images ?? []);
+  const [idForNewEntry] = useState(() => createRetryEntityId(newEntityId));
   // Only meaningful for a new entry: editing an existing one must never be
   // blocked by the cap, since it doesn't add a net-new entry.
   const [capReached, setCapReached] = useState(!isEditing && initialCapReached);
@@ -115,7 +126,7 @@ const LifeDiaryFormModal = ({ entry, onClose, onSaved, initialCapReached = false
       toast.error(d("photosAfterSync"));
       return;
     }
-    const entityId = isEditing ? entry.id : newEntityId();
+    const entityId = isEditing ? entry.id : idForNewEntry(payload, newPhotos);
 
     try {
       if (newPhotos.length > 0) {
@@ -145,30 +156,25 @@ const LifeDiaryFormModal = ({ entry, onClose, onSaved, initialCapReached = false
 
   return (
     <>
-    <Dialog onClose={requestClose} labelledBy={titleId} backdropClassName="life-diary-form__backdrop" className="life-diary-form__panel">
-      <div className="life-diary-form__header">
-        <h2 id={titleId}>{isEditing ? d("editEntry") : d("addEntry")}</h2>
-        <button type="button" className="life-diary-form__close" onClick={requestClose} aria-label={t("common.close")}>✕</button>
-      </div>
-
+      <Sheet
+        as={capReached ? "div" : "form"}
+        title={isEditing ? d("editEntry") : d("newEntry")}
+        onClose={requestClose}
+        onSubmit={capReached ? undefined : handleSubmit(onSubmit)}
+        noValidate={!capReached}
+        footer={!capReached && (
+          <>
+            <button type="button" className="btn btn--secondary sheet__cancel" onClick={requestClose}>{t("common.cancel")}</button>
+            <SubmitButton loading={isSubmitting} label={isEditing ? t("common.saveChanges") : d("saveEntry")} />
+          </>
+        )}
+      >
       {capReached ? (
-        <div className="life-diary-form__cap-reached">
-          <IoLockClosedOutline className="life-diary-form__cap-reached-icon" aria-hidden="true" />
-          <p className="life-diary-form__cap-reached-title">{d("capReachedTitle")}</p>
-          <p className="life-diary-form__cap-reached-desc">{d("capReachedDesc")}</p>
+        <EmptyState Icon={IoLockClosedOutline} title={d("capReachedTitle")} text={d("capReachedDesc")}>
           <Link to="/subscription" className="btn btn--primary">{t("premium.requiredCta")}</Link>
-        </div>
+        </EmptyState>
       ) : (
-      <form onSubmit={handleSubmit(onSubmit)} className="life-diary-form__body" noValidate>
-        <InputForm
-          label={d("dateLabel")}
-          name="entryDate"
-          control={control}
-          error={errors.entryDate}
-          type="date"
-          required
-        />
-
+      <>
         <AutocompleteObjectInput
           label={d("locationLabel")}
           name="location"
@@ -177,70 +183,82 @@ const LifeDiaryFormModal = ({ entry, onClose, onSaved, initialCapReached = false
           placeholder={d("locationPlaceholder")}
         />
 
-        <InputForm
+        <TextAreaForm
           label={d("bestMomentLabel")}
           name="bestMoment"
           control={control}
           error={errors.bestMoment}
           placeholder={d("bestMomentPlaceholder")}
+          maxLength={MOMENT_MAX_LENGTH}
+          counterFrom={COUNTER_FROM}
         />
 
-        <InputForm
-          label={d("lessonLearnedLabel")}
-          name="lessonLearned"
-          control={control}
-          error={errors.lessonLearned}
-          placeholder={d("lessonLearnedPlaceholder")}
-        />
-
-        <GalleryUpload images={photos} onChange={setPhotos} />
-
-        <TextAreaForm
-          label={d("memoriesLabel")}
-          name="memories"
-          control={control}
-          error={errors.memories}
-          placeholder={d("memoriesPlaceholder")}
-          maxLength={3000}
-        />
-
-        <InputForm
-          label={d("peopleMetLabel")}
-          name="peopleMet"
-          control={control}
-          error={errors.peopleMet}
-          placeholder={d("peopleMetPlaceholder")}
-        />
-
-        <div className="input">
-          <span className="input__label">{d("wouldReturnLabel")}</span>
-          <div className="life-diary-form__would-return">
-            <button
-              type="button"
-              className={`life-diary-form__would-return-btn ${wouldReturn === true ? "life-diary-form__would-return-btn--active" : ""}`}
-              onClick={() => setValue("wouldReturn", wouldReturn === true ? null : true, { shouldDirty: true })}
-            >
-              {d("wouldReturnYes")}
-            </button>
-            <button
-              type="button"
-              className={`life-diary-form__would-return-btn ${wouldReturn === false ? "life-diary-form__would-return-btn--active" : ""}`}
-              onClick={() => setValue("wouldReturn", wouldReturn === false ? null : false, { shouldDirty: true })}
-            >
-              {d("wouldReturnNo")}
-            </button>
+        <div>
+          <span className="input__label" aria-hidden="true">{d("wouldReturnLabel")}</span>
+          <div className="life-diary-form__choices" role="group" aria-label={d("wouldReturnLabel")}>
+            {[true, false].map((answer) => (
+              <button
+                key={String(answer)}
+                type="button"
+                className={`life-diary-form__choice${wouldReturn === answer ? " life-diary-form__choice--selected" : ""}`}
+                aria-pressed={wouldReturn === answer}
+                onClick={() => setValue("wouldReturn", wouldReturn === answer ? null : answer, { shouldDirty: true })}
+              >
+                {d(answer ? "wouldReturnYes" : "wouldReturnNo")}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="life-diary-form__actions">
-          <button type="button" className="btn btn--ghost" onClick={requestClose}>
-            {t("common.cancel")}
-          </button>
-          <SubmitButton loading={isSubmitting} label={isEditing ? t("common.save") : d("addEntry")} />
+        <div className="life-diary-form__photos">
+          <GalleryUpload images={photos} onChange={setPhotos} />
         </div>
-      </form>
+
+        <DetailsToggle isOpen={showsDetails} onToggle={() => setExpanded((prev) => !prev)} />
+
+        {showsDetails && (
+          <>
+            <InputForm
+              label={d("dateLabel")}
+              name="entryDate"
+              control={control}
+              error={errors.entryDate}
+              type="date"
+              required
+            />
+
+            <InputForm
+              label={d("lessonLearnedLabel")}
+              name="lessonLearned"
+              control={control}
+              error={errors.lessonLearned}
+              placeholder={d("lessonLearnedPlaceholder")}
+            />
+
+            <TextAreaForm
+              label={d("memoriesLabel")}
+              name="memories"
+              control={control}
+              error={errors.memories}
+              placeholder={d("memoriesPlaceholder")}
+              maxLength={MEMORIES_MAX_LENGTH}
+              counterFrom={COUNTER_FROM}
+            />
+
+            <InputForm
+              label={d("peopleMetLabel")}
+              name="peopleMet"
+              control={control}
+              error={errors.peopleMet}
+              placeholder={d("peopleMetPlaceholder")}
+            />
+          </>
+        )}
+
+        {isEditing && <DeleteLink onClick={() => onDelete(entry)}>{d("deleteEntry")}</DeleteLink>}
+      </>
       )}
-    </Dialog>
+      </Sheet>
 
       <DiscardChangesModal isOpen={confirmingDiscard} onKeepEditing={keepEditing} onDiscard={onClose} />
     </>

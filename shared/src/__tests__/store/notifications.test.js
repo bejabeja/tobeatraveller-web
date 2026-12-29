@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setApiUrl } from '../../utils/apiConfig.js';
 import { setTokenStorage } from '../../utils/tokenStorage.js';
-import { MARK_ALL_READ, openNotifications } from '../../store/notifications/notificationsActions.js';
+import { MARK_ALL_READ, openNotifications, readAllNotifications, readNotification } from '../../store/notifications/notificationsActions.js';
 import { notificationsReducer } from '../../store/notifications/notificationsReducer.js';
 
 const NOTIFICATION = { id: 'n1', isRead: false };
@@ -55,5 +55,42 @@ describe('notificationsReducer on marking all as read', () => {
 
         expect(state.unreadCount).toBe(0);
         expect(state.data[0].isRead).toBe(false);
+    });
+});
+
+describe('marking as read from the list', () => {
+    const LIST = { data: [NOTIFICATION, { id: 'n2', isRead: false }], unreadCount: 2 };
+    const run = async (thunk) => {
+        let state = LIST;
+        const result = await thunk((action) => { state = notificationsReducer(state, action); });
+        return { state, result };
+    };
+
+    it('marks only the one that was opened', async () => {
+        respond(2);
+
+        const { state } = await run(readNotification('n1'));
+
+        expect(calls).toEqual(['PATCH /notifications/n1/read']);
+        expect(state.data.map(({ isRead }) => isRead)).toEqual([true, false]);
+        expect(state.unreadCount).toBe(1);
+    });
+
+    it('marks them all on screen when asked to', async () => {
+        respond(2);
+
+        const { state } = await run(readAllNotifications());
+
+        expect(state.data.every(({ isRead }) => isRead)).toBe(true);
+        expect(state.unreadCount).toBe(0);
+    });
+
+    it('leaves them as new and says so when it could not', async () => {
+        global.fetch = vi.fn().mockRejectedValue(new Error('down'));
+
+        const { state, result } = await run(readAllNotifications());
+
+        expect(result).toBe(false);
+        expect(state).toBe(LIST);
     });
 });

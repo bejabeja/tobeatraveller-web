@@ -1,10 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key, vars) => (vars ? `${key}:${Object.values(vars).join("/")}` : key), i18n: { language: "es" } }),
 }));
+jest.mock("react-hot-toast", () => ({ __esModule: true, default: { error: jest.fn() } }));
 jest.mock("../../services/auditLog", () => ({ getRecentAuditLog: jest.fn() }));
 
+import toast from "react-hot-toast";
 import { getRecentAuditLog } from "../../services/auditLog";
 import InternalAuditLog from "./InternalAuditLog";
 
@@ -68,4 +70,18 @@ it("tells the steps of a subscription apart, and a trial from a paid plan", asyn
   expect(screen.getByText("admin.auditSubscriptionRefunded:jane")).toBeInTheDocument();
   expect(screen.getByText("admin.auditSubscriptionDisputed:jane")).toBeInTheDocument();
   expect(screen.getByText("admin.auditSubscriptionTermsAccepted:jane")).toBeInTheDocument();
+});
+
+// Regression: a page that could not be loaded took away the ones already on screen.
+it("keeps what is on screen when more could not be loaded", async () => {
+  getRecentAuditLog
+    .mockResolvedValueOnce({ entries: [tierEntry("a", { newTier: "free" })], total: 2 })
+    .mockRejectedValueOnce(new Error("down"));
+  render(<InternalAuditLog />);
+
+  fireEvent.click(await screen.findByRole("button", { name: "admin.auditLoadMore" }));
+
+  await waitFor(() => expect(toast.error).toHaveBeenCalledWith("lifeDiary.loadMoreError"));
+  expect(screen.getByText("admin.auditPremiumRemoved:root/jane")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "admin.auditLoadMore" })).toBeInTheDocument();
 });

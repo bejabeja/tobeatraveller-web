@@ -1,7 +1,9 @@
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { IoCheckmarkOutline } from "react-icons/io5";
 import { localCalendarDay, TRIP_QUICK_DURATIONS } from "@tobeatraveller/shared";
 import { InputForm } from "../../../components/form/InputForm";
+import { lastDayOf } from "../../../utils/lastDayOf";
 
 const DatesForm = ({ control, errors, watch, setValue, isComplete }) => {
   const { t } = useTranslation();
@@ -24,17 +26,15 @@ const DatesForm = ({ control, errors, watch, setValue, isComplete }) => {
 
   const handleDurationPreset = (days) => {
     const start = startDateWatch || localCalendarDay();
-    const end = new Date(start);
-    end.setDate(end.getDate() + days - 1);
     if (!startDateWatch) setValue("startDate", start, { shouldValidate: true });
-    setValue("endDate", end.toISOString().split("T")[0], { shouldValidate: true });
+    setValue("endDate", lastDayOf(start, days), { shouldValidate: true });
   };
 
   return (
     <div className="form__dates">
       <h2 className="form__subtitle">
         {f("dates")}
-        {isComplete && <span className="form__section-check">✓</span>}
+        {isComplete && <IoCheckmarkOutline className="form__section-check" aria-hidden="true" />}
       </h2>
       <div className="form__date-presets">
         {TRIP_QUICK_DURATIONS.map(({ key, days }) => (

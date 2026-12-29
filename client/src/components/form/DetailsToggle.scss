@@ -1,0 +1,12 @@
+.details-toggle {
+  gap: var(--space-2xs);
+  align-self: flex-start;
+
+  &__icon {
+    transition: transform 0.2s;
+
+    &--open {
+      transform: rotate(180deg);
+    }
+  }
+}

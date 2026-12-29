@@ -4,15 +4,16 @@ import { StrictMode } from "react";
 import { MemoryRouter } from "react-router-dom";
 
 let mockMe = { id: "user-1", username: "jane", email: "jane@example.com" };
+let mockIsPhone = true;
 const mockDispatch = jest.fn();
+const mockLogout = jest.fn();
 
 jest.mock("react-redux", () => ({
   useSelector: (selector) => selector(),
   useDispatch: () => mockDispatch,
 }));
 jest.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key) => key }),
-  Trans: ({ i18nKey }) => i18nKey,
+  useTranslation: () => ({ t: (key) => (key === "editProfile.deleteWord" ? "EDITPROFILE.DELETEWORD" : key) }),
 }));
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
 jest.mock("../../i18n", () => ({ __esModule: true, default: { resolvedLanguage: "en", changeLanguage: jest.fn() } }));
@@ -26,7 +27,8 @@ jest.mock("../../components/form/SelectMenu", () => {
     ...options.map((option) => React.createElement("option", { key: option.value, value: option.value }, option.label)),
   );
 });
-jest.mock("../../components/spinner/Spinner", () => () => null);
+jest.mock("../../hooks/useLogout", () => ({ useLogout: () => ({ logout: mockLogout, logoutConfirmation: null }) }));
+jest.mock("../../hooks/useScreen", () => ({ useIsPhone: () => mockIsPhone }));
 jest.mock("../../utils/analytics", () => ({ REOPEN_COOKIE_PREFERENCES_EVENT: "reopen-cookie-preferences" }));
 jest.mock("../../services/blocks", () => ({ getBlockedUsers: jest.fn(() => Promise.resolve([])), unblockUser: jest.fn() }));
 jest.mock("../../services/users", () => ({ changePassword: jest.fn(), deleteMyAccount: jest.fn(), exportMyData: jest.fn() }));
@@ -40,7 +42,11 @@ jest.mock("../../store/user/userInfoSelectors", () => ({
 jest.mock("@tobeatraveller/shared", () => ({
   ...jest.requireActual("@tobeatraveller/shared/src/utils/schemasValidation.js"),
   ...jest.requireActual("@tobeatraveller/shared/src/utils/apiErrorMessages.js"),
+  ...jest.requireActual("@tobeatraveller/shared/src/utils/roles.js"),
   changeUnverifiedEmail: jest.fn(),
+  translateValidationMessage: (t, message) => t(message),
+  selectBillingConfirmedOff: () => true,
+  selectWebPushPublicKey: () => null,
   getApiUrl: () => "https://api.example.com",
   APP_LANGUAGES: [],
   fetchNotificationPreferences: jest.fn(),
@@ -64,7 +70,6 @@ const submitNewPassword = async (newPassword) => {
   await userEvent.click(await screen.findByRole("button", { name: /editProfile.changePassword$/ }));
   await userEvent.type(screen.getByLabelText("editProfile.currentPasswordLabel"), "old-password");
   await userEvent.type(screen.getByLabelText("editProfile.newPasswordLabel"), newPassword);
-  await userEvent.type(screen.getByLabelText("editProfile.confirmNewPasswordLabel"), newPassword);
   await userEvent.click(screen.getAllByRole("button", { name: "editProfile.changePassword" }).at(-1));
 };
 
@@ -81,14 +86,14 @@ describe("Settings: changing the password", () => {
   it("asks for 8 characters, like signing up, and does not send a shorter one", async () => {
     await submitNewPassword("abcdefg");
 
-    expect(await screen.findByText("errors.passwordMin")).toBeInTheDocument();
+    expect(await screen.findByText("validation.passwordMin")).toBeInTheDocument();
     expect(changePassword).not.toHaveBeenCalled();
   });
 
   it("does not take a password made of spaces", async () => {
     await submitNewPassword("        ");
 
-    expect(await screen.findByText("errors.passwordMin")).toBeInTheDocument();
+    expect(await screen.findByText("validation.passwordMin")).toBeInTheDocument();
     expect(changePassword).not.toHaveBeenCalled();
   });
 
@@ -102,8 +107,7 @@ describe("Settings: changing the password", () => {
     expect(screen.getByLabelText("editProfile.currentPasswordLabel")).toHaveAttribute("autocomplete", "current-password");
     expect(screen.getByLabelText("editProfile.newPasswordLabel")).toHaveAttribute("autocomplete", "new-password");
     await userEvent.type(screen.getByLabelText("editProfile.currentPasswordLabel"), "old-password");
-    await userEvent.type(screen.getByLabelText("editProfile.newPasswordLabel"), "abcdefgh");
-    await userEvent.type(screen.getByLabelText("editProfile.confirmNewPasswordLabel"), "abcdefgh{Enter}");
+    await userEvent.type(screen.getByLabelText("editProfile.newPasswordLabel"), "abcdefgh{Enter}");
 
     await waitFor(() => expect(changePassword).toHaveBeenCalledWith({ currentPassword: "old-password", newPassword: "abcdefgh" }));
   });
@@ -200,7 +204,7 @@ describe("Settings: where the plan and the invitations are", () => {
   it("leads to the subscription and to inviting friends", async () => {
     render(<MemoryRouter><Settings /></MemoryRouter>);
 
-    expect(await screen.findByRole("link", { name: /settings.plan$/ })).toHaveAttribute("href", "/subscription");
+    expect(await screen.findByRole("link", { name: /settings.plans/ })).toHaveAttribute("href", "/subscription");
     expect(screen.getByRole("link", { name: /settings.inviteFriends$/ })).toHaveAttribute("href", "/invite");
   });
 
@@ -232,7 +236,7 @@ describe("Settings: confirming with the password", () => {
 
   it("does not delete the account until the password is typed too", async () => {
     await openDelete();
-    await userEvent.type(screen.getByLabelText("editProfile.deleteAccountConfirmLabel"), "jane");
+    await userEvent.type(screen.getByLabelText("editProfile.deleteTypeWord"), "editprofile.deleteword ");
 
     expect(deleteButton()).toBeDisabled();
     await userEvent.type(screen.getByLabelText("editProfile.currentPasswordLabel"), "my-password");
@@ -241,14 +245,30 @@ describe("Settings: confirming with the password", () => {
     await waitFor(() => expect(deleteMyAccount).toHaveBeenCalledWith("my-password"));
   });
 
+  it("does not delete the account until the word is typed", async () => {
+    await openDelete();
+    await userEvent.type(screen.getByLabelText("editProfile.currentPasswordLabel"), "my-password");
+
+    expect(deleteButton()).toBeDisabled();
+  });
+
+  it("offers to download the data from the window that deletes the account", async () => {
+    await openDelete();
+
+    await userEvent.click(screen.getAllByRole("button", { name: "editProfile.downloadData" }).at(-1));
+
+    expect(screen.getByRole("dialog", { name: "editProfile.downloadData" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("editProfile.deleteTypeWord")).not.toBeInTheDocument();
+  });
+
   it("says the password is wrong in the dialog, so it can be typed again", async () => {
     deleteMyAccount.mockRejectedValue(refusedWith(400, "Current password is incorrect", "currentPassword"));
     await openDelete();
-    await userEvent.type(screen.getByLabelText("editProfile.deleteAccountConfirmLabel"), "jane");
+    await userEvent.type(screen.getByLabelText("editProfile.deleteTypeWord"), "editprofile.deleteword ");
     await userEvent.type(screen.getByLabelText("editProfile.currentPasswordLabel"), "wrong");
     await userEvent.click(deleteButton());
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("auth.wrongCurrentPassword");
+    expect(await screen.findByText("auth.wrongCurrentPassword")).toBeInTheDocument();
     expect(screen.getByLabelText("editProfile.currentPasswordLabel")).toBeInTheDocument();
   });
 
@@ -272,7 +292,7 @@ describe("Settings: confirming with the password", () => {
     await userEvent.click(await screen.findByRole("button", { name: /^editProfile.downloadData/ }));
     await userEvent.type(screen.getByLabelText("editProfile.currentPasswordLabel"), "wrong{Enter}");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("auth.tooManyAttempts");
+    expect(await screen.findByText("auth.tooManyAttempts")).toBeInTheDocument();
   });
 });
 
@@ -290,7 +310,7 @@ describe("Settings: an account made with Google, with no password", () => {
   const openDelete = async (path = "/settings") => {
     render(<MemoryRouter initialEntries={[path]}><Settings /></MemoryRouter>);
     await userEvent.click(await screen.findByRole("button", { name: /^editProfile.deleteAccount/ }));
-    await userEvent.type(screen.getByLabelText("editProfile.deleteAccountConfirmLabel"), "jane");
+    await userEvent.type(screen.getByLabelText("editProfile.deleteTypeWord"), "editprofile.deleteword ");
   };
   const deleteButton = () => screen.getAllByRole("button", { name: "editProfile.deleteAccount" }).at(-1);
 
@@ -309,7 +329,7 @@ describe("Settings: an account made with Google, with no password", () => {
     deleteMyAccount.mockResolvedValue({});
     render(<StrictMode><MemoryRouter initialEntries={["/settings?open=delete&google=confirmed"]}><Settings /></MemoryRouter></StrictMode>);
 
-    await userEvent.type(await screen.findByLabelText("editProfile.deleteAccountConfirmLabel"), "jane");
+    await userEvent.type(await screen.findByLabelText("editProfile.deleteTypeWord"), "EDITPROFILE.DELETEWORD");
     expect(toast.success).toHaveBeenCalledTimes(1);
     expect(toast.success).toHaveBeenCalledWith("editProfile.confirmedWithGoogle");
     await userEvent.click(deleteButton());
@@ -352,7 +372,7 @@ describe("Settings: an account made with Google, with no password", () => {
 
     await userEvent.click(deleteButton());
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("editProfile.googleConfirmExpired");
+    expect(await screen.findByText("editProfile.googleConfirmExpired")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "editProfile.confirmWithGoogle" })).toBeInTheDocument();
   });
 
@@ -422,5 +442,58 @@ describe("Settings: installing the app", () => {
 
     expect(await screen.findByText("installApp.installedHint")).toBeInTheDocument();
     await waitFor(() => expect(fetchNotificationPreferences).toHaveBeenCalled());
+  });
+});
+
+describe("Settings: signing out", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    fetchNotificationPreferences.mockResolvedValue({ pushEnabled: false });
+  });
+  afterEach(() => { mockIsPhone = true; });
+
+  it("is here on a phone, where there is no menu at the top", async () => {
+    render(<MemoryRouter><Settings /></MemoryRouter>);
+
+    await userEvent.click(await screen.findByRole("button", { name: "auth.logout" }));
+
+    expect(mockLogout).toHaveBeenCalled();
+  });
+
+  it("is only in the menu at the top on a wider screen", async () => {
+    mockIsPhone = false;
+    render(<MemoryRouter><Settings /></MemoryRouter>);
+
+    await screen.findByText("settings.account");
+    expect(screen.queryByRole("button", { name: "auth.logout" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Settings: the way in to the internal panel", () => {
+  const traveller = { id: "user-1", username: "jane", email: "jane@example.com" };
+  const panelLink = () => screen.queryByRole("link", { name: "admin.dashboardTitle" });
+  const open = () => render(<MemoryRouter><Settings /></MemoryRouter>);
+
+  afterEach(() => {
+    mockMe = traveller;
+    mockIsPhone = true;
+  });
+
+  it("is there for the team on a phone, where the menu has no room for it", () => {
+    mockMe = { ...traveller, role: "superadmin" };
+    open();
+
+    expect(panelLink()).toHaveAttribute("href", "/internal");
+  });
+
+  it("is not there for a traveller, nor twice on a wider screen", () => {
+    const { unmount } = open();
+    expect(panelLink()).not.toBeInTheDocument();
+    unmount();
+
+    mockMe = { ...traveller, role: "superadmin" };
+    mockIsPhone = false;
+    open();
+    expect(panelLink()).not.toBeInTheDocument();
   });
 });

@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { IoLocationOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { optimizedImageUrl } from "../../../utils/imageUrl";
 import { generateAvatar } from "../../../utils/constants/constants";
@@ -48,7 +49,7 @@ const UserCard = ({
         <span className="user-card__username">
           @{username}{role === "official" && <OfficialBadge size={13} />}
         </span>
-        {location && <span className="user-card__location">📍 {location}</span>}
+        {location && <span className="user-card__location"><IoLocationOutline aria-hidden="true" /> {location}</span>}
         <p className="user-card__tagline">{tagline}</p>
         <span className="user-card__trips">{t("community.trips", { count: totalItineraries })}</span>
       </Link>
@@ -57,7 +58,7 @@ const UserCard = ({
         isAuthenticated ? (
           <button
             type="button"
-            className={`btn user-card__follow ${isFollowing ? "btn--secondary" : "btn--primary"}`}
+            className={`btn user-card__follow ${isFollowing ? "btn--secondary btn--sm" : "btn--outline"}`}
             onClick={() => onFollowToggle(id, isFollowing)}
             aria-pressed={isFollowing}
             disabled={isLoadingFollow}
@@ -65,7 +66,7 @@ const UserCard = ({
             {isFollowing ? t("community.following") : t("community.follow")}
           </button>
         ) : (
-          <Link to="/login" state={returnToState(currentPage)} className="btn btn--primary user-card__follow">{t("community.follow")}</Link>
+          <Link to="/login" state={returnToState(currentPage)} className="btn btn--outline user-card__follow">{t("community.follow")}</Link>
         )
       )}
     </article>

@@ -1,0 +1,178 @@
+// Sticky submit bar on mobile, above the bottom nav. Only the save bar: the
+// "add a day" button shares the look but must stay with the list.
+@media (max-width: 767px) {
+  // As specific as the container rule that stacks its blocks in a column.
+  .form__container > div.form__cta--sticky {
+    position: sticky;
+    bottom: var(--app-bottom-bar-height);
+    background: var(--page-color);
+    border-top: 1px solid var(--border-color);
+    padding: 0.75rem 0;
+    z-index: 20;
+    margin: 0;
+    // Side by side: stacked, the bar took a sixth of the screen.
+    display: flex;
+    flex-direction: row;
+    gap: 0.75rem;
+
+    .btn {
+      flex: 1;
+      width: auto;
+      max-width: none;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .form__row-group {
+    flex-direction: row;
+  }
+  .form__row-group > div {
+    width: 100%;
+    max-width: 50%;
+  }
+
+  .form__container > div.form__cta {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .form__icon-group {
+    &-button {
+      // max-width: 175px;
+      svg {
+        display: flex;
+        align-items: flex-end;
+        justify-content: right;
+        font-size: 1.5rem;
+        text-align: right;
+      }
+    }
+
+    &-button.only-icon {
+      max-width: fit-content;
+    }
+  }
+}
+
+// On the phone the controls of a stop go above its fields, which then get the whole width,
+// and everything is big enough for a finger.
+@media (max-width: 767px) {
+  .form__days-sync-btn,
+  .form__days-fold-all,
+  .form__day-toggle,
+  .form__day-remove-btn,
+  .form__day-confirm-cancel,
+  .form__add-description-btn,
+  .form__place-move-day-btn,
+  .form__place-card-body .form__place-type-toggle {
+    min-height: 44px;
+  }
+
+  .form__place-card-top {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .form__place-card-body {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .form__place-move-btns {
+    flex-direction: row;
+    gap: var(--space-xs);
+    padding-top: 0;
+  }
+
+  .form__place-move-btn,
+  .form__place-delete-btn {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+}
+
+.stop-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--accent-color);
+  border-radius: 50%;
+  color: var(--accent-color);
+  font-size: var(--text-label);
+  font-weight: var(--weight-bold);
+}
+
+.form__place-night {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0 2px;
+  color: var(--accent-color);
+}
+
+.form__place-row--night {
+  border-radius: var(--radius-md);
+  background: var(--accent-light);
+}
+
+.form__place-open {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2xs) var(--space-xs);
+  border: none;
+  background: none;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: var(--text-body);
+  text-align: left;
+  cursor: pointer;
+
+  svg:last-child {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--text-secondary-color);
+  }
+}
+
+.form__place-row-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.form__day-add {
+  display: flex;
+  gap: var(--space-xs);
+
+  .btn {
+    flex: 1;
+    min-width: 0;
+    padding-inline: var(--space-xs);
+  }
+}
+
+.form__add-day,
+.form__fill-with-ai {
+  align-self: flex-start;
+}
+
+.form__ai-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--white-color);
+}
+
+.form__place-done {
+  width: 100%;
+}

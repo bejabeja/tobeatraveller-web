@@ -27,6 +27,15 @@ export class NotificationsController {
         }
     }
 
+    async markAsRead(req, res, next) {
+        try {
+            await this.notificationsService.markAsRead(req.params.id, req.user.id);
+            res.status(200).json({ message: 'Notification marked as read' });
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async getUnreadCount(req, res, next) {
         try {
             const userId = req.user.id;

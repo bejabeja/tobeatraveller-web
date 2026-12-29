@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IoAddOutline, IoChevronForward } from "react-icons/io5";
+import { IoAddOutline, IoBriefcaseOutline, IoChevronForward } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import { listsForTrip } from "@tobeatraveller/shared";
 import { useSelector } from "react-redux";
@@ -40,7 +40,7 @@ const TripLists = ({ itineraryId }) => {
           {lists.map(progressOf).map((list) => (
             <li key={list.id}>
               <Link to={`/packing-checklist/${list.id}`} className="trip-lists__item">
-                <span className="trip-lists__item-emoji" aria-hidden="true">🎒</span>
+                <IoBriefcaseOutline className="trip-lists__item-icon" aria-hidden="true" />
                 <span className="trip-lists__item-text">
                   <strong>{list.name}</strong>
                   <span>

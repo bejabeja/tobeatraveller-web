@@ -17,6 +17,22 @@ const makeItinerary = (overrides = {}) => ({
 });
 
 describe('filterItineraries', () => {
+    const idsFor = (trips, filters) => filterItineraries(trips, filters).map(({ id }) => id);
+
+    it('keeps the trips of the country asked for', () => {
+        const trips = [makeItinerary({ id: 'es', location: { name: 'Asturias', countryCode: 'ES' } }), makeItinerary({ id: 'none' })];
+
+        expect(idsFor(trips, { country: 'ES' })).toEqual(['es']);
+    });
+
+    // Regression: on the profile, "by van" and the kind of vehicle could be pressed and changed nothing.
+    it('keeps the trips in a vehicle, or in the kind asked for', () => {
+        const trips = [makeItinerary({ id: 'van', vehicleType: 'camper_van' }), makeItinerary({ id: 'car', vehicleType: 'car' }), makeItinerary({ id: 'plane' })];
+
+        expect(idsFor(trips, { withVehicle: 'true' })).toEqual(['van', 'car']);
+        expect(idsFor(trips, { vehicleType: 'car' })).toEqual(['car']);
+    });
+
     // Regression: a trip with no category was in no filter, not even "other".
     it('counts a trip with no category as other', () => {
         const trips = [makeItinerary({ id: 'none', category: null }), makeItinerary({ id: 'family', category: 'family' })];

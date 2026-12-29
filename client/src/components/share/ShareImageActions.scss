@@ -1,34 +1,59 @@
 .share-actions {
+  width: 100%;
+
+  &--stacked {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+
+    .btn {
+      width: 100%;
+    }
+  }
+
   &__buttons {
     display: flex;
-    justify-content: flex-end;
-    gap: 0.6rem;
-    padding: 1rem 1.5rem 1.25rem;
-    border-top: 1px solid var(--border-color);
+    gap: var(--space-xs);
+  }
+
+  & &__share {
+    flex: 1;
+    min-height: 48px;
+  }
+
+  & &__save {
+    flex: none;
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
+
+    svg {
+      margin: 0;
+      font-size: 1.25rem;
+    }
   }
 
   &__in-app {
     margin: 0;
     padding: 0.6rem 0.75rem;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--primary-color) 10%, transparent);
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
     color: var(--text-color);
   }
 
   &__hint {
     flex: 1;
     margin: 0;
-    font-size: 0.75rem;
+    font-size: var(--text-label);
     color: var(--text-secondary-color);
   }
 
   &__link {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 0 1.5rem 1.25rem;
+    gap: var(--space-sm);
   }
 
   &__link-row {
@@ -40,16 +65,16 @@
     flex: 1;
     min-width: 0;
     padding: 0.45rem 0.6rem;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    font-size: 0.8rem;
+    border: 1px solid var(--control-border-color);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-small);
     color: var(--text-color);
     background: var(--surface-color);
   }
 
-  &__copy {
+  & &__copy {
+    flex: none;
     width: auto;
-    flex-shrink: 0;
     white-space: nowrap;
   }
 
@@ -84,9 +109,9 @@
     }
   }
 
-  &__download {
+  & &__download {
+    flex: none;
     width: auto;
-    flex-shrink: 0;
     white-space: nowrap;
   }
 }

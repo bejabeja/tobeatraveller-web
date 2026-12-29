@@ -1,4 +1,5 @@
 import toast from "react-hot-toast";
+import { IoDownloadOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { PASSPORT_SHARE_METHODS } from "../../utils/analyticsEvents";
 import { inAppBrowserName } from "../../utils/inAppBrowser";
@@ -10,8 +11,9 @@ import "./ShareImageActions.scss";
 // sheet where the browser can share files; otherwise the link, to copy,
 // with the image to download for a story. `onShared(method)` is told how
 // it went out, for analytics. `phoneUrl`, where there is one, opens the same
-// sharing on the phone: a computer shows it as a QR code to scan.
-const ShareImageActions = ({ blob, previewUrl, url, fileName, shareText, loading, onShared, phoneUrl = null }) => {
+// sharing on the phone: a computer shows it as a QR code to scan. With
+// `imageFirst` a computer offers the image before the link.
+const ShareImageActions = ({ blob, previewUrl, url, fileName, shareText, shareLabel, loading, onShared, phoneUrl = null, imageFirst = false }) => {
   const { t } = useTranslation();
   const desktop = isDesktop();
   const showQrCode = desktop && Boolean(phoneUrl);
@@ -34,19 +36,46 @@ const ShareImageActions = ({ blob, previewUrl, url, fileName, shareText, loading
     }
   };
 
+  const handleDownload = () => {
+    downloadImage(previewUrl, fileName);
+    onShared(PASSPORT_SHARE_METHODS.DOWNLOAD);
+  };
+
+  const handleCopy = async () => {
+    if (!await copyLink(url)) return;
+    toast.success(t("passport.linkCopiedPlain"));
+    onShared(PASSPORT_SHARE_METHODS.COPY_LINK);
+  };
+
+  if (imageFirst && desktop && !canShareFile) {
+    return (
+      <div className="share-actions share-actions--stacked">
+        <button type="button" className="btn btn--primary" onClick={handleDownload} disabled={!previewUrl || loading}>
+          {t("passport.downloadImage")}
+        </button>
+        <button type="button" className="btn btn--secondary" onClick={handleCopy} disabled={!url}>
+          {t("passport.copyLink")}
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <>
+    <div className="share-actions">
       {canShareFile ? (
         <div className="share-actions__buttons">
-          <button
-            className="btn btn--ghost"
-            onClick={() => { downloadImage(previewUrl, fileName); onShared(PASSPORT_SHARE_METHODS.DOWNLOAD); }}
-            disabled={!previewUrl || loading}
-          >
-            {t("passport.downloadImage")}
+          <button type="button" className="btn btn--primary share-actions__share" onClick={handleShare} disabled={!file || loading}>
+            {shareLabel ?? t("passport.shareImage")}
           </button>
-          <button className="btn btn--primary" onClick={handleShare} disabled={!file || loading}>
-            {t("passport.shareImage")}
+          <button
+            type="button"
+            className="btn btn--secondary share-actions__save"
+            onClick={handleDownload}
+            disabled={!previewUrl || loading}
+            aria-label={t("passport.downloadImage")}
+            title={t("passport.downloadImage")}
+          >
+            <IoDownloadOutline aria-hidden="true" />
           </button>
         </div>
       ) : (
@@ -67,11 +96,7 @@ const ShareImageActions = ({ blob, previewUrl, url, fileName, shareText, loading
             <button
               type="button"
               className="btn btn--primary share-actions__copy"
-              onClick={() => copyLink(url).then((copied) => {
-                if (!copied) return;
-                toast.success(t("passport.linkCopiedPlain"));
-                onShared(PASSPORT_SHARE_METHODS.COPY_LINK);
-              })}
+              onClick={handleCopy}
             >
               {t("passport.copyLink")}
             </button>
@@ -81,8 +106,9 @@ const ShareImageActions = ({ blob, previewUrl, url, fileName, shareText, loading
             <div className={`share-actions__story-body${showQrCode ? " share-actions__story-body--stacked" : ""}`}>
               <p className="share-actions__hint">{t(storyHint)}</p>
               <button
-                className="btn btn--ghost share-actions__download"
-                onClick={() => { downloadImage(previewUrl, fileName); onShared(PASSPORT_SHARE_METHODS.DOWNLOAD); }}
+                type="button"
+                className="btn btn--link share-actions__download"
+                onClick={handleDownload}
                 disabled={!previewUrl || loading}
               >
                 {t("passport.downloadImage")}
@@ -91,7 +117,7 @@ const ShareImageActions = ({ blob, previewUrl, url, fileName, shareText, loading
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
 

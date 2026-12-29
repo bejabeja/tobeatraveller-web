@@ -29,8 +29,9 @@ export const summarizePassport = (passport, maxFlags) => {
     if (!passport) return null;
     const { achievements = [], countries = [] } = passport;
 
+    // One already reached but not awarded yet is not a goal: there is nothing left to do for it.
     const inProgress = achievements
-        .filter(achievement => !achievement.earnedAt && achievement.current != null)
+        .filter(achievement => !achievement.earnedAt && achievement.current != null && achievement.current < achievement.threshold)
         .map(achievement => ({ achievement, progress: achievement.current / achievement.threshold }));
     // Closest to done first; on a tie, the family shown first on the passport.
     inProgress.sort((a, b) => b.progress - a.progress

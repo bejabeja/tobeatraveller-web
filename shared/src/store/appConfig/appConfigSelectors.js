@@ -1,4 +1,6 @@
 export const selectBillingEnabled = (state) => state.appConfig.billingEnabled;
+// Null until the API says it, and while pushes to browsers are not set up.
+export const selectWebPushPublicKey = (state) => state.appConfig.webPushPublicKey;
 export const selectAppConfigLoaded = (state) => state.appConfig.loaded;
 export const selectAppConfigFailed = (state) => state.appConfig.failed;
 

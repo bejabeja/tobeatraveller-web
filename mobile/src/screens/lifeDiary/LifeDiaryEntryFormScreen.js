@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
-  createLifeDiaryEntry, hasSomethingOnThePage, isNetworkError, lifeDiaryEntrySchema, reverseGeocode, searchDestinations,
+  createLifeDiaryEntry, createRetryEntityId, hasSomethingOnThePage, isNetworkError, lifeDiaryEntrySchema, reverseGeocode, searchDestinations,
   updateLifeDiaryEntry,
   localCalendarDay, userFacingError,
 } from '@tobeatraveller/shared';
@@ -45,6 +45,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
   const [lessonLearned, setLessonLearned] = useState(entry?.lessonLearned ?? '');
   const [existingImages, setExistingImages] = useState(entry?.images ?? []);
   const [newPhotos, setNewPhotos] = useState([]);
+  const [idForNewEntry] = useState(() => createRetryEntityId(newEntityId));
   const [memories, setMemories] = useState(entry?.memories ?? '');
   const [peopleMet, setPeopleMet] = useState(entry?.peopleMet ?? '');
   const [wouldReturn, setWouldReturn] = useState(entry?.wouldReturn ?? null);
@@ -152,7 +153,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
     // changes (or target an entry the server doesn't have yet).
     if (entry?._pending) throw new Error(d('photosAfterSync'));
     const formData = new FormData();
-    formData.append('entry', JSON.stringify(isEditing ? payload : { ...payload, id: newEntityId() }));
+    formData.append('entry', JSON.stringify(isEditing ? payload : { ...payload, id: idForNewEntry(payload, newPhotos) }));
     newPhotos.forEach(photo => formData.append('images', photo));
     if (isEditing) await updateLifeDiaryEntry(entry.id, formData);
     else await createLifeDiaryEntry(formData);
@@ -206,7 +207,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
       if (newPhotos.length > 0) {
         await saveWithNewPhotos(payload);
       } else {
-        const entityId = isEditing ? entry.id : newEntityId();
+        const entityId = isEditing ? entry.id : idForNewEntry(payload);
         await runOrQueue({
           collection: COLLECTIONS.LIFE_DIARY,
           kind: isEditing ? CHANGE_KINDS.UPDATE : CHANGE_KINDS.CREATE,

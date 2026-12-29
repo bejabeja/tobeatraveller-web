@@ -5,6 +5,7 @@ const mapRow = (row) => ({
     token: row.token,
     platform: row.platform,
     locale: row.locale,
+    keys: row.p256dh ? { p256dh: row.p256dh, auth: row.auth } : null,
     createdAt: row.created_at,
     lastSeenAt: row.last_seen_at,
 });
@@ -13,22 +14,24 @@ export class PushTokensRepository {
     // A device token is unique across users: if a different account logs in
     // on the same phone, the token moves to that account instead of the
     // previous one keeping on receiving its pushes.
-    async upsert({ userId, token, platform, locale }) {
+    async upsert({ userId, token, platform, locale, keys = null }) {
         await client.query(
-            `INSERT INTO push_tokens (id, user_id, token, platform, locale)
-             VALUES ($1, $2, $3, $4, $5)
+            `INSERT INTO push_tokens (id, user_id, token, platform, locale, p256dh, auth)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)
              ON CONFLICT (token) DO UPDATE SET
                  user_id = EXCLUDED.user_id,
                  platform = EXCLUDED.platform,
                  locale = EXCLUDED.locale,
+                 p256dh = EXCLUDED.p256dh,
+                 auth = EXCLUDED.auth,
                  last_seen_at = NOW()`,
-            [uuidv4(), userId, token, platform, locale]
+            [uuidv4(), userId, token, platform, locale, keys?.p256dh ?? null, keys?.auth ?? null]
         );
     }
 
     async findByUserId(userId) {
         const result = await client.query(
-            `SELECT token, platform, locale, created_at, last_seen_at
+            `SELECT token, platform, locale, p256dh, auth, created_at, last_seen_at
              FROM push_tokens WHERE user_id = $1 ORDER BY created_at`,
             [userId]
         );

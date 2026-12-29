@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { VEHICLE_TYPE_EMOJI, VEHICLE_TYPES } from "@tobeatraveller/shared";
+import { VEHICLE_TYPES } from "@tobeatraveller/shared";
+import { getVehicleTypeIcon } from "../../assets/icons";
 
 // What a trip was done in. Tapping the chosen one again clears it: a trip not done in a van has none.
 // With onSaveToProfile, a person whose "Mi furgo" has no kind yet can save the chosen one there.
@@ -27,7 +28,9 @@ const VehicleTypePicker = ({
       <h2 id={titleId} className={titleClassName}>{f("vehicleType")}</h2>
       <p className="form__field-note">{fromProfile ? f("vehicleTypeFromProfile") : f("vehicleTypeHint")}</p>
       <div className="form__icon-group">
-        {VEHICLE_TYPES.map((type) => (
+        {VEHICLE_TYPES.map((type) => {
+          const Icon = getVehicleTypeIcon(type);
+          return (
           <button
             type="button"
             key={type}
@@ -35,10 +38,11 @@ const VehicleTypePicker = ({
             aria-pressed={value === type}
             onClick={() => onChange(value === type ? null : type)}
           >
-            <span aria-hidden="true">{VEHICLE_TYPE_EMOJI[type]}</span>
+            <Icon aria-hidden="true" />
             <span>{t(`vehicle.types.${type}`)}</span>
           </button>
-        ))}
+          );
+        })}
       </div>
       {onSaveToProfile && value && (
         <p className="form__field-note">

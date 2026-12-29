@@ -27,6 +27,7 @@ export const makeItinerary = (overrides = {}) => ({
 export const buildItineraryServiceWithMocks = () => {
   const itinerariesRepository = {
     findById: vi.fn(),
+    findCopyId: vi.fn().mockResolvedValue(null),
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),

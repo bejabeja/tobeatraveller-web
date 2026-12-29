@@ -14,6 +14,13 @@ describe('maintenanceStatusOf', () => {
         expect(maintenanceStatusOf({ dueOn: '2027-01-12' }, { today: TODAY, currentKm: null }).status).toBe('ok');
     });
 
+    it('comes near as many days before as the person asked for', () => {
+        const reminder = { dueOn: '2026-12-26', notifyDaysBefore: 7 };
+
+        expect(maintenanceStatusOf(reminder, { today: TODAY, currentKm: null }).status).toBe('ok');
+        expect(maintenanceStatusOf({ ...reminder, notifyDaysBefore: 14 }, { today: TODAY, currentKm: null }).status).toBe('soon');
+    });
+
     it('comes near 1000 km before and is reached at its km', () => {
         expect(maintenanceStatusOf({ dueKm: 150000 }, { today: TODAY, currentKm: 148999 }).status).toBe('ok');
         expect(maintenanceStatusOf({ dueKm: 150000 }, { today: TODAY, currentKm: 149000 })).toEqual({ status: 'soon', daysLeft: null, kmLeft: 1000 });

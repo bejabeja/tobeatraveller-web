@@ -1,11 +1,13 @@
 import { useEffect } from "react";
-import { IoNotificationsOutline } from "react-icons/io5";
+import { IoChevronBackOutline, IoNotificationsOutline } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
 import {
+  initNotifications,
   loadMoreNotifications,
-  openNotifications,
+  readAllNotifications,
   selectNotifications,
   selectNotificationsError,
   selectNotificationsLoading,
@@ -13,82 +15,77 @@ import {
   selectNotificationsPage,
   selectNotificationsTotalPages,
 } from "@tobeatraveller/shared";
-import NotificationItem, { NotificationItemSkeleton } from "../../components/notifications/NotificationItem";
-import { usePageMeta } from "../../hooks/usePageMeta.js";
-import "./Notifications.scss";
+import EmptyState from "../../components/emptyState/EmptyState";
 import LoadError from "../../components/loadError/LoadError";
+import NotificationItem, { NotificationItemSkeleton } from "../../components/notifications/NotificationItem";
+import { useGoBack } from "../../hooks/useGoBack";
+import { usePageMeta } from "../../hooks/usePageMeta.js";
+import { EXPLORE_PEOPLE_PATH } from "../../utils/exploreUrlState";
+import { groupNotifications } from "./groupNotifications";
+import "./Notifications.scss";
+
+const SKELETON_ROWS = 5;
 
 const Notifications = () => {
   const { t } = useTranslation();
   usePageMeta({ title: t("notifications.title") });
   const dispatch = useDispatch();
+  const goBack = useGoBack("/");
   const notifications = useSelector(selectNotifications);
   const loading = useSelector(selectNotificationsLoading);
   const loadingMore = useSelector(selectNotificationsLoadingMore);
   const error = useSelector(selectNotificationsError);
   const page = useSelector(selectNotificationsPage);
   const totalPages = useSelector(selectNotificationsTotalPages);
-  // Marked as seen on opening, but still shown apart for this visit: what
-  // was new is what you came to see.
-  const fresh = notifications.filter((n) => !n.isRead);
-  const earlier = notifications.filter((n) => n.isRead);
+  const hasUnread = !loading && !error && notifications.some(({ isRead }) => !isRead);
 
   useEffect(() => {
-    dispatch(openNotifications());
+    dispatch(initNotifications());
   }, [dispatch]);
 
-  const handleLoadMore = () => {
-    dispatch(loadMoreNotifications(page + 1));
+  const markAllRead = async () => {
+    const isDone = await dispatch(readAllNotifications());
+    if (!isDone) toast.error(t("notifications.markReadError"));
   };
 
   return (
     <div className="notifications section__container">
-      <div className="notifications__header">
+      <header className="notifications__header">
+        <button type="button" className="notifications__back" onClick={goBack} aria-label={t("common.back")}>
+          <IoChevronBackOutline aria-hidden="true" />
+        </button>
         <h1 className="notifications__title">{t("notifications.title")}</h1>
-        {fresh.length > 0 && (
-          <span className="notifications__count" aria-label={t("notifications.newCount", { count: fresh.length })}>{fresh.length}</span>
+        {hasUnread && (
+          <button type="button" className="notifications__read" onClick={markAllRead}>{t("notifications.markRead")}</button>
         )}
-      </div>
+      </header>
 
       {loading ? (
-        <div className="notifications__list">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <NotificationItemSkeleton key={i} />
-          ))}
+        <div className="notifications__list" role="status" aria-busy="true" aria-label={t("common.loading")}>
+          {Array.from({ length: SKELETON_ROWS }, (_, index) => <NotificationItemSkeleton key={index} />)}
         </div>
       ) : error ? (
-        <LoadError message={t("notifications.errorMsg")} onRetry={() => dispatch(openNotifications())} />
+        <LoadError message={t("notifications.errorMsg")} onRetry={() => dispatch(initNotifications())} />
       ) : notifications.length === 0 ? (
-        <div className="notifications__empty">
-          <IoNotificationsOutline className="notifications__empty-icon" />
-          <p>{t("notifications.noNotifications")}</p>
-          <span>{t("notifications.noNotificationsDesc")}</span>
-          {/* They come from other people: the way to them, instead of a page that only waits. */}
-          <Link to="/community" className="btn btn--primary notifications__empty-action">{t("notifications.emptyAction")}</Link>
-        </div>
+        <EmptyState Icon={IoNotificationsOutline} title={t("notifications.upToDate")} text={t("notifications.upToDateText")}>
+          {/* Most come from other people: the way to them, instead of a page that only waits. */}
+          <Link to={EXPLORE_PEOPLE_PATH} className="btn btn--secondary">{t("home.seePeople")}</Link>
+        </EmptyState>
       ) : (
         <>
-          {fresh.length > 0 && (
-            <section className="notifications__group" aria-labelledby="notifications-new">
-              <h2 id="notifications-new" className="notifications__group-title">{t("notifications.new")}</h2>
+          {groupNotifications(notifications).map(({ key, items }) => (
+            <section key={key} className="notifications__group" aria-labelledby={`notifications-${key}`}>
+              <h2 id={`notifications-${key}`} className="notifications__group-title">{t(`notifications.${key}`)}</h2>
               <div className="notifications__list">
-                {fresh.map((n) => <NotificationItem key={n.id} notification={n} />)}
+                {items.map((notification) => <NotificationItem key={notification.id} notification={notification} />)}
               </div>
             </section>
-          )}
-          {earlier.length > 0 && (
-            <section className="notifications__group" aria-labelledby={fresh.length > 0 ? "notifications-earlier" : undefined}>
-              {/* A heading only to tell them from the new ones. */}
-              {fresh.length > 0 && <h2 id="notifications-earlier" className="notifications__group-title">{t("notifications.earlier")}</h2>}
-              <div className="notifications__list">
-                {earlier.map((n) => <NotificationItem key={n.id} notification={n} />)}
-              </div>
-            </section>
-          )}
+          ))}
           {page < totalPages && (
             <button
-              className="btn btn--ghost notifications__load-more"
-              onClick={handleLoadMore}
+              type="button"
+              className="btn btn--secondary notifications__load-more"
+              onClick={() => dispatch(loadMoreNotifications(page + 1))}
               disabled={loadingMore}
             >
               {loadingMore ? t("common.loading") : t("common.loadMore")}

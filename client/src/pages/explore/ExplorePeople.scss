@@ -1,0 +1,168 @@
+.people {
+  // No sort control, no member count: people discovery elsewhere exposes neither.
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  &__header .explore-tabs {
+    margin-bottom: var(--space-md);
+  }
+
+  @media (min-width: 768px) {
+    .explore-tabs {
+      width: 240px;
+    }
+  }
+
+  &__tabs {
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  &__title {
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
+  }
+
+  &__subtitle {
+    margin-top: var(--space-2xs);
+    color: var(--text-secondary-color);
+  }
+
+  &__results {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+
+    &-ctas {
+      display: flex;
+      justify-content: center;
+    }
+  }
+
+  &__no-results {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--text-secondary-color);
+
+    .btn {
+      margin-top: 0.5rem;
+    }
+  }
+
+  &__no-results-title {
+    font-size: var(--text-card);
+    font-weight: var(--weight-bold);
+    color: var(--text-color);
+    overflow-wrap: anywhere;
+  }
+
+  &__search-invite {
+    font-size: var(--text-small);
+    text-align: center;
+    color: var(--text-secondary-color);
+
+    a {
+      font-weight: var(--weight-bold);
+      color: var(--accent-color);
+    }
+  }
+
+  &__no-results-text {
+    max-width: 480px;
+    font-size: var(--text-small);
+    line-height: 1.45;
+  }
+
+  &__invite {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--white-color);
+    text-align: center;
+  }
+
+  &__invite-title {
+    font-size: var(--text-card);
+    color: var(--text-color);
+  }
+
+  &__invite-text {
+    max-width: 480px;
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--text-secondary-color);
+  }
+
+  & &__invite-button {
+    margin-top: 0.25rem;
+  }
+
+  &__guest-preview {
+    position: relative;
+    pointer-events: none;
+    user-select: none;
+    overflow: hidden;
+    max-height: 300px;
+
+    // A preview nobody can press: under the fade its follow buttons read as broken, and
+    // following is what the sign-up below offers.
+    .user-card__follow {
+      display: none;
+    }
+  }
+
+  &__guest-blur {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 90px;
+    background: linear-gradient(to bottom, transparent 0%, var(--page-color) 100%);
+  }
+
+  &__guest-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+    padding: 3rem 2rem 3.5rem;
+    background: var(--accent-light);
+    border-top: 1px solid rgba(181, 80, 27, 0.15);
+
+    h1 {
+      font-size: var(--text-section);
+      font-weight: var(--weight-bold);
+      color: var(--text-color);
+      margin: 0;
+    }
+
+    p {
+      font-size: var(--text-body);
+      color: var(--text-secondary-color);
+      max-width: 400px;
+      margin: 0;
+      line-height: 1.6;
+    }
+  }
+
+  &__guest-cta-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+
+  }
+
+}

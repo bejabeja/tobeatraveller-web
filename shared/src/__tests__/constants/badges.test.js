@@ -70,6 +70,14 @@ describe('summarizePassport', () => {
         expect(summary.nextGoal).toEqual({ badgeId: 'countries_5', family: 'countries', remaining: 2 });
     });
 
+    it('does not point at a stamp already reached but not awarded yet', () => {
+        const reached = stamp('explorer', 'trips', 1, { current: 3 });
+        const summary = summarizePassport({ achievements: [reached, stamp('adventurer', 'trips', 5, { current: 3 })], countries: [] }, 3);
+
+        expect(summary.nextGoal).toEqual({ badgeId: 'adventurer', family: 'trips', remaining: 2 });
+        expect(summarizePassport({ achievements: [reached], countries: [] }, 3).nextGoal).toBeNull();
+    });
+
     it('breaks a tie by the passport family order', () => {
         const summary = summarizePassport({
             achievements: [stamp('van_log_1', 'vanLog', 1, { current: 0 }), stamp('explorer', 'trips', 1, { current: 0 })],

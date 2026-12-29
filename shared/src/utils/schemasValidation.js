@@ -62,19 +62,12 @@ export const signupSchema = z.object({
         .string()
         .email("validation.emailInvalid")
         .min(1, "validation.emailRequired"),
-    username: z.string()
-        .min(USERNAME_MIN_LENGTH, "validation.usernameMin")
-        .max(USERNAME_MAX_LENGTH, "validation.usernameMax")
-        .regex(/^\S+$/, "validation.usernameNoSpaces"),
     password: z.string()
         .min(PASSWORD_MIN_LENGTH, "validation.passwordMin")
         .refine((password) => password.trim().length >= PASSWORD_MIN_LENGTH, "validation.passwordMin"),
     // Optional; a code is its owner's username, so it's at most as long.
     referralCode: z.string().trim().max(50, "validation.tooLong").optional(),
 });
-
-// The rest of an account made with Google: the email comes from Google, and there is no password.
-export const googleSignupSchema = signupSchema.pick({ username: true });
 
 export const loginSchema = z.object({
     email: z.string().email("validation.emailInvalid").min(1, "validation.emailRequired"),
@@ -89,10 +82,10 @@ export const resetPasswordSchema = z.object({
     newPassword: z.string()
         .min(PASSWORD_MIN_LENGTH, "validation.passwordMin")
         .refine((password) => password.trim().length >= PASSWORD_MIN_LENGTH, "validation.passwordMin"),
-    confirmPassword: z.string(),
-}).refine((data) => data.newPassword === data.confirmPassword, {
-    message: "validation.passwordsMismatch",
-    path: ["confirmPassword"],
+});
+
+export const changePasswordSchema = resetPasswordSchema.extend({
+    currentPassword: z.string().min(1, "validation.currentPasswordRequired"),
 });
 
 export const createItinerarySchema = z

@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/node";
+import { finishAfterResponse } from "../utils/afterResponse.js";
 import { logger } from "../utils/logger.js";
 import { AUDIT_EVENTS } from "../utils/auditEvents.js";
 import { ROLES } from "../utils/roles.js";
@@ -31,8 +32,10 @@ export class AuditLogService {
     // service can call this directly instead of rolling its own try/catch.
     // Returns the write so a job that must finish it before answering can wait for it; it never rejects.
     log({ actorId = null, actorUsername = null, action, targetUserId = null, targetUsername = null, metadata = {}, ipAddress = null, userAgent = null }) {
-        return this.auditLogRepository.log({ actorId, actorUsername, action, targetUserId, targetUsername, metadata, ipAddress, userAgent })
-            .catch(err => this._handleWriteFailure(action, err));
+        return finishAfterResponse(
+            this.auditLogRepository.log({ actorId, actorUsername, action, targetUserId, targetUsername, metadata, ipAddress, userAgent })
+                .catch(err => this._handleWriteFailure(action, err))
+        );
     }
 
     // Self-audits: purging the trail is itself an accountability-relevant

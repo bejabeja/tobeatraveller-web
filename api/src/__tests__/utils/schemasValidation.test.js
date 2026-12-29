@@ -327,6 +327,38 @@ describe('resetPasswordSchema rejects whitespace-only passwords', () => {
     });
 });
 
+describe('registerPushTokenSchema for a browser', () => {
+    const browser = {
+        token: 'https://fcm.googleapis.com/fcm/send/abc', platform: 'web', locale: 'es', keys: { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) },
+    };
+
+    it.each([
+        'https://fcm.googleapis.com/fcm/send/abc',
+        'https://updates.push.services.mozilla.com/wpush/v2/abc',
+        'https://web.push.apple.com/abc',
+        'https://wns2-par02p.notify.windows.com/w/?token=abc',
+    ])('accepts the address %s', (token) => {
+        expect(registerPushTokenSchema.safeParse({ ...browser, token }).success).toBe(true);
+    });
+
+    // The API calls that address: any other could point it at a machine of ours.
+    it.each([
+        'http://fcm.googleapis.com/fcm/send/abc',
+        'https://localhost/abc',
+        'https://fcm.googleapis.com.evil.com/abc',
+        'https://fcm.googleapis.com:8443/abc',
+        'https://evil.com/?fcm.googleapis.com',
+        'not an address',
+    ])('rejects the address %s', (token) => {
+        expect(registerPushTokenSchema.safeParse({ ...browser, token }).success).toBe(false);
+    });
+
+    it('rejects a browser without the keys to encrypt its pushes', () => {
+        expect(registerPushTokenSchema.safeParse({ ...browser, keys: undefined }).success).toBe(false);
+        expect(registerPushTokenSchema.safeParse({ ...browser, keys: { p256dh: 'short', auth: 'short' } }).success).toBe(false);
+    });
+});
+
 describe('registerPushTokenSchema', () => {
     it('accepts an Expo push token and defaults the locale to English', () => {
         const result = registerPushTokenSchema.safeParse({ token: 'ExponentPushToken[abc123]', platform: 'ios' });

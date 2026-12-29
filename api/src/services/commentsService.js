@@ -1,7 +1,9 @@
 import { AuthError } from "../errors/AuthError.js";
 import { ForbiddenError } from "../errors/ForbiddenError.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
+import { finishAfterResponse } from "../utils/afterResponse.js";
 import { assertNotBlockedWith } from "../utils/blockAccess.js";
+import { repliedUsername } from "../utils/commentReply.js";
 import { assertItineraryVisible } from "../utils/itineraryAccess.js";
 
 export class CommentsService {
@@ -27,8 +29,26 @@ export class CommentsService {
                 itineraryId, commentId: result.id
             }).catch(() => {});
         }
+        finishAfterResponse(this.notifyReply({ userId, itinerary, content, commentId: result.id })).catch(() => {});
 
         return result.toDTO();
+    }
+
+    // Only someone who already commented on the trip is told, so that writing a username is not
+    // a way to reach anyone. The owner hears of every comment already, and nobody else can open
+    // a trip that is private by now.
+    async notifyReply({ userId, itinerary, content, commentId }) {
+        const username = repliedUsername(content);
+        if (!username || !itinerary?.isPublic) return;
+
+        const repliedUserId = await this.commentsRepository.findCommenterId({
+            itineraryId: itinerary.id, username, authorId: userId, ownerId: itinerary.userId,
+        });
+        if (!repliedUserId || repliedUserId === itinerary.userId) return;
+
+        await this.notificationsService?.createNotification({
+            userId: repliedUserId, actorId: userId, type: 'comment_reply', itineraryId: itinerary.id, commentId,
+        });
     }
 
     async getCommentsPageByItinerary(itineraryId, requestingUserId, { limit, offset }) {

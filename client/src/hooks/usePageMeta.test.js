@@ -35,7 +35,7 @@ describe("usePageMeta", () => {
   it("falls back to the site hero image when none is provided", () => {
     renderHook(() => usePageMeta({ title: "Contact", description: "Get in touch" }));
 
-    expect(getMeta("og:image", "property")).toBe(`${window.location.origin}/images/hero.jpg`);
+    expect(getMeta("og:image", "property")).toBe(`${window.location.origin}/images/share-default.jpg`);
   });
 
   it("truncates the description to 160 characters", () => {

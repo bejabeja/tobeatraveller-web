@@ -1,7 +1,7 @@
 import {
-  BADGE_EMOJI, countryFlag, countryName, PASSPORT_SHARE_STAMP_LAYOUT, passportShareFlagLayout, passportShareMap, passportShareMapLayout,
+  countryFlag, countryName, PASSPORT_SHARE_STAMP_LAYOUT, passportShareFlagLayout, passportShareMap, passportShareMapLayout,
 } from "@tobeatraveller/shared";
-import { canvasToPngBlob, drawInkSeal, roundedRect, spacedText } from "./canvasDrawing";
+import { CANVAS_COLORS, CANVAS_TEXT_FONT, canvasToPngBlob, drawBrandMark, drawInkSeal, roundedRect, spacedText } from "./canvasDrawing";
 
 // Instagram/WhatsApp story size, so the image fills the screen as a story.
 export const SHARE_IMAGE_WIDTH = 1080;
@@ -15,12 +15,8 @@ const PANEL_TITLE_HEIGHT = 110;
 const MORE_LABEL_HEIGHT = 80;
 const STAMPS_PANEL_HEIGHT = 480;
 
-const NAVY = "#1b2a41";
-const GOLD = "#d9a441";
-const PAPER = "#fbf6ec";
-const INK_MUTED = "#8a8172";
 // As on the passport page's map (client/src/components/passport/PassportMap.scss).
-const MAP_LAND = "#e7ddc8";
+const MAP_LAND = CANVAS_COLORS.petrolLight;
 // In map units, so they grow with the map; thicker than on the page, where
 // the map is seen bigger than on a story.
 const MAP_BORDER_WIDTH = 0.8;
@@ -29,14 +25,14 @@ const MAP_DOT_BORDER_WIDTH = 1.5;
 
 const NAME_PADDING = 10;
 
-const TEXT_FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 const EMOJI_FONT = "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
 
-// A badge as on the card of a single new badge: its emoji in a round ink seal.
-const drawBadgeSeal = (context, emoji, x, y, layout) => {
+const MARK_TO_SEAL = 0.55;
+
+// A stamp as on the passport page: the brand's mark in a round ink seal.
+const drawStampSeal = (context, stampId, x, y, layout) => {
   drawInkSeal(context, x, y, layout.sealDiameter / 2);
-  context.font = `${layout.fontSize}px ${EMOJI_FONT}`;
-  context.fillText(emoji, x, y);
+  drawBrandMark(context, x, y, layout.sealDiameter * MARK_TO_SEAL);
 };
 
 // A country as on the card of a single new country: its flag in a round ink
@@ -51,8 +47,8 @@ const drawCountrySeal = (language) => (context, code, x, y, layout) => {
   context.save();
   context.font = `${fontSize}px ${EMOJI_FONT}`;
   context.fillText(countryFlag(code), x, sealCenterY);
-  context.fillStyle = NAVY;
-  context.font = `800 ${nameFontSize}px ${TEXT_FONT}`;
+  context.fillStyle = CANVAS_COLORS.petrol;
+  context.font = `800 ${nameFontSize}px ${CANVAS_TEXT_FONT}`;
   context.fillText(
     countryName(code, language).toUpperCase(),
     x,
@@ -69,21 +65,21 @@ const drawWorldMap = (context, map, layout, top) => {
   context.save();
   context.translate((SHARE_IMAGE_WIDTH - layout.width) / 2, top);
   context.scale(scale, scale);
-  context.strokeStyle = PAPER;
+  context.strokeStyle = CANVAS_COLORS.cream;
   context.lineWidth = MAP_BORDER_WIDTH;
   map.countries.forEach(({ d, state }) => {
     if (!d) return;
     const outline = new Path2D(d);
-    context.fillStyle = state ? GOLD : MAP_LAND;
+    context.fillStyle = state ? CANVAS_COLORS.petrol : MAP_LAND;
     context.fill(outline);
     context.stroke(outline);
   });
-  context.strokeStyle = NAVY;
+  context.strokeStyle = CANVAS_COLORS.petrol;
   context.lineWidth = MAP_DOT_BORDER_WIDTH;
   map.countries.filter(country => country.dot).forEach(({ dot }) => {
     context.beginPath();
     context.arc(dot[0], dot[1], MAP_DOT_RADIUS, 0, Math.PI * 2);
-    context.fillStyle = GOLD;
+    context.fillStyle = CANVAS_COLORS.petrol;
     context.fill();
     context.stroke();
   });
@@ -95,18 +91,18 @@ const drawWorldMap = (context, map, layout, top) => {
 // under the world map when there is one.
 const drawPanel = (context, { top, height, title, items, drawItem, layout, more, empty, map }) => {
   roundedRect(context, PADDING, top, SHARE_IMAGE_WIDTH - PADDING * 2, height, 36);
-  context.fillStyle = PAPER;
+  context.fillStyle = CANVAS_COLORS.cream;
   context.fill();
 
-  context.fillStyle = INK_MUTED;
-  context.font = `700 34px ${TEXT_FONT}`;
+  context.fillStyle = CANVAS_COLORS.textSoft;
+  context.font = `700 34px ${CANVAS_TEXT_FONT}`;
   context.textAlign = "center";
   context.fillText(spacedText(title.toUpperCase()), SHARE_IMAGE_WIDTH / 2, top + 76);
 
   const contentTop = top + PANEL_TITLE_HEIGHT;
   const contentHeight = height - PANEL_TITLE_HEIGHT;
   if (items.length === 0) {
-    context.font = `500 42px ${TEXT_FONT}`;
+    context.font = `500 42px ${CANVAS_TEXT_FONT}`;
     context.fillText(empty, SHARE_IMAGE_WIDTH / 2, contentTop + contentHeight / 2);
     return;
   }
@@ -131,8 +127,8 @@ const drawPanel = (context, { top, height, title, items, drawItem, layout, more,
   context.textBaseline = "alphabetic";
 
   if (more) {
-    context.fillStyle = INK_MUTED;
-    context.font = `700 40px ${TEXT_FONT}`;
+    context.fillStyle = CANVAS_COLORS.textSoft;
+    context.font = `700 40px ${CANVAS_TEXT_FONT}`;
     context.fillText(more, SHARE_IMAGE_WIDTH / 2, gridTop + rows * cellHeight + 50);
   }
 };
@@ -147,23 +143,23 @@ export const createPassportShareImage = ({ summary, labels, language, displayUrl
   canvas.height = SHARE_IMAGE_HEIGHT;
   const context = canvas.getContext("2d");
 
-  context.fillStyle = NAVY;
+  context.fillStyle = CANVAS_COLORS.petrol;
   context.fillRect(0, 0, SHARE_IMAGE_WIDTH, SHARE_IMAGE_HEIGHT);
   roundedRect(context, 36, 36, SHARE_IMAGE_WIDTH - 72, SHARE_IMAGE_HEIGHT - 72, 48);
-  context.strokeStyle = "rgba(217, 164, 65, 0.45)";
+  context.strokeStyle = CANVAS_COLORS.creamVeil;
   context.lineWidth = 3;
   context.stroke();
 
   context.textAlign = "center";
-  context.fillStyle = GOLD;
-  context.font = `600 34px ${TEXT_FONT}`;
+  context.fillStyle = CANVAS_COLORS.peach;
+  context.font = `600 34px ${CANVAS_TEXT_FONT}`;
   context.fillText(spacedText(labels.kicker.toUpperCase()), SHARE_IMAGE_WIDTH / 2, 190);
 
-  context.font = `800 96px ${TEXT_FONT}`;
+  context.font = `800 96px ${CANVAS_TEXT_FONT}`;
   context.fillText(`@${summary.username}`, SHARE_IMAGE_WIDTH / 2, 320, SHARE_IMAGE_WIDTH - PADDING * 2);
 
-  context.fillStyle = "rgba(255, 255, 255, 0.85)";
-  context.font = `500 44px ${TEXT_FONT}`;
+  context.fillStyle = CANVAS_COLORS.creamSoft;
+  context.font = `500 44px ${CANVAS_TEXT_FONT}`;
   context.fillText(labels.stats, SHARE_IMAGE_WIDTH / 2, 400);
 
   const stampsTop = PANELS_BOTTOM - STAMPS_PANEL_HEIGHT;
@@ -185,8 +181,8 @@ export const createPassportShareImage = ({ summary, labels, language, displayUrl
       top: stampsTop,
       height: STAMPS_PANEL_HEIGHT,
       title: labels.achievements,
-      items: summary.stampIds.map(id => BADGE_EMOJI[id]),
-      drawItem: drawBadgeSeal,
+      items: summary.stampIds,
+      drawItem: drawStampSeal,
       layout: PASSPORT_SHARE_STAMP_LAYOUT,
       more: summary.hiddenStamps > 0 ? labels.moreStamps : null,
       empty: labels.noStamps,
@@ -194,8 +190,8 @@ export const createPassportShareImage = ({ summary, labels, language, displayUrl
   }
 
   context.textAlign = "center";
-  context.fillStyle = GOLD;
-  context.font = `600 36px ${TEXT_FONT}`;
+  context.fillStyle = CANVAS_COLORS.peach;
+  context.font = `600 36px ${CANVAS_TEXT_FONT}`;
   context.fillText(displayUrl, SHARE_IMAGE_WIDTH / 2, SHARE_IMAGE_HEIGHT - 110, SHARE_IMAGE_WIDTH - PADDING * 2);
 
   return canvasToPngBlob(canvas, "Could not render the passport image");

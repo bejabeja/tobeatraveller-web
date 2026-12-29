@@ -36,10 +36,7 @@ const InstallAppCard = () => {
       {canInstall && !dismissed && (
         <aside className="install-card" aria-labelledby="install-card-title">
           <IoDownloadOutline className="install-card__icon" aria-hidden="true" />
-          <div className="install-card__text">
-            <p id="install-card-title" className="install-card__title">{t("installApp.title")}</p>
-            <p className="install-card__desc">{t("installApp.desc")}</p>
-          </div>
+          <p id="install-card-title" className="install-card__text">{t("installApp.desc")}</p>
           <button type="button" className="install-card__install" onClick={install}>{t("installApp.title")}</button>
           <button type="button" className="install-card__dismiss" onClick={dismiss} aria-label={t("installApp.dismiss")} title={t("installApp.dismiss")}>
             <IoCloseOutline aria-hidden="true" />

@@ -8,9 +8,8 @@ import { selectIsAuthenticated } from "../../store/auth/authSelectors";
 import { selectMe } from "../../store/user/userInfoSelectors";
 import "./EmailVerificationBanner.scss";
 
-// Where it would only be in the way: the page that confirms the email, and the first steps
-// of a new account, which already have the link in their welcome email.
-const PATHS_WITHOUT_BANNER = ["/verify-email", "/welcome"];
+// Where it would only be in the way: the page that confirms the email.
+const PATHS_WITHOUT_BANNER = ["/verify-email"];
 const TOO_MANY_REQUESTS_STATUS = 429;
 
 // Only for someone signed in whose email is known not to be confirmed: an

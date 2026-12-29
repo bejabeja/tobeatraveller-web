@@ -1,0 +1,176 @@
+.form__place-card {
+  padding: var(--space-sm) 0;
+  border-block: 1px solid var(--border-color);
+
+  &-top {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  &-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+
+    .form__icon-group--compact {
+      margin: 0.25rem 0;
+    }
+
+    .form__place-type {
+      margin: 0.35rem 0;
+    }
+
+    .form__place-type-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.65rem;
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--text-color);
+      font-size: var(--text-small);
+      cursor: pointer;
+
+      svg {
+        font-size: 1rem;
+      }
+    }
+
+    .form__place-type-arrow--open {
+      transform: rotate(180deg);
+    }
+
+    // Each type with its name under the icon: the icons alone could not be told apart on a phone,
+    // where there is no hover to show their title.
+    .form__icon-group-button--labelled {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      min-width: 4.5rem;
+      font-size: var(--text-label);
+      line-height: 1.2;
+
+      svg {
+        font-size: 1.25rem;
+      }
+    }
+  }
+}
+
+.form__place-move-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-top: 1.6rem;
+  flex-shrink: 0;
+  width: fit-content;
+}
+
+.form__place-move-btn {
+  width: fit-content;
+  padding: 0.15rem 0.2rem;
+  background: none;
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-secondary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+
+  svg {
+    width: auto;
+    height: auto;
+    font-size: 1rem;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+  }
+
+  &:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+}
+
+.form__place-delete-btn {
+  width: fit-content;
+  padding: 0.25rem;
+  background: none;
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-secondary-color);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  margin-top: 1.6rem;
+
+  svg {
+    width: auto;
+    height: auto;
+    font-size: 1rem;
+  }
+
+  &:hover {
+    border-color: var(--error-color);
+    color: var(--error-color);
+  }
+}
+
+.form__add-description-btn {
+  background: none;
+  border: none;
+  color: var(--accent-color);
+  cursor: pointer;
+  font-size: var(--text-small);
+  padding: 0;
+  text-align: left;
+  width: fit-content;
+  font-family: inherit;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.form__place-move-day {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+
+  &-label {
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+    width: fit-content;
+  }
+
+  &-btn {
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--accent-color);
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--accent-color);
+    cursor: pointer;
+    transition: all 0.2s;
+    width: fit-content;
+
+    &:hover {
+      background: var(--accent-color);
+      color: white;
+    }
+  }
+}

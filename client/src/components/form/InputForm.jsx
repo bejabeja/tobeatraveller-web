@@ -4,9 +4,10 @@ import { translateValidationMessage } from "@tobeatraveller/shared";
 import SelectMenu from "./SelectMenu";
 import "./InputForm.scss";
 
+// `errorAction`: what they can do about the error, after its words.
 // `counterFrom` (0 to 1): how full the field must be before the counter
 // shows, so a form of short fields isn't a column of "4/50"s.
-const InputFooter = ({ error, errorId, field, maxLength, showCounter, counterFrom = 0 }) => {
+const InputFooter = ({ error, errorAction, errorId, field, maxLength, showCounter, counterFrom = 0 }) => {
   const { t } = useTranslation();
   const counterShown = Boolean(maxLength && showCounter) && (field.value?.length || 0) >= maxLength * counterFrom;
   if (!error && !counterShown) return null;
@@ -15,6 +16,7 @@ const InputFooter = ({ error, errorId, field, maxLength, showCounter, counterFro
       {error && (
         <div className="input__error" id={errorId} role="alert" aria-live="assertive">
           {translateValidationMessage(t, error.message)}
+          {errorAction && <> {errorAction}</>}
         </div>
       )}
       {counterShown && (
@@ -45,6 +47,7 @@ export const InputForm = ({
   placeholder,
   counterFrom,
   hint,
+  errorAction,
 }) => {
   const errorId = `${name}-error`;
   const hintId = `${name}-hint`;
@@ -106,7 +109,7 @@ export const InputForm = ({
                 aria-describedby={describedBy}
               />
             )}
-            <InputFooter error={error} errorId={errorId} field={field} maxLength={maxLength} showCounter={showCounter} counterFrom={counterFrom} />
+            <InputFooter error={error} errorAction={errorAction} errorId={errorId} field={field} maxLength={maxLength} showCounter={showCounter} counterFrom={counterFrom} />
             {hint && <p className="input__hint" id={hintId}>{hint}</p>}
           </>
         )}

@@ -1,109 +1,132 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import Filters from "./Filters";
 
-jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
+jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }) }));
 
-describe("Filters", () => {
-  // On a phone the toggle shows only its icon: its name has to come from
-  // the label, for screen readers.
-  it("names the filters toggle and opens the advanced filters", () => {
-    render(<Filters onChange={jest.fn()} />);
+const COUNTRIES = ["ES", "PT", "FR", "IT", "DE"].map((code) => ({ code }));
 
-    const toggle = screen.getByRole("button", { name: "explore.filters" });
-    fireEvent.click(toggle);
+let current;
+const Page = ({ initial = {}, ...props }) => {
+  const [filters, setFilters] = useState(initial);
+  current = filters;
+  return <Filters filters={filters} onChange={setFilters} countries={COUNTRIES} total={3} {...props} />;
+};
 
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
+const pill = (name) => screen.getByRole("button", { name });
+
+describe("Filters: countries and length", () => {
+  it("offers the countries with most routes, in the reader's language", () => {
+    render(<Page />);
+
+    expect(pill("España")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Alemania" })).not.toBeInTheDocument();
   });
 
-  it("names the categories in the app language", () => {
-    render(<Filters onChange={jest.fn()} />);
+  it("keeps in sight a country that came in the address, to be able to take it off", () => {
+    render(<Page initial={{ country: "DE" }} />);
 
-    expect(screen.getByRole("button", { name: /tripCategories.adventure/ })).toBeInTheDocument();
+    fireEvent.click(pill("Alemania"));
+
+    expect(current.country).toBe("");
   });
 
-  it("offers no party or romantic filter, which too few van trips have", () => {
-    render(<Filters onChange={jest.fn()} />);
+  it("narrows to a country and a length together", () => {
+    render(<Page />);
 
-    expect(screen.queryByRole("button", { name: /tripCategories.party/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /tripCategories.romantic/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /tripCategories.family/ })).toBeInTheDocument();
+    fireEvent.click(pill("España"));
+    fireEvent.click(pill("explore.upToFiveDays"));
+
+    expect(current).toMatchObject({ country: "ES", durationMax: "5" });
+    expect(pill("explore.allRoutes")).toHaveAttribute("aria-pressed", "false");
   });
 
-  // Regression: the panel handed back the values it opened with, so Explore searched twice on every visit.
-  it("does not report the values it opens with", () => {
-    jest.useFakeTimers();
-    const onChange = jest.fn();
-    render(<Filters onChange={onChange} defaultValues={{ category: "adventure" }} />);
+  it("changes one length for the other instead of adding them up", () => {
+    render(<Page initial={{ durationMax: "5" }} />);
 
-    act(() => { jest.advanceTimersByTime(400); });
+    fireEvent.click(pill("explore.weekOrMore"));
 
-    expect(onChange).not.toHaveBeenCalled();
-    jest.useRealTimers();
+    expect(current).toMatchObject({ durationMin: "7", durationMax: "" });
   });
 
-  describe("trips in a vehicle", () => {
-    beforeEach(() => jest.useFakeTimers());
-    afterEach(() => jest.useRealTimers());
+  it("goes back to every route with one tap, keeping what was searched", () => {
+    render(<Page initial={{ country: "ES", durationMin: "7", idealFor: "beaches", query: "ast" }} />);
 
-    const lastFilters = (onChange) => onChange.mock.calls.at(-1)[0];
+    fireEvent.click(pill("explore.allRoutes"));
 
-    it("narrows the search to them and says it is on", () => {
-      const onChange = jest.fn();
-      render(<Filters onChange={onChange} />);
+    expect(current).toEqual({ country: "", durationMin: "", durationMax: "", season: "", idealFor: "", query: "ast" });
+  });
+});
 
-      fireEvent.click(screen.getByRole("button", { name: /explore.withVehicle/ }));
-      act(() => { jest.advanceTimersByTime(400); });
+describe("Filters: the sheet", () => {
+  const sheet = () => within(screen.getByRole("dialog"));
+  const openSheet = () => fireEvent.click(pill("explore.filters"));
 
-      expect(lastFilters(onChange).withVehicle).toBe("true");
-      expect(screen.getByRole("button", { name: /explore.withVehicle/ })).toHaveAttribute("aria-pressed", "true");
-    });
+  it("narrows by season and by what the route is good for, and closes on seeing the routes", () => {
+    render(<Page />);
+    openSheet();
 
-    it("goes back to every trip when pressed again", () => {
-      const onChange = jest.fn();
-      render(<Filters onChange={onChange} defaultValues={{ withVehicle: "true" }} />);
+    fireEvent.click(sheet().getByRole("button", { name: "explore.summer" }));
+    fireEvent.click(sheet().getByRole("button", { name: "explore.beaches" }));
+    fireEvent.click(sheet().getByRole("button", { name: "explore.seeRoutes" }));
 
-      fireEvent.click(screen.getByRole("button", { name: /explore.withVehicle/ }));
-      act(() => { jest.advanceTimersByTime(400); });
-
-      expect(lastFilters(onChange).withVehicle).toBe("");
-    });
-
-    it("keeps the category it was combined with", () => {
-      const onChange = jest.fn();
-      render(<Filters onChange={onChange} defaultValues={{ category: "adventure" }} />);
-
-      fireEvent.click(screen.getByRole("button", { name: /explore.withVehicle/ }));
-      act(() => { jest.advanceTimersByTime(400); });
-
-      expect(lastFilters(onChange)).toMatchObject({ withVehicle: "true", category: "adventure" });
-    });
+    expect(current).toMatchObject({ season: "summer", idealFor: "beaches" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  describe("every trip", () => {
-    // Regression: Explore opens on the trips in a vehicle, and "All" was lit beside them as if nothing narrowed the list.
-    it("is not lit while the trips in a vehicle are what is shown", () => {
-      render(<Filters onChange={jest.fn()} defaultValues={{ withVehicle: "true" }} />);
+  it("leaves the filters as they were when it is closed without seeing the routes", () => {
+    render(<Page initial={{ country: "ES" }} />);
+    openSheet();
+    fireEvent.click(sheet().getByRole("button", { name: "explore.summer" }));
 
-      expect(screen.getByRole("button", { name: "explore.all" })).toHaveAttribute("aria-pressed", "false");
-      expect(screen.getByRole("button", { name: /explore.withVehicle/ })).toHaveAttribute("aria-pressed", "true");
-    });
+    fireEvent.click(sheet().getByRole("button", { name: "common.close" }));
 
-    it("is lit when nothing narrows the list", () => {
-      render(<Filters onChange={jest.fn()} />);
+    expect(current).toEqual({ country: "ES" });
+  });
 
-      expect(screen.getByRole("button", { name: "explore.all" })).toHaveAttribute("aria-pressed", "true");
-    });
+  it("reaches every country with routes, not only the first ones", () => {
+    render(<Page />);
+    openSheet();
+    expect(sheet().queryByRole("button", { name: "Alemania" })).not.toBeInTheDocument();
 
-    it("drops the van filter and the category when pressed", () => {
-      jest.useFakeTimers();
-      const onChange = jest.fn();
-      render(<Filters onChange={onChange} defaultValues={{ withVehicle: "true", category: "family" }} />);
+    fireEvent.click(sheet().getByRole("button", { name: "explore.moreCountries" }));
+    fireEvent.click(sheet().getByRole("button", { name: "Alemania" }));
 
-      fireEvent.click(screen.getByRole("button", { name: "explore.all" }));
-      act(() => { jest.advanceTimersByTime(400); });
+    expect(current.country).toBe("DE");
+  });
 
-      expect(onChange.mock.calls.at(-1)[0]).toMatchObject({ withVehicle: "", category: "" });
-      jest.useRealTimers();
-    });
+  it("counts on its button what is on and not lit outside", () => {
+    render(<Page initial={{ durationMax: "5", idealFor: "nature" }} />);
+
+    expect(pill("explore.filters")).toHaveTextContent("1");
+  });
+});
+
+describe("Filters: typing", () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const type = (text) => fireEvent.change(screen.getByRole("searchbox"), { target: { value: text } });
+  const pause = () => act(() => { jest.advanceTimersByTime(400); });
+
+  it("searches when the typing pauses, not on each letter", () => {
+    render(<Page />);
+
+    type("ast");
+    expect(current.query).toBeUndefined();
+    pause();
+
+    expect(current.query).toBe("ast");
+  });
+
+  // What is typed arrives late: it must not undo a pill pressed meanwhile.
+  it("keeps a country chosen while typing", () => {
+    render(<Page />);
+
+    type("ast");
+    fireEvent.click(pill("España"));
+    pause();
+
+    expect(current).toMatchObject({ query: "ast", country: "ES" });
   });
 });

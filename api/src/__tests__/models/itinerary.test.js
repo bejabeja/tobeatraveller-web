@@ -8,6 +8,7 @@ const baseRow = {
   description: 'An amazing trip',
   location_name: 'Tokyo',
   location_label: 'Tokyo, Japan',
+  location_country_code: 'JP',
   latitude: 35.6895,
   longitude: 139.6917,
   start_date: new Date('2025-04-01'),
@@ -36,6 +37,7 @@ describe('Itinerary model', () => {
       expect(itinerary.description).toBe('An amazing trip');
       expect(itinerary.location).toEqual({
         name: 'Tokyo',
+        countryCode: 'JP',
         label: 'Tokyo, Japan',
         lat: 35.6895,
         lon: 139.6917,

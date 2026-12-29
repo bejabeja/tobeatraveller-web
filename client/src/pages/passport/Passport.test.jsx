@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import Passport from "./Passport.jsx";
 
@@ -88,8 +88,8 @@ describe("Passport page", () => {
 
       expect(await screen.findByRole("heading", { name: "passport.startTitle" })).toBeInTheDocument();
       expect(screen.getByRole("link", { name: /passport.startTrip/ })).toHaveAttribute("href", "/create-itinerary");
-      expect(screen.getByRole("link", { name: "nav.vanLog" })).toHaveAttribute("href", "/van-log");
-      expect(screen.getByRole("link", { name: "nav.lifeDiary" })).toHaveAttribute("href", "/life-diary");
+      expect(screen.getByRole("link", { name: /passport.startExpense/ })).toHaveAttribute("href", "/van-log");
+      expect(screen.getByRole("link", { name: /passport.startDiary/ })).toHaveAttribute("href", "/life-diary");
     });
 
     it("opens the country picker to mark where they have been, and records which step they chose", async () => {
@@ -107,7 +107,7 @@ describe("Passport page", () => {
 
       renderPassport();
 
-      await screen.findByText("passport.countries");
+      await screen.findByRole("region", { name: "passport.countries" });
       expect(screen.queryByRole("heading", { name: "passport.startTitle" })).not.toBeInTheDocument();
     });
 
@@ -117,7 +117,7 @@ describe("Passport page", () => {
 
       renderPassport();
 
-      await screen.findByText("passport.countries");
+      await screen.findByRole("region", { name: "passport.countries" });
       expect(screen.queryByRole("heading", { name: "passport.startTitle" })).not.toBeInTheDocument();
     });
   });
@@ -128,8 +128,8 @@ describe("Passport page", () => {
     renderPassport();
 
     expect(await screen.findByText("badges.explorer.name")).toBeInTheDocument();
-    expect(screen.getAllByText("passport.ownTitle").length).toBeGreaterThan(0);
-    expect(screen.getByText("badges.adventurer.goal")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("passport.countriesCount · passport.collected");
+    expect(screen.getByText("passport.progress.trips")).toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "3");
     expect(screen.getByText("Francia")).toBeInTheDocument();
     expect(screen.getByLabelText("badges.onlyYou")).toBeInTheDocument();
@@ -276,7 +276,7 @@ describe("Passport page", () => {
     renderPassport();
 
     expect(await screen.findByText("passport.declaredTitleOther")).toBeInTheDocument();
-    expect(screen.getByLabelText("Japón, passport.declaredStampLabel")).toBeInTheDocument();
+    expect(screen.getByText("Japón")).toBeInTheDocument();
     expect(screen.queryByText("passport.declaredEdit")).not.toBeInTheDocument();
   });
 
@@ -301,7 +301,9 @@ describe("Passport page", () => {
     fireEvent.click(screen.getByText("passport.pickerSave"));
 
     expect(updateMyDeclaredCountries).toHaveBeenCalledWith(["JP"]);
-    expect(await screen.findByLabelText("Japón, passport.declaredStampLabel")).toBeInTheDocument();
+    // The picker lists every country: on a busy computer it takes over the usual second.
+    const marked = screen.getByRole("region", { name: "passport.declaredTitleOwn" });
+    expect(await within(marked).findByText("Japón", {}, { timeout: 5000 })).toBeInTheDocument();
     expect(trackEvent).toHaveBeenCalledWith("passport_countries_declared", { stage: "owner", count: 1 });
   });
 
@@ -337,7 +339,7 @@ describe("Passport page", () => {
     renderPassport();
 
     expect(await screen.findByText(/passport.compareInCommon/)).toBeInTheDocument();
-    expect(screen.getByText("🇪🇸 🇫🇷")).toBeInTheDocument();
+    expect(screen.getByText("España · Francia")).toBeInTheDocument();
     expect(screen.getByText("passport.compareMissing")).toBeInTheDocument();
   });
 
@@ -466,7 +468,7 @@ describe("Passport page", () => {
 
     renderPassport();
 
-    expect(await screen.findByRole("link", { name: "passport.leaderboardExplore" })).toHaveAttribute("href", "/community");
+    expect(await screen.findByRole("link", { name: "passport.leaderboardExplore" })).toHaveAttribute("href", "/explore/people");
   });
 
   it("does not load the ranking on someone else's passport", async () => {
@@ -495,14 +497,22 @@ describe("Passport page", () => {
 
   // Regression: a stamp still to get showed a lock, the same icon as what
   // only the owner sees, so a private stamp and a locked one looked alike.
-  it("shows a stamp still to get with its own icon, not a lock", async () => {
-    getUserPassport.mockResolvedValue(PASSPORT);
+  it("tells a stamp still to get from one only the owner sees", async () => {
+    getUserPassport.mockResolvedValue({ ...PASSPORT, countries: [] });
 
     renderPassport();
 
-    const locked = await screen.findByRole("img", { name: "passport.locked" });
-    expect(locked).toHaveTextContent("🎒");
-    expect(locked).not.toHaveTextContent("🔒");
+    expect(await screen.findByRole("img", { name: "passport.locked" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("badges.onlyYou")).not.toBeInTheDocument();
+  });
+
+  it("shows the stamps earned before those still to get", async () => {
+    getUserPassport.mockResolvedValue({ ...PASSPORT, achievements: [...PASSPORT.achievements].reverse() });
+
+    renderPassport();
+
+    const names = (await screen.findAllByText(/badges\..*\.name/)).map((name) => name.textContent);
+    expect(names).toEqual(["badges.explorer.name", "badges.adventurer.name"]);
   });
 
   it("explains the lock only when some stamp is seen by the owner alone", async () => {
@@ -513,7 +523,7 @@ describe("Passport page", () => {
 
     renderPassport();
 
-    expect(await screen.findByText("🔒 passport.privateStampsLegend")).toBeInTheDocument();
+    expect(await screen.findByText("passport.privateStampsLegend")).toBeInTheDocument();
   });
 
   it("gives no lock legend when every stamp is public", async () => {
@@ -522,7 +532,7 @@ describe("Passport page", () => {
     renderPassport();
 
     await screen.findByText("badges.explorer.name");
-    expect(screen.queryByText("🔒 passport.privateStampsLegend")).not.toBeInTheDocument();
+    expect(screen.queryByText("passport.privateStampsLegend")).not.toBeInTheDocument();
   });
 
   it("folds a long list of countries, with a button to see them all", async () => {

@@ -81,6 +81,12 @@ export const getDestinations = async () => {
     return response.json();
 };
 
+export const getRouteCountries = async () => {
+    const response = await fetch(`${baseUrl()}/countries`);
+    if (!response.ok) await parseError(response, 'Failed to fetch the countries with routes');
+    return response.json();
+};
+
 export const getPlacesInBounds = async ({ minLat, maxLat, minLon, maxLon }) => {
     const params = new URLSearchParams({ minLat, maxLat, minLon, maxLon });
     const response = await fetch(`${baseUrl()}/places-in-bounds?${params}`);

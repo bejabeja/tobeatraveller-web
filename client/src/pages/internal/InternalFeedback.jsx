@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
+import { IoChatbubblesOutline } from "react-icons/io5";
 import { Link } from "react-router-dom";
-import { FEEDBACK_STATUSES, createLatestRequestTracker } from "@tobeatraveller/shared";
+import { FEEDBACK_STATUSES, createLatestRequestTracker, userFacingError } from "@tobeatraveller/shared";
+import EmptyState from "../../components/emptyState/EmptyState";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
+import FilterPill from "../../components/filters/FilterPill";
 import LoadingButton from "../../components/LoadingButton";
 import { getFeedback, updateFeedbackStatus } from "../../services/feedback";
-import "./InternalFeedback.scss";
+import { PANEL_DATE_TIME } from "./panelDateTime";
 
 const PAGE_SIZE = 20;
 const SKELETON_ITEMS = 2;
@@ -84,70 +87,60 @@ const InternalFeedback = () => {
         };
       });
     } catch (updateError) {
-      toast.error(updateError.message || t("admin.feedbackUpdateError"));
+      toast.error(userFacingError(t, updateError, t("admin.feedbackUpdateError")));
     } finally {
       setUpdating(null);
     }
   };
 
-  const filterButton = (value, label) => (
-    <button
-      key={value || "all"}
-      type="button"
-      className={`internal-feedback__filter${status === value ? " internal-feedback__filter--active" : ""}`}
-      aria-pressed={status === value}
-      onClick={() => setStatus(value)}
-    >
-      {label}
-    </button>
-  );
-
   return (
-    <section className="internal-feedback">
-      <div className="internal-feedback__filters">
-        {Object.values(FEEDBACK_STATUSES).map((value) => filterButton(value, t(`admin.feedbackStatus.${value}`)))}
-        {filterButton(ALL_STATUSES, t("admin.feedbackFilterAll"))}
+    <section className="internal-panel">
+      <div className="internal-panel__filters">
+        {Object.values(FEEDBACK_STATUSES).map((value) => (
+          <FilterPill key={value} isOn={status === value} onClick={() => setStatus(value)}>{t(`admin.feedbackStatus.${value}`)}</FilterPill>
+        ))}
+        <FilterPill isOn={status === ALL_STATUSES} onClick={() => setStatus(ALL_STATUSES)}>{t("admin.feedbackFilterAll")}</FilterPill>
       </div>
 
       {error ? (
         <FeatureLoadState status="error" onRetry={load} />
       ) : loading ? (
-        <ul className="internal-feedback__list" role="status" aria-busy="true" aria-label={t("common.loading")}>
+        <ul className="internal-panel__items" role="status" aria-busy="true" aria-label={t("common.loading")}>
           {Array.from({ length: SKELETON_ITEMS }, (_, i) => (
-            <li key={i} className="internal-feedback__item">
-              <div className="skeleton skeleton--text internal-feedback__kind-skeleton" />
-              <div className="skeleton internal-feedback__message-skeleton" />
+            <li key={i} className="internal-panel__item">
+              <div className="skeleton skeleton--text internal-panel__skeleton internal-panel__skeleton--name" />
+              <div className="skeleton internal-panel__skeleton internal-panel__skeleton--message" />
               <div className="skeleton skeleton--text short" />
             </li>
           ))}
         </ul>
       ) : items.length === 0 ? (
-        <p className="internal-feedback__empty">{t("admin.feedbackEmpty")}</p>
+        <EmptyState Icon={IoChatbubblesOutline} text={t("admin.feedbackEmpty")} />
       ) : (
-        <ul className="internal-feedback__list">
+        <ul className="internal-panel__items">
           {items.map((item) => (
-            <li key={item.id} className="internal-feedback__item">
-              <div className="internal-feedback__head">
-                <strong>{t(`feedback.kind.${item.kind}`)}</strong>
-                <span className={`internal-feedback__status internal-feedback__status--${item.status}`}>
+            <li key={item.id} className="internal-panel__item">
+              <div className="internal-panel__head">
+                <h2 className="internal-panel__name">{t(`feedback.kind.${item.kind}`)}</h2>
+                <span className={`internal-panel__tag${item.status === FEEDBACK_STATUSES.NEW ? " internal-panel__tag--pending" : ""}`}>
                   {t(`admin.feedbackStatus.${item.status}`)}
                 </span>
-                <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString(i18n.language)}</time>
+                <time className="internal-panel__meta internal-panel__date" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString(i18n.language, PANEL_DATE_TIME)}</time>
               </div>
-              <p className="internal-feedback__message">{item.message}</p>
-              <p className="internal-feedback__context">
+              <p className="internal-panel__text">{item.message}</p>
+              <p className="internal-panel__meta">
                 {t("admin.feedbackBy", { name: `@${item.username ?? "?"}` })}
                 {" · "}
                 {isSitePath(item.page) ? <Link to={item.page}>{item.page}</Link> : (item.page ?? t("admin.feedbackUnknownPage"))}
                 {" · "}
                 {t(`admin.signupDevices.${item.device}`)}
               </p>
-              <div className="internal-feedback__buttons">
+              <div className="internal-panel__buttons">
                 {Object.values(FEEDBACK_STATUSES).filter((value) => value !== item.status).map((value) => (
                   <button
                     key={value}
                     type="button"
-                    className="btn btn--secondary"
+                    className="btn btn--secondary btn--sm"
                     disabled={updating === item.id}
                     onClick={() => changeStatus(item, value)}
                   >
@@ -161,7 +154,7 @@ const InternalFeedback = () => {
       )}
 
       {!loading && !error && items.length < totalCount && (
-        <div className="internal-feedback__more">
+        <div className="internal-panel__more">
           <LoadingButton onClick={loadMore} isLoading={loadingMore}>{t("common.loadMore")}</LoadingButton>
         </div>
       )}

@@ -10,9 +10,9 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding-top: 56px;    // mobile top header
-  // The mobile bottom nav, which grows by the iPhone's home bar.
-  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  // The phone's bars, the bottom one with the iPhone's home bar under it.
+  padding-top: var(--app-bar-height);
+  padding-bottom: calc(var(--app-bottom-bar-height) + env(safe-area-inset-bottom));
 }
 
 .side-content--hidden {
@@ -35,28 +35,27 @@
 }
 
 // The sign-in pages hide both phone bars: no room is kept for them.
-@media (max-width: 479px) {
+@media (max-width: 767px) {
   .main-content--auth {
     padding-top: 0;
     padding-bottom: 0;
   }
 }
 
-@media (min-width: 480px) {
+@media (min-width: 768px) {
   .App {
     flex-direction: row;
   }
 
   .side-content {
-    width: 240px;
-    min-width: 240px;
+    width: 248px;
+    min-width: 248px;
     flex-shrink: 0;
-    transition: width 0.2s ease, min-width 0.2s ease;
-  }
 
-  :root.sidebar-collapsed .side-content {
-    width: 64px;
-    min-width: 64px;
+    @media (max-width: 1023px) {
+      width: 80px;
+      min-width: 80px;
+    }
   }
 
   .main-content {

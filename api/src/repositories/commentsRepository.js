@@ -57,6 +57,21 @@ export class CommentsRepository {
     return result.rows[0].count;
   }
 
+  // Who goes by that name among those who commented on the trip, unless blocked with the author
+  // of the new comment or with the owner of the trip.
+  async findCommenterId({ itineraryId, username, authorId, ownerId }) {
+    const result = await client.query(
+      `SELECT u.id FROM itinerary_comments ic
+       JOIN users u ON u.id = ic.user_id
+       WHERE ic.itinerary_id = $1 AND u.username = $2 AND ic.moderation_hidden_at IS NULL
+         AND ${notBlockedWithViewer('$3', 'u.id')}
+         AND ${notBlockedWithViewer('$4', 'u.id')}
+       LIMIT 1`,
+      [itineraryId, username, authorId, ownerId]
+    );
+    return result.rows[0]?.id ?? null;
+  }
+
   async deleteComment(commentId) {
     await client.query(
       `WITH removed AS (

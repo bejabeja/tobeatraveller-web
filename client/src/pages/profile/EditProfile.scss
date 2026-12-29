@@ -1,274 +1,245 @@
-// ── EditProfile / Settings layout (ep__) ────────────────────────────────────────
-$ep-column-width: 600px;
+// On a phone it is a task of its own: saving takes the place of the bottom bar.
+@media (max-width: 767px) {
+  body:has(.edit-profile) {
+    --app-bottom-bar-height: calc(48px + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
 
-.ep {
+    .bottom-nav {
+      display: none;
+    }
+  }
+}
+
+.edit-profile {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  background: var(--surface-color, #f8fafc);
+  gap: var(--space-md);
+  max-width: 560px;
 
-  // As wide as the cards below, on the page's own background: a bar across
-  // the whole screen framed only the middle of it.
+  @media (min-width: 768px) {
+    max-width: calc(var(--content-width) + 2 * var(--page-gutter));
+
+    > * {
+      width: 100%;
+      max-width: 640px;
+    }
+  }
+
   &__header {
-    position: sticky;
-    top: var(--app-bar-height);
-    z-index: 10;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    max-width: calc(#{$ep-column-width} + 2rem);
-    width: 100%;
-    margin: 0 auto;
-    padding: 0.875rem 1rem;
-    background: var(--surface-color, #f8fafc);
+    gap: var(--space-2xs);
+    margin-left: -0.6rem;
+
+    @media (min-width: 768px) {
+      margin-left: 0;
+    }
   }
 
   &__back {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--text-color);
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    font-size: 1.1rem;
-    transition: background 0.15s;
-    &:hover { background: var(--surface-color); }
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: none;
+    color: var(--text-color);
+    font-size: 1.375rem;
+    cursor: pointer;
+
+    @media (min-width: 768px) {
+      display: none;
+    }
   }
 
   &__title {
-    flex: 1;
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--text-color);
-    margin: 0;
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
   }
 
-  & &__save {
-    padding: 0.55em 1.1em;
-    font-size: 0.875rem;
-  }
-
-  // A disabled button should look it, not just a faint primary one.
-  .btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  &__body {
-    max-width: calc(#{$ep-column-width} + 2rem);
-    width: 100%;
-    margin: 0 auto;
-    padding: 0 1rem 3rem;
+  &__form {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-md);
+
+    .input {
+      margin-bottom: 0;
+    }
   }
 
-  // Avatar: the photo beside its actions, at the top of the Profile card
+  &__optional {
+    width: auto;
+    font-weight: var(--weight-regular);
+    color: var(--text-secondary-color);
+  }
+
   &__avatar-editor {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
+    gap: var(--space-md);
   }
 
-  &__avatar-wrap {
+  &__photo {
     position: relative;
     flex-shrink: 0;
-    width: 88px;
-    height: 88px;
-    padding: 0;
+    width: 76px;
+    height: 76px;
     border: none;
     border-radius: 50%;
     background: none;
     cursor: pointer;
 
-    &:disabled { cursor: default; }
-    &:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 3px; }
+    &:disabled {
+      cursor: default;
+    }
   }
 
   &__avatar-img {
+    display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
     border-radius: 50%;
-    display: block;
+    background: var(--accent-light);
+    object-fit: cover;
   }
 
-  // Always visible, not only on hover: a phone has no hover.
+  // Always in sight: a phone has no hover.
   &__avatar-badge {
     position: absolute;
-    right: -2px;
-    bottom: -2px;
+    right: -4px;
+    bottom: -4px;
     display: grid;
     place-items: center;
-    width: 30px;
-    height: 30px;
-    border: 2px solid var(--white-color);
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--page-color);
     border-radius: 50%;
-    background: var(--primary-color);
-    color: #fff;
-    font-size: 0.95rem;
-
-    .ep__avatar-wrap--remove & { background: var(--error-color); }
+    background: var(--accent-color);
+    color: var(--white-color);
+    font-size: var(--text-small);
   }
 
-  &__avatar-input { display: none; }
+  &__photo--remove &__avatar-img {
+    opacity: 0.4;
+  }
+
+  &__photo--remove &__avatar-badge {
+    background: var(--error-color);
+  }
+
+  &__avatar-input {
+    display: none;
+  }
 
   &__avatar-actions {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.4rem;
+    flex-wrap: wrap;
+    gap: 0 var(--space-md);
   }
 
-  & &__avatar-action {
-    padding: 0.5em 1em;
-    font-size: 0.85rem;
+  &__avatar-action,
+  &__avatar-remove {
+    width: auto;
+    min-height: 44px;
+    padding: 0;
   }
 
   &__avatar-remove {
-    width: fit-content;
-    padding: 0.2rem 0;
     border: none;
     background: none;
-    font-family: inherit;
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
     color: var(--error-color);
     cursor: pointer;
-
-    &:hover { text-decoration: underline; }
   }
 
-  // Sections: card treatment so each group of settings reads as a distinct block
-  &__section {
-    background: var(--white-color);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    padding: 1.25rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-
-    .input { margin-bottom: 0; }
-
-    @media (max-width: 480px) {
-      padding: 1.1rem 1rem;
-    }
-  }
-
-  &__section-title {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--text-color);
-  }
-
-  // Icon + label row used as a section's heading
-  &__section-heading {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--text-secondary-color);
-
-    svg {
-      width: 16px;
-      height: 16px;
-      min-width: 16px;
-      flex-shrink: 0;
-    }
-
-    .ep__section-label {
-      flex: 1;
-      min-width: 0;
-    }
-  }
-
-  &__section-label {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: var(--text-secondary-color);
-    margin: 0;
-  }
-
-  &__section-desc {
-    font-size: 0.85rem;
-    color: var(--text-secondary-color);
-    line-height: 1.5;
-    margin: 0;
-  }
-
-  &__settings-pointer {
-    margin: 0.5rem 0 0;
-    font-size: 0.85rem;
-    color: var(--text-secondary-color);
-    text-align: center;
-
-    a { color: var(--primary-color); font-weight: 600; }
-  }
-
-  &__field-hint {
-    margin-top: 0.35rem;
-    font-size: 0.8rem;
+  &__hint {
+    margin-top: var(--space-2xs);
+    font-size: var(--text-small);
     line-height: 1.4;
     color: var(--text-secondary-color);
     overflow-wrap: anywhere;
 
-    &--warning { color: #b45309; }
+    &--warning {
+      color: var(--warning-color);
+    }
+
+    a {
+      color: var(--accent-color);
+      font-weight: var(--weight-semibold);
+    }
   }
 
-  // Cancel and save, at the end of the form
-  &__actions {
+  &__status {
+    width: fit-content;
+    padding: 2px var(--space-xs);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+
+    &--checking {
+      background: var(--surface-color);
+      color: var(--text-secondary-color);
+    }
+
+    &--available {
+      background: var(--success-light);
+      color: var(--success-color);
+    }
+
+    &--taken {
+      background: var(--error-light);
+      color: var(--error-color);
+    }
+  }
+
+  &__footer {
     display: flex;
     justify-content: flex-end;
-    gap: 0.75rem;
+    gap: var(--space-xs);
 
-    @media (max-width: 480px) {
-      .btn { flex: 1; }
+    .btn {
+      min-height: 48px;
     }
-  }
 
-  &__username-status {
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 999px;
-    width: fit-content;
-
-    &--checking  { color: var(--text-secondary-color); background: var(--surface-color); }
-    &--available { color: #15803d; background: #f0fdf4; }
-    &--taken     { color: var(--error-color); background: #fef2f2; }
-  }
-
-  // Generic text input inside a modal
-  &__modal-input {
-    width: 100%;
-    border: 1.5px solid var(--border-color);
-    border-radius: 10px;
-    background: var(--surface-color);
-    padding: 0.7rem 0.875rem;
-    font-size: 0.9rem;
-    color: var(--text-color);
-    font-family: inherit;
-    box-sizing: border-box;
-
-    &:focus {
-      outline: none;
-      border-color: var(--primary-color);
+    @media (max-width: 767px) {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1400;
+      padding: var(--space-sm) var(--page-gutter) calc(var(--space-sm) + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-color);
       background: var(--white-color);
+
+      .btn {
+        flex: 1;
+      }
     }
   }
 
-  &__error {
-    font-size: 0.85rem;
-    color: var(--error-color);
-    padding: 0 1.5rem;
-    margin: 0;
+  // On a phone the arrow at the top already goes back.
+  &__cancel {
+    @media (max-width: 767px) {
+      display: none;
+    }
+  }
+
+  &__title-skeleton {
+    max-width: 200px;
+    height: 32px;
+  }
+
+  &__photo-skeleton {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+  }
+
+  &__field-skeleton {
+    height: 52px;
+    border-radius: var(--radius-md);
   }
 }

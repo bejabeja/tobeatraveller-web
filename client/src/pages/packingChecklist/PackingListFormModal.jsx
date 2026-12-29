@@ -5,10 +5,12 @@ import { Link } from "react-router-dom";
 import { FREE_PLAN_LIMITS, PACKING_LIST_NAME_MAX_LENGTH, PACKING_TEMPLATES, packingTemplateOptions } from "@tobeatraveller/shared";
 import SelectMenu from "../../components/form/SelectMenu";
 import SubmitButton from "../../components/form/SubmitButton";
-import Dialog from "../../components/dialog/Dialog";
+import Sheet from "../../components/sheet/Sheet";
+import EmptyState from "../../components/emptyState/EmptyState";
 import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
 import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
 import "../../components/form/InputForm.scss";
+import { getPackingTemplateIcon } from "../../assets/icons";
 import "./PackingListFormModal.scss";
 
 // Creating a list (a name, what it starts with and, if they like, the trip
@@ -60,34 +62,41 @@ const PackingListFormModal = ({
 
   return (
     <>
-    <Dialog onClose={requestClose} labelledBy="packing-list-form-title" backdropClassName="packing-list-form__backdrop" className="packing-list-form__panel">
-      <div className="packing-list-form__header">
-        <h2 id="packing-list-form-title">{title}</h2>
-        <button type="button" className="packing-list-form__close" onClick={requestClose} aria-label={t("common.close")}>✕</button>
-      </div>
-
+      <Sheet
+        as={capReached ? "div" : "form"}
+        title={title}
+        onClose={requestClose}
+        onSubmit={submit}
+        noValidate={!capReached}
+        footer={!capReached && (
+          <>
+            <button type="button" className="btn btn--secondary sheet__cancel" onClick={requestClose}>{t("common.cancel")}</button>
+            <SubmitButton label={submitLabel} loading={saving} />
+          </>
+        )}
+      >
       {capReached ? (
-        <div className="packing-list-form__cap">
-          <IoLockClosedOutline className="packing-list-form__cap-icon" aria-hidden="true" />
-          <p className="packing-list-form__cap-title">{p("listCapTitle", { limit: FREE_PLAN_LIMITS.packingLists })}</p>
-          <p className="packing-list-form__cap-desc">{p("listCapDesc")}</p>
+        <EmptyState Icon={IoLockClosedOutline} title={p("listCapTitle", { limit: FREE_PLAN_LIMITS.packingLists })} text={p("listCapDesc")}>
           <Link to="/subscription#subscription-plans" className="btn btn--primary">{t("premium.requiredCta")}</Link>
-        </div>
+        </EmptyState>
       ) : (
-        <form className="packing-list-form__body" onSubmit={submit} noValidate>
+        <>
           {withTemplates && (
             <fieldset className="packing-list-form__templates">
               <legend className="input__label">{p("startWith")}</legend>
-              {packingTemplateOptions.map(({ id, emoji }) => (
+              {packingTemplateOptions.map(({ id }) => {
+                const Icon = getPackingTemplateIcon(id);
+                return (
                 <label key={id} className={`packing-list-form__template${template === id ? " packing-list-form__template--selected" : ""}`}>
                   <input type="radio" name="template" value={id} checked={template === id} onChange={() => chooseTemplate(id)} />
-                  <span className="packing-list-form__template-emoji" aria-hidden="true">{emoji}</span>
+                  <Icon className="packing-list-form__template-icon" aria-hidden="true" />
                   <span className="packing-list-form__template-text">
                     <strong>{templateName(id)}</strong>
                     <span>{p(`templates.${id}.desc`)}</span>
                   </span>
                 </label>
-              ))}
+                );
+              })}
             </fieldset>
           )}
 
@@ -122,10 +131,9 @@ const PackingListFormModal = ({
             )}
           </div>
 
-          <SubmitButton label={submitLabel} loading={saving} />
-        </form>
+        </>
       )}
-    </Dialog>
+      </Sheet>
       <DiscardChangesModal isOpen={confirmingDiscard} onKeepEditing={keepEditing} onDiscard={onClose} />
     </>
   );

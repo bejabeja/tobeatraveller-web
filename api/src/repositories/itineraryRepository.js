@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import client from '../db/clientPostgres.js';
+import { IDEAL_FOR_STOPS, SEASON_MONTHS } from '../utils/routeFilters.js';
 import { Itinerary } from '../models/itinerary.js';
 import { countryCodeFromLabel } from '../utils/countryCodes.js';
 import { notBlockedWithViewer } from '../utils/blockFilter.js';
@@ -59,6 +60,15 @@ export class ItineraryRepository {
     const query = `SELECT * FROM itineraries WHERE id = $1`;
     const result = await client.query(query, [itineraryId]);
     return result.rows.length ? Itinerary.fromDb(result.rows[0]) : null;
+  }
+
+  // The copy a person already keeps of someone else's trip.
+  async findCopyId(sourceId, userId) {
+    const result = await client.query(
+      `SELECT id FROM itineraries WHERE cloned_from_itinerary_id = $1 AND user_id = $2 ORDER BY created_at DESC LIMIT 1`,
+      [sourceId, userId]
+    );
+    return result.rows[0]?.id ?? null;
   }
 
   async hideForModeration(itineraryId) {
@@ -250,6 +260,7 @@ export class ItineraryRepository {
         location_name AS name,
         ROUND(AVG(latitude)::numeric, 6) AS lat,
         ROUND(AVG(longitude)::numeric, 6) AS lon,
+        MAX(location_country_code) AS "countryCode",
         COUNT(*)::int AS count
       FROM itineraries
       JOIN users ON itineraries.user_id = users.id
@@ -263,6 +274,21 @@ export class ItineraryRepository {
       ORDER BY count DESC
       LIMIT 300
     `);
+    return result.rows;
+  }
+
+  // Where the public routes in a vehicle are, the country with most of them first.
+  async getCountries() {
+    const { conditions, values } = this.buildFilters({ withVehicle: true });
+    const result = await client.query(
+      `SELECT location_country_code AS code, COUNT(*)::int AS count
+       FROM itineraries
+       JOIN users ON itineraries.user_id = users.id
+       WHERE ${conditions.join(' AND ')} AND location_country_code IS NOT NULL
+       GROUP BY location_country_code
+       ORDER BY count DESC, code`,
+      values
+    );
     return result.rows;
   }
 
@@ -308,6 +334,30 @@ export class ItineraryRepository {
     if (filters.vehicleType) {
       conditions.push(`itineraries.vehicle_type = $${i++}`);
       values.push(filters.vehicleType);
+    }
+
+    if (filters.country) {
+      conditions.push(`itineraries.location_country_code = $${i++}`);
+      values.push(filters.country);
+    }
+
+    // South of the equator the seasons are the other way round: January in Chile is summer.
+    if (filters.season) {
+      conditions.push(
+        `(EXTRACT(MONTH FROM itineraries.start_date)::int + CASE WHEN itineraries.latitude < 0 THEN 6 ELSE 0 END) % 12 = ANY($${i++}::int[])`
+      );
+      values.push(SEASON_MONTHS[filters.season]);
+    }
+
+    if (filters.idealFor) {
+      const { categories, minStops } = IDEAL_FOR_STOPS[filters.idealFor];
+      conditions.push(`(
+        SELECT COUNT(*) FROM itinerary_places
+        JOIN places ON places.id = itinerary_places.place_id
+        WHERE itinerary_places.itinerary_id = itineraries.id AND places.category = ANY($${i}::text[])
+      ) >= $${i + 1}`);
+      i += 2;
+      values.push(categories, minStops);
     }
 
     if (filters.destination) {

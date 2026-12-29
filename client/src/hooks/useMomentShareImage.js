@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { describePassportMoment, passportUrl } from "@tobeatraveller/shared";
+import { describePassportMoment, MOMENT_KINDS, passportUrl } from "@tobeatraveller/shared";
 import { useReferralCode } from "./useReferralCode";
 import { createMomentShareImage } from "../utils/momentShareImage";
 
@@ -24,6 +24,7 @@ export const useMomentShareImage = (moment, owner, enabled) => {
 
     createMomentShareImage({
       ...describePassportMoment(moment, t, i18n.language),
+      isBadge: moment.kind === MOMENT_KINDS.BADGE,
       username: owner.username,
       kicker: `${t("passport.title")} · ToBeATraveller`,
       displayUrl: window.location.host,

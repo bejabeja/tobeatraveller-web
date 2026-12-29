@@ -5,14 +5,14 @@ import "./UsersSection.scss";
 import UserCard from "./card/UserCard";
 import UserCardSkeleton from "./card/UserCardSkeleton";
 
-const UsersSection = ({ users, isLoading }) => {
+const UsersSection = ({ users, isLoading, compact = false }) => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const authUser = useSelector(selectAuthUser);
   const skeletonCount = 8;
 
   return (
     <div className="user-section">
-      <div className="user-section__grid">
+      <div className={`user-section__grid${compact ? " user-section__grid--compact" : ""}`}>
         {isLoading
           ? Array.from({ length: skeletonCount }).map((_, i) => (
               <UserCardSkeleton key={i} />

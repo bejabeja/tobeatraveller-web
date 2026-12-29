@@ -3,22 +3,96 @@
   line-height: 1.5;
   font-weight: 400;
 
+  // One orange button per page, petrol for the brand's second voice and the stop to sleep at.
   --primary-color: #B5501B;
-  --primary-color-hover: #93400F;
-  --accent-color: #1A535C;
-  --accent-color-dark: #0C3540;
-  --primary-light: #FFF0E8;
-  --text-color: #333;
-  --text-secondary-color: #666;
+  --primary-color-hover: #8E3E14;
+  --primary-light: #F7E7DA;
+  --accent-color: #1E4E55;
+  --accent-color-dark: #163B41;
+  --accent-light: #E6EFEE;
+  // The ground of what is written down for later: the packing lists and the diary.
+  --sand-color: #F1E6D6;
+  // Secondary text on the petrol panel that holds the main figure of a page.
+  --on-accent-secondary-color: rgb(255 255 255 / 80%);
+
+  --text-color: #1D2327;
+  --text-paragraph-color: #3A4349;
+  --text-secondary-color: #5E676D;
+
+  // White cards on a cream page; cream again for a box inside a card.
+  --page-color: #FBF4EC;
+  --unread-color: #FFF8F2;
   --white-color: #fff;
-  --secondary-color: #e0e0e0;
-  --surface-color: #f8fafc;
-  --border-color: #e8ecf0;
-  --error-color: #d62839;
-  --error-color-dark: darkred;
-  --error-light: #fdecee;
-  --success-color: #237a36;
-  --success-light: #eafaf0;
+  --surface-color: var(--page-color);
+  --secondary-color: #EDE4D9;
+
+  // Lines separate; the darker one draws the edge of buttons and fields.
+  --border-color: #EDE4D9;
+  --control-border-color: #CFC4B6;
+
+  // Each with its background and the text that goes on it.
+  --error-color: #A33A2B;
+  --error-color-dark: #7A2A1F;
+  --error-light: #FBEAE7;
+  --error-text: #7A2A1F;
+  --success-color: var(--accent-color);
+  --success-light: var(--accent-light);
+  --warning-color: #8A5A12;
+  --warning-light: #FFF4E5;
+  --warning-text: #5A3A10;
+  // Behind the icon of something empty.
+  --icon-surface: #F3EBE1;
+
+  // Text levels: one per role, from the title of the page to its labels.
+  // Only the title of the landing.
+  --text-cover: clamp(2.125rem, 5.5vw, 3.5rem);
+  --text-page: 1.5625rem;
+  --text-section: 1.25rem;
+  --text-subsection: 1.1875rem;
+  --text-card: 1.0625rem;
+  --text-body: 0.9375rem;
+  --text-small: 0.875rem;
+  --text-label: 0.75rem;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+
+  --content-width: 1040px;
+  --page-gutter: 1.25rem;
+  --section-gap: var(--space-lg);
+
+  // Small for small buttons, medium for buttons and fields, large for cards,
+  // extra large for the sheets that come up from the bottom of a phone.
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  // With the border of the field, the two pixels a focused one has.
+  --focus-ring: 0 0 0 0.5px var(--accent-color);
+
+  // Only for what floats over the page: a white card on cream already stands out.
+  --shadow-floating: 0 20px 60px rgba(0, 0, 0, 0.2);
+
+  @media (min-width: 768px) {
+    --text-page: 2rem;
+    --text-section: 1.375rem;
+    --text-subsection: 1.25rem;
+    --text-body: 1rem;
+    --page-gutter: 2rem;
+    --section-gap: var(--space-xl);
+  }
+
   --toast-bg: var(--white-color);
   --toast-text: var(--text-color);
 
@@ -34,6 +108,10 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  accent-color: var(--accent-color);
 }
 
 * {
@@ -59,7 +137,7 @@ html {
 }
 
 // The bar stuck to the top of the window (the mobile header on a phone; the
-// top bar signed in or the marketing nav signed out, from 480px): other
+// top bar signed in or the marketing nav signed out, from 768px): other
 // sticky parts sit below it.
 :root {
   --app-bar-height: 0px;
@@ -67,19 +145,19 @@ html {
   --app-bottom-bar-height: 0px;
 }
 
-@media (max-width: 479px) {
+@media (max-width: 767px) {
   body:has(.mobile-header) {
     --app-bar-height: 56px;
   }
 
   body:has(.bottom-nav) {
-    --app-bottom-bar-height: 60px;
+    --app-bottom-bar-height: 64px;
   }
 }
 
-@media (min-width: 480px) {
+@media (min-width: 768px) {
   body:has(.topbar) {
-    --app-bar-height: 60px;
+    --app-bar-height: 64px;
   }
 
   body:has(.marketing-navbar) {
@@ -93,8 +171,9 @@ body {
   min-height: 100vh;
   width: 100%;
   overflow-x: clip;
-  background-color: var(--white-color);
+  background-color: var(--page-color);
   color: var(--text-color);
+  font-size: var(--text-body);
 }
 
 #root {
@@ -106,14 +185,15 @@ body {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  padding: 0.7em 1.4em;
-  font-size: 0.95rem;
-  font-weight: 600;
-  border-radius: 999px;
+  min-height: 44px;
+  padding: 0.6em 1.25em;
+  font-size: 0.9375rem;
+  font-weight: var(--weight-semibold);
+  border-radius: var(--radius-md);
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  line-height: 1;
+  line-height: 1.2;
   width: fit-content;
   border: none;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
@@ -125,14 +205,19 @@ body {
     flex-shrink: 0;
   }
 
-  &:disabled,
-  &.btn--disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    pointer-events: none;
+  &--link {
+    padding: 0;
+    background: none;
+    color: var(--accent-color);
+
+    &:hover {
+      color: var(--accent-color-dark);
+    }
   }
 
+  // One per page, besides "Create trip" in the menu.
   &--primary {
+    min-height: 48px;
     background: var(--primary-color);
     color: var(--white-color);
 
@@ -142,12 +227,27 @@ body {
   }
 
   &--secondary {
+    min-height: 48px;
     background: var(--white-color);
     color: var(--text-color);
-    border: 1.5px solid var(--border-color);
+    border: 1.5px solid var(--control-border-color);
 
     &:hover {
       border-color: var(--text-color);
+    }
+  }
+
+  // Beside the main button, or the action of an item that repeats in a list (following
+  // each person): filled, a whole row of them would compete with the page's own.
+  &--outline {
+    background: transparent;
+    color: var(--accent-color);
+    border: 1.5px solid var(--accent-color);
+
+    &:hover {
+      background: var(--accent-light);
+      color: var(--accent-color-dark);
+      border-color: var(--accent-color-dark);
     }
   }
 
@@ -162,11 +262,11 @@ body {
 
   &--danger-outline {
     background: transparent;
-    color: var(--error-color, #e53e3e);
-    border: 1.5px solid var(--error-color, #e53e3e);
+    color: var(--error-color);
+    border: 1.5px solid var(--error-color);
 
     &:hover {
-      background: var(--error-color, #e53e3e);
+      background: var(--error-color);
       color: var(--white-color);
     }
   }
@@ -181,9 +281,18 @@ body {
     }
   }
 
+  // For what goes many together or beside a field.
   &--sm {
-    padding: 0.35em 0.85em;
-    font-size: 0.85rem;
+    min-height: 44px;
+  }
+
+  &:disabled,
+  &.btn--disabled {
+    border-color: transparent;
+    background: var(--border-color);
+    color: #8A8F93;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 }
 
@@ -213,52 +322,16 @@ body {
 
 .section__container {
   width: 100%;
-  max-width: 1200px;
-  padding: 1rem;
+  max-width: calc(var(--content-width) + 2 * var(--page-gutter));
+  padding: var(--page-gutter);
   margin: 0 auto;
   margin-bottom: 2rem;
-
-  @media (min-width: 600px) {
-    padding: 2rem;
-  }
 }
 
 // A section whose content had nothing to show (it rendered null) leaves no
 // gap of padding and margin behind.
 .section__container:empty {
   display: none;
-}
-
-.section__header {
-  margin-bottom: 0.5rem;
-
-  h2 {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: var(--text-color);
-  }
-
-  p {
-    margin-top: 0.35rem;
-    color: var(--text-secondary-color);
-    font-size: 1rem;
-  }
-}
-
-.loading-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding-top: 80px;
-}
-
-.loading-spinner {
-  border: 5px solid var(--secondary-color);
-  border-top: 5px solid var(--primary-color);
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
-  animation: spin 1s linear infinite;
 }
 
 .break-text {

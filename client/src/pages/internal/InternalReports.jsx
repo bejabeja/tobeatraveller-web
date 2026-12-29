@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
+import { IoFlagOutline } from "react-icons/io5";
 import { Link } from "react-router-dom";
-import { REPORT_DECISIONS, REPORT_STATUSES, REPORT_TARGET_TYPES } from "@tobeatraveller/shared";
+import { createLatestRequestTracker, REPORT_DECISIONS, REPORT_STATUSES, REPORT_TARGET_TYPES, userFacingError } from "@tobeatraveller/shared";
+import EmptyState from "../../components/emptyState/EmptyState";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
+import FilterPill from "../../components/filters/FilterPill";
 import LoadingButton from "../../components/LoadingButton";
 import { decideReport, getReports, reinstateReport } from "../../services/contentReports";
-import "./InternalReports.scss";
+import "../../components/form/InputForm.scss";
+import { PANEL_DATE_TIME } from "./panelDateTime";
 
 const PAGE_SIZE = 20;
 const SKELETON_REPORTS = 2;
@@ -29,25 +33,38 @@ const InternalReports = () => {
   const [error, setError] = useState(false);
   const [notes, setNotes] = useState({});
   const [deciding, setDeciding] = useState(null);
+  const [reloadCount, setReloadCount] = useState(0);
+  // A filter chosen while an earlier list is still on its way: the earlier answer must not replace it.
+  const [requests] = useState(createLatestRequestTracker);
 
   const load = useCallback(() => {
+    const requestId = requests.start();
     setLoading(true);
     getReports({ status: status || undefined, limit: PAGE_SIZE })
-      .then(({ reports: page, totalCount: total }) => { setReports(page); setTotalCount(total); setError(false); })
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
-  }, [status]);
+      .then(({ reports: page, totalCount: total }) => {
+        if (!requests.isLatest(requestId)) return;
+        setReports(page);
+        setTotalCount(total);
+        setError(false);
+      })
+      .catch(() => { if (requests.isLatest(requestId)) setError(true); })
+      .finally(() => { if (requests.isLatest(requestId)) setLoading(false); });
+  }, [status, requests]);
 
-  useEffect(load, [load]);
+  useEffect(load, [load, reloadCount]);
+  // After a decision, the list of the filter on screen by then, not of the one it was made from.
+  const reload = () => setReloadCount((count) => count + 1);
 
   const loadMore = async () => {
+    const requestId = requests.start();
     setLoadingMore(true);
     try {
       const { reports: page, totalCount: total } = await getReports({ status: status || undefined, limit: PAGE_SIZE, offset: reports.length });
+      if (!requests.isLatest(requestId)) return;
       setReports((current) => [...current, ...page]);
       setTotalCount(total);
     } catch {
-      toast.error(t("admin.reportsLoadError"));
+      if (requests.isLatest(requestId)) toast.error(t("admin.reportsLoadError"));
     } finally {
       setLoadingMore(false);
     }
@@ -58,9 +75,9 @@ const InternalReports = () => {
     try {
       await decideReport(report.id, { decision, note: notes[report.id] });
       toast.success(t("admin.reportDecided"));
-      load();
+      reload();
     } catch (decisionError) {
-      toast.error(decisionError.message || t("admin.reportDecideError"));
+      toast.error(userFacingError(t, decisionError, t("admin.reportDecideError")));
     } finally {
       setDeciding(null);
     }
@@ -71,118 +88,97 @@ const InternalReports = () => {
     try {
       await reinstateReport(report.id, { note: notes[report.id] });
       toast.success(t("admin.reportReinstated"));
-      load();
+      reload();
     } catch (reinstateError) {
-      toast.error(reinstateError.message || t("admin.reportDecideError"));
+      toast.error(userFacingError(t, reinstateError, t("admin.reportDecideError")));
     } finally {
       setDeciding(null);
     }
   };
 
-  const filterButton = (value, label) => (
-    <button
-      type="button"
-      className={`internal-reports__filter${status === value ? " internal-reports__filter--active" : ""}`}
-      aria-pressed={status === value}
-      onClick={() => setStatus(value)}
-    >
-      {label}
-    </button>
-  );
-
   return (
-    <section className="internal-reports">
-      <div className="internal-reports__filters">
-        {filterButton(REPORT_STATUSES.OPEN, t("admin.reportsFilterOpen"))}
-        {filterButton("", t("admin.reportsFilterAll"))}
+    <section className="internal-panel">
+      <div className="internal-panel__filters">
+        <FilterPill isOn={status === REPORT_STATUSES.OPEN} onClick={() => setStatus(REPORT_STATUSES.OPEN)}>{t("admin.reportsFilterOpen")}</FilterPill>
+        <FilterPill isOn={!status} onClick={() => setStatus("")}>{t("admin.reportsFilterAll")}</FilterPill>
       </div>
 
       {error ? (
         <FeatureLoadState status="error" onRetry={load} />
       ) : loading ? (
-        <ul className="internal-reports__list" role="status" aria-busy="true" aria-label={t("common.loading")}>
+        <ul className="internal-panel__items" role="status" aria-busy="true" aria-label={t("common.loading")}>
           {Array.from({ length: SKELETON_REPORTS }, (_, i) => (
-            <li key={i} className="internal-reports__item">
-              <div className="internal-reports__head">
-                <span className="skeleton skeleton--text internal-reports__reason-skeleton" />
+            <li key={i} className="internal-panel__item">
+              <div className="internal-panel__head">
+                <span className="skeleton skeleton--text internal-panel__skeleton internal-panel__skeleton--name" />
               </div>
               <div className="skeleton skeleton--text tagline-short" />
-              <div className="skeleton internal-reports__excerpt-skeleton" />
+              <div className="skeleton internal-panel__skeleton internal-panel__skeleton--message" />
               <div className="skeleton skeleton--text short" />
             </li>
           ))}
         </ul>
       ) : reports.length === 0 ? (
-        <p className="internal-reports__empty">{t("admin.reportsEmpty")}</p>
+        <EmptyState Icon={IoFlagOutline} text={t("admin.reportsEmpty")} />
       ) : (
-        <ul className="internal-reports__list">
+        <ul className="internal-panel__items">
           {reports.map((report) => {
             const isOpen = report.status === REPORT_STATUSES.OPEN;
             const canReinstate = report.status === REPORT_STATUSES.REMOVED && report.targetType !== REPORT_TARGET_TYPES.USER;
             const path = targetPath(report);
             return (
-              <li key={report.id} className="internal-reports__item">
-                <div className="internal-reports__head">
-                  <strong>{t(`report.reason.${report.reason}`)}</strong>
-                  <span className={`internal-reports__status internal-reports__status--${report.status}`}>
+              <li key={report.id} className="internal-panel__item">
+                <div className="internal-panel__head">
+                  <h2 className="internal-panel__name">{t(`report.reason.${report.reason}`)}</h2>
+                  <span className={`internal-panel__tag${isOpen ? " internal-panel__tag--pending" : ""}`}>
                     {t(`admin.reportStatus.${report.status}`)}
                   </span>
-                  <time dateTime={report.createdAt}>{new Date(report.createdAt).toLocaleString(i18n.language)}</time>
+                  <time className="internal-panel__meta internal-panel__date" dateTime={report.createdAt}>{new Date(report.createdAt).toLocaleString(i18n.language, PANEL_DATE_TIME)}</time>
                 </div>
-                <p className="internal-reports__about">
+                <p className="internal-panel__meta">
                   {t("admin.reportAbout", { type: t(`report.targetType.${report.targetType}`), owner: `@${report.targetOwnerUsername ?? "?"}` })}
                   {path && <> · <Link to={path}>{t("admin.reportOpenTarget")}</Link></>}
                 </p>
-                {report.targetExcerpt && <blockquote className="internal-reports__excerpt">{report.targetExcerpt}</blockquote>}
-                {report.details && <p className="internal-reports__details">{report.details}</p>}
-                <p className="internal-reports__reporter">{t("admin.reportBy", { name: `@${report.reporterUsername ?? "?"}` })}</p>
-                {report.resolutionNote && <p className="internal-reports__details">{report.resolutionNote}</p>}
-                {report.reinstatementNote && <p className="internal-reports__details">{report.reinstatementNote}</p>}
+                {report.targetExcerpt && <blockquote className="internal-panel__text">{report.targetExcerpt}</blockquote>}
+                {report.details && <p className="internal-panel__meta">{report.details}</p>}
+                <p className="internal-panel__meta">{t("admin.reportBy", { name: `@${report.reporterUsername ?? "?"}` })}</p>
+                {report.resolutionNote && <p className="internal-panel__meta">{report.resolutionNote}</p>}
+                {report.reinstatementNote && <p className="internal-panel__meta">{report.reinstatementNote}</p>}
 
-                {canReinstate && (
-                  <div className="internal-reports__decide">
-                    <label>
-                      <span>{t("admin.reportNoteLabel")}</span>
+                {(isOpen || canReinstate) && (
+                  <>
+                    <label className="input">
+                      <span className="input__label">{t("admin.reportNoteLabel")}</span>
                       <input
                         type="text"
+                        className="input__field"
                         value={notes[report.id] ?? ""}
                         onChange={(event) => setNotes((current) => ({ ...current, [report.id]: event.target.value }))}
                       />
                     </label>
-                    <div className="internal-reports__buttons">
-                      <button type="button" className="btn btn--secondary" disabled={deciding === report.id} onClick={() => reinstate(report)}>
-                        {t("admin.reportReinstate")}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {isOpen && (
-                  <div className="internal-reports__decide">
-                    <label>
-                      <span>{t("admin.reportNoteLabel")}</span>
-                      <input
-                        type="text"
-                        value={notes[report.id] ?? ""}
-                        onChange={(event) => setNotes((current) => ({ ...current, [report.id]: event.target.value }))}
-                      />
-                    </label>
-                    <div className="internal-reports__buttons">
-                      {report.targetType !== REPORT_TARGET_TYPES.USER && (
-                        <button type="button" className="btn btn--danger" disabled={deciding === report.id} onClick={() => decide(report, REPORT_DECISIONS.REMOVE)}>
+                    <div className="internal-panel__buttons">
+                      {canReinstate && (
+                        <button type="button" className="btn btn--secondary btn--sm" disabled={deciding === report.id} onClick={() => reinstate(report)}>
+                          {t("admin.reportReinstate")}
+                        </button>
+                      )}
+                      {isOpen && report.targetType !== REPORT_TARGET_TYPES.USER && (
+                        <button type="button" className="btn btn--danger btn--sm" disabled={deciding === report.id} onClick={() => decide(report, REPORT_DECISIONS.REMOVE)}>
                           {t("admin.reportRemove")}
                         </button>
                       )}
-                      <button type="button" className="btn btn--secondary" disabled={deciding === report.id} onClick={() => decide(report, REPORT_DECISIONS.DISMISS)}>
-                        {t("admin.reportDismiss")}
-                      </button>
-                      {report.targetType === REPORT_TARGET_TYPES.USER && (
-                        <button type="button" className="btn btn--secondary" disabled={deciding === report.id} onClick={() => decide(report, REPORT_DECISIONS.RESOLVE)}>
+                      {isOpen && (
+                        <button type="button" className="btn btn--secondary btn--sm" disabled={deciding === report.id} onClick={() => decide(report, REPORT_DECISIONS.DISMISS)}>
+                          {t("admin.reportDismiss")}
+                        </button>
+                      )}
+                      {isOpen && report.targetType === REPORT_TARGET_TYPES.USER && (
+                        <button type="button" className="btn btn--secondary btn--sm" disabled={deciding === report.id} onClick={() => decide(report, REPORT_DECISIONS.RESOLVE)}>
                           {t("admin.reportResolve")}
                         </button>
                       )}
                     </div>
-                  </div>
+                  </>
                 )}
               </li>
             );
@@ -191,7 +187,7 @@ const InternalReports = () => {
       )}
 
       {!loading && !error && reports.length < totalCount && (
-        <div className="internal-reports__more">
+        <div className="internal-panel__more">
           <LoadingButton onClick={loadMore} isLoading={loadingMore}>{t("common.loadMore")}</LoadingButton>
         </div>
       )}

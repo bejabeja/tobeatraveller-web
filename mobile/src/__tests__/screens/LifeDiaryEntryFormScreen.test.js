@@ -1,4 +1,7 @@
-jest.mock('expo-image-picker', () => ({}));
+jest.mock('expo-image-picker', () => ({
+  requestMediaLibraryPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  launchImageLibraryAsync: jest.fn(async () => ({ assets: [{ uri: 'file:///sagres.jpg' }] })),
+}));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }) }));
@@ -11,6 +14,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   localCalendarDay: () => '2026-12-10',
   userFacingError: jest.requireActual('../../../../shared/src/utils/apiErrorMessages.js').userFacingError,
   isNetworkError: () => false,
+  createRetryEntityId: jest.requireActual('../../../../shared/src/utils/retryEntityId.js').createRetryEntityId,
   createLifeDiaryEntry: jest.fn(),
   updateLifeDiaryEntry: jest.fn(),
   reverseGeocode: jest.fn(),
@@ -21,10 +25,11 @@ jest.mock('../../hooks/useCurrentLocation', () => ({ useCurrentLocation: () => (
 jest.mock('../../hooks/useDiscardGuard', () => ({ useDiscardGuard: () => jest.fn() }));
 jest.mock('../../components/DateField', () => () => null);
 jest.mock('../../components/UseCurrentLocationButton', () => ({ UseCurrentLocationButton: () => null }));
-jest.mock('../../offline/outbox', () => ({ newEntityId: () => 'entry-1', runOrQueue: jest.fn() }));
+jest.mock('../../offline/outbox', () => ({ newEntityId: jest.fn(() => 'entry-1'), runOrQueue: jest.fn() }));
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { runOrQueue } from '../../offline/outbox';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { createLifeDiaryEntry } from '@tobeatraveller/shared';
+import { newEntityId, runOrQueue } from '../../offline/outbox';
 import LifeDiaryEntryFormScreen from '../../screens/lifeDiary/LifeDiaryEntryFormScreen';
 
 const renderNewPage = () => render(
@@ -62,4 +67,22 @@ it('says in the person\'s language why the API refused the page', async () => {
   fireEvent.press(screen.getByText('common.save'));
 
   expect(await screen.findByText('validation.tooLong')).toBeTruthy();
+});
+
+// Regression: the server had saved the entry but its answer was lost, and trying again made a second one.
+it('sends an entry with photos again with the same id, so the API does not save it twice', async () => {
+  newEntityId.mockReturnValueOnce('first-id').mockReturnValueOnce('second-id');
+  createLifeDiaryEntry.mockRejectedValue(new Error('Timeout'));
+  const append = jest.spyOn(FormData.prototype, 'append').mockImplementation(() => {});
+  renderNewPage();
+  await act(async () => { fireEvent.press(screen.getByText('itineraryForm.addMorePhotos')); });
+
+  fireEvent.press(screen.getByText('common.save'));
+  await waitFor(() => expect(createLifeDiaryEntry).toHaveBeenCalledTimes(1));
+  fireEvent.press(await screen.findByText('common.save'));
+  await waitFor(() => expect(createLifeDiaryEntry).toHaveBeenCalledTimes(2));
+
+  const sentIds = append.mock.calls.filter(([field]) => field === 'entry').map(([, entry]) => JSON.parse(entry).id);
+  append.mockRestore();
+  expect(sentIds).toEqual(['first-id', 'first-id']);
 });

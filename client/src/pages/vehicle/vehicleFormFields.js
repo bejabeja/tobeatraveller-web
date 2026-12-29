@@ -7,3 +7,7 @@ export const wholeNumberOrNull = (text) => {
 };
 
 export const textOf = (value) => (value == null ? "" : String(value));
+
+export const OTHER_KIND = "other";
+// What nearly every van is reminded of, the one with a fixed date first.
+export const COMMON_KINDS = ["itv", "oil", "insurance", "tyres"];

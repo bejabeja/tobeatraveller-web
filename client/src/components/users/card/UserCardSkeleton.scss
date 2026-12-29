@@ -11,6 +11,6 @@
     width: calc(100% - 2rem);
     height: 34px;
     margin: 0 1rem 1rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
   }
 }

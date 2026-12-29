@@ -4,23 +4,15 @@ const parse = (query) => exploreStateFromSearchParams(new URLSearchParams(query)
 
 describe("Explore state in the address", () => {
   it("restores the filters and the sort a person left the page with", () => {
-    const state = { filters: { withVehicle: "true", query: "Lisbon", category: "family", vehicleType: "motorhome", budgetMax: "500", travelersCount: "couple" }, sortBy: "cheapest" };
+    const state = { filters: { withVehicle: "true", query: "Lisbon", country: "PT", season: "winter", idealFor: "nature", durationMax: "5" }, sortBy: "cheapest" };
 
     const restored = exploreStateFromSearchParams(exploreSearchParamsFromState(state));
 
     expect(restored).toEqual(state);
   });
 
-  it("ignores a link to a category that no longer exists", () => {
-    expect(parse("category=roadtrip").filters).toEqual({ withVehicle: "true" });
-  });
-
-  it("ignores an old link to a category Explore no longer offers", () => {
-    expect(parse("category=party").filters).toEqual({ withVehicle: "true" });
-  });
-
-  it("ignores a kind of van it does not know", () => {
-    expect(parse("vehicle=yacht").filters).toEqual({ withVehicle: "true" });
+  it("ignores a country that is not a code", () => {
+    expect(parse("country=Spain").filters).toEqual({ withVehicle: "true" });
   });
 
   // Regression: Explore opened on "All", with trips of every kind before the routes in a vehicle.
@@ -44,7 +36,7 @@ describe("Explore state in the address", () => {
   });
 
   it("leaves the address clean when nothing is filtered and the sort is the default", () => {
-    const searchParams = exploreSearchParamsFromState({ filters: { query: "", category: "", withVehicle: "true" }, sortBy: "featured" });
+    const searchParams = exploreSearchParamsFromState({ filters: { query: "", season: "", withVehicle: "true" }, sortBy: "featured" });
 
     expect(searchParams.toString()).toBe("");
   });
@@ -57,18 +49,18 @@ describe("Explore state in the address", () => {
   });
 
   it("ignores values that cannot be a filter instead of sending them to the API", () => {
-    const { filters, sortBy } = parse("category=nope&budgetMin=abc&durationMax=-3&travelers=crowd&sort=random");
+    const { filters, sortBy } = parse("season=monsoon&idealFor=surf&durationMin=abc&durationMax=-3&sort=random");
 
     expect(filters).toEqual({ withVehicle: "true" });
     expect(sortBy).toBe("featured");
   });
 
   it("keeps what else the address carries and replaces what it wrote before", () => {
-    const current = new URLSearchParams("utm_source=newsletter&category=relax&sort=liked");
+    const current = new URLSearchParams("utm_source=newsletter&season=summer&sort=liked");
 
-    const searchParams = exploreSearchParamsFromState({ filters: { category: "culture", withVehicle: "true" }, sortBy: "featured" }, current);
+    const searchParams = exploreSearchParamsFromState({ filters: { season: "autumn", withVehicle: "true" }, sortBy: "featured" }, current);
 
-    expect(searchParams.toString()).toBe("utm_source=newsletter&category=culture");
+    expect(searchParams.toString()).toBe("utm_source=newsletter&season=autumn");
   });
 });
 

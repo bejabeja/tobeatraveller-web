@@ -75,7 +75,7 @@ const savedBody = () => JSON.parse(updateItinerary.mock.calls[0][1].get("itinera
 
 // Saving is not destructive and the form can be left unchanged: one tap saves, with no "are you sure" in between.
 const save = async () => {
-  fireEvent.click(await screen.findByRole("button", { name: "itinerary.updateItineraryBtn" }));
+  fireEvent.click(await screen.findByRole("button", { name: "common.saveChanges" }));
   await waitFor(() => expect(updateItinerary).toHaveBeenCalled());
 };
 
@@ -242,5 +242,22 @@ describe("EditItinerary: leaving without saving", () => {
     fireEvent.click(screen.getByRole("button", { name: "common.discard" }));
 
     expect(await screen.findByText("the trip page")).toBeInTheDocument();
+  });
+});
+
+describe("EditItinerary: saving", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  // Regression: a second tap while it was being saved sent it again, new photos included.
+  it("cannot be saved again while it is being saved", async () => {
+    renderPage(TRIP);
+    updateItinerary.mockReturnValue(new Promise(() => {}));
+
+    await save();
+
+    const button = screen.getByRole("button", { name: "common.saveChanges" });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(updateItinerary).toHaveBeenCalledTimes(1);
   });
 });

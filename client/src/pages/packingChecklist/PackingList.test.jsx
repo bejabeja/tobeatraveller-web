@@ -50,7 +50,7 @@ jest.mock("../../services/packingChecklist", () => ({
 }));
 
 import {
-  addPackingListItem, deletePackingList, duplicatePackingList, getPackingListItems, getPackingLists, restartPackingList,
+  addPackingListItem, deletePackingChecklistItem, deletePackingList, duplicatePackingList, getPackingListItems, getPackingLists, restartPackingList,
   updatePackingChecklistItem, updatePackingList,
 } from "../../services/packingChecklist";
 import toast from "react-hot-toast";
@@ -75,6 +75,8 @@ const renderList = (listItems = [item("i1", "Gas cerrado", "van", true), item("i
     </MemoryRouter>
   );
 };
+
+const openItemMenu = async (name) => fireEvent.click(await screen.findByRole("button", { name: `common.moreOptions: ${name}` }));
 
 beforeEach(() => { jest.clearAllMocks(); mockTrips = []; });
 
@@ -108,7 +110,7 @@ it("adds something to the chosen category from the one box", async () => {
   renderList();
 
   fireEvent.change(await screen.findByRole("textbox", { name: "packingChecklist.addItemPlaceholder" }), { target: { value: "Botas" } });
-  chooseOption(screen.getByRole("combobox", { name: "packingChecklist.categoryLabel" }), "clothing");
+  fireEvent.click(screen.getByRole("button", { name: "packingChecklist.category.clothing" }));
   fireEvent.click(screen.getByRole("button", { name: "packingChecklist.add" }));
 
   await waitFor(() => expect(addPackingListItem).toHaveBeenCalledWith("l1", { id: "new-id", category: "clothing", name: "Botas" }));
@@ -129,7 +131,7 @@ it("keeps the search box for long lists only", async () => {
   renderList();
 
   await screen.findByText("Gas cerrado");
-  expect(screen.queryByRole("textbox", { name: "packingChecklist.searchPlaceholder" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("searchbox", { name: "packingChecklist.searchPlaceholder" })).not.toBeInTheDocument();
 });
 
 it("copies the list and opens the copy", async () => {
@@ -188,8 +190,8 @@ it("renames something, moves it to another category and says how many to take", 
   updatePackingChecklistItem.mockResolvedValue(item("i2", "Calcetines", "clothing", false, { quantity: 5 }));
   renderList();
 
-  // Ticked things sink, so the unticked "Toldo recogido" comes first.
-  fireEvent.click((await screen.findAllByRole("button", { name: "packingChecklist.editItem" }))[0]);
+  await openItemMenu("Toldo recogido");
+  fireEvent.click(screen.getByRole("menuitem", { name: "packingChecklist.editItem" }));
   const dialog = screen.getByRole("dialog");
   fireEvent.change(within(dialog).getByLabelText("packingChecklist.itemName"), { target: { value: "Calcetines" } });
   chooseOption(within(dialog).getByLabelText("packingChecklist.categoryLabel"), "clothing");
@@ -204,7 +206,8 @@ it("says so when a rename would repeat something in that category", async () => 
   updatePackingChecklistItem.mockRejectedValue(Object.assign(new Error("Item already in this category"), { status: 409 }));
   renderList();
 
-  fireEvent.click((await screen.findAllByRole("button", { name: "packingChecklist.editItem" }))[0]);
+  await openItemMenu("Toldo recogido");
+  fireEvent.click(screen.getByRole("menuitem", { name: "packingChecklist.editItem" }));
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "common.save" }));
 
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith("packingChecklist.itemAlreadyInCategory"));
@@ -215,7 +218,8 @@ it("moves something up within its category while reordering", async () => {
   const listItems = [item("i1", "Gas cerrado", "van"), item("i2", "Toldo recogido", "van")];
   renderList(listItems);
 
-  fireEvent.click(await screen.findByRole("button", { name: /packingChecklist.reorder/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "common.moreOptions" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "packingChecklist.reorder" }));
   expect(screen.getByRole("button", { name: "packingChecklist.moveUp:Gas cerrado" })).toBeDisabled();
   fireEvent.click(screen.getByRole("button", { name: "packingChecklist.moveUp:Toldo recogido" }));
 
@@ -234,10 +238,12 @@ it("marks what is already on the shopping list instead of adding it again", asyn
   renderList([item("i2", "Bombona de gas", "van"), item("i3", "Calzos", "van")]);
 
   expect(await screen.findByRole("img", { name: "packingChecklist.onShoppingList" })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "packingChecklist.addToShoppingList" }));
+  await openItemMenu("Calzos");
+  fireEvent.click(screen.getByRole("menuitem", { name: "packingChecklist.addToShoppingList" }));
 
   await waitFor(() => expect(screen.getAllByRole("img", { name: "packingChecklist.onShoppingList" })).toHaveLength(2));
-  expect(screen.queryByRole("button", { name: "packingChecklist.addToShoppingList" })).not.toBeInTheDocument();
+  await openItemMenu("Calzos");
+  expect(screen.queryByRole("menuitem", { name: "packingChecklist.addToShoppingList" })).not.toBeInTheDocument();
   expect(addShoppingListItem).toHaveBeenCalledTimes(1);
 });
 
@@ -247,7 +253,8 @@ it("starts again a list of one ticked thing", async () => {
   renderList([item("i1", "Gas cerrado", "van", true)]);
 
   expect(await screen.findByRole("button", { name: /packingChecklist.restart/ })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /packingChecklist.reorder/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "common.moreOptions" }));
+  expect(screen.queryByRole("menuitem", { name: "packingChecklist.reorder" })).not.toBeInTheDocument();
 });
 
 // Regression: taken off the shopping list meanwhile, it still showed as on it.
@@ -258,7 +265,9 @@ it("checks the shopping list again on coming back to the tab", async () => {
 
   fireEvent(window, new Event("focus"));
 
-  expect(await screen.findByRole("button", { name: "packingChecklist.addToShoppingList" })).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole("img", { name: "packingChecklist.onShoppingList" })).not.toBeInTheDocument());
+  await openItemMenu("Bombona de gas");
+  expect(screen.getByRole("menuitem", { name: "packingChecklist.addToShoppingList" })).toBeInTheDocument();
 });
 
 // Regression: "Gas cerrado" or "Toldo recogido" offered to go on the shopping list, like something to buy.
@@ -266,7 +275,11 @@ it("offers the shopping list only for things to buy, not for checks on the van",
   getShoppingList.mockResolvedValue([]);
   renderList([item("i2", "Toldo recogido", "van"), item("i3", "Bombona de gas", "van")]);
 
-  expect(await screen.findAllByRole("button", { name: "packingChecklist.addToShoppingList" })).toHaveLength(1);
+  await openItemMenu("Toldo recogido");
+  expect(screen.queryByRole("menuitem", { name: "packingChecklist.addToShoppingList" })).not.toBeInTheDocument();
+  await openItemMenu("Toldo recogido");
+  await openItemMenu("Bombona de gas");
+  expect(screen.getByRole("menuitem", { name: "packingChecklist.addToShoppingList" })).toBeInTheDocument();
 });
 
 it("says which trip the list is for, with a way to it", async () => {
@@ -338,4 +351,25 @@ it("shows the list kept from the last visit when there is no connection, and say
 
   expect(await screen.findByText("Gas cerrado")).toBeInTheDocument();
   expect(screen.getByText("common.showingCachedData")).toBeInTheDocument();
+});
+
+it("says how far along the list and each category are, and drops what is ticked to the end of its group", async () => {
+  renderList([item("i1", "Gas cerrado", "van", true), item("i2", "Toldo recogido", "van"), item("i3", "Botas", "clothing")]);
+
+  expect(await screen.findByText("packingChecklist.count:1/3")).toBeInTheDocument();
+  expect(screen.getByText("packingChecklist.count:1/2")).toBeInTheDocument();
+  expect(screen.getByText("packingChecklist.count:0/1")).toBeInTheDocument();
+  expect(screen.getAllByText(/Gas cerrado|Toldo recogido/).map((node) => node.textContent)).toEqual(["Toldo recogido", "Gas cerrado"]);
+});
+
+// Regression: with fewer things left the search box went away, but what it hid stayed hidden.
+it("keeps the search box in sight while something is searched", async () => {
+  deletePackingChecklistItem.mockResolvedValue({});
+  renderList(Array.from({ length: 15 }, (_, index) => item(`i${index}`, `Cosa ${index}`, "van")));
+  fireEvent.change(await screen.findByRole("searchbox", { name: "packingChecklist.searchPlaceholder" }), { target: { value: "Cosa 14" } });
+
+  fireEvent.click(screen.getByRole("button", { name: "common.moreOptions: Cosa 14" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: /delete/i }));
+
+  expect(screen.getByRole("searchbox", { name: "packingChecklist.searchPlaceholder" })).toHaveValue("Cosa 14");
 });

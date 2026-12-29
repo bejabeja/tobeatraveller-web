@@ -13,10 +13,12 @@ jest.mock("react-redux", () => ({
 
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { error: jest.fn(), success: jest.fn() } }));
 jest.mock("../../utils/analytics", () => ({ trackEvent: jest.fn() }));
+jest.mock("../../services/passport", () => ({ getUserPassport: jest.fn() }));
 jest.mock("../../services/recap", () => ({ getMyRecap: jest.fn() }));
 jest.mock("../../services/referral", () => ({ getMyReferralInfo: jest.fn() }));
 jest.mock("../../utils/recapShareImage", () => ({ createRecapShareImage: jest.fn() }));
 
+import { getUserPassport } from "../../services/passport";
 import { getMyRecap } from "../../services/recap";
 import { getMyReferralInfo } from "../../services/referral";
 import { trackEvent } from "../../utils/analytics";
@@ -28,9 +30,11 @@ const RECAP = {
   hasActivity: true,
   countries: { codes: ["PT", "ES"], newCodes: ["PT"], privateCodes: [], top: { code: "PT", days: 20 } },
   daysOnRoad: 87,
-  trips: { count: 0, longest: null },
-  vanLog: { entries: 40, nights: 25, refuels: 9, liters: 413 },
+  trips: { count: 2, publicCount: 2, longest: { title: "Hokkaido", days: 8 }, longestPublic: { title: "Hokkaido", days: 8 } },
+  vanLog: { entries: 40, nights: 25, refuels: 9, liters: 413, kilometers: 3200 },
+  spending: [],
   diary: { entries: 0, wouldReturn: 0 },
+  bestMoment: null,
   badges: [],
 };
 
@@ -52,6 +56,7 @@ describe("Recap page", () => {
     getMyReferralInfo.mockResolvedValue({ referralCode: "jane" });
     createRecapShareImage.mockResolvedValue(new Blob(["png"], { type: "image/png" }));
     getMyRecap.mockResolvedValue(RECAP);
+    getUserPassport.mockRejectedValue(new Error("offline"));
   });
 
   it("goes through the year one slide at a time, only those with something in them", async () => {
@@ -59,15 +64,47 @@ describe("Recap page", () => {
 
     expect(await screen.findByText("recap.title")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("recap.next"));
-    expect(screen.getByText("recap.countriesTitle:2")).toBeInTheDocument();
+    expect(screen.getByText("recap.statDays:87")).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "ArrowRight" });
+    expect(screen.getByText("recap.statCountries:2")).toBeInTheDocument();
+    expect(screen.getByText("Portugal")).toBeInTheDocument();
     expect(screen.getByText("recap.countriesNew:1")).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "ArrowRight" });
-    expect(screen.getByText("recap.daysTitle:87")).toBeInTheDocument();
+    expect(screen.getByText("recap.kilometersLabel")).toBeInTheDocument();
+    // No moment, spending or stamps this year: straight to the card.
     fireEvent.keyDown(document, { key: "ArrowRight" });
-    // No trips, diary or badges this year: straight to the van.
-    expect(screen.getByText("recap.vanTitle")).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "recap.shareTitle" })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "ArrowLeft" });
-    expect(screen.getByText("recap.daysTitle:87")).toBeInTheDocument();
+    expect(screen.getByText("recap.kilometersLabel")).toBeInTheDocument();
+  });
+
+  it("tells the best moment, what was spent and the stamps when there are", async () => {
+    getMyRecap.mockResolvedValue({
+      ...RECAP,
+      bestMoment: { text: "El atardecer", place: "Sagres", date: "2026-09-26" },
+      spending: [{ currency: "EUR", total: 140, topCategory: "groceries" }, { currency: "CHF", total: 20, topCategory: "fuel" }],
+    });
+    getUserPassport.mockResolvedValue({
+      countries: [],
+      achievements: [
+        { id: "explorer", family: "trips", threshold: 1, earnedAt: "2026-09-01", current: 3 },
+        { id: "adventurer", family: "trips", threshold: 5, earnedAt: null, current: 3 },
+      ],
+    });
+    renderRecap();
+    await screen.findByText("recap.title");
+
+    for (let step = 0; step < 4; step += 1) fireEvent.keyDown(document, { key: "ArrowRight" });
+    expect(screen.getByText("El atardecer")).toBeInTheDocument();
+    expect(screen.getByText(/Sagres · 26 sept/)).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: "ArrowRight" });
+    expect(screen.getByText(/^140/)).toBeInTheDocument();
+    expect(screen.getByText(/^\+ 20/)).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: "ArrowRight" });
+    expect(screen.getByText("recap.stampsFigure")).toBeInTheDocument();
+    expect(screen.getByText("badges.nextTip.trips:2")).toBeInTheDocument();
   });
 
   const currentFill = (container) => container.querySelector(".recap__progress-fill--current");
@@ -79,7 +116,7 @@ describe("Recap page", () => {
     expect(currentFill(container)).toHaveStyle({ animationDuration: "5000ms" });
     fireEvent.animationEnd(currentFill(container));
 
-    expect(screen.getByText("recap.countriesTitle:2")).toBeInTheDocument();
+    expect(screen.getByText("recap.statDays:87")).toBeInTheDocument();
     expect(container.querySelectorAll(".recap__progress-fill--done")).toHaveLength(1);
   });
 
@@ -114,7 +151,7 @@ describe("Recap page", () => {
     fireEvent.pointerUp(nextZone);
     fireEvent.click(nextZone);
 
-    expect(screen.getByText("recap.countriesTitle:2")).toBeInTheDocument();
+    expect(screen.getByText("recap.statDays:87")).toBeInTheDocument();
     now.mockRestore();
   });
 
@@ -125,6 +162,17 @@ describe("Recap page", () => {
     fireEvent.keyDown(document, { key: " " });
     expect(currentFill(container)).toHaveClass("recap__progress-fill--paused");
     fireEvent.keyDown(document, { key: " " });
+    expect(currentFill(container)).not.toHaveClass("recap__progress-fill--paused");
+  });
+
+  // Regression: with the keyboard on a button, Space paused instead of pressing it.
+  it("leaves the space bar to the button the keyboard is on", async () => {
+    const { container } = renderRecap();
+    await screen.findByText("recap.title");
+
+    const isLeftToTheButton = fireEvent.keyDown(screen.getByLabelText("recap.close"), { key: " " });
+
+    expect(isLeftToTheButton).toBe(true);
     expect(currentFill(container)).not.toHaveClass("recap__progress-fill--paused");
   });
 
@@ -148,7 +196,7 @@ describe("Recap page", () => {
 
     for (let step = 0; step < 4; step += 1) fireEvent.keyDown(document, { key: "ArrowRight" });
 
-    expect(await screen.findByText("recap.shareTitle")).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "recap.shareTitle" })).toBeInTheDocument();
     expect(currentFill(container)).toBeNull();
   });
 
@@ -159,13 +207,33 @@ describe("Recap page", () => {
     for (let step = 0; step < 4; step += 1) fireEvent.keyDown(document, { key: "ArrowRight" });
 
     expect(await screen.findByRole("img", { name: "recap.shareTitle" })).toHaveAttribute("src", "blob:recap");
-    expect(createRecapShareImage.mock.calls[0][0].summary).toMatchObject({ username: "jane", year: 2026, countryCount: 2 });
+    expect(createRecapShareImage.mock.calls[0][0]).toMatchObject({
+      figures: [{ value: 87 }, { value: 2 }, { value: 2 }, { value: 25 }],
+      longestTrip: { text: "Hokkaido · recap.days:8" },
+    });
     expect(screen.getByText("passport.downloadImage")).toBeInTheDocument();
+  });
+
+  // A computer has no stories to share to: the image comes first, and the link after it.
+  it("offers a computer the image to download, and then the link", async () => {
+    window.matchMedia = jest.fn(() => ({ matches: true }));
+    try {
+      renderRecap();
+      await screen.findByText("recap.title");
+      for (let step = 0; step < 4; step += 1) fireEvent.keyDown(document, { key: "ArrowRight" });
+
+      expect(await screen.findByRole("button", { name: "passport.downloadImage" })).toHaveClass("btn--primary");
+      expect(screen.getByRole("button", { name: "passport.copyLink" })).toHaveClass("btn--secondary");
+      expect(screen.queryByLabelText("passport.linkLabel")).not.toBeInTheDocument();
+    } finally {
+      delete window.matchMedia;
+    }
   });
 
   // As on the passport image: countries only the owner sees go out only if
   // they choose so, knowing what it reveals.
-  describe("with countries only the owner sees", () => {
+  describe("with trips and countries only the owner sees", () => {
+    const figureOf = (label) => createRecapShareImage.mock.calls.at(-1)[0].figures.find((figure) => figure.label === label);
     const goToShareSlide = async () => {
       renderRecap();
       await screen.findByText("recap.title");
@@ -174,13 +242,18 @@ describe("Recap page", () => {
     };
 
     beforeEach(() => {
-      getMyRecap.mockResolvedValue({ ...RECAP, countries: { ...RECAP.countries, codes: ["PT", "ES", "FR"], privateCodes: ["FR"] } });
+      getMyRecap.mockResolvedValue({
+        ...RECAP,
+        countries: { ...RECAP.countries, codes: ["PT", "ES", "FR"], privateCodes: ["FR"] },
+        trips: { ...RECAP.trips, count: 3, longest: { title: "Home", days: 30 } },
+      });
     });
 
     it("leaves them out of the image by default", async () => {
       await goToShareSlide();
 
-      expect(createRecapShareImage.mock.calls[0][0].summary).toMatchObject({ countryCount: 2, flagCodes: ["PT", "ES"] });
+      expect(figureOf("recap.statCountries:2")).toBeDefined();
+      expect(createRecapShareImage.mock.calls[0][0].longestTrip.text).toBe("Hokkaido · recap.days:8");
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
     });
 
@@ -189,8 +262,9 @@ describe("Recap page", () => {
 
       fireEvent.click(screen.getByLabelText("passport.shareIncludePrivate"));
 
-      await waitFor(() => expect(createRecapShareImage.mock.calls.at(-1)[0].summary).toMatchObject({ countryCount: 3 }));
-      expect(screen.getByRole("status")).toHaveTextContent("recap.shareIncludesPrivate");
+      await waitFor(() => expect(figureOf("recap.statCountries:3")).toBeDefined());
+      expect(createRecapShareImage.mock.calls.at(-1)[0].longestTrip.text).toBe("Home · recap.days:30");
+      expect(screen.getByRole("status")).toHaveTextContent("recap.cardIncludesPrivate");
     });
   });
 

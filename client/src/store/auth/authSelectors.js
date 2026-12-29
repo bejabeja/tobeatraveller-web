@@ -3,7 +3,6 @@ export {
     selectIsAuthenticated,
     selectAuthError,
     selectAuthUser,
-    selectimageAuthLoaded,
 } from '@tobeatraveller/shared';
 
 // Web only: the web keeps its own auth state (see store/auth/authReducer.js).

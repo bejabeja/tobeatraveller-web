@@ -10,7 +10,7 @@
   &__title {
     width: 40%;
     height: 28px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
   }
 
   &__line {
@@ -27,6 +27,6 @@
 
   &__block {
     height: 160px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
   }
 }

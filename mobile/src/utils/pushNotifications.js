@@ -63,6 +63,8 @@ export const unregisterCurrentPushToken = async () => {
   }
 };
 
+const COMMENT_TYPES = ['comment', 'comment_reply'];
+
 export const routeForPushData = (data) => {
   if (!data?.type) return null;
   if (data.type === 'follow' && data.actorId) return { name: 'UserProfile', params: { id: data.actorId } };
@@ -86,7 +88,7 @@ export const routeForPushData = (data) => {
   if (data.itineraryId) {
     return {
       name: 'Itinerary',
-      params: { id: data.itineraryId, commentId: data.type === 'comment' ? data.commentId ?? undefined : undefined },
+      params: { id: data.itineraryId, commentId: COMMENT_TYPES.includes(data.type) ? data.commentId ?? undefined : undefined },
     };
   }
   return null;

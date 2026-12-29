@@ -1,6 +1,7 @@
 import { assertNotBlockedWith } from "../utils/blockAccess.js";
 import { NotFoundError } from '../errors/NotFoundError.js';
 import { BADGE_FAMILIES, BADGES } from '../utils/badges.js';
+import { finishAfterResponse } from '../utils/afterResponse.js';
 import { logger } from '../utils/logger.js';
 
 export const BADGE_EARNED_NOTIFICATION_TYPE = 'badge_earned';
@@ -53,7 +54,7 @@ export class BadgeService {
     // For the actions that can earn a badge: they must neither wait for the
     // evaluation nor fail because of it.
     evaluateUserInBackground(userId) {
-        this.evaluateUser(userId).catch(err => logger.error('[badges] failed to evaluate badges:', err));
+        finishAfterResponse(this.evaluateUser(userId)).catch(err => logger.error('[badges] failed to evaluate badges:', err));
     }
 
     // The whole collection: every achievement stamp (earned or still locked)

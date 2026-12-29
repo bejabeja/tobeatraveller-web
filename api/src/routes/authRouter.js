@@ -64,6 +64,7 @@ export const createAuthRouter = () => {
     router.get("/scheduled-purge", requireCronSecret, authController.purgeExpired.bind(authController));
     router.post("/logout", authController.logout.bind(authController));
     router.post("/forgot-password", passwordResetPerIpRateLimit, passwordResetPerAccountRateLimit, authController.forgotPassword.bind(authController));
+    router.post("/reset-password/check", authController.checkPasswordResetLink.bind(authController));
     router.post("/reset-password", authController.resetPassword.bind(authController));
     router.post("/verify-email", authController.verifyEmail.bind(authController));
     router.post(

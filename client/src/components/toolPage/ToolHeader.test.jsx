@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import ToolHeader from "./ToolHeader";
-import ToolEmptyState from "./ToolEmptyState";
 
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
 
@@ -36,17 +35,5 @@ describe("ToolHeader", () => {
 
     expect(screen.queryByText("3 de 10")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Añadir gasto" })).toBeInTheDocument();
-  });
-});
-
-describe("ToolEmptyState", () => {
-  it("says what goes there and offers to add the first one", () => {
-    const onAction = jest.fn();
-    render(<ToolEmptyState text="Todavía no hay apuntes." actionLabel="Añadir gasto" onAction={onAction} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Añadir gasto" }));
-
-    expect(screen.getByText("Todavía no hay apuntes.")).toBeInTheDocument();
-    expect(onAction).toHaveBeenCalled();
   });
 });

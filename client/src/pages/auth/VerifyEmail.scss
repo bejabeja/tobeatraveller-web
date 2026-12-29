@@ -6,11 +6,11 @@
   text-align: center;
 
   &__icon {
-    color: var(--primary-color);
+    color: var(--accent-color);
     margin-bottom: 1rem;
 
     &--ok {
-      color: #15803d;
+      color: var(--success-color);
     }
 
     &--error {
@@ -19,7 +19,7 @@
   }
 
   h1 {
-    font-size: 1.5rem;
+    font-size: var(--text-page);
     margin-bottom: 0.5rem;
   }
 

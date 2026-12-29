@@ -1,0 +1,48 @@
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+
+  &__label {
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius-pill);
+  background: var(--white-color);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent-color);
+  }
+
+  // Petrol, not orange: orange is for the page's main button.
+  &--active {
+    border-color: var(--accent-color);
+    background: var(--accent-color);
+    color: var(--white-color);
+  }
+}

@@ -1,37 +1,20 @@
 .internal-dashboard {
-  &__header {
-    padding: 1.5rem 1.5rem 0;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
 
-  &__title {
-    margin: 0 0 1rem;
-  }
-
+  // More tabs than fit on a phone: they slide sideways.
   &__tabs {
-    display: flex;
-    gap: 1.5rem;
-    border-bottom: 1px solid var(--border-color, #eee);
-  }
+    overflow-x: auto;
+    scrollbar-width: none;
 
-  &__tab {
-    display: inline-block;
-    padding-bottom: 0.75rem;
-    color: var(--text-secondary-color, #666);
-    text-decoration: none;
-    border-bottom: 2px solid transparent;
-    font-weight: 500;
-
-    &.active {
-      color: var(--text-color, #111);
-      border-bottom-color: var(--primary-color, #111);
-      font-weight: 600;
+    .page-tabs__tab {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      margin-bottom: 0;
+      text-decoration: none;
+      white-space: nowrap;
     }
-  }
-
-  &__content {
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 1.5rem;
   }
 }

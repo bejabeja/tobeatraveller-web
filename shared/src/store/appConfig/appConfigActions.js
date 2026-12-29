@@ -7,8 +7,8 @@ export const APP_CONFIG_FAILED = '@appConfig/failed';
 // answer so the pages waiting for it do not stay blank. `failed` lets the app ask again later.
 export const loadAppConfig = () => async (dispatch) => {
     try {
-        const { billingEnabled } = await fetchAppConfig();
-        dispatch({ type: SET_APP_CONFIG, payload: { billingEnabled: billingEnabled === true } });
+        const { billingEnabled, webPushPublicKey } = await fetchAppConfig();
+        dispatch({ type: SET_APP_CONFIG, payload: { billingEnabled: billingEnabled === true, webPushPublicKey: webPushPublicKey ?? null } });
     } catch {
         dispatch({ type: APP_CONFIG_FAILED });
     }

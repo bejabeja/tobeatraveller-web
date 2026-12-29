@@ -1,4 +1,3 @@
-import { IoEarthOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { REOPEN_COOKIE_PREFERENCES_EVENT } from "../../utils/analytics";
@@ -12,8 +11,7 @@ const Footer = () => {
       <div className="footer__inner">
         <div className="footer__brand">
           <Link to="/" className="footer__logo">
-            <IoEarthOutline aria-hidden="true" />
-            <span>ToBeATraveller</span>
+            <img src="/logo-white.svg" alt="ToBeATraveller" height="28" />
           </Link>
           <p className="footer__tagline">{t("footer.tagline")}</p>
         </div>
@@ -22,7 +20,7 @@ const Footer = () => {
           <div className="footer__nav-group">
             <span className="footer__nav-label">{t("footer.discover")}</span>
             <Link to="/explore">{t("footer.exploreTrips")}</Link>
-            <Link to="/community">{t("footer.community")}</Link>
+            <Link to="/explore/people">{t("footer.community")}</Link>
             <Link to="/subscription">{t("footer.plans")}</Link>
           </div>
           <div className="footer__nav-group">

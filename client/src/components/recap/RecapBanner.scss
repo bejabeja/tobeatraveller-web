@@ -1,28 +1,37 @@
 .recap-banner {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin: 1rem 0;
-  padding: 0.9rem 1.1rem;
-  border-radius: 16px;
-  background: linear-gradient(120deg, #1b2a41, #34507a);
-  color: #fff;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--accent-color);
+  color: var(--white-color);
   text-decoration: none;
-  box-shadow: 0 6px 18px rgba(27, 42, 65, 0.25);
 
-  &:hover {
-    filter: brightness(1.08);
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+
+    strong {
+      font-size: var(--text-card);
+      font-weight: var(--weight-semibold);
+    }
+
+    span {
+      font-size: var(--text-small);
+      opacity: 0.85;
+    }
   }
 
-  &__title {
-    font-weight: 800;
+  &__see {
+    width: auto;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
   }
 
-  &__cta {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #d9a441;
+  svg {
+    flex-shrink: 0;
   }
 }

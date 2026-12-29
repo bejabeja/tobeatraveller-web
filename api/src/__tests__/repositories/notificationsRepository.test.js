@@ -232,3 +232,16 @@ describe('NotificationsRepository.findFollowerIds()', () => {
         expect(params).toEqual(['ana']);
     });
 });
+
+describe('NotificationsRepository.markAsRead()', () => {
+    it("only touches the notification when it is that person's", async () => {
+        client.query.mockReset();
+        client.query.mockResolvedValueOnce({ rowCount: 0 });
+
+        const found = await new NotificationsRepository().markAsRead('n1', 'u1');
+
+        expect(client.query.mock.calls[0][0]).toMatch(/user_id = \$2/);
+        expect(client.query.mock.calls[0][1]).toEqual(['n1', 'u1']);
+        expect(found).toBe(false);
+    });
+});

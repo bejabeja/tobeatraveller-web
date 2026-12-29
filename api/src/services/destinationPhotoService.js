@@ -7,7 +7,8 @@ const IMAGE_PROPERTY = 'P18';
 // A place with the destination's name farther than this is another place (Sagres the beer, a
 // town with the same name in another country).
 const MAX_KM_FROM_THE_TRIP = 300;
-const COVER_WIDTH_PX = 1600;
+// One of the sizes Wikimedia keeps ready: any other is rounded up to the next, much heavier.
+const COVER_WIDTH_PX = 1280;
 const FALLBACK_WIKIPEDIA_LANGUAGE = 'en';
 // A map, a flag or a coat of arms is drawn, not photographed: a region's main image is often one.
 const DRAWING = /\.svg$/i;

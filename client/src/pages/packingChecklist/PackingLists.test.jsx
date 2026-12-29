@@ -50,7 +50,7 @@ it("shows each list with how far along it is", async () => {
   renderPage();
 
   expect(await screen.findByRole("link", { name: /Antes de arrancar/ })).toHaveAttribute("href", "/packing-checklist/l1");
-  expect(screen.getByText("packingChecklist.listProgress:3/12")).toBeInTheDocument();
+  expect(screen.getByText("packingChecklist.count:3/12")).toBeInTheDocument();
   expect(screen.getByText("packingChecklist.listEmpty")).toBeInTheDocument();
 });
 
@@ -60,7 +60,7 @@ it("offers to start a first list instead of loading a full one", async () => {
 
   renderPage();
 
-  expect(await screen.findByText("packingChecklist.noLists")).toBeInTheDocument();
+  expect(await screen.findByText("packingChecklist.emptyTitle")).toBeInTheDocument();
   expect(createPackingList).not.toHaveBeenCalled();
 });
 
@@ -69,7 +69,7 @@ it("creates a list from the chosen template, named after it, and opens it", asyn
   createPackingList.mockResolvedValue({ id: "new-list" });
   renderPage();
 
-  fireEvent.click((await screen.findAllByRole("button", { name: /packingChecklist.newList/ }))[0]);
+  fireEvent.click(await screen.findByRole("button", { name: "packingChecklist.blankList" }));
   fireEvent.click(screen.getByRole("radio", { name: /packingChecklist.templates.departure.name/ }));
   fireEvent.click(screen.getByRole("button", { name: "packingChecklist.createList" }));
 
@@ -84,7 +84,7 @@ it("asks for a name for an empty list", async () => {
   getPackingLists.mockResolvedValue({ lists: [], freeTierUsage: FREE_USAGE });
   renderPage();
 
-  fireEvent.click((await screen.findAllByRole("button", { name: /packingChecklist.newList/ }))[0]);
+  fireEvent.click(await screen.findByRole("button", { name: "packingChecklist.blankList" }));
   fireEvent.click(screen.getByRole("button", { name: "packingChecklist.createList" }));
 
   expect(screen.getByRole("alert")).toHaveTextContent("validation.nameRequired");
@@ -104,7 +104,7 @@ it("offers Premium when the server says the free lists are used up", async () =>
   createPackingList.mockRejectedValue(Object.assign(new Error("limit"), { status: 403, field: "packingListCap" }));
   renderPage();
 
-  fireEvent.click((await screen.findAllByRole("button", { name: /packingChecklist.newList/ }))[0]);
+  fireEvent.click(await screen.findByRole("button", { name: "packingChecklist.blankList" }));
   fireEvent.click(screen.getByRole("radio", { name: /packingChecklist.templates.weekend.name/ }));
   fireEvent.click(screen.getByRole("button", { name: "packingChecklist.createList" }));
 
@@ -116,7 +116,7 @@ it("offers everyone the before-driving-off list", async () => {
   getPackingLists.mockResolvedValue({ lists: [], freeTierUsage: FREE_USAGE });
 
   renderPage();
-  fireEvent.click((await screen.findAllByRole("button", { name: /packingChecklist.newList/ }))[0]);
+  fireEvent.click(await screen.findByRole("button", { name: "packingChecklist.blankList" }));
 
   expect(await screen.findByRole("radio", { name: /packingChecklist.templates.departure.name/ })).toBeInTheDocument();
 });
@@ -207,6 +207,50 @@ describe("PackingLists without a connection", () => {
 
     renderPage();
 
-    expect(await screen.findByText("packingChecklist.listProgress:1/2")).toBeInTheDocument();
+    expect(await screen.findByText("packingChecklist.count:1/2")).toBeInTheDocument();
+  });
+});
+
+describe("PackingLists: starting from a template in one tap", () => {
+  const ONE_LIST = [{ id: "l1", name: "Equipaje", itemCount: 12, checkedCount: 0 }];
+
+  it("makes the first list from the before-driving-off template and opens it", async () => {
+    getPackingLists.mockResolvedValue({ lists: [], freeTierUsage: FREE_USAGE });
+    createPackingList.mockResolvedValue({ id: "new-list" });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("button", { name: /packingChecklist.useTemplate/ }));
+
+    expect(await screen.findByText("opened list")).toBeInTheDocument();
+    expect(createPackingList.mock.calls.at(-1)[0]).toMatchObject({ name: "packingChecklist.templates.departure.name", itineraryId: null });
+  });
+
+  it("offers the templates under the lists while there is room for another", async () => {
+    getPackingLists.mockResolvedValue({ lists: ONE_LIST, freeTierUsage: { limited: true, used: 1, limit: 2 } });
+
+    renderPage();
+
+    expect(await screen.findByRole("button", { name: "packingChecklist.templates.weekend.name" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "packingChecklist.templates.empty.name" })).not.toBeInTheDocument();
+    expect(screen.getByText("packingChecklist.count:0/12")).toBeInTheDocument();
+  });
+
+  it("does not offer them once the free lists are used up", async () => {
+    getPackingLists.mockResolvedValue({ lists: ONE_LIST, freeTierUsage: { limited: true, used: 2, limit: 2 } });
+
+    renderPage();
+
+    await screen.findByText("Equipaje");
+    expect(screen.queryByRole("button", { name: "packingChecklist.templates.weekend.name" })).not.toBeInTheDocument();
+  });
+
+  it("offers Premium when the server says there is no room for it", async () => {
+    getPackingLists.mockResolvedValue({ lists: ONE_LIST, freeTierUsage: FREE_USAGE });
+    createPackingList.mockRejectedValue(Object.assign(new Error("limit"), { status: 403, field: "packingListCap" }));
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("button", { name: "packingChecklist.templates.weekend.name" }));
+
+    expect(await screen.findByText(/packingChecklist.listCapTitle/)).toBeInTheDocument();
   });
 });

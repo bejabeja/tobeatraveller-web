@@ -34,7 +34,7 @@ export class Vehicle {
 }
 
 export class MaintenanceReminder {
-    constructor({ id, userId, kind, label, dueOn, dueKm, intervalMonths, intervalKm, lastDoneOn, lastDoneKm, notifiedFor, currentKm }) {
+    constructor({ id, userId, kind, label, dueOn, dueKm, intervalMonths, intervalKm, notifyDaysBefore, note, lastDoneOn, lastDoneKm, notifiedFor, currentKm }) {
         this.id = id;
         this.userId = userId;
         this.kind = kind;
@@ -43,6 +43,8 @@ export class MaintenanceReminder {
         this.dueKm = dueKm;
         this.intervalMonths = intervalMonths;
         this.intervalKm = intervalKm;
+        this.notifyDaysBefore = notifyDaysBefore;
+        this.note = note;
         this.lastDoneOn = lastDoneOn;
         this.lastDoneKm = lastDoneKm;
         this.notifiedFor = notifiedFor;
@@ -59,6 +61,8 @@ export class MaintenanceReminder {
             dueKm: row.due_km,
             intervalMonths: row.interval_months,
             intervalKm: row.interval_km,
+            notifyDaysBefore: row.notify_days_before,
+            note: row.note,
             lastDoneOn: row.last_done_on ? toCalendarDay(row.last_done_on) : null,
             lastDoneKm: row.last_done_km,
             notifiedFor: row.notified_for,
@@ -70,6 +74,7 @@ export class MaintenanceReminder {
         return {
             id: this.id, kind: this.kind, label: this.label,
             dueOn: this.dueOn, dueKm: this.dueKm, intervalMonths: this.intervalMonths, intervalKm: this.intervalKm,
+            notifyDaysBefore: this.notifyDaysBefore, note: this.note,
             lastDoneOn: this.lastDoneOn, lastDoneKm: this.lastDoneKm,
         };
     }

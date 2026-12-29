@@ -204,6 +204,7 @@ const SelectMenu = ({
   const hasValue = Boolean(selected) && selected.value !== "";
   // An empty choice ("No trip") reads as the placeholder ("Trip") when there is one.
   const showsPlaceholder = !hasValue && Boolean(placeholder);
+  const ButtonIcon = Icon ?? (showsPlaceholder ? undefined : selected?.Icon);
 
   return (
     <>
@@ -233,7 +234,7 @@ const SelectMenu = ({
         onKeyUp={handleKeyUp}
         onBlur={onBlur}
       >
-        {Icon && <Icon className="select-menu__icon" aria-hidden="true" />}
+        {ButtonIcon && <ButtonIcon className="select-menu__icon" aria-hidden="true" />}
         <span className={`select-menu__label${selected && !showsPlaceholder ? "" : " select-menu__label--placeholder"}`}>
           {showsPlaceholder || !selected ? placeholder : selected.label}
         </span>
@@ -255,6 +256,7 @@ const SelectMenu = ({
               onMouseEnter={() => setActiveIndex(index)}
               onClick={() => choose(index)}
             >
+              {option.Icon && <option.Icon className="select-menu__icon" aria-hidden="true" />}
               <span className="select-menu__option-label">{option.label}</span>
               {option.value === value && <IoCheckmark className="select-menu__check" aria-hidden="true" />}
             </li>

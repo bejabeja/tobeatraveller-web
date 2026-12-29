@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import {
   applyPendingChanges, applyPendingSupplyChanges, COLLECTIONS, currentMonthRange, getVanLogCombinedTotal, getVanLogStatsFromEntries,
-  isNetworkError, summarizeVanToday,
+  getVanLogMainCurrency, isNetworkError, summarizeVanToday,
 } from "@tobeatraveller/shared";
 import { useOutbox, useRefetchAfterSync } from "../offline/useOutbox";
 import { useExchangeRates } from "./useExchangeRates";
@@ -32,9 +32,10 @@ export const useVanToday = () => {
     Promise.allSettled([
       getVanLogStats(currentMonthRange()).then((stats) => ({ stats }), keptOr(vanLogEntriesCacheKey(userId), (entries) => ({ keptEntries: entries }))),
       getShoppingList().catch(keptOr(suppliesCacheKey(userId), (supplies) => supplies.shoppingList ?? [])),
-    ]).then(([month, shoppingList]) => {
+      getVanLogStats(),
+    ]).then(([month, shoppingList, allTime]) => {
       if (cancelled) return;
-      setLoaded({ loading: false, ...month.value, shoppingList: shoppingList.value });
+      setLoaded({ loading: false, ...month.value, shoppingList: shoppingList.value, allStats: allTime.value });
     });
     return () => { cancelled = true; };
   }, [userId, loadCount]);
@@ -45,13 +46,22 @@ export const useVanToday = () => {
       : loaded.stats;
     const shoppingList = loaded.shoppingList
       && applyPendingSupplyChanges({ shoppingList: loaded.shoppingList, inventory: [] }, changes).shoppingList;
-    return summarizeVanToday({ stats, shoppingList });
+    return {
+      ...summarizeVanToday({ stats, shoppingList }),
+      shoppingNames: (shoppingList ?? []).map(({ name }) => name),
+      allTotals: loaded.allStats?.totalsByCurrency ?? null,
+      allMainCurrency: getVanLogMainCurrency(loaded.allStats?.byCategory),
+    };
   }, [loaded, changes]);
 
-  // A month spent in several currencies is also added up in the one most expenses are in.
-  const severalCurrencies = (summary.monthTotals?.length ?? 0) > 1;
-  const exchangeRates = useExchangeRates(severalCurrencies ? summary.monthMainCurrency : null);
-  const monthCombinedTotal = severalCurrencies ? getVanLogCombinedTotal(summary.monthTotals, exchangeRates) : null;
+  // Money spent in several currencies is also added up in the one most expenses are in.
+  const severalCurrencies = [summary.monthTotals, summary.allTotals].some((totals) => totals?.length > 1);
+  const mainCurrency = summary.monthMainCurrency ?? summary.allMainCurrency;
+  const exchangeRates = useExchangeRates(severalCurrencies ? mainCurrency : null);
+  const combined = (totals) => (totals?.length > 1 ? getVanLogCombinedTotal(totals, exchangeRates) : null);
 
-  return { loading: loaded.loading, summary: { ...summary, monthCombinedTotal } };
+  return {
+    loading: loaded.loading,
+    summary: { ...summary, monthCombinedTotal: combined(summary.monthTotals), allCombinedTotal: combined(summary.allTotals) },
+  };
 };

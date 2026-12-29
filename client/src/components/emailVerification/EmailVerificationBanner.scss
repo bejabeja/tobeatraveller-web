@@ -5,16 +5,15 @@
   justify-content: center;
   gap: 0.5rem 1rem;
   padding: 0.6rem 1rem;
-  background: #fff7ed;
-  border-bottom: 1px solid #fed7aa;
-  color: #9a3412;
-  font-size: 0.875rem;
+  background: var(--warning-light);
+  color: var(--warning-text);
+  font-size: var(--text-small);
 
   // On a phone it sat on top of every page taking a sixth of the screen.
   @media (max-width: 600px) {
     gap: 0.25rem 0.75rem;
     padding: 0.4rem 0.75rem;
-    font-size: 0.8rem;
+    font-size: var(--text-small);
   }
 
   &__text {
@@ -25,11 +24,11 @@
   &__send {
     padding: 0.25rem 0.9rem;
     border: 1.5px solid currentColor;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: inherit;
-    font-size: 0.8rem;
-    font-weight: 700;
+    font-size: var(--text-small);
+    font-weight: var(--weight-bold);
     cursor: pointer;
 
     &:disabled {
@@ -39,7 +38,7 @@
   }
 
   &__sent {
-    font-weight: 700;
+    font-weight: var(--weight-bold);
   }
 
   &__change {
@@ -47,7 +46,7 @@
     align-items: center;
     min-height: 1.75rem;
     color: inherit;
-    font-size: 0.8rem;
+    font-size: var(--text-small);
     text-decoration: underline;
   }
 }

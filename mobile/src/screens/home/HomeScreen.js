@@ -13,7 +13,7 @@ import {
   initFeaturedItineraries, initFeaturedUsers, initFeed,
   selectFeaturedItineraries, selectFeaturedItinerariesLanguage, selectFeaturedItinerariesLoading,
   selectFeaturedUsers, selectFeaturedUsersLoading,
-  selectFeed, selectFeedLoading,
+  selectFeed, selectFeedFailed, selectFeedLoading,
   greetingName, HOME_TABS, initNotifications, refreshUnreadCount, selectAuthUser, selectIsAuthenticated, selectMe, selectUnreadCount,
 } from '@tobeatraveller/shared';
 import { EmailVerificationBanner } from '../../components/EmailVerificationBanner';
@@ -41,6 +41,7 @@ const HomeScreen = ({ navigation }) => {
   const usersLoading = useSelector(selectFeaturedUsersLoading);
   const feed = useSelector(selectFeed);
   const feedLoading = useSelector(selectFeedLoading);
+  const feedFailed = useSelector(selectFeedFailed);
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const unreadCount = useSelector(selectUnreadCount);
   const me = useSelector(selectMe);
@@ -175,6 +176,13 @@ const HomeScreen = ({ navigation }) => {
               {Array.from({ length: 4 }, (_, i) => (
                 <View key={`sk-${i}`} style={styles.gridItem}><ItineraryCardSkeleton /></View>
               ))}
+            </View>
+          ) : feed.length === 0 && feedFailed ? (
+            <View style={styles.feedEmpty}>
+              <Text style={styles.feedEmptyTitle}>{t('explore.errorMsg')}</Text>
+              <TouchableOpacity style={styles.feedEmptyBtn} onPress={() => dispatch(initFeed(1))} accessibilityRole="button">
+                <Text style={styles.feedEmptyBtnText}>{t('common.retry')}</Text>
+              </TouchableOpacity>
             </View>
           ) : feed.length === 0 ? (
             <View style={styles.feedEmpty}>

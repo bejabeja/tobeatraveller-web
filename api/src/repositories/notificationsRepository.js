@@ -133,6 +133,14 @@ export class NotificationsRepository {
         await client.query(query, [userId]);
     }
 
+    async markAsRead(id, userId) {
+        const result = await client.query(
+            `UPDATE notifications SET is_read = true WHERE id::text = $1 AND user_id = $2`,
+            [id, userId]
+        );
+        return result.rowCount > 0;
+    }
+
     async getUnreadCount(userId) {
         const result = await client.query(
             `SELECT COUNT(*) AS count FROM notifications WHERE user_id = $1 AND is_read = false`,

@@ -1,10 +1,10 @@
 export {
     updateUserSchema,
     signupSchema,
-    googleSignupSchema,
     loginSchema,
     forgotPasswordSchema,
     resetPasswordSchema,
+    changePasswordSchema,
     createItinerarySchema,
     contactSchema,
     vanLogEntrySchema,

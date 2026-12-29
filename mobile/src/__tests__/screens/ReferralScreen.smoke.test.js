@@ -189,3 +189,13 @@ it('says the month for joining comes with the first trip, before inviting anyone
   expect(screen.getByText('referral.progressTitle')).toBeTruthy();
   expect(screen.getByText('referral.ownRewardPending')).toBeTruthy();
 });
+
+// Regression: a username with "&" cut the link short, and the invite did not count.
+it('keeps the whole code in the link when the username has symbols', async () => {
+  getMyReferralInfo.mockResolvedValue({ referralCode: 'ana&leo', invited: 0, rewarded: 0, invites: [] });
+  await renderScreen();
+
+  await act(async () => { fireEvent.press(screen.getByText('referral.shareButton')); });
+
+  expect(Share.share).toHaveBeenCalledWith(expect.objectContaining({ url: 'https://tobeatraveller.test/register?ref=ana%26leo' }));
+});

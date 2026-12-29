@@ -97,7 +97,7 @@ describe('GoogleAuthController', () => {
             expect(res.redirect).toHaveBeenCalledWith('https://web.example.com/google/signed-in?to=%2Fitinerary%2Fabc');
         });
 
-        it('asks for a username and the terms when there is no account yet, keeping the invite', async () => {
+        it('asks to accept the terms when there is no account yet, keeping the invite', async () => {
             googleSignInService.signIn.mockResolvedValue({ newAccount: profile });
             const res = makeResponse();
 
@@ -179,7 +179,7 @@ describe('GoogleAuthController', () => {
 
     describe('complete', () => {
         const pendingCookie = () => signPendingGoogleSignup({ ...profile, referralCode: 'friend' });
-        const chosen = { username: 'paula', termsAccepted: true, ageConfirmed: true, language: 'es' };
+        const chosen = { termsAccepted: true, ageConfirmed: true, language: 'es' };
 
         it('makes the account, signs them in and forgets the sign-up in progress', async () => {
             googleSignInService.createAccount.mockResolvedValue({ id: 'user-1', username: 'paula' });
@@ -189,7 +189,7 @@ describe('GoogleAuthController', () => {
 
             expect(googleSignInService.createAccount).toHaveBeenCalledWith(
                 expect.objectContaining({ ...profile, referralCode: 'friend' }),
-                expect.objectContaining({ username: 'paula', termsAccepted: true }),
+                expect.objectContaining({ termsAccepted: true }),
                 { ip: '1.2.3.4', userAgent: null },
             );
             expect(authService.setAuthCookies).toHaveBeenCalledWith(res, 'access', 'refresh');

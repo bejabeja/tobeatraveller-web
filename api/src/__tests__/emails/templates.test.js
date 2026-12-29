@@ -22,20 +22,20 @@ import { trialEndingTemplate } from '../../emails/templates/trialEnding.js';
 import { welcomeTemplate } from '../../emails/templates/welcome.js';
 
 const USER_EMAILS = {
-    welcome: (language) => welcomeTemplate({ username: 'ana', language }),
-    passwordReset: (language) => passwordResetTemplate({ username: 'ana', token: 'token-1', language }),
-    passwordChanged: (language) => passwordChangedTemplate({ username: 'ana', language }),
-    accountDeleted: (language) => accountDeletedTemplate({ username: 'ana', language }),
-    googleLinked: (language) => googleLinkedTemplate({ username: 'ana', language }),
-    referralReward: (language) => referralRewardTemplate({ username: 'ana', friendUsername: 'bob', language }),
+    welcome: (language, username = 'ana') => welcomeTemplate({ username, language }),
+    passwordReset: (language) => passwordResetTemplate({ email: 'ana@example.com', token: 'token-1', language }),
+    passwordChanged: (language, username = 'ana') => passwordChangedTemplate({ username, language }),
+    accountDeleted: (language, username = 'ana') => accountDeletedTemplate({ username, language }),
+    googleLinked: (language, username = 'ana') => googleLinkedTemplate({ username, language }),
+    referralReward: (language, username = 'ana', friendUsername = 'bob') => referralRewardTemplate({ username, friendUsername, language }),
     contactConfirmation: (language) => contactConfirmationTemplate({ name: 'Ana', language }),
-    trialEnding: (language) => trialEndingTemplate({ username: 'ana', endsAt: '2026-10-05T10:00:00Z', hasPaymentMethod: false, language }),
-    trialEnded: (language) => trialEndedTemplate({ username: 'ana', language }),
-    verifyEmail: (language) => verifyEmailTemplate({ username: 'ana', token: 'tok-1', language }),
-    reportReceived: (language) => reportReceivedTemplate({ username: 'ana', targetType: 'comment', language }),
-    reportDecision: (language) => reportDecisionTemplate({ username: 'ana', targetType: 'comment', outcome: 'removed', language }),
-    contentRemoved: (language) => contentRemovedTemplate({ username: 'ana', targetType: 'comment', reason: 'spam', excerpt: 'hola', language }),
-    contentReinstated: (language) => contentReinstatedTemplate({ username: 'ana', targetType: 'itinerary', excerpt: 'hola', language }),
+    trialEnding: (language, username = 'ana') => trialEndingTemplate({ username, endsAt: '2026-10-05T10:00:00Z', hasPaymentMethod: false, language }),
+    trialEnded: (language, username = 'ana') => trialEndedTemplate({ username, language }),
+    verifyEmail: (language, username = 'ana') => verifyEmailTemplate({ username, token: 'tok-1', language }),
+    reportReceived: (language, username = 'ana') => reportReceivedTemplate({ username, targetType: 'comment', language }),
+    reportDecision: (language, username = 'ana') => reportDecisionTemplate({ username, targetType: 'comment', outcome: 'removed', language }),
+    contentRemoved: (language, username = 'ana') => contentRemovedTemplate({ username, targetType: 'comment', reason: 'spam', excerpt: 'hola', language }),
+    contentReinstated: (language, username = 'ana') => contentReinstatedTemplate({ username, targetType: 'itinerary', excerpt: 'hola', language }),
 };
 
 // Every key, nested ones included, as "a.b.c"; arrays by index.
@@ -62,6 +62,20 @@ describe('user emails', () => {
             expect(html).toContain(copy.layout.rights(new Date().getFullYear()));
         },
     );
+
+    const LINK_AS_NAME = '<a/href=//evil.example>premio</a>';
+    // Regression: a username takes any character but spaces, so one written as a link put it in an
+    // email of ours, sent to whatever address the account was made with.
+    it.each(Object.keys(USER_EMAILS))('writes a username with code in it as plain text in the %s email', (name) => {
+        const { html } = USER_EMAILS[name]('es', LINK_AS_NAME, LINK_AS_NAME);
+
+        expect(html).not.toContain('<a/href');
+    });
+
+    // Regression: it led to a page that no longer exists.
+    it('leads from the welcome email to planning a first trip', () => {
+        expect(USER_EMAILS.welcome('es').html).toContain('/create-itinerary"');
+    });
 
     // Users from before the language was saved, or in a language the apps
     // don't have.
@@ -101,13 +115,18 @@ describe('user emails', () => {
         expect(html).toContain('/verify-email?token=tok-1');
     });
 
-    it.each(['en', 'es', 'fr', 'it', 'de'])('welcomes with a confirmation button only when there is a link, in %s', (language) => {
+    it.each(['en', 'es', 'fr', 'it', 'de'])('asks to confirm the address in the welcome only when there is a link for it, in %s', (language) => {
         const withLink = welcomeTemplate({ username: 'ana', verifyToken: 'tok-1', language }).html;
         const withoutLink = welcomeTemplate({ username: 'ana', language }).html;
 
         expect(withLink).toContain('/verify-email?token=tok-1');
-        expect(withLink).toContain(copyOf(language).welcome.verifyCta);
         expect(withoutLink).not.toContain('verify-email');
+    });
+
+    it('names the account the new password is for, as text and never as HTML', () => {
+        const { html } = passwordResetTemplate({ email: '<b>ana</b>@example.com', token: 'token-1', language: 'en' });
+
+        expect(html).toContain('&lt;b&gt;ana&lt;/b&gt;@example.com');
     });
 
     it.each(['en', 'es', 'fr', 'it', 'de'])('sends the welcome button to the account, not to the community, in %s', (language) => {

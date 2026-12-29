@@ -1,0 +1,17 @@
+.profile-skeleton {
+  &__names {
+    flex: 1;
+    max-width: 240px;
+  }
+
+  &__button {
+    max-width: 280px;
+    height: 48px;
+    border-radius: var(--radius-md);
+  }
+
+  &__trip {
+    height: 104px;
+    border-radius: var(--radius-lg);
+  }
+}

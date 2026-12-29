@@ -6,126 +6,100 @@ import { MdOutlineFilterCenterFocus } from "react-icons/md";
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
 import "./Map.scss";
 
-const createNumberedIcon = (number, highlighted = false) =>
+const MOON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+
+const createStopIcon = (content, isNight = false) =>
   L.divIcon({
     className: "",
-    html: highlighted
-      ? `<div style="width:32px;height:32px;background:#fff;color:#B5501B;border:2.5px solid #B5501B;border-radius:50%;box-shadow:0 0 0 4px rgba(181, 80, 27,0.2),0 2px 8px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:inherit;line-height:1;transition:all 0.15s;">${number}</div>`
-      : `<div style="width:26px;height:26px;background:#B5501B;color:#fff;border:2.5px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:inherit;line-height:1;">${number}</div>`,
-    iconSize: highlighted ? [32, 32] : [26, 26],
-    iconAnchor: highlighted ? [16, 16] : [13, 13],
+    html: `<div class="map__stop${isNight ? " map__stop--night" : ""}">${content}</div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
     popupAnchor: [0, -16],
   });
 
-const createLocationIcon = () =>
-  L.divIcon({
-    className: "",
-    html: `<div style="font-size:1.4rem;line-height:1;">📍</div>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 28],
-    popupAnchor: [0, -28],
-  });
+const STILL_MAP = {
+  dragging: false, zoomControl: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false,
+};
 
-const MapController = ({ coords, coordsByIndex, resetRef, panToRef }) => {
+const MapController = ({ coords, resetRef }) => {
   const map = useMap();
 
   const reset = useCallback(() => {
     if (coords.length === 0) return;
     if (coords.length === 1) {
-      map.setView(coords[0], 13, { animate: true });
+      map.setView(coords[0], 13);
     } else {
-      map.fitBounds(L.latLngBounds(coords), { padding: [36, 36], maxZoom: 14, animate: true });
+      map.fitBounds(L.latLngBounds(coords), { padding: [36, 36], maxZoom: 14 });
     }
   }, [coords, map]);
 
   useEffect(() => { resetRef.current = reset; }, [reset, resetRef]);
   useEffect(() => { reset(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    if (!panToRef) return;
-    panToRef.current = (index) => {
-      const coord = coordsByIndex?.[index];
-      if (!coord) return;
-      map.setView(coord, Math.max(map.getZoom(), 14), { animate: true });
-    };
-  }, [coordsByIndex, map, panToRef]);
-
   return null;
 };
 
-const Map = ({ location, places = [], hoveredPlaceIndex = null, panToRef = null }) => {
+// Where a trip goes. The whole one says which day each stop is of; that of a day (`isStill`, a
+// picture that does not catch the finger scrolling the page) numbers them as the list beside it.
+const Map = ({ location, places = [], nightPlace, isStill = false }) => {
   const { t } = useTranslation();
   const resetRef = useRef(null);
+  const hasSeveralDays = new Set(places.map(({ dayNumber }) => dayNumber ?? 1)).size > 1;
 
-  if (!location?.lat || !location?.lon) {
-    return <p className="map__error">{t("itinerary.noMap")}</p>;
-  }
-
-  const center = [parseFloat(location.lat), parseFloat(location.lon)];
-
-  const placeMarkers = places
-    .map((p, originalIndex) => ({
-      lat: parseFloat(p.latitude),
-      lng: parseFloat(p.longitude),
-      name: p.name,
-      originalIndex,
-      number: originalIndex + 1,
+  const stops = places
+    .map((place, index) => ({
+      key: index,
+      position: [parseFloat(place.latitude), parseFloat(place.longitude)],
+      name: place.name,
+      number: hasSeveralDays ? place.dayNumber ?? 1 : index + 1,
+      isNight: place === nightPlace,
     }))
-    .filter((m) => m.lat && m.lng);
+    .filter(({ position: [lat, lng] }) => lat && lng);
 
-  // indexed by originalIndex so panTo(index) always resolves correctly
-  const coordsByIndex = places.map((p) =>
-    p.latitude && p.longitude ? [parseFloat(p.latitude), parseFloat(p.longitude)] : null
-  );
+  const center = location?.lat && location?.lon ? [parseFloat(location.lat), parseFloat(location.lon)] : stops[0]?.position;
+  if (!center) return <p className="map__error">{t("itinerary.noMap")}</p>;
 
-  const fitCoords =
-    placeMarkers.length > 0 ? placeMarkers.map((m) => [m.lat, m.lng]) : [center];
-
-  const routeCoords = placeMarkers.map((m) => [m.lat, m.lng]);
+  const positions = stops.map(({ position }) => position);
 
   return (
     <div className="map">
-      <MapContainer center={center} zoom={12} className="map__container">
+      <MapContainer center={center} zoom={12} className="map__container" {...(isStill && STILL_MAP)}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
         />
 
-        {routeCoords.length > 1 && (
-          <Polyline
-            positions={routeCoords}
-            pathOptions={{ color: "#1A535C", weight: 1.5, opacity: 0.5 }}
-          />
+        {positions.length > 1 && (
+          <Polyline positions={positions} pathOptions={{ color: "#1E4E55", weight: 2, opacity: 0.6, interactive: false }} />
         )}
 
-        {placeMarkers.length > 0 ? (
-          placeMarkers.map((m) => (
-            <Marker
-              key={m.number}
-              position={[m.lat, m.lng]}
-              icon={createNumberedIcon(m.number, hoveredPlaceIndex === m.originalIndex)}
-            >
-              <Popup><strong>{m.number}. {m.name}</strong></Popup>
+        {stops.length > 0 ? (
+          stops.map(({ key, position, name, number, isNight }) => (
+            <Marker key={key} position={position} icon={createStopIcon(isNight ? MOON : number, isNight)} interactive={!isStill} keyboard={!isStill} alt={name}>
+              {!isStill && <Popup><strong>{hasSeveralDays ? `${t("itinerary.dayHeader", { n: number })} · ` : `${number}. `}{name}</strong></Popup>}
             </Marker>
           ))
         ) : (
-          <Marker position={center} icon={createLocationIcon()}>
+          <Marker position={center} icon={createStopIcon("")}>
             <Popup>{location.name}</Popup>
           </Marker>
         )}
 
-        <MapController coords={fitCoords} coordsByIndex={coordsByIndex} resetRef={resetRef} panToRef={panToRef} />
+        <MapController coords={positions.length > 0 ? positions : [center]} resetRef={resetRef} />
       </MapContainer>
 
-      <button
-        className="map__reset-btn"
-        onClick={() => resetRef.current?.()}
-        title={t("itinerary.resetMapView")}
-        aria-label={t("itinerary.resetMapView")}
-      >
-        <MdOutlineFilterCenterFocus />
-      </button>
+      {!isStill && (
+        <button
+          type="button"
+          className="map__reset-btn"
+          onClick={() => resetRef.current?.()}
+          title={t("itinerary.resetMapView")}
+          aria-label={t("itinerary.resetMapView")}
+        >
+          <MdOutlineFilterCenterFocus />
+        </button>
+      )}
     </div>
   );
 };

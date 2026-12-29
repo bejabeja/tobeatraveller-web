@@ -45,6 +45,7 @@ describe('AuthService', () => {
         vi.clearAllMocks();
         mockUserRepository = {
             findByEmail: vi.fn(),
+            getUserById: vi.fn().mockResolvedValue(mockUser),
         };
         authService = new AuthService(mockUserRepository);
     });
@@ -482,7 +483,38 @@ describe('AuthService', () => {
         });
     });
 
+    describe('emailOfPasswordResetLink()', () => {
+        it('says whose password the link changes, without spending it', async () => {
+            const mockPasswordResetRepository = {
+                findByTokenHash: vi.fn().mockResolvedValue({ id: 'reset-1', user_id: 'user-1' }),
+                markAsUsed: vi.fn(),
+            };
+            mockUserRepository.getUserById.mockResolvedValue({ ...mockUser, email: 'john@example.com' });
+            authService = new AuthService(mockUserRepository, null, mockPasswordResetRepository, null);
+
+            await expect(authService.emailOfPasswordResetLink('raw-token')).resolves.toBe('john@example.com');
+            expect(mockPasswordResetRepository.markAsUsed).not.toHaveBeenCalled();
+        });
+
+        it('says nothing of a link that is spent or out of date', async () => {
+            authService = new AuthService(mockUserRepository, null, { findByTokenHash: vi.fn().mockResolvedValue(null) }, null);
+
+            await expect(authService.emailOfPasswordResetLink('raw-token')).rejects.toBeInstanceOf(NotFoundError);
+        });
+    });
+
     describe('resetPassword()', () => {
+        it('gives back the account, to sign it in', async () => {
+            const mockPasswordResetRepository = {
+                findByTokenHash: vi.fn().mockResolvedValue({ id: 'reset-1', user_id: 'user-1' }),
+                markAsUsed: vi.fn().mockResolvedValue(true),
+            };
+            mockUserRepository.updatePassword = vi.fn();
+            authService = new AuthService(mockUserRepository, null, mockPasswordResetRepository, null);
+
+            await expect(authService.resetPassword('raw-token', 'newpassword123')).resolves.toMatchObject({ id: 'user-1', username: 'johndoe' });
+        });
+
         // Regression: the link was checked, the password changed, and only then the link marked
         // as used, so the same link opened twice at once could set the password twice.
         it('uses a link only once, even when it is opened twice at the same time', async () => {
@@ -551,7 +583,7 @@ describe('AuthService', () => {
                 markAsUsed: vi.fn().mockResolvedValue(true),
             };
             mockUserRepository.updatePassword = vi.fn();
-            mockUserRepository.getUserById = vi.fn().mockResolvedValue({ id: 'user-1', username: 'johndoe', email: 'john@example.com', language: 'es' });
+            mockUserRepository.getUserById = vi.fn().mockResolvedValue({ ...mockUser, email: 'john@example.com', language: 'es' });
             authService = new AuthService(mockUserRepository, mockEmailService, mockPasswordResetRepository, null);
 
             await authService.resetPassword('raw-token', 'newpassword123');
@@ -566,10 +598,10 @@ describe('AuthService', () => {
                 markAsUsed: vi.fn().mockResolvedValue(true),
             };
             mockUserRepository.updatePassword = vi.fn();
-            mockUserRepository.getUserById = vi.fn().mockRejectedValue(new Error('db hiccup'));
+            mockUserRepository.getUserById = vi.fn().mockResolvedValueOnce(mockUser).mockRejectedValue(new Error('db hiccup'));
             authService = new AuthService(mockUserRepository, mockEmailService, mockPasswordResetRepository, null);
 
-            await expect(authService.resetPassword('raw-token', 'newpassword123')).resolves.toBeUndefined();
+            await expect(authService.resetPassword('raw-token', 'newpassword123')).resolves.toMatchObject({ id: 'user-1' });
 
             expect(mockPasswordResetRepository.markAsUsed).toHaveBeenCalledWith('reset-1');
         });

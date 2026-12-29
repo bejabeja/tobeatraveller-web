@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
+import { IoTimeOutline } from "react-icons/io5";
+import EmptyState from "../../components/emptyState/EmptyState";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import SelectMenu from "../../components/form/SelectMenu";
+import LoadingButton from "../../components/LoadingButton";
 import { getRecentAuditLog } from "../../services/auditLog";
 import { AUDIT_DESCRIPTIONS, describeEntry, humanizeAction } from "./auditEntryDescriptions";
-import "./InternalAuditLog.scss";
+import "../../components/form/InputForm.scss";
+import { PANEL_DATE_TIME } from "./panelDateTime";
 
 const PAGE_SIZE = 50;
 const SKELETON_ROWS = 8;
 
 const InternalAuditLog = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [entries, setEntries] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -34,21 +39,32 @@ const InternalAuditLog = () => {
         setPage(targetPage);
         setError(null);
       })
-      .catch(() => { if (requestId === latestRequestId.current) setError("error"); })
+      .catch(() => {
+        if (requestId !== latestRequestId.current) return;
+        // What is already on screen stays, with its button to try again.
+        if (targetPage === 1) setError("error");
+        else toast.error(t("lifeDiary.loadMoreError"));
+      })
       .finally(() => { if (requestId === latestRequestId.current) setLoading(false); });
   };
 
   useEffect(() => { loadEntries(1); }, [action, dateFrom, dateTo]); // eslint-disable-line react-hooks/exhaustive-deps -- back to page 1 on a new filter
 
+  const isFiltered = Boolean(action || dateFrom || dateTo);
+  const clearFilters = () => {
+    setAction("");
+    setDateFrom("");
+    setDateTo("");
+  };
+
   if (error) return <FeatureLoadState status={error} onRetry={() => loadEntries(1)} />;
 
   return (
-    <section className="internal-audit-log">
-      <div className="internal-audit-log__filters">
-        <div className="internal-audit-log__filter">
-          {t("admin.auditFilterActionLabel")}
+    <section className="internal-panel">
+      <div className="internal-panel__filters">
+        <div className="input">
+          <span className="input__label">{t("admin.auditFilterActionLabel")}</span>
           <SelectMenu
-            variant="compact"
             ariaLabel={t("admin.auditFilterActionLabel")}
             options={[
               { value: "", label: t("admin.auditFilterAllActions") },
@@ -58,43 +74,45 @@ const InternalAuditLog = () => {
             onChange={setAction}
           />
         </div>
-        <label>
-          {t("admin.auditFilterDateFromLabel")}
-          <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+        <label className="input">
+          <span className="input__label">{t("admin.auditFilterDateFromLabel")}</span>
+          <input type="date" className="input__field" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
         </label>
-        <label>
-          {t("admin.auditFilterDateToLabel")}
-          <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+        <label className="input">
+          <span className="input__label">{t("admin.auditFilterDateToLabel")}</span>
+          <input type="date" className="input__field" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
         </label>
       </div>
 
       {loading && entries.length === 0 ? (
-        <ul className="internal-audit-log__list" role="status" aria-busy="true" aria-label={t("common.loading")}>
+        <ul className="internal-panel__list" role="status" aria-busy="true" aria-label={t("common.loading")}>
           {Array.from({ length: SKELETON_ROWS }, (_, i) => (
-            <li key={i} className="internal-audit-log__row">
-              <span className="skeleton skeleton--text internal-audit-log__description-skeleton" />
-              <span className="skeleton skeleton--text internal-audit-log__date-skeleton" />
+            <li key={i} className="internal-panel__row">
+              <span className="skeleton skeleton--text internal-panel__skeleton internal-panel__skeleton--line" />
+              <span className="skeleton skeleton--text internal-panel__skeleton" />
             </li>
           ))}
         </ul>
       ) : entries.length === 0 ? (
-        <p className="internal-audit-log__empty">{t("admin.auditNoEntries")}</p>
+        <EmptyState Icon={IoTimeOutline} text={t("admin.auditNoEntries")}>
+          {isFiltered && (
+            <button type="button" className="btn btn--secondary" onClick={clearFilters}>{t("explore.clearFiltersLink")}</button>
+          )}
+        </EmptyState>
       ) : (
         <>
-          <ul className="internal-audit-log__list">
+          <ul className="internal-panel__list">
             {entries.map((entry) => (
-              <li key={entry.id} className="internal-audit-log__row">
-                <span className="internal-audit-log__description">{describeEntry(entry, t)}</span>
-                <span className="internal-audit-log__date">{new Date(entry.createdAt).toLocaleString()}</span>
+              <li key={entry.id} className="internal-panel__row">
+                <span>{describeEntry(entry, t)}</span>
+                <time className="internal-panel__meta" dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleString(i18n.language, PANEL_DATE_TIME)}</time>
               </li>
             ))}
           </ul>
-          <div className="internal-audit-log__footer">
-            <span>{t("admin.auditShowingCount", { shown: entries.length, total })}</span>
+          <div className="internal-panel__more">
+            <span className="internal-panel__meta">{t("admin.auditShowingCount", { shown: entries.length, total })}</span>
             {entries.length < total && (
-              <button type="button" disabled={loading} onClick={() => loadEntries(page + 1)}>
-                {t("admin.auditLoadMore")}
-              </button>
+              <LoadingButton isLoading={loading} onClick={() => loadEntries(page + 1)}>{t("admin.auditLoadMore")}</LoadingButton>
             )}
           </div>
         </>

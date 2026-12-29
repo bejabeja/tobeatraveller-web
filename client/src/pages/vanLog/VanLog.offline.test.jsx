@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { CHANGE_KINDS, CHANGE_STATUS, COLLECTIONS } from "@tobeatraveller/shared";
 
@@ -25,7 +25,7 @@ jest.mock("../../offline/useOutbox", () => ({
 }));
 jest.mock("../../hooks/usePageMeta.js", () => ({ usePageMeta: jest.fn() }));
 jest.mock("./VanLogStatsView", () => () => null);
-jest.mock("./VanLogEntryModal", () => () => null);
+jest.mock("./VanLogEntryModal", () => ({ entry, onDelete }) => <button type="button" onClick={() => onDelete(entry)}>delete it</button>);
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn(), custom: jest.fn(), dismiss: jest.fn() } }));
 
 import toast from "react-hot-toast";
@@ -79,8 +79,7 @@ it("adds up the kept expenses and those waiting to be sent when there is no conn
 
   renderPage();
 
-  expect(await screen.findByText("vanLog.totalSpent")).toBeInTheDocument();
-  const total = screen.getByText("vanLog.totalSpent").closest(".van-log__summary-total");
+  const total = (await screen.findByText("vanLog.sinceStart")).closest(".van-log__summary-figure");
   expect(total).toHaveTextContent("75");
 });
 
@@ -97,9 +96,8 @@ describe("deleting an expense that has not been sent yet", () => {
     status: CHANGE_STATUS.PENDING,
   };
   const deleteEntry = (title) => {
-    const row = screen.getByText(title).closest(".van-log__entry");
-    fireEvent.click(within(row).getByRole("button", { name: "common.moreOptions" }));
-    fireEvent.click(within(row).getByRole("button", { name: /common.delete/ }));
+    fireEvent.click(screen.getByText(title));
+    fireEvent.click(screen.getByRole("button", { name: "delete it" }));
   };
 
   beforeEach(() => {

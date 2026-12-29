@@ -18,13 +18,19 @@ describe('loadAppConfig', () => {
         const dispatch = await loadWith({ ok: true, json: async () => ({ billingEnabled: true }) });
 
         expect(global.fetch).toHaveBeenCalledWith('http://api.test/config', expect.objectContaining({ signal: expect.any(AbortSignal) }));
-        expect(dispatch).toHaveBeenCalledWith({ type: SET_APP_CONFIG, payload: { billingEnabled: true } });
+        expect(dispatch).toHaveBeenCalledWith({ type: SET_APP_CONFIG, payload: { billingEnabled: true, webPushPublicKey: null } });
+    });
+
+    it('keeps the public key browsers need to accept our pushes', async () => {
+        const dispatch = await loadWith({ ok: true, json: async () => ({ billingEnabled: false, webPushPublicKey: 'public' }) });
+
+        expect(dispatch).toHaveBeenCalledWith({ type: SET_APP_CONFIG, payload: { billingEnabled: false, webPushPublicKey: 'public' } });
     });
 
     it('treats anything but an explicit true as billing off', async () => {
         const dispatch = await loadWith({ ok: true, json: async () => ({ billingEnabled: 'yes' }) });
 
-        expect(dispatch).toHaveBeenCalledWith({ type: SET_APP_CONFIG, payload: { billingEnabled: false } });
+        expect(dispatch).toHaveBeenCalledWith({ type: SET_APP_CONFIG, payload: { billingEnabled: false, webPushPublicKey: null } });
     });
 
     it('reports the failure, so the pages stop waiting, when the API answers with an error', async () => {

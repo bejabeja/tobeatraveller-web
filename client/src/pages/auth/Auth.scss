@@ -1,172 +1,111 @@
 .auth {
-  position: relative;
   display: flex;
-  align-items: flex-end;
   min-height: 100vh;
   min-height: 100svh;
-  overflow: hidden;
-  background-color: #001a33;
+  background: var(--page-color);
 
-  @media (min-width: 480px) {
-    align-items: stretch;
-    height: 100%;
-    min-height: var(--container-whitout-navbar);
-  }
-
-  // There is no menu on these pages: without this, someone whose browser is in another
-  // language has no way to read them in theirs.
-  &__lang {
-    position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    z-index: 2;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
-  }
-
-  &__bg {
-    position: absolute;
-    inset: 0;
-    background-image: url("/images/auth-van.webp");
-    background-size: cover;
-    // The van sits left of centre in the photo: a narrow phone screen would cut it off.
-    background-position: 25% center;
-    filter: brightness(0.55);
-    opacity: 0;
-    transition: opacity 0.6s ease-in-out;
-
-    &.loaded {
-      opacity: 1;
-    }
-
-    @media (min-width: 900px) {
-      display: none;
-    }
-  }
-
-  // Left branding panel: desktop only
-  &__visual {
+  &__photo {
     display: none;
 
-    @media (min-width: 900px) {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 3rem;
-      background-image: url("/images/auth-van.webp");
-      background-size: cover;
-      background-position: 25% center;
-      position: relative;
-      opacity: 0;
-      transition: opacity 0.6s ease-in-out;
-
-      &::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(160deg, rgba(0, 40, 90, 0.82) 0%, rgba(0, 100, 160, 0.55) 100%);
-      }
-
-      > * {
-        position: relative;
-        z-index: 1;
-      }
-
-      &--loaded {
-        opacity: 1;
-      }
-    }
-  }
-
-  &__brand {
-    display: inline-flex;
-    align-items: center;
-    text-decoration: none;
-    width: fit-content;
-
-    img {
+    @media (min-width: 1024px) {
       display: block;
-      width: auto;
+      flex: 1 1 0;
+      background: var(--accent-color) url("/images/auth-van.webp") 25% center / cover no-repeat;
     }
   }
 
-  &__form-logo {
-    display: inline-flex;
+  &__side {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--space-xs) var(--page-gutter) calc(var(--space-xl) + env(safe-area-inset-bottom));
+  }
+
+  // There is no menu on these pages: without the language here, someone whose browser is in
+  // another one has no way to read them in theirs.
+  &__bar {
+    display: flex;
     align-items: center;
-    text-decoration: none;
-    width: fit-content;
-    margin-bottom: 1.5rem;
-
-    img {
-      display: block;
-      width: auto;
-    }
+    min-height: 44px;
   }
 
-  &__consent {
+  &__lang {
+    width: fit-content;
+    margin-left: auto;
+  }
+
+  &__back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -12px;
+    color: var(--text-color);
+    font-size: 1.5rem;
+  }
+
+  &__content,
+  &__form {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    margin-top: 0.75rem;
-    margin-bottom: 0.25rem;
+    width: 100%;
   }
 
-  &__consent-label {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    font-size: 0.8rem;
-    color: var(--text-secondary-color);
-    cursor: pointer;
-    line-height: 1.5;
-    width: auto;
-    transition: color 0.15s;
+  &__content {
+    gap: var(--space-md);
+    max-width: 420px;
+    margin: var(--space-sm) auto 0;
 
-    input[type="checkbox"] {
-      width: 20px;
-      min-width: 20px;
-      height: 20px;
-      margin-top: 0;
-      cursor: pointer;
-      accent-color: var(--primary-color);
+    @media (min-width: 768px) {
+      margin-block: auto;
+    }
+  }
+
+  &__form {
+    gap: var(--space-sm);
+
+    .input {
+      margin-bottom: 0;
     }
 
-    a {
-      color: var(--primary-color);
+    .input__error a {
+      display: inline-block;
+      width: auto;
+      color: inherit;
+      font-weight: var(--weight-semibold);
       text-decoration: underline;
       text-underline-offset: 2px;
-      font-weight: 500;
-      width: auto;
-      &:hover { text-decoration-thickness: 2px; }
-    }
-
-    strong { color: var(--text-color); }
-
-    &--error {
-      color: var(--error-color, #d62839);
-
-      strong { color: var(--error-color, #d62839); }
-
-      input[type="checkbox"] {
-        outline: 2px solid var(--error-color, #d62839);
-        outline-offset: 1px;
-        border-radius: 2px;
-        accent-color: var(--error-color, #d62839);
-      }
     }
   }
 
-  &__required {
-    color: var(--error-color, #d62839);
-    font-weight: 700;
+  &__logo {
+    width: fit-content;
+
+    img {
+      display: block;
+    }
   }
 
-  &__consent-error {
-    font-size: 0.75rem;
-    color: var(--error-color);
-    margin: 0;
-    padding-left: 1.3rem;
+  &__title {
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    line-height: 1.25;
+  }
+
+  &__subtitle {
+    color: var(--text-secondary-color);
+    overflow-wrap: anywhere;
+  }
+
+  &__title + &__subtitle {
+    margin-top: var(--space-2xs);
+  }
+
+  &__submit {
+    width: 100%;
+    min-height: 48px;
   }
 
   // White with the "G" in colour, as Google's sign-in guidelines ask, whatever the theme.
@@ -174,20 +113,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.75rem;
+    gap: var(--space-sm);
     min-height: 48px;
-    padding: 0 1rem;
-    border: 1px solid #dadce0;
-    border-radius: 8px;
-    background: #fff;
+    padding: 0 var(--space-md);
+    border: 1.5px solid var(--control-border-color);
+    border-radius: var(--radius-md);
+    background: var(--white-color);
     color: #1f1f1f;
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     text-decoration: none;
-    transition: background-color 0.15s, box-shadow 0.15s;
 
-    &:hover { background: #f8f9fa; box-shadow: 0 1px 3px rgba(60, 64, 67, 0.2); }
-    &:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+    &:hover {
+      background: var(--surface-color);
+    }
   }
 
   // Which Google account a new account is for: a plain fact, not a warning.
@@ -195,14 +133,11 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem 0.6rem;
-    margin-top: 0.75rem;
-    padding: 0.6rem 0.85rem;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    background: var(--surface-color);
-    color: var(--text-color);
-    font-size: 0.85rem;
+    gap: var(--space-xs) var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-lg);
+    background: var(--white-color);
+    font-size: var(--text-small);
 
     svg {
       flex-shrink: 0;
@@ -215,19 +150,12 @@
     overflow-wrap: anywhere;
   }
 
-  &__google-account-switch {
-    color: var(--accent-color);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
   &__divider {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin: 0.25rem 0;
-    font-size: 0.8rem;
+    gap: var(--space-sm);
+    margin: 0;
+    font-size: var(--text-small);
     color: var(--text-secondary-color);
 
     &::before,
@@ -239,293 +167,60 @@
     }
   }
 
-  &__tagline {
-    h2 {
-      font-size: 2.5rem;
-      font-weight: 800;
-      color: white;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      margin-bottom: 1rem;
-    }
-
-    p {
-      font-size: 1rem;
-      color: rgba(255, 255, 255, 0.78);
-      line-height: 1.65;
-      max-width: 340px;
-    }
-  }
-
-  // Right form panel
-  &__panel {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    width: 100%;
-    position: relative;
-    z-index: 1;
-
-    @media (min-width: 480px) {
-      align-items: center;
-      padding: 2rem;
-    }
-
-    @media (min-width: 900px) {
-      flex: 0 0 480px;
-      background-color: var(--white-color);
-      padding: 0 3rem;
-      box-shadow: -2px 0 40px rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  &__form {
-    background-color: var(--white-color);
-    padding: 1.75rem 1.5rem 1.5rem;
-    border-radius: 28px 28px 0 0;
-    max-width: 100%;
-    width: 100%;
-    box-shadow: 0 -6px 32px rgba(0, 0, 0, 0.18);
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    max-height: 74vh;
-    overflow-y: auto;
-
-    // InputForm has its own margin-bottom: 0.5rem, don't add to it
-    .input { margin-bottom: 0; }
-
-    @media (min-width: 480px) {
-      border-radius: 20px;
-      width: 100%;
-      max-width: 400px;
-      padding: 2rem 1.75rem;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
-      background-color: rgba(255, 255, 255, 0.97);
-      gap: 1rem;
-      max-height: none;
-      overflow-y: visible;
-    }
-
-    @media (min-width: 900px) {
-      background: transparent;
-      box-shadow: none;
-      border-radius: 0;
-      padding: 0;
-      width: 100%;
-      max-width: 380px;
-      gap: 1.25rem;
-    }
-
-    &-logo {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--primary-color);
-      text-decoration: none;
-      letter-spacing: -0.02em;
-
-      svg {
-        font-size: 1.2rem;
-        width: auto;
-        flex-shrink: 0;
-      }
-
-      @media (min-width: 900px) {
-        display: none;
-      }
-    }
-
-    &-header {
-      @media (min-width: 900px) {
-        text-align: left;
-      }
-    }
-
-    &-title {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: var(--text-color);
-      letter-spacing: -0.02em;
-
-      @media (min-width: 900px) {
-        font-size: 2rem;
-      }
-    }
-
-    &-subtitle {
-      margin-top: 0.35rem;
-      font-size: 0.875rem;
-      color: var(--text-secondary-color);
-    }
-
-    // Said where people decide to join, not only on the plans page: it is free right now and
-    // joining now keeps a special price.
-    &-beta {
-      margin-top: 0.5rem;
-      font-size: 0.8rem;
-      color: var(--text-secondary-color);
-
-      a {
-        color: var(--primary-color);
-        font-weight: 600;
-      }
-    }
-
-    &-referral-banner,
-    &-reason {
-      margin-top: 0.75rem;
-      padding: 0.6rem 0.85rem;
-      border-radius: 12px;
-      background: rgba(181, 80, 27, 0.1);
-      color: var(--primary-color);
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .input {
-      margin-bottom: 0;
-
-      &__label {
-        font-size: 0.8rem;
-        margin-bottom: 0.25rem;
-      }
-
-      &__field {
-        padding: 0.55em 0.875em;
-        font-size: 0.9rem;
-        background-color: #f7f9fc;
-        border-color: #dde3ec;
-
-        &:focus {
-          background-color: var(--white-color);
-        }
-
-        &--invalid {
-          border-color: red;
-        }
-      }
-
-      &__error {
-        font-size: 0;
-        line-height: 0;
-        margin-top: 0;
-        min-height: 0;
-        overflow: hidden;
-      }
-    }
-
-    .input:has(.input__field--invalid) .input__error {
-      font-size: 0.72rem;
-      line-height: 1.3;
-      margin-top: 0.2rem;
-    }
-
-    &-error {
-      color: var(--error-color);
-      font-size: 0.875rem;
-      text-align: center;
-      min-height: 0;
-    }
-
-    &-link {
-      display: flex;
-      align-items: center;
-      flex-direction: column;
-      gap: 0.875rem;
-      text-align: center;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border-color);
-
-      // The main action as wide as the guest one below it: narrower, it read
-      // as the secondary choice.
-      .btn--primary {
-        width: 100%;
-        padding-top: 0.85em;
-        padding-bottom: 0.85em;
-      }
-
-      a {
-        font-size: 0.875rem;
-        color: var(--text-secondary-color);
-        text-decoration: none;
-
-        strong {
-          color: var(--primary-color);
-          font-weight: 600;
-          width: auto;
-        }
-
-        &:hover strong {
-          text-decoration: underline;
-        }
-      }
-    }
-
-    &-browse {
-      font-size: 0.8rem;
-      color: var(--text-secondary-color);
-      text-decoration: none;
-      padding-top: 0.25rem;
-      border-top: 1px solid var(--border-color);
-      width: 100%;
-      text-align: center;
-
-      &:hover {
-        color: var(--primary-color);
-      }
-    }
-
-    &-guest {
-      background: none;
-      border: 1px dashed #cdd5e0;
-      color: var(--text-secondary-color);
-      border-radius: 8px;
-      padding: 0.5rem 1.25rem;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-family: inherit;
-      width: 100%;
-      transition: border-color 0.2s, color 0.2s;
-
-      &:hover {
-        border-color: var(--primary-color);
-        color: var(--primary-color);
-      }
-    }
-  }
-
-  &__username-status {
-    font-size: 0.68rem;
-    font-weight: 600;
-    padding: 0.15rem 0.5rem;
-    border-radius: 999px;
-    line-height: 1.4;
-    white-space: nowrap;
+  &__google-account-switch,
+  &__forgot,
+  &__link,
+  &__other a,
+  &__other button {
+    display: inline-flex;
+    align-items: center;
     width: fit-content;
+    min-height: 44px;
+    color: var(--accent-color);
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
 
-    &--checking  { color: var(--text-secondary-color); background-color: #f1f5f9; }
-    &--available { color: #15803d;                     background-color: #f0fdf4; }
-    &--taken     { color: var(--error-color);           background-color: #fef2f2; }
+    &:hover {
+      text-decoration: underline;
+    }
   }
-}
 
-// Optional, so it reads as an aside under the fields that matter.
-.auth__field-hint {
-  margin-top: 0.35rem;
-  font-size: 0.8rem;
-  color: var(--text-secondary-color);
-}
+  &__forgot {
+    align-self: flex-end;
+    margin-block: calc(-1 * var(--space-sm)) calc(-1 * var(--space-xs));
+  }
 
-.auth__referral-toggle {
-  align-self: flex-start;
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 0.875rem;
-  color: var(--primary-color);
-  text-decoration: underline;
-  cursor: pointer;
+  &__link {
+    align-self: center;
+  }
+
+  &__other {
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+    text-align: center;
+
+    button {
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      font-family: inherit;
+      font-weight: var(--weight-regular);
+      cursor: pointer;
+    }
+  }
+
+  &__terms {
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--text-secondary-color);
+
+    a {
+      color: var(--accent-color);
+      font-weight: var(--weight-semibold);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
 }

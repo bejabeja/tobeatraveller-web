@@ -1,0 +1,71 @@
+// ── Responsive ────────────────────────────────────────────────────────────────
+
+// Very small screens (< 380px): 2-col category grid
+@media (max-width: 380px) {
+  .cexp__cat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cexp__counters {
+    flex-direction: column;
+  }
+}
+
+// Tablet / desktop (≥ 640px): cexp is already max-width 640px
+@media (min-width: 640px) {
+  .cexp__hero {
+    padding: 1.75rem;
+  }
+
+  .cexp__card {
+    padding: 1.5rem;
+  }
+}
+
+// Start date (optional)
+.cexp__date-hint {
+  margin: -0.3rem 0 0;
+  font-size: var(--text-label);
+  color: var(--text-secondary-color);
+}
+
+.cexp__date-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.cexp__date-input {
+  width: fit-content;
+  background: var(--white-color);
+  border: 1.5px solid var(--control-border-color);
+  border-radius: var(--radius-md);
+  padding: 0.65rem 0.9rem;
+  font: inherit;
+  color: var(--text-color);
+
+  &:focus {
+    outline: none;
+    border-color: var(--accent-color);
+  }
+}
+
+.cexp__date-clear {
+  width: fit-content;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  color: var(--accent-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cexp__date-range {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  color: var(--accent-color);
+}

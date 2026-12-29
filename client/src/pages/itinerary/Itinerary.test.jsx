@@ -6,19 +6,17 @@ jest.mock("react-redux", () => ({ useDispatch: () => jest.fn(), useSelector: (se
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es" } }) }));
 jest.mock("react-hot-toast", () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
 let mockAuthenticated = false;
-jest.mock("../../store/auth/authSelectors", () => ({ selectIsAuthenticated: () => mockAuthenticated, selectAuthUser: () => null }));
+let mockAuthUser = null;
+jest.mock("../../store/auth/authSelectors", () => ({ selectIsAuthenticated: () => mockAuthenticated, selectAuthUser: () => mockAuthUser }));
 jest.mock("../../hooks/usePackingListProgress", () => ({ usePackingListProgress: () => (list) => list }));
-let mockMe = null;
-jest.mock("../../store/user/userInfoSelectors.js", () => ({ selectMe: () => mockMe }));
+jest.mock("../../store/user/userInfoSelectors.js", () => ({ selectMe: () => null }));
 jest.mock("../../store/user/userInfoActions.js", () => ({ setUserInfo: jest.fn(), setUserInfoItineraries: jest.fn() }));
 jest.mock("../../services/itinerary.js", () => ({ getItineraryById: jest.fn(), cloneItinerary: jest.fn(), deleteItinerary: jest.fn(), setItineraryVisibility: jest.fn() }));
 jest.mock("../../services/users.js", () => ({ getUserById: jest.fn(() => Promise.resolve({ id: "u2", username: "ana" })) }));
-jest.mock("../../services/favorites.js", () => ({ addFavorite: jest.fn(), removeFavorite: jest.fn(), checkIsFavorite: jest.fn() }));
 jest.mock("../../hooks/useLike.js", () => ({ useLike: () => ({ isLiked: false, likesCount: 0, handleToggleLike: jest.fn() }) }));
 jest.mock("../../hooks/usePageMeta.js", () => ({ usePageMeta: jest.fn() }));
 jest.mock("../../utils/analytics", () => ({ trackEvent: jest.fn() }));
-jest.mock("../../utils/shareTrip", () => ({ shareTrip: jest.fn() }));
-jest.mock("../../components/itineraries/comments/Comments.jsx", () => () => null);
+jest.mock("../../services/vanLogs", () => ({ getVanLogStats: jest.fn(() => Promise.resolve({ byTrip: [] })) }));
 jest.mock("../../components/itineraries/map/Map.jsx", () => () => null);
 let mockHeroImages;
 jest.mock("../../components/itineraries/HeroCarousel.jsx", () => ({ images }) => { mockHeroImages = images; return null; });
@@ -27,7 +25,7 @@ jest.mock("../../components/seo/JsonLd.jsx", () => () => null);
 import { cloneItinerary, deleteItinerary, getItineraryById, setItineraryVisibility } from "../../services/itinerary.js";
 import toast from "react-hot-toast";
 import { getUserById } from "../../services/users.js";
-import { shareTrip } from "../../utils/shareTrip";
+import { getVanLogStats } from "../../services/vanLogs";
 import { trackEvent } from "../../utils/analytics";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import Itinerary from "./Itinerary";
@@ -94,9 +92,9 @@ describe("when the trip cannot be loaded", () => {
     getItineraryById.mockRejectedValueOnce(notFoundError("Itinerary not found"));
     renderTrip();
 
-    expect(await screen.findByRole("heading", { name: "errors.pageNotFoundTitle" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "errors.wrongWayTitle" })).toBeInTheDocument();
     expect(screen.queryByText("errors.title")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "nav.explore" })).toHaveAttribute("href", "/explore");
+    expect(screen.getByRole("link", { name: "errors.seeRoutes" })).toHaveAttribute("href", "/explore");
   });
 });
 
@@ -183,19 +181,6 @@ it("says on the trip the vehicle it was slept in", async () => {
   expect(await screen.findByText(/vehicle.types.car/)).toBeInTheDocument();
 });
 
-// Regression: an icon with its name only in a tooltip, which a phone never shows.
-it("shows the name of copying someone else's trip, not only an icon", async () => {
-  getItineraryById.mockResolvedValue(TRIP);
-
-  render(
-    <MemoryRouter initialEntries={["/itinerary/t1"]}>
-      <Routes><Route path="/itinerary/:id" element={<Itinerary />} /></Routes>
-    </MemoryRouter>
-  );
-
-  expect(await screen.findByRole("button", { name: "itinerary.cloneToMyTrips" })).toHaveTextContent("itinerary.cloneToMyTrips");
-});
-
 const PRIVATE_TRIP_WITH_A_PLACE = { ...TRIP, isPublic: false, places: [{ name: "Sagres", dayNumber: 1 }] };
 
 describe("right after publishing a trip", () => {
@@ -210,20 +195,20 @@ describe("right after publishing a trip", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockMe = { id: "u2" };
+    mockAuthUser = { id: "u2" };
   });
-  afterAll(() => { mockMe = null; });
+  afterAll(() => { mockAuthUser = null; });
 
   // Regression-in-waiting: after creating a trip they ended on their profile, with nothing that invited them to send it to anyone.
-  it("offers to share the trip, and shares it, saying it came from that prompt", async () => {
-    shareTrip.mockResolvedValue("native");
+  it("offers to share the trip, saying it came from that prompt", async () => {
+    Object.assign(navigator, { clipboard: { writeText: jest.fn(() => Promise.resolve()) } });
     renderJustPublished();
 
     fireEvent.click(await screen.findByRole("button", { name: "itinerary.publishedShare" }));
+    fireEvent.click(screen.getByRole("button", { name: "itinerary.copyLink" }));
 
-    await screen.findByText("itinerary.publishedTitle");
-    expect(shareTrip).toHaveBeenCalledWith(expect.objectContaining({ title: "Algarve" }));
-    expect(trackEvent).toHaveBeenCalledWith("trip_shared", { source: "published_prompt", method: "native" });
+    await waitFor(() => expect(trackEvent).toHaveBeenCalledWith("trip_shared", { source: "published_prompt", method: "copy" }));
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expect.stringMatching(/\/itinerary\/t1$/));
   });
 
   it("says a private trip is only theirs, and offers to publish it instead of sharing it", async () => {
@@ -298,28 +283,26 @@ describe("the places of a trip", () => {
     );
   };
 
-  it("links a place with coordinates to the directions, outside the button that selects it", async () => {
+  it("links a place with coordinates to the directions", async () => {
     renderTrip([{ name: "Faro", latitude: "37.0194", longitude: "-7.9322", dayNumber: 1 }]);
 
     const link = await screen.findByRole("link", { name: /itinerary.directions/ });
 
     expect(link).toHaveAttribute("href", "https://www.google.com/maps/dir/?api=1&destination=37.0194,-7.9322");
-    expect(link.closest('[role="button"]')).toBeNull();
-    expect(within(screen.getByRole("button", { name: /Faro/ })).queryByRole("link")).toBeNull();
   });
 
   it("invites its owner to add the places of a trip without any", async () => {
-    mockMe = { id: "u2" };
+    mockAuthUser = { id: "u2" };
     renderTrip([]);
 
     expect(await screen.findByText("itinerary.noPlacesYet")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "itinerary.addPlaces" })).toHaveAttribute("href", "/itinerary/edit/t1#edit-places");
-    mockMe = null;
+    mockAuthUser = null;
   });
 
   // Regression: it opened the editor of route trips for an experience, which has its own.
   it("takes the owner of an experience without places to the editor of experiences", async () => {
-    mockMe = { id: "u2" };
+    mockAuthUser = { id: "u2" };
     getItineraryById.mockResolvedValue({ ...TRIP, source: "experience", places: [] });
     render(
       <MemoryRouter initialEntries={["/itinerary/t1"]}>
@@ -328,7 +311,7 @@ describe("the places of a trip", () => {
     );
 
     expect(await screen.findByRole("link", { name: "itinerary.addPlaces" })).toHaveAttribute("href", "/experience/edit/t1");
-    mockMe = null;
+    mockAuthUser = null;
   });
 
   it("shows nothing about missing places to someone else", async () => {
@@ -356,38 +339,118 @@ describe("the places of a trip", () => {
   });
 });
 
-describe("copying someone else's trip", () => {
+describe("saving someone else's trip", () => {
   beforeEach(() => {
     mockAuthenticated = true;
-    getItineraryById.mockResolvedValue(TRIP);
+    mockAuthUser = { id: "u1" };
+    getItineraryById.mockImplementation((id) => Promise.resolve(id === "copy-1" ? { ...TRIP, id, userId: "u1", title: "My copy" } : TRIP));
     cloneItinerary.mockReset().mockResolvedValue({ id: "copy-1", source: "itinerary" });
   });
-  afterEach(() => { mockAuthenticated = false; });
-
-  // Regression: one tap on an unlabelled icon made a copy and opened it, without saying what was happening.
-  it("says what copying does before making the copy", async () => {
-    renderTrip();
-
-    fireEvent.click(await screen.findByRole("button", { name: "itinerary.cloneToMyTrips" }));
-
-    expect(screen.getByText("itinerary.cloneConfirmDesc")).toBeInTheDocument();
-    expect(cloneItinerary).not.toHaveBeenCalled();
+  afterEach(() => {
+    mockAuthenticated = false;
+    mockAuthUser = null;
+    getItineraryById.mockReset();
   });
 
-  it("makes the copy once they confirm", async () => {
+  it("makes it one of their own and opens it", async () => {
     renderTrip();
-    fireEvent.click(await screen.findByRole("button", { name: "itinerary.cloneToMyTrips" }));
 
-    fireEvent.click(document.querySelector(".modal__btn-confirm"));
+    fireEvent.click(await screen.findByRole("button", { name: "itinerary.saveToMyTrips" }));
 
-    await waitFor(() => expect(cloneItinerary).toHaveBeenCalledWith("t1"));
+    expect(await screen.findByRole("heading", { name: "My copy" })).toBeInTheDocument();
+    expect(cloneItinerary).toHaveBeenCalledWith("t1");
+    expect(screen.getByRole("link", { name: "itinerary.editItinerary" })).toHaveAttribute("href", "/itinerary/edit/copy-1");
+  });
+
+  describe("asked for before signing in", () => {
+    beforeEach(() => {
+      mockAuthUser = null;
+      sessionStorage.setItem("pendingTripSave", "t1");
+    });
+    afterEach(() => { mockAuthUser = null; });
+
+    it("saves it once they are back with their account", async () => {
+      mockAuthUser = { id: "u1" };
+      renderTrip();
+
+      await waitFor(() => expect(cloneItinerary).toHaveBeenCalledWith("t1"));
+    });
+
+    // Regression: whoever pressed it on their own trip while signed out ended up with it twice.
+    it("does not copy it when it turns out to be their own", async () => {
+      mockAuthUser = { id: "u2" };
+      renderTrip();
+
+      await screen.findByRole("heading", { name: "Algarve" });
+      expect(cloneItinerary).not.toHaveBeenCalled();
+      expect(sessionStorage.getItem("pendingTripSave")).toBeNull();
+    });
+  });
+
+  it("can be tried again when it fails", async () => {
+    cloneItinerary.mockRejectedValueOnce(new Error("offline"));
+    renderTrip();
+
+    fireEvent.click(await screen.findByRole("button", { name: "itinerary.saveToMyTrips" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("itinerary.saveToMyTripsFailed"));
+    expect(screen.getByRole("button", { name: "itinerary.saveToMyTrips" })).toBeEnabled();
+  });
+});
+
+describe("one's own trip", () => {
+  beforeEach(() => {
+    mockAuthenticated = true;
+    mockAuthUser = { id: "u2" };
+  });
+  afterEach(() => {
+    mockAuthenticated = false;
+    mockAuthUser = null;
+  });
+
+  // Regression: until their profile arrived it looked like someone else's, with a button to save it that made a copy.
+  it("is theirs before their profile has loaded", async () => {
+    getItineraryById.mockResolvedValue(TRIP);
+    renderTrip();
+
+    expect(await screen.findByRole("link", { name: "itinerary.editItinerary" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "itinerary.saveToMyTrips" })).not.toBeInTheDocument();
+  });
+
+  it("is made private in one tap, from the trip", async () => {
+    getItineraryById.mockResolvedValue({ ...TRIP, isPublic: true, places: [{ name: "Sagres", dayNumber: 1 }] });
+    setItineraryVisibility.mockResolvedValue({ isPublic: false });
+    renderTrip();
+
+    fireEvent.click(await screen.findByRole("button", { name: "itinerary.makePrivate" }));
+
+    expect(await screen.findByText("itinerary.privateNotice")).toBeInTheDocument();
+    expect(setItineraryVisibility).toHaveBeenCalledWith("t1", false);
+  });
+
+  it("says what was spent on this trip, and not on the others", async () => {
+    getItineraryById.mockResolvedValue(TRIP);
+    getVanLogStats.mockResolvedValueOnce({ byTrip: [{ tripId: "t1", currency: "EUR", total: 23 }, { tripId: "t9", currency: "EUR", total: 999 }] });
+    renderTrip();
+
+    expect(await screen.findByText(/^23/)).toBeInTheDocument();
+    expect(screen.queryByText(/999/)).not.toBeInTheDocument();
+  });
+
+  it("is not offered to be saved", async () => {
+    getItineraryById.mockResolvedValue(TRIP);
+    renderTrip();
+
+    await screen.findByRole("heading", { name: "Algarve" });
+
+    expect(screen.queryByRole("button", { name: "itinerary.saveToMyTrips" })).not.toBeInTheDocument();
   });
 });
 
 // Regression: deleting a trip was announced with the same rocket as a celebration.
 it("announces a deleted trip without the success icon", async () => {
   mockAuthenticated = true;
-  mockMe = { id: "u2" };
+  mockAuthUser = { id: "u2" };
   getItineraryById.mockResolvedValue(TRIP);
   deleteItinerary.mockResolvedValue({});
   render(
@@ -395,12 +458,87 @@ it("announces a deleted trip without the success icon", async () => {
       <Routes><Route path="/itinerary/:id" element={<Itinerary />} /></Routes>
     </MemoryRouter>
   );
-  fireEvent.click(await screen.findByRole("button", { name: "common.moreOptions" }));
-  fireEvent.click(screen.getByRole("menuitem", { name: "common.delete" }));
+  fireEvent.click(await screen.findByRole("button", { name: "itinerary.deleteItinerary" }));
 
   fireEvent.click(document.querySelector(".modal__btn-confirm"));
 
   await waitFor(() => expect(toast.success).toHaveBeenCalledWith("itinerary.deletedSuccess", { icon: null }));
   mockAuthenticated = false;
-  mockMe = null;
+  mockAuthUser = null;
+});
+
+describe("saving without an account", () => {
+  beforeEach(() => {
+    mockAuthenticated = false;
+    sessionStorage.clear();
+    cloneItinerary.mockReset().mockResolvedValue({ id: "copy-1", source: "itinerary" });
+    getItineraryById.mockResolvedValue(TRIP);
+  });
+  afterEach(() => { mockAuthenticated = false; });
+
+  const askToSave = async () => fireEvent.click(await screen.findByRole("button", { name: "itinerary.saveToMyTrips" }));
+
+  it("offers to create an account over the trip instead of leaving it", async () => {
+    renderTrip();
+
+    await askToSave();
+
+    const sheet = screen.getByRole("dialog", { name: "itinerary.joinToSave" });
+    expect(within(sheet).getByRole("link", { name: "auth.continueWithGoogle" })).toHaveAttribute("href", expect.stringContaining(encodeURIComponent("/itinerary/t1")));
+    expect(within(sheet).getByRole("link", { name: "auth.continueWithEmail" })).toHaveAttribute("href", "/register");
+    expect(screen.getByRole("heading", { name: "Algarve" })).toBeInTheDocument();
+    expect(cloneItinerary).not.toHaveBeenCalled();
+  });
+
+  it("tells what the app is to whoever has no account, and only to them", async () => {
+    const { unmount } = renderTrip();
+    expect(await screen.findByRole("heading", { name: "guest.title" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "guest.create" })).toHaveAttribute("href", "/register");
+    expect(screen.getByText("guest.saveNote")).toBeInTheDocument();
+    unmount();
+
+    mockAuthenticated = true;
+    renderTrip();
+    expect(await screen.findByRole("heading", { name: "Algarve" })).toBeInTheDocument();
+    expect(screen.queryByText("guest.title")).not.toBeInTheDocument();
+    expect(screen.queryByText("guest.saveNote")).not.toBeInTheDocument();
+  });
+
+  it("saves the trip, once, when they are back with an account", async () => {
+    const { unmount } = renderTrip();
+    await askToSave();
+    unmount();
+
+    mockAuthenticated = true;
+    renderTrip();
+
+    await waitFor(() => expect(cloneItinerary).toHaveBeenCalledWith("t1"));
+    expect(cloneItinerary).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing later when they closed it", async () => {
+    const { unmount } = renderTrip();
+    await askToSave();
+    fireEvent.click(screen.getByRole("button", { name: "common.close" }));
+    unmount();
+
+    mockAuthenticated = true;
+    renderTrip();
+
+    await screen.findByRole("heading", { name: "Algarve" });
+    expect(cloneItinerary).not.toHaveBeenCalled();
+  });
+});
+
+it("opens a trip of several days on the first, the others by their header", async () => {
+  getItineraryById.mockResolvedValue({ ...TRIP, places: [{ id: "a", name: "Sagres", dayNumber: 1 }, { id: "b", name: "Lagos", dayNumber: 2 }] });
+  renderTrip();
+
+  const [firstDay, secondDay] = await screen.findAllByRole("button", { expanded: false }).then(() => ["Sagres", "Lagos"].map((name) => screen.getByRole("button", { name: new RegExp(`itinerary.dayHeader.*${name}`) })));
+  expect(firstDay).toHaveAttribute("aria-expanded", "true");
+  expect(secondDay).toHaveAttribute("aria-expanded", "false");
+
+  fireEvent.click(secondDay);
+
+  expect(secondDay).toHaveAttribute("aria-expanded", "true");
 });

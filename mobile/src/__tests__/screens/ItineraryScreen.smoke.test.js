@@ -8,6 +8,7 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 let mockIsAuthenticated = true;
+let mockIsProfileLoaded = true;
 const mockPromptSignIn = jest.fn();
 jest.mock('../../components/SignInPrompt', () => ({
   SIGN_IN_REASONS: { LIKE: 'like', SAVE: 'save', COMMENT: 'comment' },
@@ -23,6 +24,7 @@ jest.mock('../../components/TripListsSection', () => () => null);
 jest.mock('../../utils/config', () => ({ WEB_URL: 'https://example.com' }));
 jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/coverPhoto.js'),
+  ...jest.requireActual('../../../../shared/src/utils/commentPages.js'),
   addComment: jest.fn(), addFavorite: jest.fn(), checkIsFavorite: jest.fn(() => Promise.resolve(false)),
   checkIsLiked: jest.fn(() => Promise.resolve({ isLiked: false, likesCount: 0 })), deleteComment: jest.fn(),
   cloneItinerary: jest.fn(), deleteItinerary: jest.fn(() => Promise.resolve()), getCommentsPage: jest.fn(() => Promise.resolve({ comments: [], totalCount: 0 })), COMMENTS_PAGE_SIZE: 50,
@@ -30,7 +32,8 @@ jest.mock('@tobeatraveller/shared', () => ({
   getItineraryById: jest.fn(), getUserById: jest.fn(() => Promise.resolve({ id: 'u1', username: 'tbat' })),
   removeFavorite: jest.fn(), toggleLike: jest.fn(), setItineraryVisibility: jest.fn(),
   userFacingError: (t, error, fallback) => fallback, placeDirectionsUrl: () => null,
-  selectIsAuthenticated: () => mockIsAuthenticated, selectMe: () => (mockIsAuthenticated ? { id: 'u1', username: 'tbat' } : null),
+  selectIsAuthenticated: () => mockIsAuthenticated, selectAuthUser: () => (mockIsAuthenticated ? { id: 'u1', username: 'tbat' } : null),
+  selectMe: () => (mockIsAuthenticated && mockIsProfileLoaded ? { id: 'u1', username: 'tbat' } : null),
   MAX_COMMENT_LENGTH: 500, updateCommentsCount: jest.fn(),
   setUserInfo: (id) => ({ type: 'load-me', id }), setUserInfoItineraries: () => ({ type: 'load-my-trips' }),
   COMMENT_HIGHLIGHT_DURATION_MS: 1000, formatBudgetAmount: () => '500 €', formatTimeAgo: () => '',
@@ -363,6 +366,21 @@ describe('moderating the comments on my own trip', () => {
 
     expect(screen.getByLabelText('report.button')).toBeTruthy();
     expect(screen.getByText('✕')).toBeTruthy();
+  });
+});
+
+describe('while my profile has not loaded', () => {
+  beforeEach(() => { mockIsProfileLoaded = false; });
+  afterEach(() => { mockIsProfileLoaded = true; });
+
+  // Regression: until it arrived my own trip looked like someone else's, and offered to copy and report it.
+  it('still knows the trip is mine', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderTrip();
+
+    fireEvent.press(screen.getByLabelText('common.moreOptions'));
+
+    expect(alertSpy.mock.calls.at(-1)[2].map(({ text }) => text)).not.toContain('report.button');
   });
 });
 

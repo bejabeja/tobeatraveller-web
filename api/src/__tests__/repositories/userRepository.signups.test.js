@@ -31,11 +31,12 @@ describe('UserRepository sign-up counts', () => {
         expect(await repo.countSignupsByCountry(SINCE)).toEqual([{ countryCode: 'CH', total: 3, recent: 1 }]);
     });
 
-    it('gives no country, no browser and no campaign for an account that has none', async () => {
+    it('gives no country, no browser, no campaign and no terms for an account that has none', async () => {
         db.query.mockResolvedValueOnce({ rows: [{ signup_country_code: null, signup_user_agent: null }] });
 
         expect(await repo.getSignupMetadata('user-1')).toEqual({
-            countryCode: null, userAgent: null, campaign: { source: null, medium: null, campaign: null },
+            countryCode: null, userAgent: null, termsAcceptedAt: null, termsVersion: null,
+            campaign: { source: null, medium: null, campaign: null },
         });
     });
 

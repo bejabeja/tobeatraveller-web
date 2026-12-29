@@ -3,11 +3,11 @@ import { authFetch } from '../utils/authFetch';
 
 const base = () => `${getApiUrl()}/push-tokens`;
 
-export const registerPushToken = async ({ token, platform, locale }) => {
+export const registerPushToken = async ({ token, platform, locale, keys }) => {
     const res = await authFetch(base(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, platform, locale }),
+        body: JSON.stringify({ token, platform, locale, keys }),
     });
     if (!res.ok) throw new Error('Failed to register push token');
 };

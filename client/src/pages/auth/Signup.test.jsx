@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 
 const mockDispatch = jest.fn();
@@ -17,26 +17,19 @@ jest.mock("react-redux", () => ({
 // The same t on every render, like the real one: a new one would run the effects that depend on it each time.
 const mockT = (key) => key;
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: mockT, i18n: { resolvedLanguage: "es" } }) }));
-jest.mock("../../services/users", () => ({ checkUsernameAvailable: jest.fn().mockResolvedValue(true) }));
 jest.mock("../../store/auth/authActions", () => ({
   createUser: jest.fn((user) => ({ type: "create", user })),
-  setImageAuthLoaded: jest.fn(),
 }));
 jest.mock("../../utils/analytics", () => ({ trackEvent: jest.fn() }));
-jest.mock("../../utils/preloadImg", () => ({ preloadImg: jest.fn() }));
 
 import { createUser } from "../../store/auth/authActions";
 import Signup from "./Signup";
 
 const renderSignup = (path = "/register") => render(<MemoryRouter initialEntries={[path]}><Signup /></MemoryRouter>);
 
-// Waits for the username check: the button stays disabled while it runs.
 const fillAndSubmit = async (password = "secret123") => {
   fireEvent.change(screen.getByLabelText("auth.emailLabel"), { target: { value: "ana@example.com" } });
-  fireEvent.change(screen.getByLabelText("auth.usernameLabel"), { target: { value: "ana" } });
   fireEvent.change(screen.getByLabelText("auth.passwordLabel"), { target: { value: password } });
-  screen.getAllByRole("checkbox").forEach((checkbox) => fireEvent.click(checkbox));
-  await screen.findByText("auth.usernameAvailable", {}, { timeout: 2000 });
   fireEvent.click(screen.getByRole("button", { name: "auth.createAccount" }));
 };
 
@@ -118,21 +111,15 @@ describe("Signup password", () => {
 describe("Signup: what the API turned down", () => {
   afterEach(() => { mockAuthError = null; });
 
-  // Regression: matched by the API's English words, the error left its field when they changed.
-  it("puts a taken username next to its field, whatever the API's words", () => {
-    mockAuthError = { status: 409, field: "username", message: "Ese nombre ya está cogido" };
-
-    renderSignup();
-
-    expect(screen.getByText("auth.usernameNotAvailable")).toBeInTheDocument();
-  });
-
   it("puts an email in use next to its field", () => {
     mockAuthError = { status: 409, field: "email", message: "Email in use" };
 
     renderSignup();
 
-    expect(screen.getByText("auth.emailInUse")).toBeInTheDocument();
+    const error = screen.getByText(/auth.emailTaken/, { selector: ".input__error" });
+    expect(error).toHaveTextContent("auth.emailTaken");
+    expect(within(error).getByRole("link", { name: "nav.login" })).toHaveAttribute("href", "/login");
+    expect(within(error).getByRole("link", { name: "auth.emailTakenForgot" })).toHaveAttribute("href", "/forgot-password");
   });
 });
 
@@ -147,16 +134,16 @@ it("says why it asks for an account when someone came from a like", () => {
   expect(screen.getByText("auth.joinReason.like")).toBeInTheDocument();
 });
 
-// Regression: going back from the welcome page showed the sign-up form again.
+// Regression: going back from the first page inside showed the sign-up form again.
 it("leaves no sign-up page behind to go back to", async () => {
   createUser.mockImplementationOnce((user, onCreated) => { onCreated(); return { type: "create", user }; });
-  const Welcome = () => { const navigate = useNavigate(); return <button type="button" onClick={() => navigate(-1)}>back</button>; };
+  const FirstPage = () => { const navigate = useNavigate(); return <button type="button" onClick={() => navigate(-1)}>back</button>; };
   render(
     <MemoryRouter initialEntries={["/explore", "/register"]} initialIndex={1}>
       <Routes>
         <Route path="/explore" element={<p>explore page</p>} />
         <Route path="/register" element={<Signup />} />
-        <Route path="/welcome" element={<Welcome />} />
+        <Route path="/" element={<FirstPage />} />
       </Routes>
     </MemoryRouter>
   );
@@ -171,11 +158,10 @@ describe("Signup while nothing is charged", () => {
     mockBillingConfirmedOn = null;
   });
 
-  it("says it is free right now with a special price for joining now, with a link to what it includes", () => {
+  it("says it is free during the beta", () => {
     renderSignup();
 
-    expect(screen.getByText(/auth.betaFounderNote/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "auth.betaFounderLink" })).toHaveAttribute("href", "/subscription");
+    expect(screen.getByText("auth.freeInBeta")).toBeInTheDocument();
   });
 
   it("says nothing of it once the paid plans have started", () => {
@@ -183,8 +169,20 @@ describe("Signup while nothing is charged", () => {
 
     renderSignup();
 
-    expect(screen.queryByText(/auth.betaFounderNote/)).not.toBeInTheDocument();
+    expect(screen.queryByText("auth.freeInBeta")).not.toBeInTheDocument();
   });
+});
+
+it("asks only for an email and a password, and sends the terms and the age it says they accept", async () => {
+  renderSignup();
+  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("auth.usernameLabel")).not.toBeInTheDocument();
+
+  await fillAndSubmit();
+
+  await waitFor(() => expect(createUser).toHaveBeenCalled());
+  expect(createUser.mock.calls.at(-1)[0]).toMatchObject({ email: "ana@example.com", termsAccepted: true, ageConfirmed: true });
+  expect(createUser.mock.calls.at(-1)[0]).not.toHaveProperty("username");
 });
 
 describe("Signup with Google", () => {

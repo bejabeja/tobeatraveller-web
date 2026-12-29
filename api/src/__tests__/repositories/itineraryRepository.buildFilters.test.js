@@ -37,6 +37,28 @@ describe('ItineraryRepository.buildFilters()', () => {
         expect(conditions.at(-1)).toContain('$2');
     });
 
+    it('narrows to a season by the month it starts, turned round south of the equator', () => {
+        const { conditions, values } = repo.buildFilters({ season: 'winter' });
+
+        expect(values).toEqual([[0, 1, 2]]);
+        expect(conditions.at(-1)).toMatch(/MONTH FROM itineraries\.start_date.*latitude < 0 THEN 6.*% 12 = ANY\(\$1::int\[\]\)/);
+    });
+
+    it('tells what a route is good for from how many stops of that kind it has', () => {
+        const { conditions, values, nextIndex } = repo.buildFilters({ idealFor: 'beaches', country: 'ES' });
+
+        expect(values).toEqual(['ES', ['beach', 'island'], 2]);
+        expect(conditions.at(-1)).toMatch(/places\.category = ANY\(\$2::text\[\]\)[\s\S]*>= \$3/);
+        expect(nextIndex).toBe(4);
+    });
+
+    it('narrows the trips to the country asked for', () => {
+        const { conditions, values } = repo.buildFilters({ country: 'PT' });
+
+        expect(conditions).toContain('itineraries.location_country_code = $1');
+        expect(values).toEqual(['PT']);
+    });
+
     it('adds category condition when category is not "all"', () => {
         const { conditions, values } = repo.buildFilters({ category: 'adventure' });
 

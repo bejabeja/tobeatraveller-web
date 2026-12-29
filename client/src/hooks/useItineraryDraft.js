@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from "react";
-import { clearItineraryDraftPhotos, readItineraryDraftPhotos, saveItineraryDraftPhotos } from "../utils/itineraryDraftPhotos";
 import { clearItineraryDraft, readItineraryDraft, saveItineraryDraft } from "../utils/itineraryDraftStorage";
 
 const lookFor = (userId) => ({ userId, draft: userId ? readItineraryDraft(userId) : null });
@@ -8,8 +7,7 @@ const lookFor = (userId) => ({ userId, draft: userId ? readItineraryDraft(userId
 // opens: the form waits for the person to continue it or start over before it
 // begins saving, so what they had is never overwritten by an empty form. The
 // account can arrive a moment after the first render, so the draft is looked
-// for again whenever it changes, before anything is saved. Its photos are kept
-// apart (they are files) and always go with it.
+// for again whenever it changes, before anything is saved.
 export const useItineraryDraft = (userId) => {
   const [found, setFound] = useState(() => lookFor(userId));
   if (found.userId !== userId) setFound(lookFor(userId));
@@ -23,29 +21,18 @@ export const useItineraryDraft = (userId) => {
     if (userId && !finished.current) saveItineraryDraft(userId, draft);
   }, [userId]);
 
-  const savePhotos = useCallback((photos) => {
-    if (userId && !finished.current) saveItineraryDraftPhotos(userId, photos);
-  }, [userId]);
-
-  const readPhotos = useCallback(
-    () => (userId ? readItineraryDraftPhotos(userId) : Promise.resolve(null)),
-    [userId]
-  );
-
   const clear = useCallback(() => {
     if (!userId) return;
     clearItineraryDraft(userId);
-    clearItineraryDraftPhotos(userId);
   }, [userId]);
 
   const finish = useCallback(() => {
     finished.current = true;
     if (!userId) return;
     clearItineraryDraft(userId);
-    clearItineraryDraftPhotos(userId);
   }, [userId]);
 
   const resolvePending = useCallback(() => setFound((current) => ({ ...current, draft: null })), []);
 
-  return { pendingDraft, resolvePending, save, savePhotos, readPhotos, clear, finish };
+  return { pendingDraft, resolvePending, save, clear, finish };
 };

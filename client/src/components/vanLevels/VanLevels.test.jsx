@@ -13,7 +13,7 @@ jest.mock("react-hot-toast", () => ({ __esModule: true, default: { error: jest.f
 
 import toast from "react-hot-toast";
 import { getVanLevels, updateVanLevels } from "../../services/vanLevels";
-import { cacheSet, vanLevelsCacheKey } from "../../utils/offlineCache";
+import { cacheGet, cacheSet, vanLevelsCacheKey } from "../../utils/offlineCache";
 import VanLevels from "./VanLevels";
 
 const UNKNOWN = { water: null, gas: null, battery: null, updatedAt: null };
@@ -65,4 +65,23 @@ it("shows the levels of the last visit when there is no connection", async () =>
   render(<VanLevels />);
 
   expect(await screen.findByText("vanLevels.step25")).toBeInTheDocument();
+});
+
+// Regression: the answer to the first tap did not have the second level yet, and took it off.
+it("keeps every level when several are tapped in a row", async () => {
+  getVanLevels.mockResolvedValue(UNKNOWN);
+  let answerWater;
+  updateVanLevels
+    .mockReturnValueOnce(new Promise((resolve) => { answerWater = resolve; }))
+    .mockResolvedValueOnce({ ...UNKNOWN, gas: 50 });
+  render(<VanLevels />);
+  await screen.findAllByText("vanLevels.unknown");
+  fireEvent.click(waterStep(75));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "vanLevels.setTo:vanLevels.gas/vanLevels.step50" })));
+
+  await act(async () => answerWater({ ...UNKNOWN, water: 75 }));
+
+  expect(screen.getByText("vanLevels.step75")).toBeInTheDocument();
+  expect(screen.getByText("vanLevels.step50")).toBeInTheDocument();
+  expect(cacheGet(vanLevelsCacheKey("user-1"))).toMatchObject({ water: 75, gas: 50 });
 });

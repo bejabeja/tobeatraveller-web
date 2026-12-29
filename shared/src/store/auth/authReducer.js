@@ -2,7 +2,6 @@ const initialState = {
     user: null,
     isAuthenticated: false,
     error: null,
-    imageAuthLoaded: false,
 };
   
   export const authReducer = (state = initialState, action) => {
@@ -33,12 +32,6 @@ const initialState = {
         return {
           ...state,
           error: null,
-        };
-  
-      case "@auth/setImageAuthLoaded":
-        return {
-          ...state,
-          imageAuthLoaded: true,
         };
   
       default:

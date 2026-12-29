@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
-import Modal from "../../components/modal/Modal";
+import Sheet from "../../components/sheet/Sheet";
 import { getItinerariesByUserId } from "../../services/itineraries";
 import { getRecentAuditLog } from "../../services/auditLog";
 import { describeEntry } from "./auditEntryDescriptions";
@@ -23,6 +23,7 @@ const UserDetailModal = ({ user, onClose }) => {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -41,22 +42,15 @@ const UserDetailModal = ({ user, onClose }) => {
       .catch(() => { if (!cancelled) setError("error"); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [user]);
+  }, [user, attempt]);
 
   if (!user) return null;
 
   return (
-    <Modal
-      isOpen={!!user}
-      onClose={onClose}
-      onConfirm={onClose}
-      title={t("admin.userDetailTitle", { username: user.username })}
-      confirmText={t("common.close")}
-      hideCancel
-    >
+    <Sheet title={t("admin.userDetailTitle", { username: user.username })} onClose={onClose}>
       <div className="user-detail-modal">
         {error ? (
-          <FeatureLoadState status={error} />
+          <FeatureLoadState status={error} onRetry={() => setAttempt((count) => count + 1)} />
         ) : loading ? (
           // Both sections with their titles; the rows go where the trips and the history will.
           <div role="status" aria-busy="true" aria-label={t("common.loading")}>
@@ -111,7 +105,7 @@ const UserDetailModal = ({ user, onClose }) => {
           </>
         )}
       </div>
-    </Modal>
+    </Sheet>
   );
 };
 

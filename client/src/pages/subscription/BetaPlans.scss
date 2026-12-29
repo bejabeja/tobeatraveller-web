@@ -1,0 +1,53 @@
+.beta-plans {
+  &__now,
+  &__later {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+  }
+
+  &__now {
+    background: var(--accent-color);
+    color: var(--white-color);
+  }
+
+  &__later {
+    background: var(--white-color);
+  }
+
+  &__label {
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  &__title {
+    font-size: var(--text-section);
+    font-weight: var(--weight-bold);
+    line-height: 1.25;
+  }
+
+  &__join {
+    width: fit-content;
+    margin-top: var(--space-xs);
+  }
+
+  &__later-title {
+    font-size: var(--text-card);
+    font-weight: var(--weight-semibold);
+  }
+
+  &__help {
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+
+    a {
+      color: var(--accent-color);
+      font-weight: var(--weight-semibold);
+    }
+  }
+}

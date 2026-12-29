@@ -11,6 +11,7 @@ import { NotFoundError } from '../../errors/NotFoundError.js';
 import { ConflictError } from '../../errors/ConflictError.js';
 import { ForbiddenError } from '../../errors/ForbiddenError.js';
 import { AUDIT_EVENTS } from '../../utils/auditEvents.js';
+import { TERMS_VERSION } from '../../utils/termsVersion.js';
 
 // A 400 on the field: a 401 would be taken by the apps for an expired session.
 const WRONG_PASSWORD = { statusCode: 400, field: 'currentPassword', message: 'Current password is incorrect' };
@@ -583,6 +584,29 @@ describe('UserService.create()', () => {
         expect(userRepository.isReferralCodeTakenByOther).toHaveBeenCalledWith('ana', null);
     });
 
+    it('gives a username of its own to whoever signs up without one, never made from the email', async () => {
+        const save = vi.spyOn(userRepository, 'save');
+
+        await service.create({ email: 'paula.smith@example.com', password: 'secret1' });
+
+        expect(save.mock.calls[0][0].username).toMatch(/^viajero_\d{6}$/);
+    });
+
+    it('tries another username when the one it made is taken', async () => {
+        userRepository.findByName = vi.fn().mockResolvedValueOnce(makeUser({ id: 'someone-else' })).mockResolvedValue(null);
+
+        await expect(service.create({ email: 'x@example.com', password: 'secret1' })).resolves.toBeDefined();
+        expect(userRepository.findByName).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps when the terms were accepted, and which ones', async () => {
+        const save = vi.spyOn(userRepository, 'save');
+
+        await service.create({ email: 'x@example.com', password: 'secret1', termsAccepted: true });
+
+        expect(save.mock.calls[0][0]).toMatchObject({ termsAcceptedAt: expect.any(Date), termsVersion: TERMS_VERSION });
+    });
+
     it('resolves the signup country from the request IP', async () => {
         let savedUser;
         userRepository.save = async (user) => { savedUser = user; return makeUser(user); };
@@ -779,11 +803,10 @@ describe('UserService.createWithGoogle()', () => {
         expect(referralService.registerSignup).toHaveBeenCalledWith('friend', 'new-user-id');
     });
 
-    it('refuses a username somebody already has', async () => {
-        userRepository.findByName = async () => makeUser({ id: 'someone-else' });
+    it('makes the username from the given name Google says', async () => {
+        await service.createWithGoogle({ ...googleSignup, username: undefined, name: 'Inés García' });
 
-        await expect(service.createWithGoogle(googleSignup)).rejects.toBeInstanceOf(ConflictError);
-        expect(savedUser).toBeUndefined();
+        expect(savedUser.username).toMatch(/^ines_\d{6}$/);
     });
 });
 

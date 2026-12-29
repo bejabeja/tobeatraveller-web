@@ -1,106 +1,90 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ADMIN_ROLES, DEFAULT_AI_PACE, DEFAULT_TRIP_CURRENCY, DEFAULT_TRIP_VEHICLE_TYPE, isNetworkError, ITINERARY_DRAFT_KINDS, localCalendarDay, NO_TRIP_CATEGORY, pickableTripCategory, selectBillingConfirmedOn, translateApiError, tripSaveError } from "@tobeatraveller/shared";
-import Modal from "../../../components/modal/Modal";
-import AiGenerationUpsell from "../../../components/aiGenerationUpsell/AiGenerationUpsell";
+import { ADMIN_ROLES, DEFAULT_AI_PACE, DEFAULT_TRIP_CURRENCY, DEFAULT_TRIP_VEHICLE_TYPE, isPremiumRequiredError, ITINERARY_DRAFT_KINDS, localCalendarDay, NO_TRIP_CATEGORY, pickableTripCategory, selectBillingConfirmedOn, translateApiError, tripSaveError } from "@tobeatraveller/shared";
 import ItineraryDraftPrompt from "../../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../../hooks/useItineraryDraft";
 import { useGoBack } from "../../../hooks/useGoBack";
-import SubmitButton from "../../../components/form/SubmitButton";
 import { createItinerary } from "../../../services/itinerary";
 import { clearItineraryDraft } from "../../../utils/itineraryDraftStorage";
+import { lastDayOf } from "../../../utils/lastDayOf";
 import { setUserInfo, setUserInfoItineraries } from "../../../store/user/userInfoActions";
 import { selectAuthUser } from "../../../store/auth/authSelectors";
 import { selectMe } from "../../../store/user/userInfoSelectors";
 import { createItinerarySchema, NEW_ITINERARY_DEFAULT_VISIBILITY } from "../../../utils/schemasValidation";
-import BasicInfoForm from "../sectionsForm/BasicInfoForm";
-import BudgetForm from "../sectionsForm/BudgetForm";
-import DatesForm from "../sectionsForm/DatesForm";
-import GalleryUpload from "../sectionsForm/GalleryUpload";
-import ImageUpload from "../sectionsForm/ImageUpload";
 import PlacesForm from "../sectionsForm/PlacesForm";
-import AiIntentionField from "../sectionsForm/AiIntentionField";
-import TravellersForm from "../sectionsForm/TravellersForm";
-import VisibilityForm from "../sectionsForm/VisibilityForm";
 import { trackEvent } from "../../../utils/analytics";
 import { ANALYTICS_EVENTS, TRIP_KINDS, tripCreatedProperties } from "../../../utils/analyticsEvents";
 import { usePageMeta } from "../../../hooks/usePageMeta.js";
-import { useProfileVehicle } from "../../../hooks/useProfileVehicle";
+import { useIsPhone } from "../../../hooks/useScreen";
+import { useTripVehicle } from "../../../hooks/useTripVehicle";
+import { aiRouteErrorMessage, ownPlaces, planRouteWithAI } from "../../../utils/aiRoute";
+import AiPlanForm from "./plan/AiPlanForm";
+import { AI_PLAN_DEFAULT_DAYS, wishesText } from "./plan/aiPlanOptions";
+import PreparingRoute from "./plan/PreparingRoute";
+import RouteProposal from "./plan/RouteProposal";
+import StopsMap from "./plan/StopsMap";
+import { firstErrorMessage } from "./firstErrorMessage";
+import { newTripBody } from "./newTripBody";
+import StepHeader from "./StepHeader";
+import TripBasicsForm from "./TripBasicsForm";
+import { STEP_META } from "./tripFormSteps";
 import "./CreateItinerary.scss";
+import "./plan/PlanTrip.scss";
 
-const TOTAL_STEPS = 5;
 // Long enough not to write on every keystroke, short enough that closing the tab loses almost nothing.
 const DRAFT_SAVE_DELAY_MS = 600;
 
-const STEP_META = [
-  { emoji: "📍", titleKey: "step0Title", hintKey: "step0Hint" },
-  { emoji: "📅", titleKey: "step1Title", hintKey: "step1Hint" },
-  { emoji: "👥", titleKey: "step2Title", hintKey: "step2Hint" },
-  { emoji: "🗺️", titleKey: "step3Title", hintKey: "step3Hint" },
-  { emoji: "✨", titleKey: "step4Title", hintKey: "step4Hint" },
-];
+const BASICS_STEP = 0;
+const PLACES_STEP = 1;
+const TITLE_MAX_LENGTH = 50;
+const MILLISECONDS_PER_DAY = 86400000;
 
-const PLACES_STEP = 3;
+// The screens of a new trip: the AI's three, and the form of who makes it by hand.
+const VIEWS = Object.freeze({ AI: "ai", PREPARING: "preparing", ROUTE: "route", FORM: "form" });
 
 const STEP_OF_FIELD = {
-  title: 0, destination: 0, description: 0, category: 0,
-  startDate: 1, endDate: 1,
-  numberOfTravellers: 2, budget: 2, currency: 2,
-  places: 3,
-};
-
-// A field error can sit deep inside the places; its ref is a DOM node, not part of the error.
-const firstErrorMessage = (error) => {
-  if (!error || typeof error !== "object") return undefined;
-  if (typeof error.message === "string") return error.message;
-  for (const [key, value] of Object.entries(error)) {
-    if (key === "ref") continue;
-    const message = firstErrorMessage(value);
-    if (message) return message;
-  }
-  return undefined;
+  destination: BASICS_STEP, startDate: BASICS_STEP, endDate: BASICS_STEP,
+  numberOfTravellers: BASICS_STEP, budget: BASICS_STEP, currency: BASICS_STEP,
+  places: PLACES_STEP,
 };
 
 const CreateItinerary = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   usePageMeta({ title: t("nav.createTrip") });
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const resumeRequested = useLocation().state?.resumeDraft === true;
-
-  const [step, setStep] = useState(0);
-  const [planningWithAI, setPlanningWithAI] = useState(false);
-  const [autoGenerate, setAutoGenerate] = useState(false);
-  const [aiUpsellShown, setAiUpsellShown] = useState(false);
-  const [imageFile, setImageFile] = useState(null);
-  const [galleryImages, setGalleryImages] = useState([]);
+  const { state: arrival } = useLocation();
+  const resumeRequested = arrival?.resumeDraft === true;
   const [days, setDays] = useState([1]);
   const [pace, setPace] = useState(DEFAULT_AI_PACE);
   const [intention, setIntention] = useState("");
-  // What ImageUpload shows when it opens again: the cover chosen or brought back with the draft.
-  const [coverPreviewUrl, setCoverPreviewUrl] = useState("");
-  // While the draft's photos are being read, saving would store "no photos" over them.
-  const readingDraftPhotos = useRef(false);
-  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const userMe = useSelector(selectMe);
   const authUser = useSelector(selectAuthUser);
   const billingConfirmedOn = useSelector(selectBillingConfirmedOn);
   const sessionUser = userMe ?? authUser;
-  // Only a "no" the API already gave: while the plan or the profile is unknown, the shortcut goes on
-  // and the places step answers with the same offer if the AI turns out to be out of reach.
+  // Only a "no" the API already gave: while the plan or the profile is unknown, the form is shown
+  // and the API answers with the same offer if the AI turns out to be out of reach.
   const knownWithoutAI = Boolean(billingConfirmedOn && userMe && !userMe.isPremium && !ADMIN_ROLES.includes(sessionUser?.role));
+  const [view, setView] = useState(arrival?.withAI === false ? VIEWS.FORM : VIEWS.AI);
+  const [step, setStep] = useState(0);
+  const [interests, setInterests] = useState([]);
+  const [openPlaceIndex, setOpenPlaceIndex] = useState(null);
+  const [aiUpsellShown, setAiUpsellShown] = useState(false);
+  const [aiFailure, setAiFailure] = useState(null);
+  // The answer of a route given up on is not shown when it arrives.
+  const routeRequest = useRef(0);
   // Your trips live in your profile.
   const myTripsPath = `/profile/${authUser?.id}`;
   // Leaving without creating goes back where the person was; their trips only when there is nowhere to go back to.
   const leave = useGoBack(myTripsPath);
 
   const today = localCalendarDay();
-  const { control, handleSubmit, setFocus, formState: { errors }, watch, setValue, reset, getValues, trigger } = useForm({
+  const { control, handleSubmit, setFocus, formState: { errors, isSubmitting }, watch, setValue, reset, getValues, trigger } = useForm({
     resolver: zodResolver(createItinerarySchema),
     defaultValues: {
       imageUrl: "",
@@ -108,7 +92,7 @@ const CreateItinerary = () => {
       destination: { name: "", label: "", coordinates: { lat: 0, lon: 0 } },
       description: "",
       startDate: today,
-      endDate: today,
+      endDate: view === VIEWS.AI ? lastDayOf(today, AI_PLAN_DEFAULT_DAYS) : today,
       places: [],
       budget: "",
       currency: DEFAULT_TRIP_CURRENCY,
@@ -119,32 +103,12 @@ const CreateItinerary = () => {
     },
   });
 
-  // Starts as a van; the van on the profile replaces that, unless the person (or a draft) already chose.
-  const { vehicleType: profileVehicleType, canSaveToProfile, saveToProfile } = useProfileVehicle();
-  // Not isDirty: picking again the van the form started with would look untouched. A restored draft counts as chosen.
-  const vehicleTypeChosen = useRef(false);
-  useEffect(() => {
-    const subscription = watch((_, { name, type }) => {
-      if (name === "vehicleType" && type === "change") vehicleTypeChosen.current = true;
-    });
-    return () => subscription.unsubscribe();
-  }, [watch]);
-  useEffect(() => {
-    if (profileVehicleType && !vehicleTypeChosen.current) setValue("vehicleType", profileVehicleType);
-  }, [profileVehicleType, setValue]);
-
-  const saveVehicleToProfile = async (vehicleType) => {
-    try {
-      await saveToProfile(vehicleType);
-      toast.success(t("itineraryForm.vehicleSavedToProfile"));
-    } catch (err) {
-      toast.error(t(isNetworkError(err) ? "vehicle.needsConnection" : "vehicle.saveError"));
-    }
-  };
+  const {
+    vehicleTypeFromProfile, saveVehicleToProfile, keepVehicleType,
+  } = useTripVehicle({ watch, setValue });
 
   const {
-    pendingDraft, resolvePending, save: saveDraft, savePhotos: saveDraftPhotos, readPhotos: readDraftPhotos,
-    clear: clearDraft, finish: finishDraft,
+    pendingDraft, resolvePending, save: saveDraft, clear: clearDraft, finish: finishDraft,
   } = useItineraryDraft(authUser?.id);
 
   // Planning with AI was a form of its own, with its own draft: that form is now a step of
@@ -153,13 +117,13 @@ const CreateItinerary = () => {
     if (authUser?.id) clearItineraryDraft(authUser.id, ITINERARY_DRAFT_KINDS.AI_PLAN);
   }, [authUser?.id]);
 
-  useEffect(() => () => { if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl); }, [coverPreviewUrl]);
+  const isPhone = useIsPhone();
   const formValues = useWatch({ control });
 
   const startDate = watch("startDate");
   const endDate = watch("endDate");
   const tripDays = startDate && endDate
-    ? Math.max(1, Math.round((new Date(endDate) - new Date(startDate)) / 86400000) + 1)
+    ? Math.max(1, Math.round((new Date(endDate) - new Date(startDate)) / MILLISECONDS_PER_DAY) + 1)
     : 1;
 
   const { fields, append, remove, replace, move } = useFieldArray({ control, name: "places" });
@@ -171,32 +135,14 @@ const CreateItinerary = () => {
     if (!hasPlaces) setDays(Array.from({ length: tripDays }, (_, index) => index + 1));
   }, [tripDays, hasPlaces]);
 
-  const titleVal = watch("title");
-  const destVal  = watch("destination");
-  const budgetVal   = watch("budget");
-  const currencyVal = watch("currency");
-
-  const isPublic = watch("isPublic");
-  const emptyDays = days.filter((day) => !fields.some((field) => (field.dayNumber ?? 1) === day));
-
-  const isBasicInfoComplete = (titleVal?.length ?? 0) >= 2 && !!destVal?.name;
-  const isDatesComplete     = !!(startDate && endDate);
-  const isPlacesComplete    = fields.length > 0 && fields.every((f) => !!f.infoPlace?.name);
-  const isBudgetComplete    = !!(parseFloat(budgetVal) > 0 && currencyVal);
-
-  // Per-step validation gate for "Next"
-  const canAdvance = [
-    isBasicInfoComplete,
-    isDatesComplete,
-    true,
-    true,
-    true,
-  ][step];
+  const destinationName = watch("destination")?.name;
+  const canAdvance = Boolean(destinationName);
 
   // Saving is pressed on the last step, where the field that failed is not on screen: without
   // going back to its step and saying what is wrong, the button seemed to do nothing.
   const onError = (errs) => {
     const firstKey = Object.keys(errs)[0];
+    setView(VIEWS.FORM);
     setStep(STEP_OF_FIELD[firstKey] ?? step);
     toast.error(translateApiError(t, firstErrorMessage(errs[firstKey]), t("itinerary.fixStepBeforeSaving")));
     setTimeout(() => {
@@ -205,7 +151,11 @@ const CreateItinerary = () => {
     });
   };
 
-  const hasProgress = !!(titleVal || destVal?.name || fields.length > 0);
+  const hasProgress = Boolean(destinationName || hasPlaces);
+
+  const currentDraft = useCallback(() => ({
+    values: getValues(), days, step, pace, intention, interests, view: view === VIEWS.PREPARING ? VIEWS.AI : view,
+  }), [getValues, days, step, pace, intention, interests, view]);
 
   useEffect(() => {
     if (pendingDraft) return undefined;
@@ -213,36 +163,20 @@ const CreateItinerary = () => {
       clearDraft();
       return undefined;
     }
-    const timer = setTimeout(() => {
-      saveDraft({ values: getValues(), days, step, pace, intention });
-      if (!readingDraftPhotos.current) saveDraftPhotos({ cover: imageFile, gallery: galleryImages });
-    }, DRAFT_SAVE_DELAY_MS);
+    const timer = setTimeout(() => saveDraft(currentDraft()), DRAFT_SAVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [pendingDraft, hasProgress, formValues, days, step, pace, intention, imageFile, galleryImages, getValues, saveDraft, saveDraftPhotos, clearDraft]);
+  }, [pendingDraft, hasProgress, formValues, currentDraft, saveDraft, clearDraft]);
 
   const restoreDraft = () => {
-    vehicleTypeChosen.current = true;
+    keepVehicleType();
     reset({ ...getValues(), ...pendingDraft.values, category: pickableTripCategory(pendingDraft.values.category) });
     setDays(pendingDraft.days);
     if (pendingDraft.pace) setPace(pendingDraft.pace);
     if (pendingDraft.intention) setIntention(pendingDraft.intention);
-    setStep(Math.min(pendingDraft.step, TOTAL_STEPS - 1));
+    if (pendingDraft.interests) setInterests(pendingDraft.interests);
+    setStep(Math.min(pendingDraft.step, STEP_META.length - 1));
+    setView([VIEWS.AI, VIEWS.ROUTE].includes(pendingDraft.view) ? pendingDraft.view : VIEWS.FORM);
     resolvePending();
-    readingDraftPhotos.current = true;
-    readDraftPhotos().then((photos) => {
-      readingDraftPhotos.current = false;
-      if (!photos) return;
-      if (photos.cover) {
-        setImageFile(photos.cover);
-        setCoverPreviewUrl(URL.createObjectURL(photos.cover));
-      }
-      if (photos.gallery?.length) setGalleryImages(photos.gallery);
-    });
-  };
-
-  const chooseCover = (file) => {
-    setImageFile(file);
-    setCoverPreviewUrl(file ? URL.createObjectURL(file) : "");
   };
 
   // The AI says what the route may cost: kept unless the person already wrote a budget.
@@ -263,106 +197,133 @@ const CreateItinerary = () => {
     resolvePending();
   };
 
-  const handleCancel = () => {
-    if (hasProgress) setShowExitConfirm(true);
-    else leave();
+  // What is written is always kept on this device: this only leaves without waiting for the autosave.
+  const saveDraftAndLeave = () => {
+    if (hasProgress) saveDraft(currentDraft());
+    leave();
   };
 
   const addItinerary = async (data) => {
-    if (data.isPublic) {
-      const emptyDays = days.filter((d) => !data.places.some((p) => (p.dayNumber ?? 1) === d));
-      if (emptyDays.length > 0) {
-        toast.error(t("createItinerary.emptyDaysDesc", { days: emptyDays.join(", "), count: emptyDays.length }));
-        return;
-      }
-    }
-
-    const body = {
-      userId: userMe.id,
-      title: data.title,
-      description: data.description,
-      location: {
-        name: data.destination.name,
-        label: data.destination.label,
-        lat: data.destination.coordinates.lat,
-        lon: data.destination.coordinates.lon,
-      },
-      startDate: data.startDate,
-      endDate: data.endDate,
-      budget: data.budget,
-      currency: data.currency,
-      numberOfPeople: Number(data.numberOfTravellers),
-      places: data.places.map((place, index) => ({
-        description: place.description,
-        category: place.category || "other",
-        orderIndex: index,
-        dayNumber: place.dayNumber ?? 1,
-        infoPlace: {
-          name: place.infoPlace.name,
-          label: place.infoPlace.label ?? place.infoPlace.name,
-          lat: place.infoPlace.coordinates?.lat ?? 0,
-          lon: place.infoPlace.coordinates?.lon ?? 0,
-        },
-      })),
-      category: data.category || NO_TRIP_CATEGORY,
-      isPublic: data.isPublic,
-      vehicleType: data.vehicleType ?? null,
-    };
-
+    const body = newTripBody(data, sessionUser.id);
     const formData = new FormData();
-    formData.append("file", imageFile);
-    galleryImages.forEach((image) => formData.append("images", image));
     formData.append("itinerary", JSON.stringify(body));
 
     try {
       const created = await toast.promise(createItinerary(formData), {
         loading: t("itinerary.createItinerary") + "...",
-        success: <b>{t("itinerary.createdSuccess")} 🎉</b>,
+        success: <b>{t("itinerary.createdSuccess")}</b>,
         error: (error) => <b>{tripSaveError(t, error, t("errors.somethingWrong"))}</b>,
       });
       trackEvent(ANALYTICS_EVENTS.TRIP_CREATED, tripCreatedProperties({
         kind: TRIP_KINDS.ITINERARY, isPublic: data.isPublic, places: body.places.length, days: days.length,
       }));
       finishDraft();
-      dispatch(setUserInfo(userMe.id));
+      dispatch(setUserInfo(sessionUser.id));
       dispatch(setUserInfoItineraries());
       // To the trip itself, with the way to share it at hand; the profile if the answer has no id.
-      navigate(created?.id ? `/itinerary/${created.id}` : `/profile/${userMe.id}`, { state: { justPublished: true } });
+      navigate(created?.id ? `/itinerary/${created.id}` : myTripsPath, { state: { justPublished: true } });
     } catch {
       // toast.promise has already told them it failed; the form stays as it was so they can try again.
     }
   };
 
-  const meta = STEP_META[step];
   // A step's own fields are checked before going on, so a wrong value (a budget of -50) is shown
   // where it was written instead of only when saving the trip.
   const isStepValid = () => trigger(Object.keys(STEP_OF_FIELD).filter((field) => STEP_OF_FIELD[field] === step));
+  // The page names the trip; the person changes it from the trip itself.
+  const nameTrip = (count) => setValue(
+    "title",
+    t("planTrip.routeTitle", { count, destination: getValues("destination").name }).slice(0, TITLE_MAX_LENGTH),
+  );
   const goToNextStep = async () => {
-    if (!canAdvance) return;
     if (!(await isStepValid())) return;
-    if (step === 0) setPlanningWithAI(false);
-    setStep((current) => current + 1);
+    nameTrip(tripDays);
+    setStep(PLACES_STEP);
+    window.scrollTo(0, 0);
   };
 
-  // The shortcut for someone who only wants the route made: the dates and what they want, then
-  // the AI, leaving the travellers and the budget as they come.
-  const startPlanningWithAI = async () => {
-    if (knownWithoutAI) {
-      setAiUpsellShown(true);
+  const setTripDays = (count) => setValue("endDate", lastDayOf(startDate, count));
+  const changeStartDate = (date) => {
+    setValue("startDate", date);
+    setValue("endDate", lastDayOf(date, tripDays));
+  };
+
+  const makeRoute = async () => {
+    if (!(await trigger(["destination", "startDate", "endDate"]))) {
+      setFocus("destination");
       return;
     }
-    if (!isBasicInfoComplete || !(await isStepValid())) return;
-    setPlanningWithAI(true);
-    setStep(1);
+    const request = ++routeRequest.current;
+    const isGivenUp = () => request !== routeRequest.current;
+    const { destination, category, numberOfTravellers, budget, currency, places } = getValues();
+    setAiUpsellShown(false);
+    setAiFailure(null);
+    setView(VIEWS.PREPARING);
+    try {
+      const route = await planRouteWithAI({
+        destination, days: tripDays, category, numberOfTravellers, budget, currency, pace,
+        language: i18n.language, intention: wishesText(t, interests, intention), keptPlaces: ownPlaces(places),
+      });
+      if (isGivenUp()) return;
+      nameTrip(route.days.length);
+      replace(route.places);
+      setDays(route.days);
+      if (route.estimatedBudget) keepEstimatedBudget(route.estimatedBudget);
+      setView(VIEWS.ROUTE);
+    } catch (error) {
+      if (isGivenUp()) return;
+      if (isPremiumRequiredError(error)) setAiUpsellShown(true);
+      else setAiFailure(aiRouteErrorMessage(t, error));
+      setView(VIEWS.AI);
+    }
   };
-  const planWithAI = async () => {
-    if (!canAdvance || !(await isStepValid())) return;
-    setAutoGenerate(true);
-    setStep(PLACES_STEP);
+  const giveUpRoute = () => {
+    routeRequest.current += 1;
+    setView(VIEWS.AI);
   };
-  const isPlanWithAIStep = planningWithAI && step === 1;
 
-  const incompleteHintKey = !canAdvance ? `itinerary.step${step}Incomplete` : null;
+  const planByHand = () => {
+    setStep(BASICS_STEP);
+    setView(VIEWS.FORM);
+    window.scrollTo(0, 0);
+  };
+
+  // With a route already made, going back returns to it, with the days it has.
+  const backToRoute = () => {
+    setTripDays(days.length);
+    setView(VIEWS.ROUTE);
+  };
+
+  const goBack = () => {
+    if (step === PLACES_STEP && openPlaceIndex !== null && hasPlaces) {
+      setOpenPlaceIndex(null);
+      setView(VIEWS.ROUTE);
+      return;
+    }
+    if (step === BASICS_STEP) setView(VIEWS.AI);
+    else setStep(BASICS_STEP);
+  };
+
+  // Changing a stop is done where every stop is edited, opened on that one.
+  const changePlace = (index) => {
+    setIntention(wishesText(t, interests, intention));
+    setInterests([]);
+    setOpenPlaceIndex(index);
+    setStep(PLACES_STEP);
+    setView(VIEWS.FORM);
+  };
+  const toggleInterest = (interest) => setInterests((current) => (
+    current.includes(interest) ? current.filter((item) => item !== interest) : [...current, interest]
+  ));
+
+  const pageRef = useRef(null);
+  const shownView = useRef(view);
+  useEffect(() => {
+    if (shownView.current === view) return;
+    shownView.current = view;
+    // A stop opened to be changed takes the focus itself.
+    if (view !== VIEWS.FORM) pageRef.current?.querySelector("h1")?.focus();
+  }, [view]);
 
   if (pendingDraft && resumeRequested) return null;
 
@@ -374,156 +335,86 @@ const CreateItinerary = () => {
     );
   }
 
+  if (view !== VIEWS.FORM) {
+    return (
+      <section className="create-itinerary plan-trip-page section__container" ref={pageRef}>
+        {view === VIEWS.AI && (
+          <AiPlanForm
+            control={control} errors={errors}
+            tripDays={tripDays} onTripDaysChange={setTripDays}
+            startDate={startDate} onStartDateChange={changeStartDate}
+            interests={interests} onToggleInterest={toggleInterest}
+            intention={intention} onIntentionChange={setIntention}
+            pace={pace} onPaceChange={setPace}
+            onClose={saveDraftAndLeave} onBackToRoute={hasPlaces ? backToRoute : undefined}
+            onSubmit={makeRoute} onPlanByHand={planByHand}
+            failure={aiFailure}
+            withoutAI={knownWithoutAI || aiUpsellShown}
+          />
+        )}
+        {view === VIEWS.PREPARING && <PreparingRoute destinationName={destinationName} onCancel={giveUpRoute} />}
+        {view === VIEWS.ROUTE && (
+          <RouteProposal
+            title={getValues("title")}
+            places={getValues("places")}
+            onChangePlace={changePlace}
+            onMakeAnother={() => setView(VIEWS.AI)}
+            onSave={handleSubmit(addItinerary, onError)}
+            isSaving={isSubmitting}
+          />
+        )}
+      </section>
+    );
+  }
+
   return (
-    <section className="create-itinerary section__container">
+    <section className="create-itinerary plan-trip-page section__container">
+      <StepHeader step={step} onBack={goBack} />
 
-      {/* ── Step indicator ───────────────────────────────────────────── */}
-      <div className="ci-wizard__indicator">
-        {/* A step already done can be gone back to in one tap; the ones ahead still need "Next". */}
-        {STEP_META.map((_, i) => (i < step ? (
-          <button
-            key={i}
-            type="button"
-            className="ci-wizard__dot ci-wizard__dot--done"
-            onClick={() => setStep(i)}
-            aria-label={t("itinerary.backToStep", { step: i + 1 })}
+      <form className={`form__container${step === PLACES_STEP ? " form__container--with-side" : ""}`} onSubmit={handleSubmit(addItinerary, onError)} noValidate>
+        {step === BASICS_STEP && (
+          <TripBasicsForm
+            control={control} errors={errors} setValue={setValue}
+            vehicleTypeFromProfile={vehicleTypeFromProfile}
+            onSaveVehicleToProfile={saveVehicleToProfile}
           />
-        ) : (
-          <div key={i} className={`ci-wizard__dot${i === step ? " ci-wizard__dot--active" : ""}`} />
-        )))}
-        <span className="ci-wizard__step-label">
-          {t("itinerary.stepOf", { current: step + 1, total: TOTAL_STEPS })}
-        </span>
-        {/* The bottom has "Back" past the first step: leaving stays at hand on every step. */}
-        {step > 0 && (
-          <button type="button" className="ci-wizard__cancel" onClick={handleCancel}>
-            {t("common.cancel")}
-          </button>
-        )}
-      </div>
-
-      {/* ── Step header ──────────────────────────────────────────────── */}
-      <div className="ci-wizard__header">
-        <span className="ci-wizard__emoji">{meta.emoji}</span>
-        <div>
-          <h1 className="ci-wizard__title">{t(`itinerary.${meta.titleKey}`)}</h1>
-          <p className="ci-wizard__hint">{t(`itinerary.${meta.hintKey}`)}</p>
-        </div>
-      </div>
-
-      {/* ── Form ─────────────────────────────────────────────────────── */}
-      <form className="form__container" onSubmit={handleSubmit(addItinerary, onError)} noValidate>
-
-        {step === 0 && (
-          <BasicInfoForm
-            control={control} errors={errors} isComplete={isBasicInfoComplete}
-            vehicleTypeFromProfile={Boolean(profileVehicleType) && watch("vehicleType") === profileVehicleType}
-            onSaveVehicleToProfile={canSaveToProfile ? saveVehicleToProfile : undefined}
-          />
-        )}
-        {step === 0 && (
-          <div className="ci-wizard__ai-shortcut">
-            <p className="ci-wizard__ai-shortcut-text">{t("itinerary.planWithAIText")}</p>
-            <button type="button" className="btn btn--secondary" onClick={startPlanningWithAI} disabled={!isBasicInfoComplete}>
-              ✨ {t("itinerary.planWithAI")}
-            </button>
-            {aiUpsellShown && <AiGenerationUpsell onDismiss={() => setAiUpsellShown(false)} />}
-          </div>
-        )}
-        {step === 1 && (
-          <DatesForm control={control} errors={errors} watch={watch} setValue={setValue} isComplete={isDatesComplete} />
-        )}
-        {isPlanWithAIStep && (
-          <AiIntentionField intention={intention} setIntention={setIntention} destinationName={destVal?.name} />
-        )}
-        {step === 2 && (
-          <>
-            <TravellersForm control={control} errors={errors} />
-            <BudgetForm control={control} errors={errors} isComplete={isBudgetComplete} tripDays={tripDays} setValue={setValue} />
-          </>
         )}
         {step === PLACES_STEP && (
-          <PlacesForm
-            control={control} errors={errors}
-            fields={fields} append={append} remove={remove} replace={replace} move={move}
-            destination={watch("destination")}
-            days={days} setDays={setDays}
-            isPublic={watch("isPublic")}
-            tripDays={tripDays} isComplete={isPlacesComplete}
-            category={watch("category")}
-            numberOfTravellers={watch("numberOfTravellers")}
-            budget={watch("budget")} currency={watch("currency")}
-            pace={pace} setPace={setPace}
-            intention={intention} setIntention={setIntention}
-            onEstimatedBudget={keepEstimatedBudget}
-            autoGenerate={autoGenerate} onAutoGenerateStarted={() => setAutoGenerate(false)}
-          />
-        )}
-        {step === 4 && (
-          <>
-            <ImageUpload onUpload={chooseCover} isComplete={!!imageFile} imageUrl={coverPreviewUrl} />
-            <GalleryUpload images={galleryImages} onChange={setGalleryImages} />
-            {/* Said right under the choice that causes it, before publishing, not only as a refusal after pressing the button. */}
-            <VisibilityForm
-              control={control}
-              publishNotice={isPublic && emptyDays.length > 0 && (
-                <p className="ci-wizard__publish-notice" role="status">
-                  {t("createItinerary.emptyDaysDesc", { days: emptyDays.join(", "), count: emptyDays.length })}
-                </p>
-              )}
+          <div className="plan-trip-page__days">
+            <PlacesForm
+              control={control} errors={errors}
+              fields={fields} append={append} remove={remove} replace={replace} move={move}
+              destination={watch("destination")}
+              days={days} setDays={setDays}
+              isPublic={false}
+              tripDays={tripDays}
+              category={watch("category")}
+              numberOfTravellers={watch("numberOfTravellers")}
+              budget={watch("budget")} currency={watch("currency")}
+              pace={pace} setPace={setPace}
+              intention={intention} setIntention={setIntention}
+              onEstimatedBudget={keepEstimatedBudget}
+              openPlaceIndex={openPlaceIndex}
             />
-          </>
+          </div>
         )}
 
-        {/* ── Navigation ───────────────────────────────────────────── */}
-        <div className="ci-wizard__footer">
-          <div className="ci-wizard__nav">
-            {step > 0 ? (
-              <button type="button" className="btn btn--ghost ci-wizard__back" onClick={() => setStep(s => s - 1)}>
-                ← {t("itinerary.backStep")}
-              </button>
-            ) : (
-              <button type="button" className="btn btn--ghost" onClick={handleCancel}>
-                {t("common.cancel")}
-              </button>
-            )}
+        {step === PLACES_STEP && !isPhone && <StopsMap control={control} />}
 
-            {isPlanWithAIStep ? (
-              <button
-                type="button"
-                className="btn btn--primary ci-wizard__next"
-                onClick={planWithAI}
-                disabled={!canAdvance}
-              >
-                ✨ {t("itinerary.planWithAIGo")}
-              </button>
-            ) : step < TOTAL_STEPS - 1 ? (
-              <button
-                type="button"
-                className="btn btn--primary ci-wizard__next"
-                onClick={goToNextStep}
-                disabled={!canAdvance}
-              >
-                {t("itinerary.nextStep")} →
-              </button>
-            ) : (
-              <SubmitButton label={t("itinerary.createItineraryBtn")} />
-            )}
-          </div>
-          {incompleteHintKey && <p className="ci-wizard__nav-hint" role="status">{t(incompleteHintKey)}</p>}
+        <div className="plan-trip-page__footer plan-trip-page__footer--row">
+          <button type="button" className="btn btn--secondary" onClick={saveDraftAndLeave}>{t("planTrip.saveDraft")}</button>
+          {step === BASICS_STEP ? (
+            // The key keeps React from turning this button into the one that saves under the same tap.
+            <button key="next" type="button" className="btn btn--primary" onClick={goToNextStep} disabled={!canAdvance}>
+              {t("itinerary.nextStep")}
+            </button>
+          ) : (
+            <button key="save" type="submit" className="btn btn--primary" disabled={isSubmitting} aria-busy={isSubmitting}>
+              {t("planTrip.saveTrip")}
+            </button>
+          )}
         </div>
-
       </form>
-
-      <Modal
-        isOpen={showExitConfirm}
-        onClose={() => setShowExitConfirm(false)}
-        onConfirm={() => { clearDraft(); leave(); }}
-        title={t("editProfile.discardChanges")}
-        description={t("editProfile.discardChangesDesc")}
-        confirmText={t("common.discard")}
-        type="danger"
-      />
     </section>
   );
 };

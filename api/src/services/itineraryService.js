@@ -7,6 +7,7 @@ import { assertNotBlockedWith } from "../utils/blockAccess.js";
 import { assertItineraryOwner, assertItineraryVisible } from "../utils/itineraryAccess.js";
 import { AUDIT_EVENTS } from "../utils/auditEvents.js";
 import { PLACE_TO_SLEEP_CATEGORY, dayDistanceSentence, dayPaths, estimatedRoadKm, roundedKm, straightLineKm, withDaysInVisitingOrder, withVisitsAlongOneRoute } from "../utils/dayDrivingDistance.js";
+import { finishAfterResponse } from "../utils/afterResponse.js";
 import { logger } from "../utils/logger.js";
 import { toCalendarDay, tripLengthInDays } from "../utils/date.js";
 import { ITINERARY_SOURCES } from "../utils/itinerarySources.js";
@@ -165,7 +166,7 @@ export class ItineraryService {
 
         const total = await this.itinerariesRepository.getTotalByUserId(userId);
         if (total === 1) {
-            this.referralService.rewardFirstItinerary(userId, itineraryId).catch(() => {});
+            finishAfterResponse(this.referralService.rewardFirstItinerary(userId, itineraryId)).catch(() => {});
         }
     }
     async getItineraryById(id, requestingUserId, language = null) {
@@ -182,7 +183,12 @@ export class ItineraryService {
         }
         await this.itineraryTranslationService?.translateItinerary(itinerary, language, requestingUserId);
 
-        return itinerary.toDTO();
+        return { ...itinerary.toDTO(), savedTripId: await this._savedCopyId(itinerary, requestingUserId) };
+    }
+
+    async _savedCopyId(itinerary, userId) {
+        if (!userId || itinerary.userId === userId) return null;
+        return this.itinerariesRepository.findCopyId(itinerary.id, userId);
     }
 
     async createItinerary(data, file, images, userId, language) {
@@ -283,6 +289,10 @@ export class ItineraryService {
         const source = await this.itinerariesRepository.findById(sourceId);
         assertItineraryVisible(source, userId);
         await assertNotBlockedWith(this.blocksRepository, userId, source.userId, "Itinerary not found");
+
+        // Keeping the same route twice opens the copy they have; only one's own trip can be duplicated.
+        const savedCopyId = await this._savedCopyId(source, userId);
+        if (savedCopyId) return this.getItineraryById(savedCopyId, userId);
 
         const places = await this.placesRepository.getPlacesByItineraryId(source.id);
         const cover = await this._copyCover(source);

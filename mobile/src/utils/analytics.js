@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PostHog from 'posthog-react-native';
-import { redactReferralCodes } from '@tobeatraveller/shared';
+import { redactPrivateParams } from '@tobeatraveller/shared';
 import { POSTHOG_HOST, POSTHOG_KEY } from './config';
 
 export const ANALYTICS_CONSENT_KEY = 'analytics_consent';
@@ -24,7 +24,7 @@ const client = () => {
   posthog ??= new PostHog(POSTHOG_KEY, {
     host: POSTHOG_HOST || undefined,
     personProfiles: 'identified_only',
-    before_send: redactReferralCodes,
+    before_send: redactPrivateParams,
   });
   return posthog;
 };

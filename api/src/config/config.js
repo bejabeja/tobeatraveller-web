@@ -29,6 +29,8 @@ const config = {
     cronSecret: process.env.CRON_SECRET,
 
     expoAccessToken: process.env.EXPO_ACCESS_TOKEN,
+    webPushPublicKey: process.env.WEB_PUSH_PUBLIC_KEY,
+    webPushPrivateKey: process.env.WEB_PUSH_PRIVATE_KEY,
 
     stripeSecretKey: process.env.STRIPE_SECRET_KEY,
     stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,

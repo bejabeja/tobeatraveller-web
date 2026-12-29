@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { CHANGE_STATUS, UNCONFIRMED_ERROR_CODE } from "@tobeatraveller/shared";
 import Modal from "../modal/Modal";
 import { discardChange, retryAllFailedChanges } from "../../offline/outbox";
+import { useIsOnline } from "../../hooks/useIsOnline";
 import { useOutbox } from "../../offline/useOutbox";
 import "./PendingChangesNotice.scss";
 
@@ -11,8 +12,11 @@ import "./PendingChangesNotice.scss";
 const PendingChangesNotice = () => {
   const { t } = useTranslation();
   const { changes, pendingCount, failedCount, syncing } = useOutbox();
+  const isOnline = useIsOnline();
   const [discardingId, setDiscardingId] = useState(null);
-  if (changes.length === 0) return null;
+  // Without a connection OfflineNotice already says that it waits.
+  const showsWaiting = pendingCount > 0 && isOnline;
+  if (!showsWaiting && failedCount === 0) return null;
 
   const failedChanges = changes.filter((change) => change.status === CHANGE_STATUS.FAILED);
   const waitingMessage = syncing
@@ -21,7 +25,7 @@ const PendingChangesNotice = () => {
 
   return (
     <div className="pending-changes" role="status">
-      {pendingCount > 0 && <p className="pending-changes__waiting">{waitingMessage}</p>}
+      {showsWaiting && <p className="pending-changes__waiting">{waitingMessage}</p>}
       {failedCount > 0 && (
         <>
           <ul className="pending-changes__failed">

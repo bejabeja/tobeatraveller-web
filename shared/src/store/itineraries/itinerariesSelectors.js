@@ -16,6 +16,7 @@ export const selectExploreTotalItems = (state) => state.itineraries.exploreItine
 
 export const selectFeed = (state) => state.itineraries.feed.data;
 export const selectFeedLoading = (state) => state.itineraries.feed.loading;
+export const selectFeedFailed = (state) => Boolean(state.itineraries.feed.error);
 export const selectFeedLoadingMore = (state) => state.itineraries.feed.loadingMore;
 export const selectFeedPage = (state) => state.itineraries.feed.page;
 export const selectFeedTotalPages = (state) => state.itineraries.feed.totalPages;

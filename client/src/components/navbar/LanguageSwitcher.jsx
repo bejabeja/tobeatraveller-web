@@ -6,8 +6,8 @@ import { APP_LANGUAGES, toAppLanguage } from "@tobeatraveller/shared";
 import "./LanguageSwitcher.scss";
 
 // Self-contained so it can be mounted several times at once without cross-talk: in the
-// marketing top nav, in the mobile header (<480px, see .mobile-header__lang), and on the
-// account and welcome pages, which have no menu.
+// marketing top nav, in the mobile header (<768px, see .mobile-header__lang), and on the
+// account pages, which have no menu.
 const LanguageSwitcher = () => {
   const { t, i18n } = useTranslation();
   const location = useLocation();
@@ -26,7 +26,7 @@ const LanguageSwitcher = () => {
         aria-expanded={isOpen}
         aria-label={t("settings.language")}
       >
-        <span aria-hidden="true">{currentLanguage.flag}</span>
+        <span aria-hidden="true">{currentLanguage.code.toUpperCase()}</span>
         <IoChevronDownOutline className="lang-switcher__chevron" aria-hidden="true" />
       </button>
 
@@ -43,8 +43,7 @@ const LanguageSwitcher = () => {
                   aria-selected={lang.code === currentLanguage.code}
                   onClick={() => { i18n.changeLanguage(lang.code); setIsOpen(false); }}
                 >
-                  <span aria-hidden="true">{lang.flag}</span>
-                  <span>{lang.name}</span>
+                  {lang.name}
                 </button>
               </li>
             ))}

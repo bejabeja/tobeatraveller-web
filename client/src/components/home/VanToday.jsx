@@ -1,76 +1,79 @@
-import { IoAddOutline, IoBookOutline, IoBriefcaseOutline, IoCarOutline, IoCartOutline, IoJournalOutline } from "react-icons/io5";
+import { IoAddOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
-import { formatAmount } from "@tobeatraveller/shared";
-import { useVanToday } from "../../hooks/useVanToday";
-import MaintenanceDueNotice from "./MaintenanceDueNotice";
+import { Link } from "react-router-dom";
+import { formatAmount, formatTimeAgo } from "@tobeatraveller/shared";
+import SectionHeader from "../sectionHeader/SectionHeader";
+import { QUICK_ADD_STATE } from "../../hooks/useQuickAdd";
+import { describeReminder } from "../../utils/describeReminder";
+import { moneyText } from "../../utils/moneyText";
 import "./VanToday.scss";
 
-// The tools of the road, within reach of the first screen.
-const TOOLS = [
-  { to: "/van-log", Icon: IoBookOutline, labelKey: "nav.vanLog" },
-  { to: "/supplies", Icon: IoCartOutline, labelKey: "nav.supplies" },
-  { to: "/packing-checklist", Icon: IoBriefcaseOutline, labelKey: "nav.packingChecklist" },
-  { to: "/life-diary", Icon: IoJournalOutline, labelKey: "nav.lifeDiary" },
-  { to: "/vehicle", Icon: IoCarOutline, labelKey: "nav.vehicle" },
-];
-
 const LOADING_TEXT = "…";
+const NAMES_SHOWN = 3;
 
-const VanToday = () => {
+const VanToday = ({ summary, vehicleData, levels }) => {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const { loading, summary } = useVanToday();
-  const { monthTotals, monthCombinedTotal, shoppingCount } = summary;
+  const language = i18n.resolvedLanguage;
+  const { monthTotals, monthCombinedTotal, allTotals, allCombinedTotal, allMainCurrency, shoppingCount, shoppingNames } = summary;
+  const unavailable = { value: t("vanToday.unavailable") };
 
-  const monthText = loading
-    ? LOADING_TEXT
-    : monthTotals === null
-    ? t("vanToday.unavailable")
-    : monthTotals.length === 0
-    ? t("vanToday.monthNothing")
-    : monthCombinedTotal
-    ? `≈ ${formatAmount(monthCombinedTotal.total, monthCombinedTotal.currency, i18n.resolvedLanguage)}`
-    : monthTotals.map(({ currency, total }) => formatAmount(total, currency, i18n.resolvedLanguage)).join(" · ");
+  const monthFigure = () => {
+    if (!monthTotals) return unavailable;
+    const detail = allTotals?.length > 0 ? t("vanToday.inTotal", { amount: moneyText(allTotals, allCombinedTotal, language) }) : null;
+    if (monthTotals.length > 0) return { value: moneyText(monthTotals, monthCombinedTotal, language), detail };
+    return { value: detail ? formatAmount(0, allMainCurrency ?? allTotals[0].currency, language) : t("vanToday.monthNothing"), detail };
+  };
 
-  const shoppingText = loading
-    ? LOADING_TEXT
-    : shoppingCount === null
-    ? t("vanToday.unavailable")
-    : shoppingCount === 0
-    ? t("vanToday.shoppingNothing")
-    : t("vanToday.shoppingCount", { count: shoppingCount });
+  const shoppingFigure = () => {
+    if (shoppingCount === null) return unavailable;
+    if (shoppingCount === 0) return { value: t("vanToday.shoppingNothing") };
+    return { value: t("vanToday.things", { count: shoppingCount }), detail: shoppingNames.slice(0, NAMES_SHOWN).join(", ") };
+  };
+
+  const waterFigure = () => {
+    if (levels === undefined) return { value: LOADING_TEXT };
+    if (levels === null) return unavailable;
+    if (levels.water == null) return { value: t("vanToday.unknownLevel") };
+    return {
+      value: t(`vanLevels.step${levels.water}`, `${levels.water} %`),
+      detail: levels.updatedAt && t("vanToday.updatedAgo", { ago: formatTimeAgo(t, levels.updatedAt) }),
+    };
+  };
+
+  const reminderFigure = () => {
+    if (vehicleData === undefined) return { value: LOADING_TEXT };
+    if (vehicleData === null) return unavailable;
+    // They come with the most urgent first.
+    const [reminder] = vehicleData.reminders ?? [];
+    if (!reminder) return { value: t("vanToday.noReminder"), detail: t("vanToday.addReminder"), state: QUICK_ADD_STATE };
+    const { title, due, isUrgent } = describeReminder(reminder, t, language);
+    return { value: title, detail: due, isUrgent };
+  };
+
+  const figures = [
+    { to: "/van-log", label: t("vanToday.monthTitle"), ...monthFigure() },
+    { to: "/supplies", label: t("vanToday.toBuyTitle"), ...shoppingFigure() },
+    { to: "/supplies", label: t("vanLevels.water"), ...waterFigure() },
+    { to: "/vehicle", label: t("vanToday.nextReminder"), ...reminderFigure() },
+  ];
 
   return (
     <section className="van-today" aria-labelledby="van-today-title">
-      <div className="van-today__header">
-        <h2 id="van-today-title" className="van-today__title">{t("vanToday.title")}</h2>
-        <button type="button" className="btn btn--primary van-today__add" onClick={() => navigate("/van-log", { state: { quickAdd: true } })}>
-          <IoAddOutline aria-hidden="true" /> {t("vanToday.addExpense")}
-        </button>
-      </div>
-
-      <div className="van-today__cards">
-        <Link to="/van-log" className="van-today__card">
-          <span className="van-today__card-label">{t("vanToday.monthTitle")}</span>
-          <strong className="van-today__card-value">{monthText}</strong>
+      <SectionHeader title={t("vanToday.title")} titleId="van-today-title">
+        <Link to="/van-log" state={QUICK_ADD_STATE} className="btn btn--secondary btn--sm van-today__add" aria-label={t("vanToday.addExpense")}>
+          <IoAddOutline aria-hidden="true" /> {t("vanToday.expense")}
         </Link>
-        <Link to="/supplies" className="van-today__card">
-          <span className="van-today__card-label">{t("vanToday.shoppingTitle")}</span>
-          <strong className="van-today__card-value">{shoppingText}</strong>
-        </Link>
-      </div>
+      </SectionHeader>
 
-      <MaintenanceDueNotice />
-
-      <nav className="van-today__tools" aria-label={t("nav.yourTools")}>
-        {TOOLS.map(({ to, Icon, labelKey }) => (
-          <Link key={to} to={to} className="van-today__tool">
-            <Icon aria-hidden="true" />
-            <span>{t(labelKey)}</span>
+      <div className="van-today__figures">
+        {figures.map(({ to, state, label, value, detail, isUrgent }) => (
+          <Link key={label} to={to} state={state} className={`van-today__figure${isUrgent ? " van-today__figure--urgent" : ""}`}>
+            <span className="van-today__label">{label}</span>
+            <strong className="van-today__value">{value}</strong>
+            {detail && <span className="van-today__detail">{detail}</span>}
           </Link>
         ))}
-      </nav>
+      </div>
     </section>
   );
 };

@@ -31,8 +31,10 @@ describe("the web's Content Security Policy", () => {
   });
 
   // A trip saved without a cover gets a photo of its destination from Wikimedia Commons.
-  it("shows the destination photos from Wikimedia Commons", () => {
+  // Regression: the reduced ones come from an address of their own, and showed as broken.
+  it("shows the destination photos from Wikimedia Commons, whole or reduced", () => {
     expect(directive("img-src")).toContain("https://upload.wikimedia.org");
+    expect(directive("img-src")).toContain("https://thumb.wikimedia.org");
   });
 
   // The web would not reach its API at all, and nobody could sign in.

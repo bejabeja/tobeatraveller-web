@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const mockDispatch = jest.fn();
 
@@ -10,39 +10,34 @@ jest.mock("react-redux", () => ({
 const mockT = (key, vars) => (vars?.email ? `${key}: ${vars.email}` : key);
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: mockT, i18n: { resolvedLanguage: "es" } }) }));
 jest.mock("react-hot-toast", () => ({ toast: { error: jest.fn() } }));
-jest.mock("../../services/users", () => ({ checkUsernameAvailable: jest.fn().mockResolvedValue(true) }));
 jest.mock("../../services/auth", () => ({ getPendingGoogleSignup: jest.fn(), googleSignInUrl: jest.fn(() => "https://api.test/auth/google") }));
 jest.mock("../../store/auth/authActions", () => ({
   createUserWithGoogle: jest.fn((signup, onSuccess) => ({ type: "create-with-google", signup, onSuccess })),
-  setImageAuthLoaded: jest.fn(),
 }));
 jest.mock("../../utils/analytics", () => ({ trackEvent: jest.fn() }));
-jest.mock("../../utils/preloadImg", () => ({ preloadImg: jest.fn() }));
 
 import { toast } from "react-hot-toast";
 import { getPendingGoogleSignup, googleSignInUrl } from "../../services/auth";
 import { createUserWithGoogle } from "../../store/auth/authActions";
+import { rememberTermsSeen, takeTermsSeen } from "../../utils/googleSignupTerms";
 import GoogleSignup from "./GoogleSignup";
 
 const LoginPage = () => <p>login page</p>;
-const WelcomePage = () => <p>welcome, then {useLocation().state?.redirectTo ?? "home"}</p>;
 
 const renderGoogleSignup = (path = "/register/google?to=%2Fitinerary%2Fabc") => render(
   <MemoryRouter initialEntries={[path]}>
     <Routes>
       <Route path="/register/google" element={<GoogleSignup />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/welcome" element={<WelcomePage />} />
+      <Route path="/itinerary/abc" element={<p>the trip</p>} />
     </Routes>
   </MemoryRouter>
 );
 
 describe("Finishing an account started with Google", () => {
-  // jsdom lays nothing out, so it has no scrolling to an element.
-  beforeAll(() => { Element.prototype.scrollIntoView = jest.fn(); });
-
   beforeEach(() => {
     jest.clearAllMocks();
+    sessionStorage.clear();
     getPendingGoogleSignup.mockResolvedValue({ email: "paula.smith@gmail.com", name: "Paula Smith", referralCode: null });
   });
 
@@ -51,16 +46,6 @@ describe("Finishing an account started with Google", () => {
 
     expect(await screen.findByText("auth.googleSignupEmail: paula.smith@gmail.com")).toBeInTheDocument();
     expect(screen.queryByLabelText("auth.passwordLabel")).not.toBeInTheDocument();
-  });
-
-  // Regression: the username was filled in with what comes before the @ of the Gmail address, so
-  // anyone who saw the profile could tell the email.
-  it("leaves the username for them to choose and says it will be public", async () => {
-    renderGoogleSignup();
-
-    const username = await screen.findByLabelText("auth.usernameLabel");
-    expect(username).toHaveValue("");
-    expect(username).toHaveAccessibleDescription("auth.usernameHint");
   });
 
   it("offers to start again with another Google account", async () => {
@@ -79,31 +64,31 @@ describe("Finishing an account started with Google", () => {
     expect(googleSignInUrl).toHaveBeenCalledWith(expect.objectContaining({ referralCode: "friend" }));
   });
 
-  it("does not make the account until the age and the terms are accepted", async () => {
+  it("tells the terms first to whoever came from the sign-in page, where they are not", async () => {
     renderGoogleSignup();
-    fireEvent.change(await screen.findByLabelText("auth.usernameLabel"), { target: { value: "paula_vanlife" } });
-    await screen.findByText("auth.usernameAvailable", {}, { timeout: 2000 });
 
-    fireEvent.click(screen.getByRole("button", { name: "auth.createAccount" }));
-
-    expect(await screen.findByText("errors.termsRequired")).toBeInTheDocument();
+    expect(await screen.findByText("auth.signupTerms")).toBeInTheDocument();
     expect(createUserWithGoogle).not.toHaveBeenCalled();
   });
 
-  it("makes it with the username and the consent, then welcomes them before the page they were on", async () => {
+  it("makes the account and opens the page they were on", async () => {
     renderGoogleSignup();
-    fireEvent.change(await screen.findByLabelText("auth.usernameLabel"), { target: { value: "paula_vanlife" } });
-    await screen.findByText("auth.usernameAvailable", {}, { timeout: 2000 });
-    screen.getAllByRole("checkbox").forEach((checkbox) => fireEvent.click(checkbox));
 
-    fireEvent.click(screen.getByRole("button", { name: "auth.createAccount" }));
+    fireEvent.click(await screen.findByRole("button", { name: "auth.createAccount" }));
 
     await waitFor(() => expect(createUserWithGoogle).toHaveBeenCalledTimes(1));
-    expect(createUserWithGoogle.mock.calls[0][0]).toMatchObject({
-      username: "paula_vanlife", termsAccepted: true, ageConfirmed: true, language: "es",
-    });
+    expect(createUserWithGoogle.mock.calls[0][0]).toMatchObject({ termsAccepted: true, ageConfirmed: true, language: "es" });
     act(() => createUserWithGoogle.mock.calls[0][1]());
-    expect(await screen.findByText("welcome, then /itinerary/abc")).toBeInTheDocument();
+    expect(await screen.findByText("the trip")).toBeInTheDocument();
+  });
+
+  it("makes it straight away for whoever had the terms in front when choosing Google, once", async () => {
+    rememberTermsSeen(true);
+
+    renderGoogleSignup();
+
+    await waitFor(() => expect(createUserWithGoogle).toHaveBeenCalledTimes(1));
+    expect(takeTermsSeen()).toBe(false);
   });
 
   it("sends them back to log in when the sign-up with Google has run out", async () => {

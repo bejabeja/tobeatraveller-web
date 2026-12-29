@@ -16,8 +16,8 @@ import {
 } from "react-icons/io5";
 
 const STEP_CONFIG = {
-  transport:     { Icon: IoTrainOutline,    color: "#1A535C" },
-  flight:        { Icon: IoAirplaneOutline, color: "#1A535C" },
+  transport:     { Icon: IoTrainOutline,    color: "#1E4E55" },
+  flight:        { Icon: IoAirplaneOutline, color: "#1E4E55" },
   accommodation: { Icon: IoHomeOutline,     color: "#7C3AED" },
   activity:      { Icon: IoFlashOutline,    color: "#B5501B" },
   local_tip:     { Icon: IoBulbOutline,     color: "#D97706" },
@@ -33,20 +33,8 @@ const STEP_CONFIG = {
   other:         { Icon: IoLocationOutline, color: "#94A3B8" },
 };
 
-export const CATEGORY_EMOJI = {
-  adventure:"🧗", relax:"🧘", culture:"🏛", romantic:"💕",
-  family:"👨‍👩‍👧", backpacking:"🎒", wellness:"🌿",
-  gastronomic:"🍽", party:"🎉", sport:"⚽",
-};
-
-export const MOOD_DEFS = [
-  { key: "peaceful",  emoji: "🌅" },
-  { key: "thrilling", emoji: "⚡" },
-  { key: "social",    emoji: "🤝" },
-  { key: "curious",   emoji: "🔍" },
-  { key: "grounding", emoji: "🌿" },
-  { key: "indulgent", emoji: "🍷" },
-];
+// Named through createExperience.moods.<key> in the locales.
+export const MOODS = ["peaceful", "thrilling", "social", "curious", "grounding", "indulgent"];
 
 // Named through placeCategories.<key> in the locales; an unknown type is "other".
 export const getStepCfg = (cat) => {

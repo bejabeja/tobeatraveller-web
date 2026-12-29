@@ -1,837 +1,296 @@
+@use "../../components/SkeletonBase.scss";
+
 .van-log {
-  // Entries vs. Stats: logging an expense and analyzing spend are different
-  // tasks, so the log stays list-first while the full breakdown gets its own
-  // tab instead of competing for space above the list.
-  &__tabs {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  &__tab {
-    width: fit-content;
-    font-size: 0.9rem;
-    font-weight: 600;
-    font-family: inherit;
-    color: var(--text-secondary-color);
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    padding: 0.6rem 0.25rem;
-    cursor: pointer;
-    white-space: nowrap;
-
-    &:not(:first-child) { margin-left: 1rem; }
-
-    &--active {
-      color: var(--primary-color);
-      border-bottom-color: var(--primary-color);
-    }
-  }
-
-  // Lives inside .van-log__filter-bar (a shared flex row with the filter
-  // toggle) so search and filters read as one toolbar instead of two
-  // stacked bars; flex: 1 lets it take the leading space on that row while
-  // wrapping to its own full-width line first if the row gets too narrow.
-  &__search {
-    flex: 1 1 220px;
-    max-width: 420px;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: var(--white-color);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 0.55rem 0.75rem;
-
-    &:focus-within {
-      border-color: var(--primary-color);
-      box-shadow: 0 0 0 3px rgba(181, 80, 27, 0.15);
-    }
-  }
-
-  &__search-icon {
-    width: fit-content;
-    flex-shrink: 0;
-    color: var(--text-secondary-color);
-    font-size: 1.1rem;
-  }
-
-  &__search-input {
-    width: 100%;
-    border: none;
-    outline: none;
-    font-size: 0.9rem;
-    font-family: inherit;
-    color: var(--text-color);
-    background: transparent;
-  }
-
-  &__search-clear {
-    width: fit-content;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: none;
-    border: none;
-    color: var(--text-secondary-color);
-    font-size: 1rem;
-    cursor: pointer;
-    padding: 0.15rem;
-    border-radius: 50%;
-
-    &:hover {
-      background: var(--surface-color);
-      color: var(--text-color);
-    }
-  }
-
-  // Plain text, not a colored banner: the total is context for the list,
-  // not the thing people come to this page to do, so it shouldn't outweigh
-  // the entries below it.
   &__summary {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
-    margin-bottom: 1.25rem;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border-radius: var(--radius-lg);
+    background: var(--accent-color);
+    color: var(--white-color);
   }
 
-  &__summary-total {
+  &__summary-figures {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-md);
+  }
+
+  &__summary-figure {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 2px;
+    min-width: 0;
+
+    & + & {
+      margin-left: auto;
+      text-align: right;
+    }
+
+    &:first-child strong {
+      font-size: 2rem;
+    }
   }
 
-  &__summary-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--text-secondary-color);
-  }
-
+  &__summary-label,
   &__summary-combined {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--text-secondary-color);
+    color: var(--on-accent-secondary-color);
+    font-size: var(--text-small);
   }
 
   &__summary-value {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.1rem 1rem;
+    flex-direction: column;
 
     strong {
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: var(--text-color);
+      font-size: var(--text-card);
+      font-weight: var(--weight-bold);
+      line-height: 1.25;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
   }
 
   // Only shown filtered to one trip that has a budget set.
-  &__budget-progress {
-    max-width: 420px;
+  &__budget {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: var(--space-xs);
+    padding-top: var(--space-sm);
+    border-top: 1px solid rgb(255 255 255 / 20%);
+    font-size: var(--text-small);
   }
 
-  &__budget-progress-header {
+  &__budget-header {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  &__budget-progress-label {
-    min-width: 0;
-    display: flex;
-    align-items: baseline;
     flex-wrap: wrap;
-    gap: 0.1rem 0.5rem;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--text-secondary-color);
-  }
-
-  &__budget-progress-trip {
-    min-width: 0;
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-transform: none;
-    letter-spacing: 0;
-    color: var(--text-color);
+    justify-content: space-between;
+    gap: 0 var(--space-sm);
     overflow-wrap: anywhere;
   }
 
-  &__budget-progress-value {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--text-color);
-    white-space: nowrap;
+  &__budget-value {
+    font-weight: var(--weight-semibold);
   }
 
-  &__budget-progress-track {
+  &__budget-track {
     height: 8px;
-    background: var(--border-color);
-    border-radius: 4px;
     overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 20%);
   }
 
-  &__budget-progress-fill {
+  &__budget-fill {
     height: 100%;
     min-width: 4px;
-    background: var(--accent-color);
-    border-radius: 4px;
-
-    &--over {
-      background: var(--error-color);
-    }
-  }
-
-  &__budget-progress-note {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--text-secondary-color);
-
-    &--over {
-      color: var(--error-color);
-    }
-  }
-
-  &__period {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 1.25rem;
-  }
-
-  &__stats-skeleton {
-    width: 100%;
-    height: 220px;
-    border-radius: 14px;
-  }
-
-  // A single toggle + active-filter chips instead of five always-open
-  // fields: most visits don't filter anything, so the common case shouldn't
-  // pay for a full row of controls before reaching the stats/entry list.
-  &__filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 1.25rem;
-  }
-
-  &__filter-toggle-wrap {
-    position: relative;
-    width: fit-content;
-  }
-
-  &__filter-toggle {
-    width: fit-content;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-    font-family: inherit;
-    color: var(--text-color);
+    border-radius: inherit;
     background: var(--white-color);
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
-    padding: 0.5rem 0.9rem;
-    cursor: pointer;
 
-    &:hover {
-      border-color: var(--primary-color);
+    &--over {
+      background: var(--primary-light);
     }
+  }
 
-    &--active {
-      border-color: var(--primary-color);
-      color: var(--primary-color);
+  &__budget-note {
+    color: var(--on-accent-secondary-color);
+
+    &--over {
+      color: var(--primary-light);
+      font-weight: var(--weight-semibold);
+    }
+  }
+
+  &__search {
+    display: flex;
+    gap: var(--space-xs);
+
+    .search-input__field {
+      min-height: 44px;
+    }
+  }
+
+  & &__filter-button {
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    padding: 0;
+
+    svg {
+      margin: 0;
+    }
+  }
+
+  // From a tablet up it says its name instead of the icon alone.
+  @media (min-width: 768px) {
+    & &__filter-button {
+      width: auto;
+      padding: 0 var(--space-md);
     }
   }
 
   &__filter-count {
-    display: inline-flex;
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 1.1rem;
-    height: 1.1rem;
+    min-width: 1.25rem;
+    height: 1.25rem;
     padding: 0 0.3rem;
-    border-radius: 999px;
-    background: var(--primary-color);
+    border-radius: var(--radius-pill);
+    background: var(--accent-color);
     color: var(--white-color);
-    font-size: 0.65rem;
-    font-weight: 700;
+    font-size: var(--text-label);
+    line-height: 1;
   }
 
-  &__filter-panel {
-    position: absolute;
-    top: calc(100% + 0.4rem);
-    left: 0;
-    z-index: 20;
-    width: 340px;
-    max-width: calc(100vw - 2rem);
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    background: var(--white-color);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-    padding: 1rem;
-
-    .van-log__filter-date {
-      width: 100%;
-    }
-  }
-
-  &__filter-panel-row {
-    display: flex;
-    gap: 0.6rem;
-
-    .van-log__filter-field { flex: 1; min-width: 0; }
-  }
-
-  // Presets (Today / last 7 / last 30 / this month) come right after the
-  // trip: most people filtering by date want one of these four, not a
-  // custom range. Wrapping pills instead of a vertical list keep all four
-  // on one or two lines, so the panel stays short.
-  &__filter-presets {
+  &__filter-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: var(--space-xs);
   }
 
-  &__filter-preset {
-    width: fit-content;
-    font-size: 0.8rem;
-    font-weight: 600;
-    font-family: inherit;
-    color: var(--text-color);
-    background: var(--white-color);
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
-    padding: 0.35rem 0.8rem;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
+  &__filter-dates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
 
-    &:hover {
-      border-color: var(--primary-color);
-    }
-
-    &--active {
-      color: var(--primary-color-hover);
-      background: var(--primary-light);
-      border-color: var(--primary-color);
+    input {
+      min-width: 0;
+      appearance: none;
     }
   }
 
-  &__filter-divider {
-    height: 1px;
-    background: var(--border-color);
-    margin: 0.2rem 0;
+  &__filter-clear,
+  &__export {
+    align-self: flex-start;
   }
 
-  &__filter-chip {
-    width: fit-content;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-color);
-    background: var(--surface-color);
-    border-radius: 999px;
-    padding: 0.4rem 0.5rem 0.4rem 0.8rem;
-
-    button {
-      width: fit-content;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: none;
-      border: none;
-      color: var(--text-secondary-color);
-      font-size: 0.7rem;
-      cursor: pointer;
-      padding: 0.15rem;
-      border-radius: 50%;
-
-      &:hover {
-        background: var(--border-color);
-        color: var(--text-color);
-      }
-    }
-  }
-
-  &__filter-field {
-    width: fit-content;
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-
-  &__filter-field-label {
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--text-secondary-color);
-  }
-
-  &__filter-date {
-    width: fit-content;
-    font-size: 0.85rem;
-    font-family: inherit;
-    color: var(--text-color);
-    background: var(--white-color);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 0.55rem 0.75rem;
-    transition: border-color 0.2s, box-shadow 0.2s;
-
-    &:hover {
-      border-color: var(--primary-color);
-    }
-
-    &:focus {
-      outline: none;
-      border-color: var(--primary-color);
-      box-shadow: 0 0 0 3px rgba(181, 80, 27, 0.15);
-    }
-  }
-
-  // The trip filter sits in the toolbar beside the filters button.
-  &__trip-menu {
-    width: 100%;
-    max-width: 200px;
-  }
-
-  // A two-option segmented control above the list; the pressed option gets
-  // the brand tint, same as the active preset, so "which grouping am I in"
-  // reads without a label.
-  &__group-toggle {
-    width: fit-content;
-    display: flex;
-    gap: 0.2rem;
-    margin: 0;
-    padding: 0.2rem;
-    background: var(--surface-color);
-    border-radius: 999px;
-  }
-
-  &__group-toggle-btn {
-    width: fit-content;
-    font-size: 0.8rem;
-    font-weight: 600;
-    font-family: inherit;
-    color: var(--text-secondary-color);
-    background: transparent;
-    border: none;
-    border-radius: 999px;
-    padding: 0.3rem 0.85rem;
-    cursor: pointer;
-
-    &--active {
-      color: var(--primary-color-hover);
-      background: var(--white-color);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    }
-  }
-
-  &__export-btn {
-    width: fit-content;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.1rem;
-    color: var(--text-secondary-color);
-    background: var(--white-color);
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
-    padding: 0.5rem;
-    cursor: pointer;
-
-    &:hover {
-      border-color: var(--primary-color);
-      color: var(--primary-color);
-    }
-  }
-
-  &__toolbar-end {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-left: auto;
-  }
-
-  &__filter-clear {
-    width: fit-content;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-secondary-color);
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0.55rem 0.25rem;
-
-    &:hover { color: var(--text-color); }
+  &__search &__export {
+    flex-shrink: 0;
   }
 
   &__list {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--space-lg);
   }
 
   &__group {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--space-xs);
   }
 
-  &__group-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    // Lines the group total up with the amount column of the rows below.
-    padding: 0 calc(1rem + 3.75rem + 0.75rem) 0 0.25rem;
-  }
-
-  &__group-label {
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--text-secondary-color);
-  }
-
-  &__group-total {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--text-color);
-    font-variant-numeric: tabular-nums;
-  }
-
-  // One card per group with hairline-separated rows, not one card per
-  // entry: a log is scanned, not read, so the amount gets its own aligned
-  // column and every row stays about one line tall.
-  // No overflow: hidden on the card to round the corners: it would clip the
-  // row menu's dropdown, cutting it off when there are few rows.
   &__group-rows {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
     background: var(--white-color);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
   }
 
   &__entry {
     display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
+    align-items: center;
+    gap: var(--space-sm);
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    border: none;
+    background: none;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: var(--text-body);
+    text-align: left;
 
     & + & {
       border-top: 1px solid var(--border-color);
     }
+  }
 
-    &--expandable {
-      cursor: pointer;
+  button#{&}__entry {
+    cursor: pointer;
+
+    &:hover {
+      background: var(--page-color);
     }
 
-    &:first-child {
-      border-top-left-radius: 13px;
-      border-top-right-radius: 13px;
-    }
-
-    &:last-child {
-      border-bottom-left-radius: 13px;
-      border-bottom-right-radius: 13px;
-    }
-
-    &:hover,
-    &:focus-within,
-    &--menu-open {
-      background: var(--surface-color);
+    &:focus-visible {
+      outline-offset: -2px;
     }
   }
 
   &__entry-icon {
-    width: 1.75rem;
+    display: flex;
     flex-shrink: 0;
-    text-align: center;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    background: var(--icon-surface);
     font-size: 1.25rem;
-    line-height: 1.5rem;
   }
 
   &__entry-body {
-    flex: 1;
-    min-width: 0;
     display: flex;
+    flex: 1;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: 2px;
+    min-width: 0;
   }
 
-  &__cached {
-    margin: 0 0 1rem;
-    font-size: 0.85rem;
+  &__entry-title {
+    font-weight: var(--weight-semibold);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  &__entry-details,
+  &__entry-notes,
+  &__entry-pending {
     color: var(--text-secondary-color);
+    font-size: var(--text-small);
+    overflow-wrap: anywhere;
+  }
+
+  &__entry-notes {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__entry-pending {
-    display: inline-block;
-    margin-bottom: 0.15rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--accent-color-dark);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
 
     &--failed {
       color: var(--error-color);
     }
   }
 
-  &__entry-title {
-    font-size: 0.95rem;
-    font-weight: 600;
-    line-height: 1.5rem;
-    color: var(--text-color);
-    overflow-wrap: anywhere;
-  }
-
-  &__entry-details,
-  &__entry-notes {
-    font-size: 0.8rem;
-    color: var(--text-secondary-color);
-    overflow-wrap: anywhere;
-  }
-
-  &__entry-notes {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    white-space: pre-line;
-
-    &--expanded {
-      display: block;
-      overflow: visible;
-    }
-  }
-
-  &__entry-notes-toggle {
-    width: fit-content;
-    font-size: 0.8rem;
-    font-weight: 600;
-    font-family: inherit;
-    color: var(--primary-color);
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
-  &__entry-trip {
-    width: fit-content;
-    max-width: 100%;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--accent-color);
-    text-decoration: none;
-
-    svg {
-      width: 0.9rem;
-      height: 0.9rem;
-      flex-shrink: 0;
-    }
-
-    span {
-      width: auto;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
   &__entry-amount {
     flex-shrink: 0;
-    min-width: 5.5rem;
-    text-align: right;
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.5rem;
-    color: var(--text-color);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
-  // Receipt and menu sit in a fixed-width cluster so amounts stay aligned
-  // whether or not an entry has a receipt. Hidden until the row is hovered
-  // or focused on devices that can hover; always visible on touch, where
-  // there is no hover to reveal them.
-  &__entry-actions {
-    width: 3.75rem;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.1rem;
-  }
-
-  @media (max-width: 599px) {
-    &__group-header {
-      padding-right: calc(1rem + 2rem + 0.75rem);
-    }
-
-    &__entry-amount {
-      min-width: 0;
-    }
-
-    &__entry-actions {
-      width: 2rem;
-      flex-direction: column;
-      align-items: flex-end;
-    }
-  }
-
-  &__entry-receipt {
-    width: fit-content;
-    display: flex;
-    align-items: center;
-    color: var(--text-secondary-color);
-    font-size: 1rem;
-    padding: 0.4rem;
-    border-radius: 8px;
-
-    &:hover {
-      background: var(--border-color);
-      color: var(--primary-color);
-    }
-  }
-
-  &__entry-menu {
-    position: relative;
-    width: fit-content;
-    flex-shrink: 0;
-  }
-
-  &__entry-menu-btn {
-    width: fit-content;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: none;
-    border: none;
-    color: var(--text-secondary-color);
-    font-size: 1rem;
-    cursor: pointer;
-    padding: 0.4rem;
-    border-radius: 8px;
-
-    &:hover {
-      background: var(--border-color);
-      color: var(--text-color);
-    }
-  }
-
-  @media (hover: hover) {
-    &__entry-menu-btn {
-      opacity: 0;
-    }
-
-    &__entry:hover &__entry-menu-btn,
-    &__entry:focus-within &__entry-menu-btn,
-    &__entry--menu-open &__entry-menu-btn {
-      opacity: 1;
-    }
-  }
-
-  &__entry-menu-dropdown {
-    position: absolute;
-    top: calc(100% + 0.25rem);
-    right: 0;
-    z-index: 10;
-    width: max-content;
-    min-width: 120px;
-    background: var(--white-color);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-    padding: 0.35rem;
-    display: flex;
-    flex-direction: column;
-
-    button {
-      width: auto;
-      text-align: left;
-      background: none;
-      border: none;
-      font-size: 0.85rem;
-      font-family: inherit;
-      color: var(--text-color);
-      cursor: pointer;
-      padding: 0.5rem 0.6rem;
-      border-radius: 6px;
-
-      &:hover {
-        background: var(--surface-color);
-      }
-    }
-
-    .van-log__entry-menu-danger {
-      color: var(--error-color);
-    }
-  }
-
   &__group-label-skeleton {
-    display: block;
     width: 110px;
   }
 
-  &__entry-icon-skeleton {
-    width: 1.75rem;
-    height: 1.5rem;
-    flex-shrink: 0;
-    border-radius: 6px;
-  }
-
   &__entry-amount-skeleton {
-    width: 64px;
     flex-shrink: 0;
+    width: 64px;
   }
 
-  &__empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    text-align: center;
-    padding: 3rem 1rem;
-    color: var(--text-secondary-color);
-  }
-
-  &__empty-action {
-    width: fit-content;
+  &__stats-skeleton {
+    width: 100%;
+    height: 220px;
+    border-radius: var(--radius-lg);
   }
 }

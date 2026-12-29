@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { kmProblem, VEHICLE_FUEL_TYPES, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES, VEHICLE_YEAR_RANGE } from "@tobeatraveller/shared";
-import Dialog from "../../components/dialog/Dialog";
+import { kmProblem, VEHICLE_FUEL_TYPES, VEHICLE_TYPES, VEHICLE_YEAR_RANGE } from "@tobeatraveller/shared";
+import Sheet from "../../components/sheet/Sheet";
 import SelectMenu from "../../components/form/SelectMenu";
 import SubmitButton from "../../components/form/SubmitButton";
 import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
 import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
 import { textOf, wholeNumberOrNull } from "./vehicleFormFields";
 import "../../components/form/InputForm.scss";
+import { getVehicleTypeIcon } from "../../assets/icons";
 import "./VehicleForms.scss";
 
 const NO_FUEL = "";
@@ -67,19 +68,26 @@ const VehicleProfileForm = ({ vehicle, onClose, onSubmit }) => {
 
   return (
     <>
-      <Dialog onClose={requestClose} labelledBy="vehicle-profile-title" backdropClassName="vehicle-form__backdrop" className="vehicle-form__panel">
-        <div className="vehicle-form__header">
-          <h2 id="vehicle-profile-title">{v("profileTitle")}</h2>
-          <button type="button" className="vehicle-form__close" onClick={requestClose} aria-label={t("common.close")}>✕</button>
-        </div>
-        <form className="vehicle-form__body" onSubmit={submit} noValidate>
+      <Sheet
+        as="form"
+        title={v("profileTitle")}
+        onClose={requestClose}
+        onSubmit={submit}
+        noValidate
+        footer={(
+          <>
+            <button type="button" className="btn btn--secondary sheet__cancel" onClick={requestClose}>{t("common.cancel")}</button>
+            <SubmitButton label={t("common.save")} loading={saving} />
+          </>
+        )}
+      >
           {textField("name", { placeholder: v("namePlaceholder") })}
           <div className="input">
             <label htmlFor="vehicle-type" className="input__label">{v("typeLabel")}</label>
             <SelectMenu
               id="vehicle-type"
               ariaLabel={v("typeLabel")}
-              options={[{ value: NO_TYPE, label: v("noType") }, ...VEHICLE_TYPES.map((type) => ({ value: type, label: `${VEHICLE_TYPE_EMOJI[type]} ${t(`vehicle.types.${type}`)}` }))]}
+              options={[{ value: NO_TYPE, label: v("noType") }, ...VEHICLE_TYPES.map((type) => ({ value: type, label: t(`vehicle.types.${type}`), Icon: getVehicleTypeIcon(type) }))]}
               value={fields.vehicleType}
               onChange={(vehicleType) => setFields({ ...fields, vehicleType })}
             />
@@ -103,9 +111,7 @@ const VehicleProfileForm = ({ vehicle, onClose, onSubmit }) => {
           </div>
           {textField("odometerKm", { inputMode: "numeric" })}
           <p className="vehicle-form__hint">{v("currentKmHint")}</p>
-          <SubmitButton label={t("common.save")} loading={saving} />
-        </form>
-      </Dialog>
+      </Sheet>
       <DiscardChangesModal isOpen={confirmingDiscard} onKeepEditing={keepEditing} onDiscard={onClose} />
     </>
   );

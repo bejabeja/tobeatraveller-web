@@ -74,9 +74,13 @@ describe('RecapRepository', () => {
     it('counts the public trips started in the year and finds the longest', async () => {
         client.query
             .mockResolvedValueOnce({ rows: [{ count: '4', public_count: '3' }] })
-            .mockResolvedValueOnce({ rows: [{ title: 'Portugal coast', days: 21 }] });
+            .mockResolvedValueOnce({ rows: [
+                { title: 'Winter at home', days: 30, is_public: false }, { title: 'Portugal coast', days: 21, is_public: true },
+            ] });
 
-        expect(await repo.getTrips('user-1', FROM, TO)).toEqual({ count: 4, publicCount: 3, longest: { title: 'Portugal coast', days: 21 } });
+        expect(await repo.getTrips('user-1', FROM, TO)).toEqual({
+            count: 4, publicCount: 3, longest: { title: 'Winter at home', days: 30 }, longestPublic: { title: 'Portugal coast', days: 21 },
+        });
     });
 
     // A private trip is theirs too, but not an untouched clone of someone else's.
@@ -91,15 +95,32 @@ describe('RecapRepository', () => {
     it('has no longest trip without trips', async () => {
         client.query.mockResolvedValueOnce({ rows: [{ count: '0', public_count: '0' }] }).mockResolvedValueOnce({ rows: [] });
 
-        expect(await repo.getTrips('user-1', FROM, TO)).toEqual({ count: 0, publicCount: 0, longest: null });
+        expect(await repo.getTrips('user-1', FROM, TO)).toEqual({ count: 0, publicCount: 0, longest: null, longestPublic: null });
     });
 
     // Litres only where both the amount and the price per litre were logged.
     it('sums van log entries by category and estimates the litres of fuel', async () => {
-        client.query.mockResolvedValueOnce({ rows: [{ entries: '40', nights: '25', refuels: '9', liters: '412.7' }] });
+        client.query.mockResolvedValueOnce({ rows: [{ entries: '40', nights: '25', refuels: '9', liters: '412.7', kilometers: 3200 }] });
 
-        expect(await repo.getVanLog('user-1', FROM, TO)).toEqual({ entries: 40, nights: 25, refuels: 9, liters: 412.7 });
+        expect(await repo.getVanLog('user-1', FROM, TO)).toEqual({ entries: 40, nights: 25, refuels: 9, liters: 412.7, kilometers: 3200 });
         expect(client.query.mock.calls[0][0]).toMatch(/amount \/ price_per_liter/);
+    });
+
+    it('keeps what was spent in each currency apart, with what most of it went on', async () => {
+        client.query.mockResolvedValueOnce({ rows: [{ currency: 'EUR', total: '140.50', top_category: 'groceries' }, { currency: 'CHF', total: '20', top_category: 'fuel' }] });
+
+        expect(await repo.getSpending('user-1', FROM, TO)).toEqual([
+            { currency: 'EUR', total: 140.5, topCategory: 'groceries' }, { currency: 'CHF', total: 20, topCategory: 'fuel' },
+        ]);
+    });
+
+    it('gives the best moment of the year with its place and day, or none', async () => {
+        client.query
+            .mockResolvedValueOnce({ rows: [{ best_moment: 'El atardecer', location_name: 'Sagres', entry_date: new Date(2026, 8, 26) }] })
+            .mockResolvedValueOnce({ rows: [] });
+
+        expect(await repo.getBestMoment('user-1', FROM, TO)).toEqual({ text: 'El atardecer', place: 'Sagres', date: '2026-09-26' });
+        expect(await repo.getBestMoment('user-1', FROM, TO)).toBeNull();
     });
 
     it('counts diary entries and the places the user would return to', async () => {

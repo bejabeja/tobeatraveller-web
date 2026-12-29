@@ -1,7 +1,14 @@
 import { localCalendarDay } from './nextTrip.js';
 
 const DEFAULT_CURRENCY = 'EUR';
+const MONEY_DECIMALS = 2;
 const EMPTY_LOCATION = { name: '', label: '', coordinates: { lat: 0, lon: 0 } };
+
+// With the cents in full, and a point: a number field takes no other decimal mark.
+const amountText = (amount) => {
+    if (amount == null) return '';
+    return Number.isInteger(Number(amount)) ? String(Number(amount)) : Number(amount).toFixed(MONEY_DECIMALS);
+};
 
 // One form serves creating and editing an expense, so both start from the
 // same shape: blank for a new one, the stored values for an existing one.
@@ -22,7 +29,7 @@ export const vanLogEntryToFormValues = (entry, today = localCalendarDay()) => {
     return {
         category: entry.category,
         title: entry.title || '',
-        amount: entry.amount != null ? String(entry.amount) : '',
+        amount: amountText(entry.amount),
         currency: entry.currency || '',
         pricePerLiter: entry.pricePerLiter != null ? String(entry.pricePerLiter) : '',
         odometerKm: entry.odometerKm != null ? String(entry.odometerKm) : '',

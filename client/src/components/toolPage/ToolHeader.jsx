@@ -1,6 +1,7 @@
 import { IoSparkles } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { useIsPhone } from "../../hooks/useScreen";
 import "./ToolPage.scss";
 
 const PLANS_LINK = "/subscription#subscription-plans";
@@ -10,8 +11,10 @@ const PLANS_LINK = "/subscription#subscription-plans";
 // reached, the action leads to Premium instead of opening a form that could
 // only say "limit reached". `children` sits next to the title (the packing
 // progress). `description` says in one line what the tool is for.
-const ToolHeader = ({ title, description, usage, usageLabel, actionLabel, ActionIcon, onAction, children }) => {
+// `actionName` is the action in full, where its label is cut short to fit a phone.
+const ToolHeader = ({ title, description, usage, usageLabel, actionLabel, actionName, ActionIcon, onAction, secondaryAction = false, children }) => {
   const { t } = useTranslation();
+  const isPhone = useIsPhone();
   const atFreeLimit = !!usage?.limited && usage.used >= usage.limit;
 
   return (
@@ -30,8 +33,8 @@ const ToolHeader = ({ title, description, usage, usageLabel, actionLabel, Action
           <IoSparkles aria-hidden="true" /> {t("tools.unlockMore")}
         </Link>
       ) : onAction && (
-        <button type="button" className="btn btn--primary tool-header__action" onClick={onAction}>
-          {ActionIcon && <ActionIcon aria-hidden="true" />} {actionLabel}
+        <button type="button" className={`btn ${secondaryAction ? "btn--secondary" : "btn--primary"} tool-header__action`} onClick={onAction} aria-label={actionName}>
+          {ActionIcon && <ActionIcon aria-hidden="true" />} {isPhone ? actionLabel : actionName ?? actionLabel}
         </button>
       )}
       {description && <p className="tool-header__description">{description}</p>}

@@ -54,7 +54,7 @@ describe('buildItineraryOgMeta()', () => {
     it('falls back to the site hero image when there is no cover photo', () => {
         const itinerary = { title: 'Trip', photoUrl: null };
 
-        expect(buildItineraryOgMeta(itinerary, APP_URL).imageUrl).toBe(`${APP_URL}/images/hero.jpg`);
+        expect(buildItineraryOgMeta(itinerary, APP_URL).imageUrl).toBe(`${APP_URL}/images/share-default.jpg`);
     });
 
     // Regression: a trip without its own photo is served with an inline SVG placeholder, which
@@ -62,7 +62,7 @@ describe('buildItineraryOgMeta()', () => {
     it('falls back to the site hero image when the trip only has the inline placeholder', () => {
         const itinerary = { title: 'Trip', photoUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' };
 
-        expect(buildItineraryOgMeta(itinerary, APP_URL).imageUrl).toBe(`${APP_URL}/images/hero.jpg`);
+        expect(buildItineraryOgMeta(itinerary, APP_URL).imageUrl).toBe(`${APP_URL}/images/share-default.jpg`);
     });
 });
 
@@ -96,7 +96,7 @@ describe('buildUserOgMeta()', () => {
     });
 
     it("uses the app's image when the user has no avatar, instead of an empty one", () => {
-        expect(buildUserOgMeta({ username: 'ana', avatarUrl: null }, APP_URL).imageUrl).toBe(`${APP_URL}/images/hero.jpg`);
+        expect(buildUserOgMeta({ username: 'ana', avatarUrl: null }, APP_URL).imageUrl).toBe(`${APP_URL}/images/share-default.jpg`);
     });
 
     it('passes through a non-Cloudinary avatar URL unchanged', () => {
@@ -118,7 +118,7 @@ describe('buildPassportOgMeta()', () => {
 
         expect(meta.title).toBe('Pasaporte viajero de @jane: 3 países');
         expect(meta.description).toMatch(/^🇪🇸 🇫🇷 🇮🇹 /);
-        expect(meta.imageUrl).toBe(`${APP_URL}/images/hero.jpg`);
+        expect(meta.imageUrl).toBe(`${APP_URL}/images/share-default.jpg`);
     });
 
     it('uses the singular for one country', () => {
@@ -150,6 +150,6 @@ describe('buildDefaultOgMeta()', () => {
         expect(meta.title).toBe('ToBeATraveller: tu vida en ruta');
         expect(meta.description).toMatch(/^Para la vida en furgo o autocaravana/);
         expect(meta.description.length).toBeLessThanOrEqual(160);
-        expect(meta.imageUrl).toBe(`${APP_URL}/images/hero.jpg`);
+        expect(meta.imageUrl).toBe(`${APP_URL}/images/share-default.jpg`);
     });
 });

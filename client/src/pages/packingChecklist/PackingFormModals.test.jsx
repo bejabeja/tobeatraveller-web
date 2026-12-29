@@ -9,7 +9,7 @@ import PackingListFormModal from "./PackingListFormModal";
 const ITEM = { id: "i1", name: "Linterna", category: "tools", quantity: null };
 const TRIPS = [{ id: "t1", title: "Asturias en furgo" }];
 
-const clickOutside = () => fireEvent.click(document.querySelector(".packing-list-form__backdrop"));
+const clickOutside = () => fireEvent.click(document.querySelector(".sheet__backdrop"));
 
 const renderItem = () => {
   const onClose = jest.fn();

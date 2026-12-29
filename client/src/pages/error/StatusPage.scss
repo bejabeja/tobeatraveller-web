@@ -1,0 +1,53 @@
+// A page that is not what they came for: what happened and the ways on.
+.status-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  max-width: 520px;
+  min-height: 60vh;
+  text-align: center;
+
+  &__mark {
+    width: 76px;
+    height: 76px;
+    color: var(--primary-color);
+  }
+
+  &__icon {
+    font-size: 3rem;
+    color: var(--error-color);
+  }
+
+  &__label {
+    margin-top: var(--space-xs);
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-color);
+  }
+
+  &__title {
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    line-height: 1.25;
+  }
+
+  &__text {
+    color: var(--text-secondary-color);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-sm);
+
+    .btn {
+      width: auto;
+    }
+  }
+}

@@ -65,7 +65,7 @@ const ReferralScreen = ({ navigation }) => {
     setLoadAttempt((attempt) => attempt + 1);
   };
 
-  const inviteLink = info?.referralCode ? `${WEB_URL}/register?ref=${info.referralCode}` : '';
+  const inviteLink = info?.referralCode ? `${WEB_URL}/register?ref=${encodeURIComponent(info.referralCode)}` : '';
 
   const handleCopy = async () => {
     if (!inviteLink) return;

@@ -74,7 +74,3 @@ export const initAuthUser = () => {
 export const clearError = () => {
     return { type: "@auth/clearError" };
 };
-
-export const setImageAuthLoaded = () => {
-    return { type: "@auth/setImageAuthLoaded" };
-};

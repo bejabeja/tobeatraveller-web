@@ -3,11 +3,11 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { IoBatteryHalfOutline, IoFlameOutline, IoWaterOutline } from "react-icons/io5";
-import { formatCalendarDay, isNetworkError, localCalendarDay, userFacingError } from "@tobeatraveller/shared";
+import { isNetworkError, userFacingError } from "@tobeatraveller/shared";
 import { loadKeepingCopy } from "../../offline/keptCopy";
 import { getVanLevels, updateVanLevels } from "../../services/vanLevels";
 import { selectAuthUser } from "../../store/auth/authSelectors";
-import { cacheSet, vanLevelsCacheKey } from "../../utils/offlineCache";
+import { cacheGet, cacheSet, vanLevelsCacheKey } from "../../utils/offlineCache";
 import "./VanLevels.scss";
 
 const LEVELS = [
@@ -21,7 +21,7 @@ const STEPS = [0, 25, 50, 75, 100];
 // How full the water tank, the gas bottle and the leisure battery are, as the person last said:
 // one tap on a quarter saves it. Without a connection, the last levels seen are shown.
 const VanLevels = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const userId = useSelector(selectAuthUser)?.id;
   const [levels, setLevels] = useState(null);
 
@@ -37,28 +37,22 @@ const VanLevels = () => {
   if (!levels) return null;
 
   const saveLevel = async (key, value) => {
-    const before = levels;
-    setLevels({ ...levels, [key]: value });
+    const before = levels[key];
+    setLevels((current) => ({ ...current, [key]: value }));
     try {
       const saved = await updateVanLevels({ [key]: value });
-      setLevels(saved);
-      cacheSet(vanLevelsCacheKey(userId), saved);
+      // Only this level: the answer may not have another one tapped right after.
+      const cacheKey = vanLevelsCacheKey(userId);
+      cacheSet(cacheKey, { ...saved, ...cacheGet(cacheKey), [key]: saved[key], updatedAt: saved.updatedAt });
     } catch (err) {
-      setLevels(before);
+      setLevels((current) => (current[key] === value ? { ...current, [key]: before } : current));
       toast.error(isNetworkError(err) ? t("vanLevels.needsConnection") : userFacingError(t, err, t("vanLevels.saveError")));
     }
   };
 
   return (
     <section className="van-levels" aria-labelledby="van-levels-title">
-      <div className="van-levels__header">
-        <h2 id="van-levels-title" className="van-levels__title">{t("vanLevels.title")}</h2>
-        {levels.updatedAt && (
-          <small className="van-levels__updated">
-            {t("vanLevels.updatedOn", { date: formatCalendarDay(localCalendarDay(new Date(levels.updatedAt)), i18n.language) })}
-          </small>
-        )}
-      </div>
+      <h2 id="van-levels-title" className="van-levels__title">{t("vanLevels.title")}</h2>
       <ul className="van-levels__list">
         {LEVELS.map(({ key, Icon }) => {
           const value = levels[key];
@@ -68,7 +62,7 @@ const VanLevels = () => {
               <span className="van-levels__name">
                 <Icon aria-hidden="true" /> {levelName}
               </span>
-              <span className="van-levels__value">{value == null ? t("vanLevels.unknown") : t(`vanLevels.step${value}`, `${value} %`)}</span>
+              <span className={`van-levels__value${value == null ? "" : " van-levels__value--known"}`}>{value == null ? t("vanLevels.unknown") : t(`vanLevels.step${value}`, `${value} %`)}</span>
               <div className="van-levels__steps" role="group" aria-label={levelName}>
                 {STEPS.map((step) => (
                   <button

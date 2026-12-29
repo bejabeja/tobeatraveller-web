@@ -27,7 +27,7 @@
     align-items: center;
     justify-content: center;
     background: rgba(0, 0, 0, 0.35);
-    color: #fff;
+    color: var(--white-color);
     border: none;
     border-radius: 50%;
     padding: 0.4rem;
@@ -70,7 +70,7 @@
     transition: background 0.2s;
 
     &--active {
-      background: #fff;
+      background: var(--white-color);
     }
   }
 }

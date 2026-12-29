@@ -67,6 +67,15 @@ export class ItinerariesController {
         }
     }
 
+    async getCountries(req, res, next) {
+        try {
+            const countries = await this.itinerariesService.getCountries();
+            res.status(200).json(countries);
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async getPlacesInBounds(req, res, next) {
         try {
             const minLat = parseFloat(req.query.minLat);

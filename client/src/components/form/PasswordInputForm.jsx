@@ -52,7 +52,7 @@ export const PasswordInputForm = ({ label, name, control, error, hint, autoCompl
         role="alert"
         aria-live="assertive"
       >
-        {error ? translateValidationMessage(t, error.message) : " "}
+        {error && translateValidationMessage(t, error.message)}
       </div>
     </div>
   );

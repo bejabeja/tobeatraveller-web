@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { packingCategories } from "@tobeatraveller/shared";
 import SelectMenu from "../../components/form/SelectMenu";
 import SubmitButton from "../../components/form/SubmitButton";
-import Dialog from "../../components/dialog/Dialog";
+import Sheet from "../../components/sheet/Sheet";
 import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
 import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
 import "../../components/form/InputForm.scss";
@@ -42,13 +42,19 @@ const PackingItemFormModal = ({ item, categoryLabel, onClose, onSubmit }) => {
 
   return (
     <>
-    <Dialog onClose={requestClose} labelledBy="packing-item-form-title" backdropClassName="packing-list-form__backdrop" className="packing-list-form__panel">
-      <div className="packing-list-form__header">
-        <h2 id="packing-item-form-title">{p("editItem")}</h2>
-        <button type="button" className="packing-list-form__close" onClick={requestClose} aria-label={t("common.close")}>✕</button>
-      </div>
-
-      <form className="packing-list-form__body" onSubmit={submit} noValidate>
+      <Sheet
+        as="form"
+        title={p("editItem")}
+        onClose={requestClose}
+        onSubmit={submit}
+        noValidate
+        footer={(
+          <>
+            <button type="button" className="btn btn--secondary sheet__cancel" onClick={requestClose}>{t("common.cancel")}</button>
+            <SubmitButton label={t("common.save")} loading={saving} />
+          </>
+        )}
+      >
         <div className="input">
           <label htmlFor="packing-item-name" className="input__label">{p("itemName")}</label>
           <input
@@ -93,10 +99,7 @@ const PackingItemFormModal = ({ item, categoryLabel, onClose, onSubmit }) => {
           />
           <span className="packing-list-form__hint" id="packing-item-quantity-hint">{p("quantityHint")}</span>
         </div>
-
-        <SubmitButton label={t("common.save")} loading={saving} />
-      </form>
-    </Dialog>
+      </Sheet>
       <DiscardChangesModal isOpen={confirmingDiscard} onKeepEditing={keepEditing} onDiscard={onClose} />
     </>
   );

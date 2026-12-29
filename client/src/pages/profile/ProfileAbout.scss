@@ -1,0 +1,25 @@
+.profile-about {
+  &__text {
+    white-space: pre-wrap;
+
+    &--clamped {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+      overflow: hidden;
+    }
+  }
+
+  &__toggle {
+    width: auto;
+    min-height: 44px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent-color);
+    font-family: inherit;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+}

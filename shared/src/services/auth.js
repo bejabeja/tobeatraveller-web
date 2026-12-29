@@ -47,11 +47,24 @@ export const forgotPassword = async (email) => {
     return response.json();
 };
 
+// Whose password the link changes: `{ email }`. Fails when the link is spent or out of date.
+export const checkPasswordResetLink = async (token) => {
+    const response = await fetch(`${baseUrl()}/auth/reset-password/check`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token }),
+    });
+    if (!response.ok) await parseError(response, 'Check password reset link failed');
+    return response.json();
+};
+
+// Signs in too, with the session in cookies: the link always opens in a browser.
 export const resetPassword = async (token, newPassword) => {
     const response = await fetch(`${baseUrl()}/auth/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, newPassword }),
+        credentials: 'include',
     });
     if (!response.ok) await parseError(response, 'Reset password failed');
     return response.json();

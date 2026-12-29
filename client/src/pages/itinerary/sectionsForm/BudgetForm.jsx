@@ -1,5 +1,6 @@
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { IoCheckmarkOutline } from "react-icons/io5";
 import { DEFAULT_TRIP_CURRENCY, formatBudgetAmount, parseDecimalInput, TRIP_BUDGET_PRESETS } from "@tobeatraveller/shared";
 import { DropdownForm, InputForm } from "../../../components/form/InputForm";
 import { currencyOptions, getCurrencySymbol } from "../../../utils/constants/currencies";
@@ -31,7 +32,7 @@ const BudgetForm = ({ control, errors, isComplete, tripDays, setValue }) => {
     <div className="form__budget">
       <h2 className="form__subtitle">
         {f("budget")}
-        {isComplete && <span className="form__section-check">✓</span>}
+        {isComplete && <IoCheckmarkOutline className="form__section-check" aria-hidden="true" />}
       </h2>
 
       {setValue && (

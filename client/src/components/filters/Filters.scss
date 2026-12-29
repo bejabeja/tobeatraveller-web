@@ -1,335 +1,92 @@
 .filters {
-  background-color: #f9f9f9;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  padding: 1.5rem;
-  margin-bottom: 2rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  gap: var(--space-sm);
   min-width: 0;
 
-  // Row at every width: with a single search box + the "Filters" toggle,
-  // there's no reason to stack them even on narrow screens.
   &__main {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 1rem;
-  }
+    align-items: stretch;
+    gap: var(--space-xs);
 
-  // A single scrollable row (like Airbnb/Pinterest/Booking category strips)
-  // instead of wrapping keeps this bar from growing into a second row no
-  // matter how many categories exist.
-  // On a phone the card is tighter, so the search box keeps most of the row.
-  @media (max-width: 480px) {
-    gap: 1rem;
-    padding: 1rem;
-  }
-
-  &__categories {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    // Without this, the 13 non-shrinking chips' intrinsic width leaks
-    // through every ancestor flex container up to .main-content (each one
-    // defaults to min-width: auto), stretching the whole page past the
-    // viewport whenever the sidebar is collapsed. overflow-x: auto alone
-    // isn't enough here; min-width: 0 is what actually caps it.
-    min-width: 0;
-    gap: 0.5rem;
-    // The cut-off last chip is the scroll affordance; a visible scrollbar
-    // track underneath is redundant noise (Airbnb/Pinterest hide theirs too).
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
-    .filter-chip {
-      flex-shrink: 0;
-    }
-
-    // On a phone the strip runs to the card's edges and fades out on the
-    // right, so the chips cut off there read as "more to scroll".
-    @media (max-width: 480px) {
-      margin: 0 -1rem;
-      padding: 0 1rem;
-      mask-image: linear-gradient(to right, #000 85%, transparent);
+    .search-input__field {
+      min-height: 48px;
+      border-radius: var(--radius-md);
     }
   }
 
-  &__more {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    animation: fadeIn 0.3s ease-in-out;
-  }
-
-  input,
-  select {
-    padding: 0.65rem 1rem;
-    border: 1px solid var(--border-color, #e8ecf0);
-    border-radius: 10px;
-    font-size: 0.95rem;
-    font-family: inherit;
-    background-color: var(--white-color, #fff);
-    color: var(--text-color);
-    transition: all 0.25s;
-    width: 100%;
-    max-width: 100%;
-
-    &::placeholder {
-      color: #6b7280;
-    }
-
-    &:focus {
-      outline: none;
-      border-color: var(--primary-color);
-      box-shadow: 0 0 0 3px rgba(181, 80, 27, 0.15);
-    }
-  }
-}
-
-.filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-
-  label {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-secondary-color);
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-  }
-
-  &--full {
-    flex-basis: 100%;
-  }
-}
-
-.filter-chips-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.filter-pair {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-
-  input {
-    width: 100%;
-  }
-
-  &__sep {
-    display: none;
-    color: var(--text-secondary-color);
-    font-weight: 300;
-    font-size: 1rem;
-    flex-shrink: 0;
-  }
-}
-
-.filter-prefix-wrapper {
-  display: flex;
-  align-items: stretch;
-  flex: 1;
-
-  input {
-    border-radius: 0 10px 10px 0 !important;
-  }
-}
-
-.filter-prefix {
-  display: flex;
-  align-items: center;
-  padding: 0 0.65rem;
-  background: var(--surface-color, #f8fafc);
-  border: 1px solid var(--border-color, #e8ecf0);
-  border-right: none;
-  border-radius: 10px 0 0 10px;
-  font-size: 0.9rem;
-  color: var(--text-secondary-color);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.btn-toggle-filters {
-  width: auto;
-  min-height: 2rem;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: transparent;
-  border: none;
-  color: var(--primary-color);
-  font-weight: 600;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: color 0.2s ease;
-  font-family: inherit;
-  white-space: nowrap;
-
-  &:hover {
-    color: var(--primary-color-hover);
-  }
-
-  &__icon {
-    font-size: 1rem;
-    width: 1em;
-    height: 1em;
-    flex-shrink: 0;
-  }
-
-  // Only the icon on a phone (aria-label names it): the label and chevron
-  // took almost half the row, and the search placeholder got cut off.
-  @media (max-width: 480px) {
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--border-color, #e8ecf0);
-    border-radius: 10px;
-    background: var(--white-color, #fff);
-
+  & &__toggle {
     position: relative;
+    flex-shrink: 0;
+    min-height: 48px;
+    background: var(--white-color);
 
-    &__label,
-    &__chevron {
+    // Only the icon on a phone: the search box needs the row. aria-label names it.
+    @media (max-width: 599px) {
+      width: 48px;
+      padding: 0;
+
+      svg {
+        margin: 0;
+      }
+    }
+  }
+
+  &__toggle-label {
+    @media (max-width: 599px) {
       display: none;
     }
+  }
 
-    .filters__badge {
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    margin-left: var(--space-xs);
+    padding: 0 0.3rem;
+    border-radius: var(--radius-pill);
+    background: var(--accent-color);
+    color: var(--white-color);
+    font-size: var(--text-label);
+    line-height: 1;
+
+    @media (max-width: 599px) {
       position: absolute;
       top: -6px;
       right: -6px;
     }
   }
 
-  // Flips to point up while the advanced-filters panel is expanded, the
-  // standard accordion/dropdown affordance for "click again to collapse".
-  &__chevron {
-    font-size: 0.85rem;
-    width: 1em;
-    height: 1em;
-    flex-shrink: 0;
-  }
+  // One row that scrolls sideways on a phone, up to the edges of the screen; it wraps where there is room.
+  &__pills {
+    display: flex;
+    gap: var(--space-xs);
+    // Without it the pills' own width stretches the whole page past the window.
+    min-width: 0;
 
-  &--open {
-    color: var(--primary-color-hover);
-  }
-}
+    @media (max-width: 767px) {
+      margin: 0 calc(-1 * var(--page-gutter));
+      padding: 0 var(--page-gutter);
+      overflow-x: auto;
+      scrollbar-width: none;
 
-.filters__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding: 0 0.3rem;
-  background: var(--primary-color);
-  color: white;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1;
-}
+      &::-webkit-scrollbar {
+        display: none;
+      }
 
-.filter-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.35rem 0.85rem;
-  border: 1.5px solid var(--border-color, #e8ecf0);
-  border-radius: 999px;
-  background: var(--white-color, #fff);
-  font-size: 0.8rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  color: var(--text-color);
-  white-space: nowrap;
-  font-family: inherit;
+      .filter-chip {
+        flex-shrink: 0;
+      }
+    }
 
-  &:hover {
-    border-color: var(--primary-color);
-    color: var(--primary-color);
-    background: rgba(181, 80, 27, 0.05);
-  }
-
-  &--active {
-    background: var(--primary-color);
-    border-color: var(--primary-color);
-    color: white;
-
-    &:hover {
-      background: #005f92;
-      border-color: #005f92;
-      color: white;
+    @media (min-width: 768px) {
+      flex-wrap: wrap;
     }
   }
 
-  &--sort {
-    font-size: 0.78rem;
-    padding: 0.3rem 0.75rem;
-    border-style: dashed;
-
-    &.filter-chip--active {
-      border-style: solid;
-    }
-  }
-
-  // A filter that combines with a category, not one more category to choose from.
-  &--van {
-    border-style: dashed;
-    margin-right: 0.5rem;
-
-    &.filter-chip--active {
-      border-style: solid;
-    }
-  }
-
-  &--currency {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    padding: 0.3rem 0.65rem;
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (min-width: 768px) {
-  .filters__more {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-
-  .filter-pair {
-    flex-direction: row;
-    align-items: center;
-
-    &__sep {
-      display: inline;
-    }
-  }
-
-  .filter-group {
-    width: 100%;
-    max-width: 300px;
+  &__clear {
+    align-self: flex-start;
   }
 }

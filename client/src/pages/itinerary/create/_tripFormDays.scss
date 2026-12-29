@@ -1,0 +1,392 @@
+.create-itinerary {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 640px;
+}
+
+.form {
+  &__container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  &__subtitle {
+    font-size: var(--text-card);
+    font-weight: var(--weight-medium); // was 300, too light for a section header
+    color: var(--accent-color);
+  }
+
+  &__row-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    align-items: stretch;
+  }
+
+  &__cta {
+    button,
+    a {
+      max-width: 240px;
+    }
+  }
+}
+
+.form__container > div:not(.plan-trip-page__footer),
+.form__container > .edit-section > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  justify-content: flex-start;
+}
+
+// Only when editing, where the parts are grouped in sections to jump to, each part is a card.
+.form__container > .edit-section > div {
+  background: var(--white-color);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.form__container > .edit-section > .form__travellers {
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.form__icon-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0; // was 1.5rem, biggest single offender
+
+  &-button {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    min-height: 44px;
+    border: 1.5px solid var(--control-border-color);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    font-size: var(--text-small);
+    color: var(--text-color);
+    justify-content: center;
+    max-width: fit-content;
+    padding: 0.35rem 0.9rem;
+    background-color: var(--white-color);
+    transition: all 0.3s ease;
+    gap: 0.4rem;
+
+    svg {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+    }
+
+    &.selected {
+      border-color: var(--accent-color);
+      background-color: var(--accent-color);
+      color: var(--white-color);
+    }
+
+    span {
+      display: flex;
+      align-items: flex-start;
+    }
+
+    &:hover {
+      border-color: var(--accent-color);
+    }
+  }
+
+  &-button.only-icon {
+    max-width: fit-content;
+    svg {
+      display: flex;
+      align-items: flex-end;
+      justify-content: right;
+      font-size: 1.5rem;
+      text-align: right;
+    }
+  }
+}
+
+.form__day {
+  &-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &-title {
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    color: var(--accent-color);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &-count {
+    font-size: var(--text-small);
+    font-weight: 400;
+    color: var(--text-secondary-color);
+    width: fit-content;
+  }
+
+  &-empty-warning {
+    font-size: var(--text-small);
+    color: var(--warning-color);
+    background: rgba(217, 119, 6, 0.08);
+    border: 1px solid rgba(217, 119, 6, 0.25);
+    border-radius: var(--radius-sm);
+    padding: 0.4rem 0.75rem;
+  }
+
+  &-places {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &-toggle {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    gap: 0.5rem;
+    padding: 0.25rem 0.25rem 0.25rem 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+
+    svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+
+  &-preview {
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.form__days-fold-all {
+  align-self: flex-end;
+  width: fit-content;
+  padding: 0.25rem 0.5rem;
+  border: none;
+  background: none;
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  color: var(--accent-color);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// #1: days/dates sync nudge
+.form__days-sync {
+  &-hint {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+    background: rgba(181, 80, 27, 0.06);
+    border: 1px solid rgba(181, 80, 27, 0.2);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  &-btn {
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    padding: 0.15rem 0.7rem;
+    border: 1px solid var(--accent-color);
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--accent-color);
+    cursor: pointer;
+    transition: all 0.2s;
+    width: fit-content;
+
+    &:hover {
+      background: var(--accent-color);
+      color: white;
+    }
+  }
+}
+
+// #8: destination locked note
+.form__field-note {
+  font-size: var(--text-label);
+  color: var(--text-secondary-color);
+  font-style: italic;
+  margin-top: 0.25rem;
+}
+
+.form__link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-style: normal;
+  font-weight: var(--weight-semibold);
+  color: var(--accent-color);
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+// #6: section completion checkmark
+.form__subtitle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.form__container .form__subtitle {
+  font-size: var(--text-card);
+  font-weight: var(--weight-bold);
+  color: var(--text-color);
+}
+
+.form__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+// The pace menu and the AI button do not fit side by side on a phone: the
+// button went past the card's edge and was cut.
+.form__ai-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.form__ai-pace-select.select-menu__button {
+  font-size: var(--text-label);
+  padding: 0.35rem 0.5rem;
+}
+
+.form__ai-btn {
+  gap: 0.4rem;
+
+  svg {
+    font-size: 1rem;
+    margin-right: 0;
+  }
+}
+
+.form__ai-intention {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form__ai-intention-label {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  color: var(--text-color);
+}
+
+.form__ai-intention-input {
+  width: 100%;
+  border: 1.5px solid var(--control-border-color);
+  border-radius: var(--radius-sm);
+  background: var(--white-color);
+  padding: 0.65rem 0.8rem;
+  font-family: inherit;
+  font-size: var(--text-small);
+  color: var(--text-color);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.form__ai-intention-hint {
+  font-size: var(--text-label);
+  color: var(--text-secondary-color);
+}
+
+.form__section-check {
+  color: var(--success-color);
+  font-size: var(--text-body);
+  display: inline-block;
+  animation: checkPop 0.3s ease-out forwards;
+}
+
+// #5: places section summary
+.form__places-summary {
+  font-size: var(--text-label);
+  font-weight: 400;
+  color: var(--text-secondary-color);
+  margin-left: auto;
+}
+
+// #4: budget per person
+.form__budget-per-person {
+  font-size: var(--text-small);
+  color: var(--text-secondary-color);
+  margin-top: -0.25rem;
+}
+
+// #1: inline day removal confirmation
+.form__day-confirm-remove {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  span {
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+  }
+}
+
+.form__day-confirm-cancel {
+  background: none;
+  border: none;
+  font-size: var(--text-small);
+  color: var(--text-secondary-color);
+  cursor: pointer;
+  padding: 0.25rem 0.4rem;
+  border-radius: 4px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

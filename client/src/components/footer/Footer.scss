@@ -1,7 +1,7 @@
 .footer {
-  background-color: #0f172a;
-  color: #94a3b8;
-  font-size: 0.875rem;
+  background-color: var(--accent-color);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: var(--text-small);
   width: 100%;
   overflow: hidden;
 
@@ -36,37 +36,12 @@
   }
 
   &__logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    color: #fff;
-    text-decoration: none;
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
     width: fit-content;
-    min-width: 0;
-
-    svg {
-      width: 1.25rem;
-      height: 1.25rem;
-      min-width: 1.25rem;
-      color: var(--primary-color);
-      flex-shrink: 0;
-    }
-
-    span {
-      width: auto;
-    }
-
-    &:hover {
-      color: var(--primary-color);
-    }
   }
 
   &__tagline {
-    font-size: 0.8rem;
-    color: #94a3b8;
+    font-size: var(--text-small);
+    color: rgba(255, 255, 255, 0.82);
     margin: 0;
     max-width: 200px;
     line-height: 1.5;
@@ -94,14 +69,14 @@
 
     a,
     .footer__cookie-preferences {
-      color: #94a3b8;
+      color: rgba(255, 255, 255, 0.82);
       text-decoration: none;
-      font-size: 0.825rem;
+      font-size: var(--text-small);
       transition: color 0.15s;
       width: fit-content;
 
       &:hover {
-        color: #fff;
+        color: var(--white-color);
       }
     }
 
@@ -116,21 +91,21 @@
   }
 
   &__nav-label {
-    color: #fff;
-    font-size: 0.75rem;
-    font-weight: 600;
+    color: var(--white-color);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     margin-bottom: 0.2rem;
   }
 
   &__bottom {
-    border-top: 1px solid #1e293b;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
     padding: 1.25rem 2.5rem;
 
     p {
-      font-size: 0.775rem;
-      color: #94a3b8;
+      font-size: var(--text-label);
+      color: rgba(255, 255, 255, 0.82);
       margin: 0;
       text-align: center;
       width: 100%;

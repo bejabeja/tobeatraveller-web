@@ -1,231 +1,205 @@
+@use "../../SkeletonBase.scss";
+
+// On a phone the field is always at hand, where the bottom bar would be.
+@media (max-width: 767px) {
+  body:has(.comments) {
+    --app-bar-height: 0px;
+    --app-bottom-bar-height: calc(48px + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
+
+    .mobile-header,
+    .bottom-nav {
+      display: none;
+    }
+  }
+}
+
 .comments {
-  margin-top: 2rem;
+  display: grid;
+  gap: var(--space-lg);
 
-  &__title {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--text-color);
-    margin: 0 0 1rem;
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    align-items: start;
+
+    > header {
+      grid-column: 1 / -1;
+    }
   }
 
-  &__list {
-    margin-bottom: 1rem;
-  }
-
-  &__empty {
-    color: var(--text-secondary-color);
-    font-size: 0.9rem;
-    margin: 0 0 1rem;
-  }
-
-  &__retry {
-    background: none;
-    border: none;
+  &__items {
+    margin: 0;
     padding: 0;
-    font: inherit;
-    font-weight: 600;
-    color: var(--text-color);
-    text-decoration: underline;
-    cursor: pointer;
+    list-style: none;
+
+    @media (min-width: 768px) {
+      padding: 0 var(--space-lg);
+      border-radius: var(--radius-lg);
+      background: var(--white-color);
+    }
   }
 
-  .comment {
+  &__skeleton {
+    height: 96px;
+    border-radius: var(--radius-lg);
+  }
+
+  &__more {
     display: flex;
-    flex-direction: row;
-    background: #f9f9f9;
-    padding: 1rem;
-    border-radius: 8px;
-    margin-bottom: 0.75rem;
-    gap: 1rem;
-    transition: background-color 0.6s ease;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-md);
+  }
 
-    &--highlighted {
-      background-color: var(--primary-color-soft, rgba(181, 80, 27, 0.12));
-    }
-
-    &__avatar {
-      width: 36px;
-      height: 36px;
-      background-color: var(--primary-color);
-      color: white;
-      font-weight: bold;
-      font-size: 1rem;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 0.5rem;
-      overflow: hidden;
-      flex-shrink: 0;
-
-      img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-    }
-
-    &__body {
-      flex: 1;
-    }
-
-    &__timestamp {
-      margin-top: 0.5rem;
-      font-size: 0.85rem;
-      color: var(--text-secondary-color);
-    }
-
-    &__actions {
-      display: flex;
-      gap: 1rem;
-    }
-
-    &__reported {
-      color: var(--text-secondary-color);
-      font-size: 0.85rem;
-      margin-top: 0.25rem;
-    }
-
-    &__report {
-      background: none;
-      color: var(--text-secondary-color);
-      border: none;
-      font-size: 0.85rem;
-      cursor: pointer;
-      margin-top: 0.25rem;
-      padding: 0;
-      width: fit-content;
-
-      &:hover {
-        color: var(--text-color);
-        text-decoration: underline;
-      }
-    }
-
-    &__delete {
-      background: none;
-      color: var(--error-color);
-      border: none;
-      font-size: 0.85rem;
-      cursor: pointer;
-      margin-top: 0.25rem;
-      padding: 0;
-      width: fit-content;
-      transition: all 0.3s ease;
-
-      &:hover {
-        color: var(--error-color-dark);
-        text-decoration: underline;
-      }
-    }
+  &__label {
+    font-weight: var(--weight-semibold);
   }
 
   &__form {
-    margin-top: 1rem;
     display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    background: var(--white-color);
 
-    &-avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      overflow: hidden;
-      background-color: var(--primary-color);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
-      span {
-        color: white;
-        font-weight: 700;
-        font-size: 0.85rem;
-      }
+    textarea {
+      min-height: 120px;
+      padding: var(--space-sm);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius-md);
+      background: var(--white-color);
+      color: var(--text-color);
+      font-family: inherit;
+      font-size: var(--text-body);
+      line-height: 1.5;
+      resize: none;
     }
 
-    &-input {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      border-bottom: 1.5px solid var(--border-color, #e8ecf0);
-      transition: border-color 0.2s ease;
+    .btn {
+      align-self: flex-end;
+      min-height: 48px;
+    }
 
-      &:focus-within {
-        border-color: var(--primary-color);
-      }
+    &--guest .btn {
+      align-self: stretch;
+    }
+
+    @media (max-width: 767px) {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1400;
+      flex-direction: row;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--page-gutter) calc(var(--space-sm) + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-color);
+      border-radius: 0;
 
       textarea {
-        width: 100%;
-        padding: 0.4rem 0;
-        border: none;
-        outline: none;
-        font-size: 0.9rem;
-        font-family: inherit;
-        background: transparent;
-        resize: none;
-        overflow: hidden;
-        min-height: 36px;
-        line-height: 1.5;
-        color: var(--text-color);
+        flex: 1;
+        min-width: 0;
+        min-height: 48px;
+        max-height: 120px;
+        field-sizing: content;
 
+        // One line until they write.
         &::placeholder {
-          color: var(--text-secondary-color);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
       }
-    }
 
-    &-actions {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 0.5rem;
-      padding-bottom: 0.5rem;
-    }
-  }
-
-  &__login-message {
-    background: rgba(181, 80, 27, 0.06);
-    color: var(--text-secondary-color);
-    padding: 1rem 1.25rem;
-    border: 1px solid rgba(181, 80, 27, 0.15);
-    border-radius: 10px;
-    font-size: 0.9rem;
-    margin-top: 1rem;
-
-    a {
-      color: var(--primary-color);
-      font-weight: 600;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-
-      &:hover {
-        text-decoration: none;
+      &--guest .btn {
+        flex: 1;
       }
     }
   }
-}
 
-@media (min-width: 600px) {
-  .comment {
-    &__body {
-      display: flex;
-      flex-direction: column;
+  @media (max-width: 767px) {
+    // The placeholder says the same: the label is only for screen readers.
+    &__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 }
 
-.comments__more {
+.comment {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  gap: var(--space-sm);
+  padding: var(--space-md) 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  transition: background-color 0.6s ease;
+
+  & + & {
+    border-top: 1px solid var(--border-color);
+  }
+
+  &--highlighted {
+    background-color: var(--accent-light);
+  }
+
+  &__avatar {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__who {
+    color: var(--text-secondary-color);
+    font-size: var(--text-small);
+
+    a {
+      color: var(--text-color);
+      font-weight: var(--weight-semibold);
+      text-decoration: none;
+    }
+  }
+
+  &__reply {
+    width: auto;
+    min-height: 44px;
+    margin-bottom: calc(-1 * var(--space-sm));
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-secondary-color);
+    font-family: inherit;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+
+  &__reported {
+    color: var(--text-secondary-color);
+    font-size: var(--text-small);
+  }
+
+  &__menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -10px -12px 0 0;
+    border: none;
+    background: none;
+    color: var(--text-secondary-color);
+    font-size: 1.125rem;
+    cursor: pointer;
+  }
 }

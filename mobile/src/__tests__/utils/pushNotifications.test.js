@@ -141,6 +141,11 @@ describe('routeForPushData', () => {
       .toEqual({ name: 'Itinerary', params: { id: 'i1', commentId: 'c1' } });
   });
 
+  it('opens the itinerary at the answer for a reply', () => {
+    expect(routeForPushData({ type: 'comment_reply', itineraryId: 'i1', commentId: 'c1' }))
+      .toEqual({ name: 'Itinerary', params: { id: 'i1', commentId: 'c1' } });
+  });
+
   it('opens the itinerary without a comment for a like', () => {
     expect(routeForPushData({ type: 'like', itineraryId: 'i1', commentId: null }))
       .toEqual({ name: 'Itinerary', params: { id: 'i1', commentId: undefined } });

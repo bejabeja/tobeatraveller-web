@@ -99,3 +99,35 @@ it("files water under water when nothing else was picked, and shows it before ad
 
   expect(runOrQueue).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ name: "Agua", category: "water" }) }));
 });
+
+// Regression: the search box went away when the list got short, but what it hid stayed hidden.
+it("keeps the search box in sight while something is searched", async () => {
+  getShoppingList.mockResolvedValue(Array.from({ length: 15 }, (_, index) => ({ ...garbanzos, id: `item-${index}`, name: `Lata ${index}` })));
+  render(<MemoryRouter><Supplies /></MemoryRouter>);
+  fireEvent.change(await screen.findByRole("searchbox", { name: "supplies.searchPlaceholder" }), { target: { value: "Lata 3" } });
+
+  fireEvent.click(screen.getByRole("button", { name: /supplies.inventoryTab/ }));
+
+  expect(screen.getByRole("searchbox", { name: "supplies.searchPlaceholder" })).toHaveValue("Lata 3");
+});
+
+// Regression: the lists asked for after the first purchase, arriving last, brought back the second one.
+it("does not bring back what was bought when an older answer arrives last", async () => {
+  const arroz = { ...garbanzos, id: "item-2", name: "Arroz" };
+  getShoppingList.mockResolvedValue([garbanzos, arroz]);
+  jest.useFakeTimers();
+  render(<MemoryRouter><Supplies /></MemoryRouter>);
+  const [first, second] = await screen.findAllByRole("checkbox", { name: "supplies.markPurchased" });
+  let answerOlder;
+  getShoppingList.mockReturnValueOnce(new Promise((resolve) => { answerOlder = resolve; })).mockResolvedValue([]);
+  fireEvent.click(first);
+  await act(async () => { jest.advanceTimersByTime(1000); });
+  fireEvent.click(second);
+  await act(async () => { jest.advanceTimersByTime(4000); });
+  await act(async () => { jest.advanceTimersByTime(1000); });
+
+  await act(async () => answerOlder([arroz]));
+
+  expect(screen.queryByText("Arroz")).not.toBeInTheDocument();
+  jest.useRealTimers();
+});

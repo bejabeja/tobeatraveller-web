@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
@@ -10,9 +10,12 @@ import { isInventoryCapReachedError, isShoppingListCapReachedError, supplyCatego
 import { InputForm, TextAreaForm } from "../../components/form/InputForm";
 import SubmitButton from "../../components/form/SubmitButton";
 import { supplyItemSchema } from "../../utils/schemasValidation";
-import Dialog from "../../components/dialog/Dialog";
+import Sheet from "../../components/sheet/Sheet";
+import FilterPill from "../../components/filters/FilterPill";
+import EmptyState from "../../components/emptyState/EmptyState";
 import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
 import { useDiscardConfirmation } from "../../hooks/useDiscardConfirmation";
+import { useSuggestionKeys } from "../../hooks/useSuggestionKeys";
 import "./SupplyFormModal.scss";
 
 const buildDefaultValues = (item) => ({
@@ -30,7 +33,6 @@ const MAX_SUGGESTIONS = 5;
 
 const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType, initialCapReached = false, onClose, onSave }) => {
   const { t } = useTranslation();
-  const titleId = useId();
   const s = (key, vars) => t(`supplies.${key}`, vars);
   const isEditing = !!item;
 
@@ -77,6 +79,8 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
     setSuggestions([]);
   };
 
+  const { inputProps, listProps, optionProps } = useSuggestionKeys(suggestions, { onChoose: selectSuggestion, onClose: () => setSuggestions([]) });
+
   const onSubmit = async (data) => {
     try {
       await onSave({
@@ -98,23 +102,25 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
 
   return (
     <>
-    <Dialog onClose={requestClose} labelledBy={titleId} backdropClassName="supply-form__backdrop" className="supply-form__panel">
-      <div className="supply-form__header">
-        <h2 id={titleId}>{title}</h2>
-        <button type="button" className="supply-form__close" onClick={requestClose} aria-label={t("common.close")}>✕</button>
-      </div>
-
+      <Sheet
+        as={capReached ? "div" : "form"}
+        title={title}
+        onClose={requestClose}
+        onSubmit={capReached ? undefined : handleSubmit(onSubmit)}
+        noValidate={!capReached}
+        footer={!capReached && (
+          <>
+            <button type="button" className="btn btn--secondary sheet__cancel" onClick={requestClose}>{t("common.cancel")}</button>
+            <SubmitButton loading={isSubmitting} label={saveLabel} />
+          </>
+        )}
+      >
       {capReached ? (
-        <div className="supply-form__cap-reached">
-          <IoLockClosedOutline className="supply-form__cap-reached-icon" aria-hidden="true" />
-          <p className="supply-form__cap-reached-title">{s("capReachedTitle")}</p>
-          <p className="supply-form__cap-reached-desc">
-            {s("capReachedDesc", { list: s(listType === "shopping" ? "shoppingListTab" : "inventoryTab") })}
-          </p>
+        <EmptyState Icon={IoLockClosedOutline} title={s("capReachedTitle")} text={s("capReachedDesc", { list: s(listType === "shopping" ? "shoppingListTab" : "inventoryTab") })}>
           <Link to="/subscription" className="btn btn--primary">{t("premium.requiredCta")}</Link>
-        </div>
+        </EmptyState>
       ) : (
-      <form onSubmit={handleSubmit(onSubmit)} className="supply-form__body" noValidate>
+      <>
         <div className="autocomplete-input" ref={suggestionsRef}>
           <label htmlFor="name" className="input__label">
             {s("nameLabel")}<span className="input__required">*</span>
@@ -133,14 +139,15 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
                   placeholder={s("namePlaceholder")}
                   autoComplete="off"
                   className={`input__field ${errors.name ? "input__field--invalid" : ""}`}
+                  {...inputProps}
                 />
                 <div className="input__footer">
                   <div className="input__error">{translateValidationMessage(t, errors.name?.message) || " "}</div>
                 </div>
                 {suggestions.length > 0 && (
-                  <ul className="autocomplete-dropdown">
-                    {suggestions.map((sug) => (
-                      <li key={`${sug.name}-${sug.unit}`} onMouseDown={() => selectSuggestion(sug)}>
+                  <ul className="autocomplete-dropdown" aria-label={s("nameLabel")} {...listProps}>
+                    {suggestions.map((sug, index) => (
+                      <li key={`${sug.name}-${sug.unit}`} onMouseDown={(event) => event.preventDefault()} {...optionProps(index)}>
                         <strong>{sug.name}</strong>
                         <small> · {s(`unit.${sug.unit}`, sug.unit)}</small>
                       </li>
@@ -166,15 +173,9 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
           <span className="input__label">{s("unitLabel")}<span className="input__required">*</span></span>
           <div className="supply-form__chips" role="group" aria-label={s("unitLabel")}>
             {unitOptions.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                className={`supply-form__chip${selectedUnit === value ? " supply-form__chip--active" : ""}`}
-                aria-pressed={selectedUnit === value}
-                onClick={() => setValue("unit", value, { shouldValidate: true, shouldDirty: true })}
-              >
+              <FilterPill key={value} isOn={selectedUnit === value} onClick={() => setValue("unit", value, { shouldValidate: true, shouldDirty: true })}>
                 {label}
-              </button>
+              </FilterPill>
             ))}
           </div>
           {errors.unit && <div className="input__error">{translateValidationMessage(t, errors.unit.message)}</div>}
@@ -184,15 +185,9 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
           <span className="input__label">{s("categoryLabel")}<span className="input__required">*</span></span>
           <div className="supply-form__chips" role="group" aria-label={s("categoryLabel")}>
             {supplyCategories.map(({ value }) => (
-              <button
-                key={value}
-                type="button"
-                className={`supply-form__chip${selectedCategory === value ? " supply-form__chip--active" : ""}`}
-                aria-pressed={selectedCategory === value}
-                onClick={() => setValue("category", value, { shouldValidate: true, shouldDirty: true })}
-              >
+              <FilterPill key={value} isOn={selectedCategory === value} onClick={() => setValue("category", value, { shouldValidate: true, shouldDirty: true })}>
                 {categoryOptions.find((option) => option.value === value)?.label}
-              </button>
+              </FilterPill>
             ))}
           </div>
           {errors.category && <div className="input__error">{translateValidationMessage(t, errors.category.message)}</div>}
@@ -212,15 +207,9 @@ const SupplyFormModal = ({ item, title, saveLabel, existingItems = [], listType,
           </button>
         )}
 
-        <div className="supply-form__actions">
-          <button type="button" className="btn btn--ghost" onClick={requestClose}>
-            {t("common.cancel")}
-          </button>
-          <SubmitButton loading={isSubmitting} label={saveLabel} />
-        </div>
-      </form>
+      </>
       )}
-    </Dialog>
+      </Sheet>
       <DiscardChangesModal isOpen={confirmingDiscard} onKeepEditing={keepEditing} onDiscard={onClose} />
     </>
   );

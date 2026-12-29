@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useController, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { MdClose, MdKeyboardArrowDown, MdKeyboardArrowRight, MdKeyboardArrowUp, MdOutlineExplore } from "react-icons/md";
+import { IoAddOutline, IoMoonOutline, IoTrashOutline } from "react-icons/io5";
+import { MdClose, MdKeyboardArrowDown, MdKeyboardArrowRight, MdKeyboardArrowUp } from "react-icons/md";
 import toast from "react-hot-toast";
-import { aiPaceOptions, dayPlacesPreview, daysToFold, DEFAULT_AI_PACE, isPremiumRequiredError, keptPlacesForAI, userFacingError, withKeptPlaces } from "@tobeatraveller/shared";
+import { aiPaceOptions, dayPlacesPreview, daysToFold, DEFAULT_AI_PACE, isPremiumRequiredError } from "@tobeatraveller/shared";
 import { getCategoryIcon } from "../../../assets/icons";
 import AiGenerationUpsell from "../../../components/aiGenerationUpsell/AiGenerationUpsell";
 import AiIntentionField from "./AiIntentionField";
@@ -12,20 +13,20 @@ import SelectMenu from "../../../components/form/SelectMenu";
 import Modal from "../../../components/modal/Modal";
 import { TextAreaForm } from "../../../components/form/InputForm";
 import { placeCategoriesToPick } from "../../../utils/constants/constants";
-import { GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary } from "../../../services/itineraries";
-import { trackEvent } from "../../../utils/analytics";
-import { ANALYTICS_EVENTS, TRIP_KINDS } from "../../../utils/analyticsEvents";
+import { aiRouteErrorMessage, planRouteWithAI, UNPICKED_PLACE_CATEGORY } from "../../../utils/aiRoute";
 import AiGeneratingNotice from "../../../components/aiGeneratingNotice/AiGeneratingNotice";
 
-const UNPICKED_PLACE_CATEGORY = "other";
+const PLACE_TO_SLEEP_CATEGORY = "camping";
+
+const placeCardId = (index) => `place-card-${index}`;
 
 const PlacesForm = ({
   control, errors, fields, append, remove, replace, move,
-  destination, days, setDays, isPublic, tripDays, isComplete,
+  destination, days, setDays, isPublic, tripDays,
   category, numberOfTravellers, budget, currency,
   pace: controlledPace, setPace: setControlledPace,
   intention: controlledIntention, setIntention: setControlledIntention, onEstimatedBudget,
-  autoGenerate = false, onAutoGenerateStarted,
+  openPlaceIndex = null,
 }) => {
   const { t, i18n } = useTranslation();
   const f = (key, vars) => t(`itineraryForm.${key}`, vars);
@@ -34,6 +35,7 @@ const PlacesForm = ({
   const prevIsPublic = useRef(isPublic);
   const dayJustAddedTo = useRef(null);
   const [confirmRemoveDay, setConfirmRemoveDay] = useState(null);
+  const [aiShown, setAiShown] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [showRegenConfirm, setShowRegenConfirm] = useState(false);
   const [aiPremiumRequired, setAiPremiumRequired] = useState(false);
@@ -58,8 +60,16 @@ const PlacesForm = ({
     if (!foldOnceDaysArrive.current) return;
     if (!fields.every((field) => days.includes(field.dayNumber ?? 1))) return;
     foldOnceDaysArrive.current = false;
-    setFoldedDays(new Set(daysToFold(days, fields.length)));
-  }, [fields, days]);
+    const openDay = fields[openPlaceIndex]?.dayNumber;
+    setFoldedDays(new Set(daysToFold(days, fields.length).filter((day) => day !== openDay)));
+  }, [fields, days, openPlaceIndex]);
+
+  useEffect(() => {
+    if (openPlaceIndex === null) return;
+    const card = document.getElementById(placeCardId(openPlaceIndex));
+    card?.scrollIntoView({ block: "center" });
+    card?.querySelector("input")?.focus({ preventScroll: true });
+  }, [openPlaceIndex]);
 
   useEffect(() => {
     if (isPublic && !prevIsPublic.current) {
@@ -74,24 +84,33 @@ const PlacesForm = ({
 
   useEffect(() => {
     if (dayJustAddedTo.current === null) return;
-    const cards = document.querySelectorAll(`#day-places-${dayJustAddedTo.current} .form__place-card`);
+    const inputs = [...document.querySelectorAll(`#day-places-${dayJustAddedTo.current} .form__place-name input`)];
     dayJustAddedTo.current = null;
-    cards[cards.length - 1]?.querySelector("input")?.focus();
+    inputs.find((input) => !input.value)?.focus();
   }, [fields.length]);
 
-  const handleAddPlace = (dayNumber) => {
-    append({ description: "", infoPlace: {}, category: UNPICKED_PLACE_CATEGORY, dayNumber });
+  const nightOf = (dayFields) => {
+    const last = dayFields.at(-1);
+    return last && placeValues[last.index]?.category === PLACE_TO_SLEEP_CATEGORY ? last : null;
+  };
+
+  // A stop goes before the place to sleep: the night is always the end of the day.
+  const handleAddPlace = (dayNumber, { night, category = UNPICKED_PLACE_CATEGORY } = {}) => {
+    append({ description: "", infoPlace: {}, category, dayNumber });
+    if (night) move(fields.length, night.index);
     dayJustAddedTo.current = dayNumber;
   };
 
   const handleAddDay = () => setDays((prev) => [...prev, maxDay + 1]);
 
+  // From what is written now: `fields` is a copy from the last time a place was added or moved,
+  // and carries its own id in the place of the saved one.
   const handleRemoveDay = (dayToRemove) => {
-    const remaining = fields
-      .filter((f) => (f.dayNumber ?? 1) !== dayToRemove)
-      .map((f) => {
-        const dn = f.dayNumber ?? 1;
-        return { ...f, dayNumber: dn > dayToRemove ? dn - 1 : dn };
+    const remaining = placeValues
+      .filter((place) => (place.dayNumber ?? 1) !== dayToRemove)
+      .map((place) => {
+        const day = place.dayNumber ?? 1;
+        return { ...place, dayNumber: day > dayToRemove ? day - 1 : day };
       });
     replace(remaining);
     const shiftDays = (dayNumbers) =>
@@ -102,7 +121,7 @@ const PlacesForm = ({
   };
 
   const handleMoveToDay = (fieldIndex, newDay) => {
-    replace(fields.map((f, i) => (i === fieldIndex ? { ...f, dayNumber: newDay } : f)));
+    replace(placeValues.map((place, index) => (index === fieldIndex ? { ...place, dayNumber: newDay } : place)));
   };
 
   const toggleDay = (day) => setFoldedDays((prev) => {
@@ -135,115 +154,34 @@ const PlacesForm = ({
     const totalDays = tripDays || days.length || 1;
     setIsGenerating(true);
     try {
-      const data = await generateSmartItinerary({
-        destination: destination.name, destinationCoordinates: destination.coordinates, days: totalDays,
-        category, numberOfTravellers, budget, currency, pace, language: i18n.language,
-        intention: intention.trim() || undefined,
-        keepPlaces: keptPlaces.length > 0 ? keptPlacesForAI(keptPlaces) : undefined,
+      const route = await planRouteWithAI({
+        destination, days: totalDays, category, numberOfTravellers, budget, currency, pace,
+        language: i18n.language, intention, keptPlaces,
       });
-      const generatedPlaces = data.places.map((p) => ({
-        description: p.description,
-        category: p.category ?? UNPICKED_PLACE_CATEGORY,
-        dayNumber: p.dayNumber ?? 1,
-        infoPlace: {
-          name: p.title,
-          label: p.label ?? p.title,
-          coordinates: {
-            lat: parseFloat(p.latitude ?? p.lat ?? 0),
-            lon: parseFloat(p.longitude ?? p.lng ?? 0),
-          },
-        },
-      }));
-      trackEvent(ANALYTICS_EVENTS.AI_ITINERARY_GENERATED, { kind: TRIP_KINDS.ITINERARY, pace, days: totalDays });
-      const route = withKeptPlaces(keptPlaces, generatedPlaces);
-      replace(route);
-      if (data.estimatedBudget) onEstimatedBudget?.(data.estimatedBudget);
-      const uniqueDays = [...new Set(route.map((p) => p.dayNumber ?? 1))].sort((a, b) => a - b);
-      setDays(uniqueDays);
-      setFoldedDays(new Set(daysToFold(uniqueDays, route.length)));
+      replace(route.places);
+      if (route.estimatedBudget) onEstimatedBudget?.(route.estimatedBudget);
+      setDays(route.days);
+      setFoldedDays(new Set(daysToFold(route.days, route.places.length)));
       toast.success(f("generated"));
     } catch (error) {
       if (isPremiumRequiredError(error)) {
         setAiPremiumRequired(true);
       } else {
-        toast.error(error.message === GENERATE_TIMEOUT_MESSAGE ? f("generateTimeout") : (userFacingError(t, error, f("errorGenerate"))));
+        toast.error(aiRouteErrorMessage(t, error));
       }
     } finally {
       setIsGenerating(false);
     }
   };
 
-  // Arriving from "Plan it with AI" on the first step: the dates and the wishes are already given.
-  const autoGenerateStarted = useRef(false);
-  useEffect(() => {
-    if (!autoGenerate || autoGenerateStarted.current) return;
-    autoGenerateStarted.current = true;
-    onAutoGenerateStarted?.();
-    handleGenerateWithAI();
-  }, [autoGenerate]); // eslint-disable-line react-hooks/exhaustive-deps -- once, on arriving from the shortcut
-
   return (
     <div className="form__places">
-      <div className="form__subtitle-row">
-        <h2 className="form__subtitle">
-          {f("placesTitle")}
-          {fields.length > 0 && (
-            <span className="form__places-summary">
-              {t("itineraryForm.placesInDay", { count: fields.length })} · {t("itineraryForm.dayCount", { count: days.length })}
-            </span>
-          )}
-          {isComplete && <span className="form__section-check">✓</span>}
-        </h2>
-        <div className="form__ai-controls">
-          <SelectMenu
-            variant="compact"
-            className="form__ai-pace-select"
-            ariaLabel={f("paceLabel")}
-            disabled={isGenerating}
-            options={aiPaceOptions.map(({ value, labelKey, descKey }) => ({ value, label: `${f(labelKey)} – ${f(descKey)}` }))}
-            value={pace}
-            onChange={setPace}
-          />
-          <button
-            type="button"
-            className="btn btn--secondary btn--sm form__ai-btn"
-            onClick={handleGenerateWithAI}
-            disabled={isGenerating || !destination?.name}
-            title={!destination?.name ? f("setDestinationFirst") : f("generateWithAIHint")}
-          >
-            {isGenerating ? f("generating") : f("generateWithAI")}
-          </button>
-        </div>
-      </div>
-
-      {/* What planning with AI asked apart, now part of the one form: what the route is for. */}
-      <AiIntentionField
-        intention={intention} setIntention={setIntention}
-        destinationName={destination?.name} disabled={isGenerating}
-      />
-
-      {isGenerating && (
-        <AiGeneratingNotice>{f("generatingNotice")}</AiGeneratingNotice>
-      )}
-
-      {aiPremiumRequired && (
-        <AiGenerationUpsell onDismiss={() => setAiPremiumRequired(false)} />
-      )}
-
       {tripDays > days.length && (
         <div className="form__days-sync-hint">
           <span>{f("tripIsDays", { tripDays, count: days.length })}</span>
           <button type="button" className="form__days-sync-btn" onClick={handleAutoGenerateDays}>
             {f("setToDays", { count: tripDays })}
           </button>
-        </div>
-      )}
-
-      {fields.length === 0 && (
-        <div className="form__places-empty">
-          <MdOutlineExplore className="form__places-empty-icon" />
-          <p className="form__places-empty-text">{f("startBuilding")}</p>
-          <p className="form__places-empty-hint">{f("startBuildingHint")}</p>
         </div>
       )}
 
@@ -266,12 +204,13 @@ const PlacesForm = ({
             {t("itineraryForm.placesInDay", { count: dayFields.length })}
           </span>
         );
+        const night = nightOf(dayFields);
         const preview = isFolded && dayPlacesPreview(dayFields.map(({ index }) => placeValues[index]?.infoPlace?.name));
 
         return (
           <div key={day} id={`day-section-${day}`} className="form__day-section">
             <div className="form__day-header">
-              <h3 className="form__day-title">
+              <h2 className="form__day-title">
                 {dayFields.length > 0 ? (
                   <button
                     type="button"
@@ -285,12 +224,9 @@ const PlacesForm = ({
                     {dayCount}
                   </button>
                 ) : (
-                  <>
-                    {f("dayTitle", { day })}
-                    {dayCount}
-                  </>
+                  <>{f("dayTitle", { day })}{!isPublic && <span className="form__day-count">{t("planTrip.noStopsYet")}</span>}</>
                 )}
-              </h3>
+              </h2>
 
               {days.length > 1 && (
                 confirmRemoveDay === day ? (
@@ -306,21 +242,17 @@ const PlacesForm = ({
                 ) : (
                   <button
                     type="button"
-                    className="form__day-remove-btn"
+                    className="form__day-remove-icon"
                     onClick={() => dayFields.length > 0 ? setConfirmRemoveDay(day) : handleRemoveDay(day)}
+                    aria-label={`${f("removeDay")}: ${f("dayTitle", { day })}`}
                   >
-                    {f("removeDay")}
+                    <IoTrashOutline aria-hidden="true" />
                   </button>
                 )
               )}
             </div>
 
-            {dayFields.length === 0 && isPublic && (
-              <p className="form__day-empty-warning">{f("addPlaceWarning")}</p>
-            )}
-            {dayFields.length === 0 && !isPublic && (
-              <p className="form__day-empty-hint">{f("noPlacesDay")}</p>
-            )}
+            {dayFields.length === 0 && isPublic && <p className="form__day-empty-warning">{f("addPlaceWarning")}</p>}
 
             {isFolded ? (
               <p className="form__day-preview">
@@ -333,6 +265,9 @@ const PlacesForm = ({
                   <PlaceField
                     key={id}
                     index={index}
+                    number={position + 1}
+                    isNight={night?.index === index}
+                    startsOpen={openPlaceIndex === index}
                     control={control}
                     errors={errors}
                     remove={remove}
@@ -347,20 +282,64 @@ const PlacesForm = ({
                   />
                 ))}
 
-                <button type="button" className="btn btn--secondary" onClick={() => handleAddPlace(day)}>
-                  {f("addPlaceToDay", { day })}
-                </button>
+                <div className="form__day-add">
+                  <button type="button" className="btn btn--secondary btn--sm" onClick={() => handleAddPlace(day, { night })} aria-label={f("addPlaceToDay", { day })}>
+                    <IoAddOutline aria-hidden="true" /> {t("planTrip.addStop")}
+                  </button>
+                  {!night && (
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      onClick={() => handleAddPlace(day, { category: PLACE_TO_SLEEP_CATEGORY })}
+                      aria-label={t("planTrip.addNightToDay", { day })}
+                    >
+                      <IoAddOutline aria-hidden="true" /> {t("planTrip.addNight")}
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>
         );
       })}
 
-      {(fields.length > 0 || days.length > 1) && (
-        <div className="form__cta">
-          <button type="button" className="btn btn--primary" onClick={handleAddDay}>
-            {f("addDay", { day: maxDay + 1 })}
-          </button>
+      <button type="button" className="btn btn--ghost form__add-day" onClick={handleAddDay}>
+        {f("addDay", { day: maxDay + 1 })}
+      </button>
+
+      {!aiShown && (
+        <button type="button" className="btn btn--link form__fill-with-ai" onClick={() => setAiShown(true)}>
+          {t("planTrip.fillWithAI")}
+        </button>
+      )}
+      {aiShown && (
+        <div className="form__ai-panel">
+          <AiIntentionField
+            intention={intention} setIntention={setIntention}
+            destinationName={destination?.name} disabled={isGenerating}
+          />
+          <div className="form__ai-controls">
+            <SelectMenu
+              variant="compact"
+              className="form__ai-pace-select"
+              ariaLabel={f("paceLabel")}
+              disabled={isGenerating}
+              options={aiPaceOptions.map(({ value, labelKey, descKey }) => ({ value, label: `${f(labelKey)} – ${f(descKey)}` }))}
+              value={pace}
+              onChange={setPace}
+            />
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm form__ai-btn"
+              onClick={handleGenerateWithAI}
+              disabled={isGenerating || !destination?.name}
+              title={!destination?.name ? f("setDestinationFirst") : f("generateWithAIHint")}
+            >
+              {isGenerating ? f("generating") : f("generateWithAI")}
+            </button>
+          </div>
+          {isGenerating && <AiGeneratingNotice>{f("generatingNotice")}</AiGeneratingNotice>}
+          {aiPremiumRequired && <AiGenerationUpsell onDismiss={() => setAiPremiumRequired(false)} />}
         </div>
       )}
 
@@ -381,12 +360,16 @@ const PlacesForm = ({
 };
 
 const PlaceField = ({
-  control, index, errors, remove, destination,
+  control, index, number, isNight, startsOpen, errors, remove, destination,
   days, currentDay, isFirst, isLast, onMoveUp, onMoveDown, onMoveToDay,
 }) => {
   const { t } = useTranslation();
   const f = (key, vars) => t(`itineraryForm.${key}`, vars);
   const descriptionValue = useWatch({ control, name: `places.${index}.description` });
+  const name = useWatch({ control, name: `places.${index}.infoPlace` })?.name;
+  // A place still to be named has nothing to read in one line.
+  const [isOpen, setIsOpen] = useState(startsOpen || !name);
+  const hasError = Boolean(errors?.places?.[index]);
   const [showDescription, setShowDescription] = useState(!!descriptionValue);
   const { field: categoryField } = useController({ control, name: `places.${index}.category` });
   // Only while the person has not picked a type: theirs is never changed.
@@ -396,9 +379,26 @@ const PlaceField = ({
     }
   };
 
+  const marker = isNight
+    ? <IoMoonOutline className="form__place-night" aria-label={t("itinerary.sleep")} />
+    : <span className="stop-number" aria-hidden="true">{number}</span>;
+
+  if (!isOpen && !hasError) {
+    return (
+      <div id={placeCardId(index)} className={`form__place-row${isNight ? " form__place-row--night" : ""}`}>
+        <button type="button" className="form__place-open" aria-expanded={false} onClick={() => setIsOpen(true)}>
+          {marker}
+          <span className="form__place-row-name">{name}</span>
+          <MdKeyboardArrowDown aria-hidden="true" />
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="form__place-card">
+    <div id={placeCardId(index)} className="form__place-card">
       <div className="form__place-card-top">
+        {marker}
         <div className="form__place-move-btns">
           <button type="button" className="form__place-move-btn" onClick={onMoveUp} disabled={isFirst} aria-label={f("movePlaceUp")}>
             <MdKeyboardArrowUp />
@@ -409,14 +409,16 @@ const PlaceField = ({
         </div>
 
         <div className="form__place-card-body">
-          <AutocompletePlaceInput
-            name={`places.${index}.infoPlace`}
-            label={f("placeName")}
-            control={control}
-            error={errors?.places?.[index]?.infoPlace}
-            destination={destination}
-            onPlaceChosen={takeTypeOfPlace}
-          />
+          <div className="form__place-name">
+            <AutocompletePlaceInput
+              name={`places.${index}.infoPlace`}
+              label={f("placeName")}
+              control={control}
+              error={errors?.places?.[index]?.infoPlace}
+              destination={destination}
+              onPlaceChosen={takeTypeOfPlace}
+            />
+          </div>
 
           <PlaceCategoryPicker value={categoryField.value || UNPICKED_PLACE_CATEGORY} onChange={categoryField.onChange} />
 
@@ -450,6 +452,11 @@ const PlaceField = ({
           <MdClose />
         </button>
       </div>
+      {name && (
+        <button type="button" className="btn btn--ghost form__place-done" aria-expanded onClick={() => setIsOpen(false)}>
+          {t("planTrip.stopDone")}
+        </button>
+      )}
     </div>
   );
 };

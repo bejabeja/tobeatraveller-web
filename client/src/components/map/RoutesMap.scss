@@ -1,0 +1,49 @@
+.routes-map {
+  position: relative;
+  // Its own layer, so Leaflet's high z-indexes stay below the floating controls and the menus.
+  isolation: isolate;
+  height: 100%;
+  background: var(--accent-light);
+
+  &__container {
+    width: 100%;
+    height: 100%;
+    font-family: inherit;
+  }
+
+  &--unavailable {
+    display: grid;
+    place-items: center;
+    padding: var(--space-lg);
+    text-align: center;
+    color: var(--text-secondary-color);
+  }
+}
+
+.route-pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--white-color);
+  color: var(--text-color);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -50%);
+
+  // As easy to press as any other button.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+
+  &--selected {
+    background: var(--primary-color);
+    color: var(--white-color);
+  }
+}

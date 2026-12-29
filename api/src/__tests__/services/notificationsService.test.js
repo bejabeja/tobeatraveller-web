@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { NotFoundError } from '../../errors/NotFoundError.js';
 import { NotificationsService } from '../../services/notificationsService.js';
 
 describe('NotificationsService.getNotifications()', () => {
@@ -371,5 +372,13 @@ describe('NotificationsService.notifyFollowers()', () => {
 
         expect(notificationsRepository.create).toHaveBeenCalledTimes(45);
         expect(maxInFlight).toBeLessThan(45);
+    });
+});
+
+describe('NotificationsService.markAsRead()', () => {
+    it("throws NotFoundError when the notification does not exist or is someone else's", async () => {
+        const service = new NotificationsService({ markAsRead: vi.fn().mockResolvedValue(false) });
+
+        await expect(service.markAsRead('n1', 'user-1')).rejects.toBeInstanceOf(NotFoundError);
     });
 });

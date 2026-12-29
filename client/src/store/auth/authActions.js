@@ -1,5 +1,5 @@
 import { toast } from "react-hot-toast";
-import { userFacingError } from "@tobeatraveller/shared";
+import { resetPassword, userFacingError } from "@tobeatraveller/shared";
 import i18n from "../../i18n";
 import { completeGoogleSignup, createNewUser, login, logout } from "../../services/auth";
 import { getUserForAuth } from "../../services/users";
@@ -8,27 +8,34 @@ import { resetUserInfo } from "../user/userInfoActions";
 import { getUserHint, saveUserHint } from "./userHint";
 import { clearOutbox } from "../../offline/outbox";
 import { cacheClearAll } from "../../utils/offlineCache";
+import { turnOffPush } from "../../utils/webPush";
 
 // What the forms need to put the error next to its field: the API's status and field, not its
 // English words, which may change.
 const authFailure = (error) => ({ message: error.message, status: error.status, field: error.field });
 
+const UNAUTHORIZED_STATUS = 401;
+
+// Only what no field of the form says already.
+const sayFailure = (error, fallbackKey) => {
+    if (error.field || error.status === UNAUTHORIZED_STATUS) return;
+    toast.error(userFacingError(i18n.t.bind(i18n), error, i18n.t(fallbackKey)));
+};
+
+const signIn = (dispatch, user, messageKey) => {
+    saveUserHint(user);
+    dispatch({ type: "@auth/login", payload: user });
+    toast.success(i18n.t(messageKey));
+};
+
 export const createUser = (user, onSuccess) => {
     return async (dispatch) => {
         try {
-            await toast.promise(
-                createNewUser(user),
-                {
-                    loading: i18n.t("auth.creatingAccount"),
-                    success: i18n.t("auth.accountCreated"),
-                    error: (err) => userFacingError(i18n.t.bind(i18n), err, i18n.t("auth.registrationFailed")),
-                }
-            );
-            const newUser = await login(user);
-            saveUserHint(newUser);
-            dispatch({ type: "@auth/login", payload: newUser });
-            if (onSuccess) onSuccess();
+            await createNewUser(user);
+            signIn(dispatch, await login(user), "auth.accountCreated");
+            onSuccess?.();
         } catch (error) {
+            sayFailure(error, "auth.registrationFailed");
             dispatch({ type: "@auth/create-user", error: authFailure(error) });
         }
     };
@@ -37,20 +44,21 @@ export const createUser = (user, onSuccess) => {
 export const loginUser = (user, onSuccess) => {
     return async (dispatch) => {
         try {
-            const newUser = await toast.promise(
-                login(user),
-                {
-                    loading: i18n.t("auth.loggingIn"),
-                    success: i18n.t("auth.welcomeBack"),
-                    error: (err) => userFacingError(i18n.t.bind(i18n), err, i18n.t("auth.loginFailed")),
-                }
-            );
-            saveUserHint(newUser);
-            dispatch({ type: "@auth/login", payload: newUser });
-            if (onSuccess) onSuccess();
+            signIn(dispatch, await login(user), "auth.welcomeBack");
+            onSuccess?.();
         } catch (error) {
+            sayFailure(error, "auth.loginFailed");
             dispatch({ type: "@auth/login", payload: null, error: authFailure(error) });
         }
+    };
+};
+
+// The link proved the email is theirs, so the new password also signs them in. What fails is left
+// for the page, which knows what to do with a link that is no longer good.
+export const setNewPassword = (token, newPassword) => {
+    return async (dispatch) => {
+        const { user } = await resetPassword(token, newPassword);
+        signIn(dispatch, user, "auth.newPasswordSaved");
     };
 };
 
@@ -60,9 +68,7 @@ export const finishGoogleSignIn = (onSuccess, onFailure) => {
         try {
             const user = await getUserForAuth();
             if (!user) throw new Error("No session after Google sign-in");
-            saveUserHint(user);
-            dispatch({ type: "@auth/login", payload: user });
-            toast.success(i18n.t("auth.welcomeBack"));
+            signIn(dispatch, user, "auth.welcomeBack");
             onSuccess();
         } catch {
             toast.error(i18n.t("auth.googleFailed"));
@@ -74,19 +80,11 @@ export const finishGoogleSignIn = (onSuccess, onFailure) => {
 export const createUserWithGoogle = (signup, onSuccess) => {
     return async (dispatch) => {
         try {
-            const newUser = await toast.promise(
-                completeGoogleSignup(signup),
-                {
-                    loading: i18n.t("auth.creatingAccount"),
-                    success: i18n.t("auth.accountCreated"),
-                    error: (err) => userFacingError(i18n.t.bind(i18n), err, i18n.t("auth.registrationFailed")),
-                }
-            );
-            saveUserHint(newUser);
-            dispatch({ type: "@auth/login", payload: newUser });
+            signIn(dispatch, await completeGoogleSignup(signup), "auth.accountCreated");
             onSuccess();
         } catch (error) {
-            dispatch({ type: "@auth/create-user", error: authFailure(error) });
+            // There is no field to say it next to.
+            toast.error(userFacingError(i18n.t.bind(i18n), error, i18n.t("auth.registrationFailed")));
         }
     };
 };
@@ -94,6 +92,8 @@ export const createUserWithGoogle = (signup, onSuccess) => {
 export const logoutUser = () => {
     return async (dispatch) => {
         try {
+            // First, while the API still knows who is asking: this browser stops getting their pushes.
+            await turnOffPush().catch(() => {});
             await logout();
             saveUserHint(null);
             await clearOutbox();
@@ -133,8 +133,4 @@ export const initAuthUser = () => {
 
 export const clearError = () => {
     return { type: "@auth/clearError" };
-};
-
-export const setImageAuthLoaded = () => {
-    return { type: "@auth/setImageAuthLoaded" };
 };

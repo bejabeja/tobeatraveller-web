@@ -10,6 +10,6 @@ export {
   TRIP_SHARE_METHODS,
   TRIP_SHARE_SOURCES,
   tripCreatedProperties,
-  redactReferralCodes,
-  withoutReferralCode,
+  redactPrivateParams,
+  withoutPrivateParams,
 } from "@tobeatraveller/shared";

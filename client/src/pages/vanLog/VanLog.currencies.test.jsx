@@ -27,6 +27,7 @@ jest.mock("./VanLogStatsView", () => () => null);
 jest.mock("./VanLogEntryModal", () => () => null);
 
 import { getExchangeRates, getVanLogEntries, getVanLogStats } from "../../services/vanLogs";
+import { localCalendarDay } from "@tobeatraveller/shared";
 import VanLog from "./VanLog";
 
 const entries = [
@@ -63,7 +64,22 @@ it("keeps each currency on its own when the rates cannot be had", async () => {
 
   render(<MemoryRouter><VanLog /></MemoryRouter>);
 
-  await screen.findByText("vanLog.totalSpent");
+  await screen.findByText("vanLog.sinceStart");
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(screen.queryByText(/vanLog.combinedTotal/)).not.toBeInTheDocument();
+});
+
+it("leads with what has been spent this month, with everything ever spent beside it", async () => {
+  getExchangeRates.mockRejectedValue(new Error("down"));
+  getVanLogEntries.mockResolvedValue([
+    { id: "now", category: "fuel", amount: 40, currency: "EUR", entryDate: localCalendarDay() },
+    { id: "before", category: "fuel", amount: 260, currency: "EUR", entryDate: "2020-01-10" },
+  ]);
+  getVanLogStats.mockResolvedValue({ ...stats, totalsByCurrency: [{ currency: "EUR", total: 300 }] });
+
+  const { container } = render(<MemoryRouter><VanLog /></MemoryRouter>);
+
+  expect(await screen.findByText("vanToday.monthTitle")).toBeInTheDocument();
+  expect(container.querySelector(".van-log__summary-value")).toHaveTextContent("40");
+  expect(screen.getByText("vanLog.sinceStart").closest(".van-log__summary-figure")).toHaveTextContent("300");
 });

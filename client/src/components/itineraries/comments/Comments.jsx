@@ -2,24 +2,32 @@ import toast from "react-hot-toast";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { IoChatbubbleOutline, IoFlagOutline, IoTrashOutline } from "react-icons/io5";
 import { Link, useLocation } from "react-router-dom";
-import { COMMENT_HIGHLIGHT_DURATION_MS, COMMENTS_PAGE_SIZE, formatTimeAgo, MAX_COMMENT_LENGTH, updateCommentsCount } from "@tobeatraveller/shared";
+import {
+  COMMENT_HIGHLIGHT_DURATION_MS, COMMENTS_PAGE_SIZE, formatTimeAgo, MAX_COMMENT_LENGTH, nextCommentsOffset, updateCommentsCount, withCommentsPage,
+  withPostedComment,
+} from "@tobeatraveller/shared";
 import {
   addComment,
   deleteComment,
   getCommentsPage,
 } from "../../../services/comments";
-import { selectMe } from "../../../store/user/userInfoSelectors";
+import { selectAuthUser } from "../../../store/auth/authSelectors";
 import { returnToState } from "../../../utils/returnTo";
+import { generateAvatar } from "../../../utils/constants/constants";
+import EmptyState from "../../emptyState/EmptyState";
+import LoadError from "../../loadError/LoadError";
 import LoadingButton from "../../LoadingButton";
 import Modal from "../../modal/Modal";
 import ReportModal from "../../report/ReportModal";
+import TripActionsMenu from "../TripActionsMenu";
 import { trackEvent } from "../../../utils/analytics";
 import { ANALYTICS_EVENTS } from "../../../utils/analyticsEvents";
 import "./Comments.scss";
 
-
-const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
+// The comments of a trip and the field to write one. `header` gives what goes on top, from how many there are.
+const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated, header }) => {
   const { t } = useTranslation();
   const location = useLocation();
   const [comments, setComments] = useState([]);
@@ -28,7 +36,9 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
   const [loadMoreFailed, setLoadMoreFailed] = useState(false);
   const [newComment, setNewComment] = useState("");
   const [loading, setLoading] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  const fieldRef = useRef(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [commentToDelete, setCommentToDelete] = useState(null);
   const [commentToReport, setCommentToReport] = useState(null);
@@ -38,7 +48,7 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
   const currentItineraryIdRef = useRef(itineraryId);
 
   const dispatch = useDispatch();
-  const userMe = useSelector(selectMe);
+  const authUser = useSelector(selectAuthUser);
 
   const hasMore = comments.length < totalCount;
 
@@ -54,6 +64,7 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
       const page = await getCommentsPage(requestedItineraryId, { limit: COMMENTS_PAGE_SIZE });
       if (currentItineraryIdRef.current !== requestedItineraryId) return;
       setComments(page.comments);
+      setHasLoaded(true);
       setLoadFailed(false);
       setLoadMoreFailed(false);
       syncCount(page.totalCount);
@@ -71,17 +82,14 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
     setLoadingMore(true);
     setLoadMoreFailed(false);
     try {
-      const page = await getCommentsPage(requestedItineraryId, { limit: COMMENTS_PAGE_SIZE, offset: comments.length });
+      const page = await getCommentsPage(requestedItineraryId, { limit: COMMENTS_PAGE_SIZE, offset: nextCommentsOffset(comments) });
       if (currentItineraryIdRef.current !== requestedItineraryId) return;
       // An empty page is the end, whatever the total says: asking again would never end.
       if (page.comments.length === 0) {
         setTotalCount(comments.length);
         return;
       }
-      setComments((prev) => {
-        const known = new Set(prev.map((comment) => comment.id));
-        return [...prev, ...page.comments.filter((comment) => !known.has(comment.id))];
-      });
+      setComments((prev) => withCommentsPage(prev, page.comments));
       syncCount(page.totalCount);
     } catch (error) {
       if (currentItineraryIdRef.current !== requestedItineraryId) return;
@@ -96,6 +104,7 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
     currentItineraryIdRef.current = itineraryId;
     setComments([]);
     setTotalCount(0);
+    setHasLoaded(false);
     setLoadFailed(false);
     setLoadMoreFailed(false);
     setLoadingMore(false);
@@ -126,7 +135,7 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
     try {
       const comment = await addComment(itineraryId, newComment);
       trackEvent(ANALYTICS_EVENTS.COMMENT_POSTED);
-      setComments((prev) => [...prev, comment]);
+      setComments((prev) => withPostedComment(prev, comment));
       syncCount(totalCount + 1);
       setNewComment("");
     } catch (error) {
@@ -135,6 +144,11 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const replyTo = (username) => {
+    setNewComment((text) => (text.startsWith(`@${username} `) ? text : `@${username} ${text}`));
+    fieldRef.current?.focus();
   };
 
   const askToDelete = (commentId) => {
@@ -153,68 +167,68 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
     }
   };
 
+  const menuItems = ({ id, user }) => {
+    const isOwn = user?.id === authUser?.id;
+    return [
+      !isOwn && !reportedCommentIds.has(id) && { key: "report", label: t("report.button"), Icon: IoFlagOutline, onSelect: () => setCommentToReport(id) },
+      (isOwn || authUser?.id === itineraryOwnerId) && { key: "delete", label: t("comments.delete"), Icon: IoTrashOutline, onSelect: () => askToDelete(id), danger: true },
+    ].filter(Boolean);
+  };
+
   return (
     <div className="comments">
-      <h2 className="comments__title">{t("comments.title")} ({totalCount})</h2>
+      {header(totalCount)}
 
       <div className="comments__list">
-        {comments.length > 0 ? (
-          comments.map((comment) => (
-            <div
-              key={comment.id}
-              id={`comment-${comment.id}`}
-              className={`comment${highlightedCommentId === comment.id ? " comment--highlighted" : ""}`}
-            >
-              <div className="comment__avatar">
-                {comment.user?.avatarUrl ? (
-                  <img src={comment.user.avatarUrl} alt={comment.user.username} />
-                ) : (
-                  comment.user?.username?.charAt(0).toUpperCase()
-                )}
-              </div>
-              <div className="comment__body">
-                <strong>@{comment.user?.username}</strong>
-                <p>{comment.content}</p>
-                {(comment.createdAt || comment.postedAgo) && (
-                  <span className="comment__timestamp">{comment.createdAt ? formatTimeAgo(t, comment.createdAt) : comment.postedAgo}</span>
-                )}
-                {isAuthenticated && comment.user?.id !== userMe?.id && (
-                  <div className="comment__actions">
-                    {reportedCommentIds.has(comment.id) ? (
-                      <span className="comment__reported">{t("report.reported")}</span>
-                    ) : (
-                      <button type="button" className="comment__report" onClick={() => setCommentToReport(comment.id)}>
-                        {t("report.button")}
-                      </button>
-                    )}
-                    {userMe?.id === itineraryOwnerId && (
-                      <button type="button" className="comment__delete" onClick={() => askToDelete(comment.id)}>
-                        {t("comments.delete")}
-                      </button>
-                    )}
-                  </div>
-                )}
-                {isAuthenticated && comment.user?.id === userMe?.id && (
-                  <div>
-                    <button type="button" className="comment__delete" onClick={() => askToDelete(comment.id)}>
-                      {t("comments.delete")}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))
-        ) : loadFailed ? (
-          <p className="comments__empty" role="alert">
-            {t("comments.loadFailed")}{" "}
-            <button type="button" className="comments__retry" onClick={fetchComments}>{t("common.retry")}</button>
-          </p>
+        {loadFailed && comments.length === 0 ? (
+          <LoadError message={t("comments.loadFailed")} onRetry={fetchComments} />
+        ) : !hasLoaded ? (
+          <div className="skeleton comments__skeleton" role="status" aria-busy="true" aria-label={t("common.loading")} />
+        ) : comments.length === 0 ? (
+          <EmptyState Icon={IoChatbubbleOutline} title={t("comments.beFirst")} />
         ) : (
-          <p className="comments__empty">{t("comments.beFirst")}</p>
+          <ul className="comments__items">
+            {comments.map((comment) => {
+              const items = isAuthenticated ? menuItems(comment) : [];
+              const isOwn = comment.user?.id === authUser?.id;
+              return (
+                <li
+                  key={comment.id}
+                  id={`comment-${comment.id}`}
+                  className={`comment${highlightedCommentId === comment.id ? " comment--highlighted" : ""}`}
+                >
+                  <img
+                    className="comment__avatar"
+                    src={comment.user?.avatarUrl || generateAvatar(comment.user?.username)}
+                    alt=""
+                    onError={(event) => { event.currentTarget.src = generateAvatar(comment.user?.username); }}
+                  />
+                  <div className="comment__body">
+                    <p className="comment__who">
+                      <Link to={`/profile/${comment.user?.id}`}>@{comment.user?.username}</Link>
+                      {(comment.createdAt || comment.postedAgo) && (
+                        <span> · {comment.createdAt ? formatTimeAgo(t, comment.createdAt) : comment.postedAgo}</span>
+                      )}
+                    </p>
+                    <p>{comment.content}</p>
+                    {isAuthenticated && !isOwn && (
+                      <button type="button" className="comment__reply" onClick={() => replyTo(comment.user?.username)}>
+                        {t("comments.reply")}
+                      </button>
+                    )}
+                    {reportedCommentIds.has(comment.id) && <p className="comment__reported">{t("report.reported")}</p>}
+                  </div>
+                  {items.length > 0 && (
+                    <TripActionsMenu toggleClassName="comment__menu" label={t("comments.actionsFor", { username: comment.user?.username })} items={items} />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         )}
         {hasMore && (
           <div className="comments__more">
-            {loadMoreFailed && <p className="comments__empty" role="alert">{t("comments.loadFailed")}</p>}
+            {loadMoreFailed && <p role="alert">{t("comments.loadFailed")}</p>}
             <LoadingButton onClick={loadMore} isLoading={loadingMore}>
               {loadMoreFailed ? t("common.retry") : t("common.loadMore")}
             </LoadingButton>
@@ -223,48 +237,31 @@ const Comments = ({ itineraryId, itineraryOwnerId, isAuthenticated }) => {
       </div>
 
       {isAuthenticated ? (
-        <div className="comments__form">
-          <div className="comments__form-avatar">
-            {userMe?.avatarUrl ? (
-              <img src={userMe.avatarUrl} alt={userMe.username} />
-            ) : (
-              <span>{userMe?.username?.charAt(0).toUpperCase()}</span>
-            )}
-          </div>
-          <div className="comments__form-input">
-            <textarea
-              value={newComment}
-              onChange={(e) => setNewComment(e.target.value)}
-              placeholder={t("comments.addComment")}
-              rows={1}
-              maxLength={MAX_COMMENT_LENGTH}
-              enterKeyHint="send"
-              onInput={(e) => {
-                e.target.style.height = "auto";
-                e.target.style.height = e.target.scrollHeight + "px";
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent?.isComposing) {
-                  e.preventDefault();
-                  handleAddComment();
-                }
-              }}
-            />
-            {newComment.trim() && (
-              <div className="comments__form-actions">
-                <button className="btn btn--ghost btn--sm" onClick={() => setNewComment("")}>{t("comments.cancel")}</button>
-                <button onClick={handleAddComment} disabled={loading} className="btn btn--primary btn--sm">
-                  {loading ? t("comments.posting") : t("comments.post")}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
+        <form className="comments__form" onSubmit={(event) => { event.preventDefault(); handleAddComment(); }}>
+          <label htmlFor="new-comment" className="comments__label">{t("comments.write")}</label>
+          <textarea
+            id="new-comment"
+            ref={fieldRef}
+            value={newComment}
+            onChange={(event) => setNewComment(event.target.value)}
+            placeholder={t("comments.placeholder")}
+            rows={1}
+            maxLength={MAX_COMMENT_LENGTH}
+            enterKeyHint="send"
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent?.isComposing) {
+                event.preventDefault();
+                handleAddComment();
+              }
+            }}
+          />
+          <button type="submit" disabled={loading || !newComment.trim()} className="btn btn--primary">
+            {t(loading ? "comments.sending" : "comments.send")}
+          </button>
+        </form>
       ) : (
-        <div className="comments__login-message">
-          <p>
-            <Link to="/login" state={returnToState(location)}>{t("comments.logIn")}</Link> {t("comments.loginToComment")}
-          </p>
+        <div className="comments__form comments__form--guest">
+          <Link to="/login" state={returnToState(location)} className="btn btn--primary">{t("comments.logInToComment")}</Link>
         </div>
       )}
 

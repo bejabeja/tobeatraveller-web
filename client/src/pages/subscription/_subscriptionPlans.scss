@@ -1,0 +1,537 @@
+.subscription {
+  // Same photo treatment as Home's guest hero (Hero.scss): the same van
+  // photo + dark gradient overlay + white text, instead of
+  // a plain white band. Chosen deliberately over the shorter, no-scroll
+  // hero this page had before, trading "price visible without scrolling"
+  // for "looks like the rest of the app" per the user's call.
+  &__hero {
+    position: relative;
+    width: 100%;
+    // Short enough for the plans to peek in the first screen: people reach
+    // this page to see the prices, the photo only sets the mood.
+    height: 45vh;
+    background-image: url("/images/hero.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    min-height: fit-content;
+    opacity: 0;
+    text-align: center;
+
+    &.loaded {
+      opacity: 1;
+      transition: opacity 0.5s ease-in-out;
+    }
+
+    @media (min-width: 480px) {
+      height: 55vh;
+    }
+  }
+
+  &__hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.6) 100%);
+  }
+
+  &__hero-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 700px;
+    padding: 0 1.5rem;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    max-width: 700px;
+    margin: 0 auto 10px;
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.01em;
+    color: var(--white-color);
+  }
+
+  &__subtitle {
+    max-width: 560px;
+    margin: 0 auto;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: var(--text-body);
+    line-height: 1.6;
+  }
+
+  &__hero-icon {
+    width: 1em;
+    height: 1em;
+    font-size: 0.7em;
+    flex-shrink: 0;
+    color: var(--white-color);
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.25));
+  }
+
+  &__trial-note {
+    margin: 0 0 6px;
+    text-align: center;
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    color: var(--text-color);
+  }
+
+  // Full-bleed wrapper (see Subscription.jsx): the ambient blobs below need
+  // to reach the actual page edges, not stop at .section__container's
+  // 1200px box, or they show a hard rectangular seam where the box ends and
+  // the outer white margin begins, which read as a rendering glitch rather
+  // than an intentional background.
+  &__pricing-backdrop {
+    position: relative;
+    overflow: hidden;
+
+    // Cards/preview centered in a 1200px section leave a lot of plain white
+    // around them right after a full-bleed photo hero, which is what read
+    // as "sosa"/unfinished. Soft ambient color (same teal/orange as the
+    // highlighted card and the hero overlay, just blurred and low-opacity)
+    // fills that space intentionally instead of leaving it stark empty, the
+    // way Stripe/Linear-style pricing sections do. One blob near the top
+    // (behind the pricing cards) and one near the bottom (behind the AI
+    // preview) so the wash reads as continuous across the whole backdrop,
+    // not two different treatments stitched together.
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+    }
+
+    &::before {
+      top: -160px;
+      left: 2%;
+      background: color-mix(in srgb, var(--accent-color) 16%, transparent);
+    }
+
+    &::after {
+      bottom: -180px;
+      right: 2%;
+      background: rgba(181, 80, 27, 0.18);
+    }
+  }
+
+  // Width/padding come from .section__container (index.scss), matching
+  // Explore/Home/Community so the page's edges line up with the nav above it
+  // instead of using a narrower width of its own.
+  &__content {
+    position: relative;
+    z-index: 1;
+    padding-top: 40px;
+    padding-bottom: 24px;
+  }
+
+  // Own section (see Subscription.jsx), after the tinted preview band, so it
+  // needs its own top/bottom breathing room instead of relying on &__content's.
+  &__compare-section {
+    padding-top: 56px;
+    padding-bottom: 88px;
+  }
+
+  &__plans {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    justify-content: center;
+
+    // Stacked on a phone, the recommended plan goes first: it's the one in
+    // the first screen.
+    @media (max-width: 480px) {
+      .subscription__plan--highlighted {
+        order: -1;
+      }
+    }
+    // Right below the hero now (see the reorder note in Subscription.jsx),
+    // which already leaves room via &__hero's bottom padding and
+    // &__content's top padding, so this doesn't need its own big top gap
+    // like it did sitting under a full features grid.
+    margin: 0 0 40px;
+  }
+
+  &__plan {
+    position: relative;
+    flex: 1 1 280px;
+    max-width: 340px;
+    background: var(--white-color);
+    border-radius: var(--radius-xl);
+    padding: 56px 40px;
+    text-align: center;
+    // Same fade/slide-up-on-scroll as .itinerary-card (see useScrollReveal),
+    // plus a hover lift: static cards right below a full-motion photo hero
+    // read as inert. The annual card's own resting lift (in --highlighted
+    // below) only applies once revealed, so it doesn't jump on scroll-in.
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.45s ease, transform 0.3s ease, box-shadow 0.3s ease;
+
+    &--visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    &--visible:hover {
+      transform: translateY(-6px);
+    }
+
+    &:nth-child(2) {
+      transition-delay: 120ms;
+    }
+
+    // Filled instead of just outlined: right next to the plain Monthly
+    // card, an outline alone read as flat/undecorated (same white as
+    // everything around it). The same teal-to-orange gradient as
+    // Onboarding/Community's hero panels, so "this is the one to pick"
+    // reads at a glance instead of needing the badge alone to say it.
+    &--highlighted {
+      background: var(--accent-color);
+      border: none;
+
+      &.subscription__plan--visible {
+        transform: translateY(-4px);
+      }
+
+      &.subscription__plan--visible:hover {
+        transform: translateY(-10px);
+      }
+
+      .subscription__plan-name {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .subscription__price-amount {
+        color: var(--white-color);
+      }
+
+      .subscription__price-period {
+        color: rgba(255, 255, 255, 0.75);
+      }
+
+      .subscription__price-equivalent {
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      .subscription__pay-now {
+        color: rgba(255, 255, 255, 0.85);
+
+        &:hover:not(:disabled),
+        &:focus-visible {
+          color: var(--white-color);
+        }
+      }
+
+      .subscription__plan-badge {
+        background: var(--white-color);
+        color: var(--accent-color);
+      }
+
+      // Inverted from the usual solid-orange button: on a card that's
+      // already orange, an orange button would disappear into it.
+      .subscription__cta {
+        background: var(--white-color);
+        color: var(--accent-color);
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.9);
+        }
+      }
+    }
+  }
+
+  &__plan-badge {
+    position: absolute;
+    width: fit-content;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent-color);
+    color: var(--white-color);
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 5px 14px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  &__plan-name {
+    margin: 0 0 6px;
+    font-size: var(--text-small);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent-color);
+  }
+
+  &__price {
+    margin: 0 0 26px;
+  }
+
+  &__features-title {
+    text-align: center;
+    margin: 0 0 8px;
+    font-size: var(--text-section);
+    font-weight: var(--weight-bold);
+    color: var(--text-color);
+  }
+
+  &__features-subtitle {
+    text-align: center;
+    max-width: 480px;
+    margin: 0 auto 36px;
+    color: var(--text-secondary-color);
+    font-size: var(--text-small);
+    line-height: 1.6;
+  }
+
+  // The proof-of-value mockup: shows what generateSmartItinerary actually
+  // produces instead of only describing it in a feature bullet, mirroring
+  // the day-group/place-card language of the real itinerary view
+  // (Itinerary.scss) so it reads as an authentic preview, not decoration.
+  // Deliberately compact (small type, tight spacing): it's a supporting
+  // aside before the pricing content, not a section of its own weight.
+  &__preview {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    // Own top/bottom breathing room now that it sits directly in
+    // .subscription__pricing-backdrop instead of a separately-padded band.
+    padding: 32px 24px 64px;
+    text-align: center;
+    // Same scroll-reveal as .subscription__plan above, so this doesn't
+    // just appear inert the moment it scrolls in behind the pricing cards.
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+
+    &--visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  &__preview-badge {
+    display: inline-block;
+    width: fit-content;
+    margin: 0 0 6px;
+    padding: 3px 10px;
+    background: var(--primary-light);
+    color: var(--accent-color);
+    font-size: 10px;
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-radius: var(--radius-pill);
+  }
+
+  &__preview-title {
+    margin: 0 0 16px;
+    font-size: var(--text-body);
+    font-weight: var(--weight-bold);
+    color: var(--text-color);
+  }
+
+  &__preview-card {
+    text-align: left;
+    background: var(--white-color);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+    }
+  }
+
+  &__preview-destination {
+    margin: 0 0 14px;
+    font-size: var(--text-small);
+    font-weight: var(--weight-bold);
+    color: var(--text-color);
+  }
+
+  &__preview-day {
+    margin-bottom: 14px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__preview-day-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+    color: var(--accent-color);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  &__preview-places {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__preview-place {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 12px;
+    background: var(--surface-color);
+    border-left: 3px solid var(--accent-color);
+    border-radius: var(--radius-sm);
+  }
+
+  &__preview-place-icon {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-size: 0.95rem;
+    color: var(--accent-color);
+  }
+
+  &__preview-place-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+
+    strong {
+      font-size: var(--text-small);
+      color: var(--text-color);
+    }
+
+    span {
+      font-size: var(--text-label);
+      color: var(--text-secondary-color);
+      line-height: 1.45;
+    }
+  }
+
+  &__price-amount {
+    font-size: 52px;
+    font-weight: var(--weight-bold);
+    color: var(--text-color);
+  }
+
+  &__price-period {
+    font-size: var(--text-body);
+    color: var(--text-secondary-color);
+    margin-left: 6px;
+  }
+
+  // Free against Premium: the Premium column tinted, as the plan cards.
+  &__compare {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+
+    th,
+    td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    // The feature column takes the room; the plan columns, only their tick.
+    th:first-child {
+      width: 100%;
+    }
+
+    thead th {
+      font-size: var(--text-label);
+      font-weight: var(--weight-bold);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-secondary-color);
+      text-align: center;
+
+      &:first-child {
+        text-align: left;
+      }
+    }
+
+    tbody th {
+      text-align: left;
+      font-weight: 400;
+
+      strong {
+        display: block;
+        font-size: var(--text-small);
+        color: var(--text-color);
+      }
+
+      span {
+        display: block;
+        margin-top: 2px;
+        font-size: var(--text-small);
+        line-height: 1.45;
+        color: var(--text-secondary-color);
+      }
+    }
+
+    td {
+      width: 22%;
+      text-align: center;
+      font-weight: var(--weight-semibold);
+      color: var(--text-color);
+      white-space: nowrap;
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 480px) {
+      font-size: var(--text-small);
+
+      th,
+      td {
+        padding: 12px 6px;
+      }
+
+      tbody th span {
+        font-size: var(--text-label);
+      }
+    }
+  }
+
+  &__compare-premium {
+    background: color-mix(in srgb, var(--primary-color) 7%, transparent);
+  }
+
+  thead &__compare-premium {
+    color: var(--accent-color);
+  }
+
+  &__compare-yes {
+    color: var(--success-color);
+  }
+
+  &__compare-no {
+    color: var(--text-secondary-color);
+    opacity: 0.6;
+  }
+}

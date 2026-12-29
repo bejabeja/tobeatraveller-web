@@ -1,13 +1,13 @@
 // Lets the site open without a connection once it has been visited. Only its own files are kept:
 // what the API answers, the photos and the map are never stored here, as they are personal or
 // change all the time. Raising the version drops every copy kept by the one before.
-const VERSION = "v3";
+const VERSION = "v4";
 const PAGE_CACHE = `page-${VERSION}`;
 const FILES_CACHE = `files-${VERSION}`;
 const PAGE_URL = "/";
 const SITE_FILES = [
   "/manifest.json", "/icon-192.png", "/icon-512.png", "/icon-maskable-192.png", "/icon-maskable-512.png", "/apple-touch-icon.png",
-  "/logo.svg", "/logo-mark.svg", "/logo-white.svg", "/favicon-32x32.png",
+  "/logo.svg", "/logo-mark.svg", "/logo-white.svg", "/favicon.svg",
 ];
 // Each release brings new hashed files: the oldest are let go past this many.
 const MAX_KEPT_FILES = 150;
@@ -78,4 +78,24 @@ self.addEventListener("fetch", (event) => {
   } else if (url.pathname.startsWith("/assets/") || SITE_FILES.includes(url.pathname)) {
     event.respondWith(keptFileFirst(request));
   }
+});
+
+const PUSH_ICON = "/icon-192.png";
+
+// The API sends the words, already in the person's language, and the page to open.
+self.addEventListener("push", (event) => {
+  const { title, body, path } = event.data.json();
+  event.waitUntil(self.registration.showNotification(title, { body, icon: PUSH_ICON, data: { path } }));
+});
+
+// A page already open there comes to the front. Any other is left as it is, in case something
+// was being written in it.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data.path, self.location.origin).href;
+  event.waitUntil((async () => {
+    const pages = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const alreadyThere = pages.find((page) => page.url === url);
+    await (alreadyThere ? alreadyThere.focus() : self.clients.openWindow(url));
+  })());
 });

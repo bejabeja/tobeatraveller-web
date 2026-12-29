@@ -6,6 +6,11 @@
     border-radius: 0;
   }
 
+  &__summary {
+    height: 88px;
+    border-radius: var(--radius-lg);
+  }
+
   &__heading {
     width: 160px;
     height: 20px;
@@ -22,11 +27,6 @@
 
   &__places {
     height: 220px;
-    border-radius: 12px;
-  }
-
-  &__map {
-    height: 360px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
   }
 }

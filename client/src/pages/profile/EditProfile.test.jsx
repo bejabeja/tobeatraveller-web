@@ -26,6 +26,7 @@ const renderEditProfile = () => render(
   <MemoryRouter initialEntries={["/profile/edit/user-1"]}>
     <Routes>
       <Route path="/profile/edit/:id" element={<EditProfile />} />
+      <Route path="/profile/:id" element={<p>the profile</p>} />
       <Route path="/settings" element={<p>the settings</p>} />
     </Routes>
   </MemoryRouter>
@@ -90,6 +91,24 @@ describe("EditProfile username changes", () => {
   });
 });
 
+describe("EditProfile: about you", () => {
+  it("asks for one text about them", () => {
+    mockMe = ME;
+    renderEditProfile();
+
+    expect(screen.getByLabelText(/editProfile.sectionAbout/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/editProfile.aboutLabel/)).not.toBeInTheDocument();
+  });
+
+  // It still shows on their profile: without its field nobody could correct it.
+  it("keeps the long text within reach of whoever already wrote one", () => {
+    mockMe = { ...ME, about: "Dos años en ruta." };
+    renderEditProfile();
+
+    expect(screen.getByLabelText(/editProfile.aboutLabel/)).toHaveValue("Dos años en ruta.");
+  });
+});
+
 describe("EditProfile: the way to the settings", () => {
   beforeEach(() => { mockMe = ME; });
 
@@ -104,11 +123,34 @@ describe("EditProfile: the way to the settings", () => {
 
   it("asks before leaving for the settings with changes not saved", () => {
     renderEditProfile();
-    fireEvent.change(screen.getByLabelText(/editProfile.bioLabel/), { target: { value: "Vivo en la furgo" } });
+    fireEvent.change(screen.getByLabelText(/editProfile.sectionAbout/), { target: { value: "Vivo en la furgo" } });
 
     fireEvent.click(screen.getByRole("link", { name: "editProfile.settingsPointerLink" }));
 
     expect(screen.queryByText("the settings")).not.toBeInTheDocument();
     expect(screen.getByText("editProfile.discardChanges")).toBeInTheDocument();
+  });
+});
+
+// Regression: opened straight from a link there was nothing to go back to, and Cancel did nothing.
+describe("EditProfile: cancelling with nowhere to go back to", () => {
+  beforeEach(() => { mockMe = ME; });
+
+  it("goes to the profile", () => {
+    renderEditProfile();
+
+    fireEvent.click(screen.getByRole("button", { name: "editProfile.cancel" }));
+
+    expect(screen.getByText("the profile")).toBeInTheDocument();
+  });
+
+  it("goes to the profile too after agreeing to lose the changes", () => {
+    renderEditProfile();
+    fireEvent.change(screen.getByLabelText(/editProfile.sectionAbout/), { target: { value: "Vivo en la furgo" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "editProfile.cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "editProfile.discard" }));
+
+    expect(screen.getByText("the profile")).toBeInTheDocument();
   });
 });

@@ -3,29 +3,21 @@
 // return HTML, so anything inserted must already be safe to show.
 export const en = {
     layout: {
-        explore: 'Explore',
-        community: 'Community',
         privacy: 'Privacy',
         contact: 'Contact',
         rights: (year) => `&copy; ${year} ToBeATraveller. All rights reserved.`,
     },
     welcome: {
-        subject: 'Welcome to ToBeATraveller 🚐',
+        subject: 'Welcome to ToBeATraveller',
         title: 'Welcome to ToBeATraveller',
         preheader: (username) => `Hi ${username}, your account is ready. Start organising your life on the road.`,
-        headline: (username) => `Welcome aboard, ${username}! 🚐`,
-        intro: 'Your ToBeATraveller account is ready. Keep your life on the road organised and share your routes with other travellers.',
-        features: [
-            { emoji: '🧾', title: 'Keep track of the road', description: 'Expenses, supplies and your diary in one place' },
-            { emoji: '🗺️', title: 'Plan and share your routes', description: 'Build them day by day, with or without AI' },
-            { emoji: '👥', title: 'Meet other travellers', description: 'Follow people whose routes inspire yours' },
-        ],
-        cta: 'Plan your first route →',
-        verifyIntro: 'One more step: confirm your email address so we can reach you about your account.',
-        verifyCta: 'Confirm my email →',
-        questions: (contactLink) => `Have questions? Reply to this email or visit our ${contactLink('contact page')}.`,
-        footer: `You received this because you created an account at ToBeATraveller.<br/>
-                 If this wasn't you, you can safely ignore this email.`,
+        headline: (username) => `Hi, ${username}. Your place on the road is ready`,
+        ready: 'Your account is ready.',
+        readyInBeta: 'Your account is ready, and it is free during the open beta.',
+        firstStep: 'First things first: tell us where you are going and the AI prepares stops, km per day and where to sleep.',
+        cta: 'Plan my first route',
+        confirm: (confirmLink) => `And when you can, ${confirmLink('confirm your email')}, so we can reach you about your account.`,
+        footer: "You received this email because you signed up at tobeatraveller.com. If it wasn't you, you can ignore it.",
     },
     verifyEmail: {
         subject: 'Confirm your email address',
@@ -33,24 +25,21 @@ export const en = {
         preheader: 'Confirm your email to finish setting up your ToBeATraveller account',
         headline: 'Confirm your email',
         intro: (username) => `Hi ${username}, confirm that this is your email address so we can reach you about your account. It takes one click.`,
-        cta: 'Confirm my email →',
-        expiry: '⏱ This link expires in <strong>48 hours</strong>. If it has expired, sign in and ask for a new one from the notice at the top.',
+        cta: 'Confirm my email',
+        expiry: 'This link expires in <strong>48 hours</strong>. If it has expired, sign in and ask for a new one from the notice at the top.',
         fallback: 'If the button doesn\'t work, copy and paste this URL into your browser:',
         footer: `You received this because this address was used to create an account at ToBeATraveller.<br/>
                  If it wasn't you, you can safely ignore this email.`,
     },
     passwordReset: {
-        subject: 'Reset your password',
-        title: 'Reset your password',
-        preheader: 'Reset your ToBeATraveller password',
-        headline: 'Reset your password',
-        intro: (username) => `Hi ${username}, we received a request to reset the password for your ToBeATraveller account.
-                  Click the button below to choose a new password.`,
-        cta: 'Reset Password →',
-        expiry: (newLinkLink) => `⏱ This link expires in <strong>1 hour</strong>. If it has expired, you can ${newLinkLink('request a new one')}.`,
-        fallback: "If the button doesn't work, copy and paste this URL into your browser:",
-        footer: `If you didn't request a password reset, you can safely ignore this email.<br/>
-                 Your password will remain unchanged.`,
+        subject: 'Create a new password',
+        title: 'Create a new password',
+        preheader: "The link expires in 1 hour. If it wasn't you, ignore this email: your password stays the same.",
+        headline: 'Create a new password',
+        intro: (email) => `You asked to change the password of ${email}.`,
+        expiry: "The link expires in 1 hour. If it wasn't you, ignore this email: your password stays the same.",
+        cta: 'Create new password',
+        footer: 'For your security, we will never ask for your password by email.',
     },
     passwordChanged: {
         subject: 'Your password has been changed',
@@ -96,13 +85,13 @@ export const en = {
                  If you didn't request this, please contact us immediately at ${emailLink}.`,
     },
     referralReward: {
-        subject: 'You just earned 1 month of Premium 🎁',
+        subject: 'You just earned 1 month of Premium',
         title: 'Referral reward unlocked',
         preheader: (friendUsername) => `${friendUsername} shared their first trip, so you both got 1 month of Premium.`,
-        headline: 'You just earned 1 month of Premium! 🎁',
+        headline: 'You just earned 1 month of Premium!',
         intro: (username, friendUsername) => `Hi ${username}, your friend @${friendUsername} just shared their first trip on ToBeATraveller
                   after joining with your invite link. As a thank you, you both got 1 month of Premium, free.`,
-        cta: 'Invite more friends →',
+        cta: 'Invite more friends',
         footer: 'You received this because someone joined ToBeATraveller with your invite link and shared their first trip.',
     },
     trialEnding: {
@@ -112,8 +101,8 @@ export const en = {
         headline: (date) => `Your free trial ends on ${date}`,
         introNoCard: (username) => `Hi ${username}, your Premium trial is almost over. Nothing will be charged: if you do nothing, you simply move to the free plan on that day and everything you saved stays in your account (the free plan has its limits). To keep Premium without limits, subscribe before then.`,
         introWithCard: (username) => `Hi ${username}, your Premium trial is almost over. Since you added a payment method, your subscription will start on that day and your card will be charged. If you don't want that, cancel before then from your billing page.`,
-        ctaNoCard: 'Keep Premium →',
-        ctaWithCard: 'Manage my subscription →',
+        ctaNoCard: 'Keep Premium',
+        ctaWithCard: 'Manage my subscription',
         footer: 'You received this because you started a free Premium trial on ToBeATraveller.',
     },
     trialEnded: {
@@ -122,7 +111,7 @@ export const en = {
         preheader: 'You\'re now on the free plan. Everything you saved is still here.',
         headline: 'Your Premium trial has ended',
         intro: (username) => `Hi ${username}, your free trial is over and you're now on the free plan. Everything you saved is still in your account, and you can keep using the tools within the free limits. If you want Premium without limits again, you can subscribe whenever you like.`,
-        cta: 'See Premium plans →',
+        cta: 'See Premium plans',
         footer: 'You received this because your free Premium trial on ToBeATraveller came to an end.',
     },
     contactConfirmation: {
@@ -134,7 +123,7 @@ export const en = {
                   usually within 1–2 business days.`,
         whileYouWait: `While you wait, feel free to explore itineraries from the community
                   or start planning your next trip.`,
-        cta: 'Explore trips →',
+        cta: 'Explore trips',
         footer: `You received this because you submitted a message via the ToBeATraveller contact form.<br/>
                  Reply to this email if you have anything to add.`,
     },

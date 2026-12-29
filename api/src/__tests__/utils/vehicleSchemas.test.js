@@ -8,6 +8,11 @@ describe('maintenanceReminderSchema', () => {
         expect(maintenanceReminderSchema.safeParse({ kind: 'oil', dueKm: 150000, intervalKm: 15000 }).success).toBe(true);
     });
 
+    it('takes how many days before to tell, and an empty note as none', () => {
+        expect(maintenanceReminderSchema.safeParse({ kind: 'itv', dueOn: '2027-03-01', notifyDaysBefore: 14, note: '  ' }).data)
+            .toMatchObject({ notifyDaysBefore: 14, note: null });
+    });
+
     it('asks for a date or km to be due at', () => {
         expect(maintenanceReminderSchema.safeParse({ kind: 'oil', intervalKm: 15000 }).error.issues[0].message).toBe('validation.maintenanceDueRequired');
     });
@@ -17,6 +22,8 @@ describe('maintenanceReminderSchema', () => {
         [{ kind: 'itv', dueOn: '2027-02-30' }],
         [{ kind: 'oil', dueKm: 1500.5 }],
         [{ kind: 'oil', dueKm: 150000, intervalKm: 10 }],
+        [{ kind: 'itv', dueOn: '2027-03-01', notifyDaysBefore: 45 }],
+        [{ kind: 'itv', dueOn: '2027-03-01', note: 'x'.repeat(501) }],
         [{ kind: 'oil', dueKm: 150000, plate: '1234ABC' }],
     ])('refuses %o', (reminder) => {
         expect(maintenanceReminderSchema.safeParse(reminder).success).toBe(false);
