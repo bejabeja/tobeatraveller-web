@@ -11,6 +11,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key, vars) => (vars ? `${key}:${Object.values(vars).join('/')}` : key) }),
 }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
   ...jest.requireActual('../../../../shared/src/utils/nextTrip.js'),
   ...jest.requireActual('../../../../shared/src/utils/packingLists.js'),
   getPackingLists: jest.fn(() => Promise.resolve({ lists: [] })),

@@ -14,6 +14,7 @@ import { selectIsAuthenticated } from "../../store/auth/authSelectors";
 import { heroImage } from "../../utils/constants/constants";
 import { EXPLORE_PATH } from "../../utils/exploreUrlState";
 import { optimizedImageUrl } from "../../utils/imageUrl";
+import { tripPlace } from "../../utils/tripPlace";
 import SaveTrip from "./SaveTrip";
 
 const COVER_WIDTH = 1600;
@@ -111,7 +112,7 @@ const TripHero = ({ itinerary, author, isMine, onShare, onReport, onDuplicate, o
             {itinerary.location?.name && (
               <span className="itinerary__hero-date">
                 <IoLocationOutline aria-hidden="true" />
-                {itinerary.location.label || itinerary.location.name}
+                {!itinerary.location.countryCode && itinerary.location.label ? itinerary.location.label : tripPlace(itinerary.location, i18n.language)}
               </span>
             )}
             {itinerary.startDate && itinerary.endDate && (

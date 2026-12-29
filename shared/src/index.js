@@ -100,6 +100,7 @@ export * from './utils/feedback.js';
 export * from './utils/latestRequest.js';
 export * from './utils/retryEntityId.js';
 export * from './utils/locationLine.js';
+export * from './utils/placeName.js';
 export * from './utils/homeTab.js';
 export * from './utils/constants/packingTemplates.js';
 export * from './utils/packingLists.js';

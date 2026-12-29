@@ -1,3 +1,4 @@
+import { placeName } from "@tobeatraveller/shared";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -95,7 +96,7 @@ const Map = ({ location, places = [], nightPlace, isStill = false }) => {
           <StopMarkers stops={stops} isStill={isStill} hasSeveralDays={hasSeveralDays} />
         ) : (
           <Marker position={center} icon={createStopIcon("")}>
-            <Popup>{location.name}</Popup>
+            <Popup>{placeName(location)}</Popup>
           </Marker>
         )}
 

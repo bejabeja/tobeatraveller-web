@@ -23,6 +23,7 @@ jest.mock('../../utils/analytics', () => ({ trackEvent: jest.fn() }));
 jest.mock('../../components/TripListsSection', () => () => null);
 jest.mock('../../utils/config', () => ({ WEB_URL: 'https://example.com' }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
   ...jest.requireActual('../../../../shared/src/utils/coverPhoto.js'),
   ...jest.requireActual('../../../../shared/src/utils/commentPages.js'),
   addComment: jest.fn(), addFavorite: jest.fn(), checkIsFavorite: jest.fn(() => Promise.resolve(false)),

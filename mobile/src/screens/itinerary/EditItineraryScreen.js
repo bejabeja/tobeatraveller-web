@@ -11,6 +11,7 @@ import {
   setUserInfo, setUserInfoItineraries, updateItinerary,
   parseDecimalInput,
   TRIP_DESCRIPTION_MAX_LENGTH, TRIP_TITLE_MAX_LENGTH,
+  placeName,
 } from '@tobeatraveller/shared';
 import {
   BudgetSection, Card, CategorySection, DatesSection, VehicleTypeSection,
@@ -263,7 +264,7 @@ const EditItineraryScreen = ({ route, navigation }) => {
             </Field>
             <Field label={t('itineraryForm.destinationLabel')}>
               <View style={[s.input, ls.inputDisabled]}>
-                <Text style={ls.inputDisabledText}>{itinerary?.location?.name || '-'}</Text>
+                <Text style={ls.inputDisabledText}>{placeName(itinerary?.location) || '-'}</Text>
               </View>
               <Text style={ls.fieldNote}>{t('editItinerary.destinationLocked')}</Text>
             </Field>

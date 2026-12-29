@@ -1,4 +1,8 @@
+import { placeName } from "./placeName.js";
 import { tripCategoryForFilter } from './constants/constants.js';
+
+const isPlaceNamed = (location, text) =>
+    [location?.name, placeName(location)].some((name) => name?.toLowerCase().includes(text.toLowerCase()));
 
 export const filterItineraries = (itineraries, filters) => {
     if (!itineraries || !Array.isArray(itineraries)) return [];
@@ -21,7 +25,7 @@ export const filterItineraries = (itineraries, filters) => {
 
         if (
             filters.destination &&
-            !itinerary.location?.name?.toLowerCase().includes(filters.destination.toLowerCase())
+            !isPlaceNamed(itinerary.location, filters.destination)
         ) return false;
 
         // A single merged search box (web's Filters.jsx) sends this instead of
@@ -29,7 +33,7 @@ export const filterItineraries = (itineraries, filters) => {
         // semantics (unlike `destination` above, which is its own AND'd condition).
         if (filters.query) {
             const q = filters.query.toLowerCase();
-            const matchesDestination = itinerary.location?.name?.toLowerCase().includes(q);
+            const matchesDestination = isPlaceNamed(itinerary.location, q);
             const matchesTitle = itinerary.title?.toLowerCase().includes(q);
             const matchesDescription = itinerary.description?.toLowerCase().includes(q);
             if (!matchesDestination && !matchesTitle && !matchesDescription) return false;

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { DEFAULT_AI_PACE, experienceDates, NO_TRIP_CATEGORY, isPremiumRequiredError, joinStepNote, userFacingError } from "@tobeatraveller/shared";
+import { DEFAULT_AI_PACE, experienceDates, NO_TRIP_CATEGORY, isPremiumRequiredError, joinStepNote, userFacingError, placeName } from "@tobeatraveller/shared";
 import { GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary } from "../../services/itineraries";
 import { useGeocodeSearch } from "../../hooks/useGeocodeSearch";
 import { useCurrentLocation } from "../../hooks/useCurrentLocation";
@@ -82,7 +82,7 @@ export const useExperienceForm = ({
   // ─── Destination search ──────────────────────────────────────────────────
   const handleDestInput = (value) => {
     setDestQuery(value);
-    if (destination && value !== destination.name) setDestination(null);
+    if (destination && value !== placeName(destination)) setDestination(null);
     clearTimeout(searchTimer.current);
     if (!value || value.length < MIN_SEARCH_LENGTH) { setDestResults([]); return; }
     searchTimer.current = setTimeout(async () => {
@@ -96,7 +96,7 @@ export const useExperienceForm = ({
     }, SEARCH_DELAY_MS);
   };
 
-  const selectDest = (dest) => { setDestination(dest); setDestQuery(dest.name); setDestResults([]); };
+  const selectDest = (dest) => { setDestination(dest); setDestQuery(placeName(dest)); setDestResults([]); };
   const fillDestFromCurrentLocation = () => placeFromCurrentLocation(selectDest);
 
   // ─── AI generation ───────────────────────────────────────────────────────
@@ -160,11 +160,11 @@ export const useExperienceForm = ({
   const selectLoc = (result) => {
     setEditDraft(d => ({
       ...d,
-      name: d.name?.trim() || result.name,
+      name: d.name?.trim() || placeName(result),
       lat: result.coordinates?.lat ?? 0,
       lon: result.coordinates?.lon ?? 0,
     }));
-    setLocQuery(result.name);
+    setLocQuery(placeName(result));
     setLocResults([]);
   };
   const fillStepFromCurrentLocation = () => placeFromCurrentLocation(selectLoc);
@@ -196,7 +196,7 @@ export const useExperienceForm = ({
   // A step loaded from a saved trip keeps its id, so the API updates it instead of making a new one.
   const buildItineraryBody = () => ({
     title: title.trim(),
-    description: keptDescription ?? ce("autoDescription", { count: days, destination: destination.name }),
+    description: keptDescription ?? ce("autoDescription", { count: days, destination: placeName(destination) }),
     location: {
       name: destination.name,
       label: destination.label ?? destination.name,

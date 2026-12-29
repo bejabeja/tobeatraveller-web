@@ -19,6 +19,7 @@ jest.mock("../../store/user/userInfoSelectors", () => ({
   selectMyItinerariesError: () => mockError,
 }));
 jest.mock("@tobeatraveller/shared", () => ({
+  placeName: (place) => place?.name ?? "",
   ...jest.requireActual("@tobeatraveller/shared/src/utils/nextTrip.js"),
   listsForTrip: () => [],
 }));

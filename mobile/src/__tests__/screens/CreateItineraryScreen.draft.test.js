@@ -40,6 +40,7 @@ jest.mock('../../screens/itinerary/ItineraryFormShared', () => {
   };
 });
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
   ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   ...jest.requireActual('../../../../shared/src/utils/itineraryDraft.js'),
   ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),

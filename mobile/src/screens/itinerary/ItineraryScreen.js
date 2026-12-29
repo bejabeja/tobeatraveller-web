@@ -24,6 +24,7 @@ import {
   getItineraryById, getUserById, isNotFoundError, removeFavorite, setItineraryVisibility, toggleLike, userFacingError,
   selectAuthUser, selectIsAuthenticated, selectMe, MAX_COMMENT_LENGTH, updateCommentsCount, setUserInfo, setUserInfoItineraries,
   COMMENT_HIGHLIGHT_DURATION_MS, formatBudgetAmount, formatTimeAgo, formatTripDates, tripCategoryLabelKey, ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES, VEHICLE_TYPE_EMOJI,
+  placeName,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import { EDIT_FOCUS_PLACES } from './editFocus';
@@ -487,7 +488,7 @@ const ItineraryScreen = ({ route, navigation }) => {
         {/* Stats */}
         <View style={styles.statsGrid}>
           {!!itinerary.location?.name && (
-            <StatCard icon="📍" label={t('itinerary.destination')} value={itinerary.location.label || itinerary.location.name} />
+            <StatCard icon="📍" label={t('itinerary.destination')} value={placeName(itinerary.location)} />
           )}
           <StatCard
             icon="🗓"

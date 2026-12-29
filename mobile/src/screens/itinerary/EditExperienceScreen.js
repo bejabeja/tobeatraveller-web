@@ -17,6 +17,7 @@ import {
   setUserInfo, setUserInfoItineraries,
   stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, experienceDates, isCalendarDay, joinStepNote, keptExperienceDescription, splitStepNote, userFacingError,
   TRIP_TITLE_MAX_LENGTH,
+  placeName,
 } from '@tobeatraveller/shared';
 import { VehicleTypeSection } from './ItineraryFormShared';
 import { trackEvent } from '../../utils/analytics';
@@ -103,7 +104,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
         setIsPublic(data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK);
         // Not edited on this screen, but written back on save: kept as it was.
         setBudget({ amount: Number(data.budget) || 0, currency: data.currency || 'EUR' });
-        setKeptDescription(keptExperienceDescription(data.description, { days: data.tripTotalDays, destination: data.location?.name }, t));
+        setKeptDescription(keptExperienceDescription(data.description, { days: data.tripTotalDays, location: data.location }, t));
 
         const dest = {
           name: data.location?.name ?? '',
@@ -111,7 +112,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
           coordinates: { lat: data.location?.lat ?? 0, lon: data.location?.lon ?? 0 },
         };
         setDestination(dest);
-        setDestQuery(dest.name);
+        setDestQuery(placeName(dest));
 
         const loadedSteps = (data.places ?? [])
           .sort((a, b) => (a.dayNumber ?? 1) - (b.dayNumber ?? 1) || (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
@@ -148,7 +149,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
   // ─── Destination search ──────────────────────────────────────────────────
   const searchDestination = (text) => {
     setDestQuery(text);
-    if (destination && text !== destination.name) setDestination(null);
+    if (destination && text !== placeName(destination)) setDestination(null);
     if (!text || text.length < 2) { setDestResults([]); return; }
     clearTimeout(destTimer.current);
     destTimer.current = setTimeout(async () => {
@@ -162,7 +163,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
     }, 400);
   };
 
-  const selectDestination = (dest) => { setDestination(dest); setDestQuery(dest.name); setDestResults([]); };
+  const selectDestination = (dest) => { setDestination(dest); setDestQuery(placeName(dest)); setDestResults([]); };
 
   const handleUseCurrentLocation = async () => {
     let coords;
@@ -257,7 +258,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
     try {
       const body = {
         title: title.trim(),
-        description: keptDescription ?? ce('autoDescription', { count: days, destination: destination.name }),
+        description: keptDescription ?? ce('autoDescription', { count: days, destination: placeName(destination) }),
         location: { name: destination.name, label: destination.label ?? destination.name, lat: destination.coordinates?.lat ?? 0, lon: destination.coordinates?.lon ?? 0 },
         ...experienceDates(startDateText || null, days),
         budget: budget.amount, currency: budget.currency, numberOfPeople: travelers, category, isPublic, vehicleType,
@@ -319,7 +320,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
         <View style={ls.headerCenter}>
           <Text style={ls.headerTitle}>{phase === 'input' ? ce('heroInput') : ce('heroReview')}</Text>
           {phase === 'review' && destination?.name && (
-            <Text style={ls.headerSub}>{destination.name}</Text>
+            <Text style={ls.headerSub}>{placeName(destination)}</Text>
           )}
         </View>
         {phase === 'review' ? (
@@ -347,7 +348,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
                 <View style={ls.destResults}>
                   {destResults.map((r, i) => (
                     <TouchableOpacity key={i} style={[ls.destResult, i < destResults.length - 1 && ls.destResultBorder]} onPress={() => selectDestination(r)}>
-                      <Text style={ls.destResultName}>{r.name}</Text>
+                      <Text style={ls.destResultName}>{placeName(r)}</Text>
                       <Text style={ls.destResultLabel} numberOfLines={1}>{r.label}</Text>
                     </TouchableOpacity>
                   ))}
@@ -432,14 +433,14 @@ const EditExperienceScreen = ({ navigation, route }) => {
             {/* Intention */}
             <View style={ls.section}>
               <Text style={ls.sectionLabel}>💡 {ce('lookingFor')}</Text>
-              <TextInput style={ls.intentionInput} value={intention} onChangeText={setIntention} placeholder={`e.g. ${destination?.name ?? '…'}`} placeholderTextColor="#6b7280" multiline numberOfLines={3} maxLength={400} textAlignVertical="top" />
+              <TextInput style={ls.intentionInput} value={intention} onChangeText={setIntention} placeholder={`e.g. ${placeName(destination) || '…'}`} placeholderTextColor="#6b7280" multiline numberOfLines={3} maxLength={400} textAlignVertical="top" />
               <Text style={ls.intentionHint}>{ce('intentionHint')}</Text>
             </View>
 
             {/* Generate CTA */}
             <TouchableOpacity style={[ls.genBtn, (!destination || generating) && ls.disabled]} onPress={handleGenerate} disabled={!destination || generating} activeOpacity={0.85}>
               {generating ? (
-                <><ActivityIndicator size="small" color="#fff" /><Text style={ls.genBtnText}>{ce('building', { destination: destination?.name ?? '' })}</Text></>
+                <><ActivityIndicator size="small" color="#fff" /><Text style={ls.genBtnText}>{ce('building', { destination: placeName(destination) })}</Text></>
               ) : (
                 <><Ionicons name="flash-outline" size={22} color="#fff" /><Text style={ls.genBtnText}>{ce('buildExperience')}</Text></>
               )}

@@ -7,6 +7,7 @@ import { IoLockClosedOutline } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import {
   CHANGE_KINDS, COLLECTIONS, createRetryEntityId, hasSomethingOnThePage, isLifeDiaryCapReachedError, isNetworkError, localCalendarDay, userFacingError,
+  placeName,
 } from "@tobeatraveller/shared";
 import { InputForm, TextAreaForm } from "../../components/form/InputForm";
 import DiscardChangesModal from "../../components/modal/DiscardChangesModal";
@@ -140,7 +141,7 @@ const LifeDiaryFormModal = ({ entry, onClose, onSaved, onDelete, initialCapReach
         kind: isEditing ? CHANGE_KINDS.UPDATE : CHANGE_KINDS.CREATE,
         entityId,
         payload: isEditing ? payload : { ...payload, id: entityId },
-        label: payload.location?.name || payload.entryDate,
+        label: placeName(payload.location) || payload.entryDate,
       });
       toast.success(queued ? t("offline.savedOffline") : d(isEditing ? "updated" : "created"));
       onSaved({ queued });

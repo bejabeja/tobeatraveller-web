@@ -1,7 +1,7 @@
 import { IoChevronForward } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { formatAmount, formatCalendarDay } from "@tobeatraveller/shared";
+import { formatAmount, formatCalendarDay, placeName } from "@tobeatraveller/shared";
 import OfflineNotice from "../../components/offlineNotice/OfflineNotice";
 import ToolHeader from "../../components/toolPage/ToolHeader";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
@@ -66,7 +66,7 @@ const Tools = () => {
     const [lastEntry] = diaryEntries;
     if (!lastEntry) return t("tools.noDiary");
     const date = formatCalendarDay(lastEntry.entryDate, language, SHORT_DAY);
-    const place = lastEntry.location?.name;
+    const place = placeName(lastEntry.location);
     return place ? t("tools.lastEntryAt", { place, date }) : t("tools.lastEntry", { date });
   };
 

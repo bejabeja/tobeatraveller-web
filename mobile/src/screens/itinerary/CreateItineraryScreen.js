@@ -13,6 +13,7 @@ import {
   setUserInfo, setUserInfoItineraries, ANALYTICS_EVENTS, TRIP_KINDS, tripCreatedProperties,
   parseDecimalInput,
   TRIP_DESCRIPTION_MAX_LENGTH, TRIP_TITLE_MAX_LENGTH,
+  placeName,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import {
@@ -99,7 +100,7 @@ const CreateItineraryScreen = ({ navigation }) => {
   // Destination search
   const searchDestination = (text) => {
     setDestQuery(text);
-    if (destination && text !== destination.name) setDestination(null);
+    if (destination && text !== placeName(destination)) setDestination(null);
     if (!text || text.length < 2) { setDestResults([]); return; }
     clearTimeout(destTimer.current);
     destTimer.current = setTimeout(async () => {
@@ -115,7 +116,7 @@ const CreateItineraryScreen = ({ navigation }) => {
 
   const selectDestination = (dest) => {
     setDestination(dest);
-    setDestQuery(dest.name);
+    setDestQuery(placeName(dest));
     setDestResults([]);
     setErrors(e => ({ ...e, destination: null }));
   };
@@ -172,7 +173,7 @@ const CreateItineraryScreen = ({ navigation }) => {
     const saved = pendingDraft.values;
     setTitle(saved.title ?? '');
     setDestination(saved.destination ?? null);
-    setDestQuery(saved.destination?.name ?? '');
+    setDestQuery(placeName(saved.destination));
     setDescription(saved.description ?? '');
     setCategory(pickableTripCategory(saved.category));
     vehicleTypeChosen.current = true;
@@ -293,7 +294,7 @@ const CreateItineraryScreen = ({ navigation }) => {
         <View style={ls.headerCenter}>
           <Text style={ls.headerTitle}>{t('createItinerary.newItinerary')}</Text>
           {!!destination?.name && (
-            <Text style={ls.headerSubtitle} numberOfLines={1}>📍 {destination.name}</Text>
+            <Text style={ls.headerSubtitle} numberOfLines={1}>📍 {placeName(destination)}</Text>
           )}
         </View>
         <TouchableOpacity
@@ -383,7 +384,7 @@ const CreateItineraryScreen = ({ navigation }) => {
                         style={[ls.destResult, i < destResults.length - 1 && ls.destResultBorder]}
                         onPress={() => selectDestination(r)}
                       >
-                        <Text style={ls.destResultName}>{r.name}</Text>
+                        <Text style={ls.destResultName}>{placeName(r)}</Text>
                         <Text style={ls.destResultLabel} numberOfLines={1}>{r.label}</Text>
                       </TouchableOpacity>
                     ))}

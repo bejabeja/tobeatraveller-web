@@ -9,7 +9,7 @@ import {
   IoRefreshOutline,
 } from "react-icons/io5";
 import { PiVan } from "react-icons/pi";
-import { AI_INTENTION_MAX_LENGTH, aiPaceOptions, NO_TRIP_CATEGORY, itineraryCategories, TRIP_TITLE_MAX_LENGTH } from "@tobeatraveller/shared";
+import { AI_INTENTION_MAX_LENGTH, aiPaceOptions, NO_TRIP_CATEGORY, itineraryCategories, TRIP_TITLE_MAX_LENGTH, placeName } from "@tobeatraveller/shared";
 import DecimalInput from "../../components/form/DecimalInput";
 import UseCurrentLocationButton from "../../components/form/UseCurrentLocationButton";
 import VehicleTypePicker from "../../components/vehicleTypePicker/VehicleTypePicker";
@@ -53,7 +53,7 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
           <p>
             {phase === "input"
               ? ce("heroSubInput")
-              : `${steps.length} ${ce("moments")} · ${days} ${dayUnit} · ${destination?.name}`}
+              : `${steps.length} ${ce("moments")} · ${days} ${dayUnit} · ${placeName(destination)}`}
           </p>
         </div>
         {phase === "review" && (
@@ -90,7 +90,7 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
                 {form.destResults.map((r, i) => (
                   <li key={i}>
                     <button type="button" onClick={() => form.selectDest(r)}>
-                      <strong>{r.name}</strong>
+                      <strong>{placeName(r)}</strong>
                       <small>{r.label}</small>
                     </button>
                   </li>
@@ -180,7 +180,7 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
               className="cexp__intention"
               value={intention}
               onChange={e => form.setIntention(e.target.value)}
-              placeholder={ce("intentionPlaceholder", { destination: destination?.name ?? "…" })}
+              placeholder={ce("intentionPlaceholder", { destination: placeName(destination) || "…" })}
               rows={3}
               maxLength={AI_INTENTION_MAX_LENGTH}
             />
@@ -199,7 +199,7 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
             type="button"
           >
             {form.generating ? (
-              <><span className="cexp__van" aria-hidden="true"><PiVan /></span>{ce("building", { destination: destination?.name })}</>
+              <><span className="cexp__van" aria-hidden="true"><PiVan /></span>{ce("building", { destination: placeName(destination) })}</>
             ) : (
               <><IoFlashOutline />{ce("buildExperience")}</>
             )}

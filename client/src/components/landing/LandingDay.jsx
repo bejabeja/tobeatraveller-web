@@ -2,7 +2,7 @@ import { useState } from "react";
 import { IoMoonOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { formatBudgetAmount, formatNumber, tripDays, tripTotalKm } from "@tobeatraveller/shared";
+import { formatBudgetAmount, formatNumber, tripDays, tripTotalKm, placeName } from "@tobeatraveller/shared";
 import { useNearViewport } from "../../hooks/useNearViewport";
 import { dayLeg } from "../../utils/dayLeg";
 import TripMap from "../itineraries/map/TripMap";
@@ -75,7 +75,7 @@ const LandingDay = ({ route, isLoading }) => {
     <section className="landing__inside">
       <div className="landing__inside-intro">
         <h2 className="landing__heading">{t("landing.dayTitle")}</h2>
-        {route && <p className="landing__lead">{t("landing.dayText", { place: route.location?.name ?? route.title, days: duration })}</p>}
+        {route && <p className="landing__lead">{t("landing.dayText", { place: placeName(route.location) || route.title, days: duration })}</p>}
         <dl className="landing__figures">
           {figures.map(({ key, value }) => (
             <div key={key}>

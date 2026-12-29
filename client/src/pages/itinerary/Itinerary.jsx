@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { isNotFoundError, ownCoverPhotoUrl } from "@tobeatraveller/shared";
+import { isNotFoundError, ownCoverPhotoUrl, placeName } from "@tobeatraveller/shared";
 import GuestIntro from "../../components/guestIntro/GuestIntro";
 import TripMap from "../../components/itineraries/map/TripMap";
 import PublishedNotice from "../../components/itineraries/PublishedNotice.jsx";
@@ -99,7 +99,7 @@ const Itinerary = () => {
   const itineraryDescription = itinerary?.description
     || (itinerary && t("itinerary.metaDescriptionFallback", {
       count: itinerary.tripTotalDays,
-      destination: itinerary.location?.name || t("itinerary.metaDestinationFallback"),
+      destination: placeName(itinerary.location) || t("itinerary.metaDestinationFallback"),
     }));
 
   const itineraryImage = optimizedImageUrl(ownCoverPhotoUrl(itinerary), { width: 1200 });

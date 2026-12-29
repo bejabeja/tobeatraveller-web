@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { checkIsLiked, formatBudgetAmount, toggleLike, selectIsAuthenticated, ANALYTICS_EVENTS, VEHICLE_TYPE_EMOJI } from '@tobeatraveller/shared';
+import { checkIsLiked, formatBudgetAmount, toggleLike, selectIsAuthenticated, ANALYTICS_EVENTS, VEHICLE_TYPE_EMOJI, placeName } from '@tobeatraveller/shared';
 import { cardInnerActions } from '../utils/accessibility';
 import { trackEvent } from '../utils/analytics';
 import TripPhoto from './TripPhoto';
@@ -99,7 +99,7 @@ const ItineraryCard = ({ itinerary, onPress, compact = false }) => {
               style={[styles.locationText, compact && styles.locationTextCompact]}
               numberOfLines={1}
             >
-              {itinerary.location.name}
+              {placeName(itinerary.location)}
             </Text>
             {itinerary.vehicleType && (
               <Text style={[styles.vanBadge, compact && styles.vanBadgeCompact]} accessibilityLabel={t(`vehicle.types.${itinerary.vehicleType}`)}>

@@ -48,6 +48,7 @@ jest.mock('@tobeatraveller/shared', () => {
   const { filterItineraries } = jest.requireActual('../../../../shared/src/utils/filterItineraries.js');
   const { COLORS } = jest.requireActual('../../../../shared/src/utils/constants/colors.js');
   return {
+    ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
     ...jest.requireActual('../../../../shared/src/utils/analyticsEvents.js'),
     ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
     COLORS,

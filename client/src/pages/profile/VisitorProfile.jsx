@@ -3,7 +3,7 @@ import { IoBanOutline, IoBusOutline, IoChevronBackOutline, IoFlagOutline, IoShar
 import { PiVan } from "react-icons/pi";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { summarizePassport } from "@tobeatraveller/shared";
+import { summarizePassport, placeName } from "@tobeatraveller/shared";
 import EmptyState from "../../components/emptyState/EmptyState";
 import TripActionsMenu from "../../components/itineraries/TripActionsMenu";
 import OfficialBadge from "../../components/users/OfficialBadge";
@@ -102,7 +102,7 @@ const VisitorProfile = ({
 
         {user.activeTrip && (
           <Link to={`/itinerary/${user.activeTrip.id}`} className="profile-view__traveling">
-            <IoBusOutline aria-hidden="true" /> {t("profile.travelingNow", { destination: user.activeTrip.location?.name })}
+            <IoBusOutline aria-hidden="true" /> {t("profile.travelingNow", { destination: placeName(user.activeTrip.location) })}
           </Link>
         )}
         {user.bio && !isBioInAbout && <p>{user.bio}</p>}

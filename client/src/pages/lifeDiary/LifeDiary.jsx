@@ -7,6 +7,7 @@ import { LuNotebookText } from "react-icons/lu";
 import {
   applyPendingChanges, CHANGE_KINDS, COLLECTIONS, formatCalendarDay, isNetworkError, isPremiumRequiredError, LIFE_DIARY_PAGE_SIZE,
   refreshUnreadCountSoon, sortByEntryDateDesc,
+  placeName,
 } from "@tobeatraveller/shared";
 import LoadingButton from "../../components/LoadingButton";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
@@ -157,7 +158,7 @@ const LifeDiary = () => {
         collection: COLLECTIONS.LIFE_DIARY,
         kind: CHANGE_KINDS.DELETE,
         entityId: entry.id,
-        label: entry.location?.name || entry.entryDate,
+        label: placeName(entry.location) || entry.entryDate,
       }),
       restore: () => {
         setEntries((prev) => (loadedEntry ? putBack(prev, loadedEntry, index) : [...prev]));

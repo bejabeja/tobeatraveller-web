@@ -12,7 +12,7 @@ const t = (key, { count, destination, lng }) => {
     return text.replace('{{count}}', count).replace('{{destination}}', destination);
 };
 
-const TRIP = { days: 7, destination: 'Asturias' };
+const TRIP = { days: 7, location: { name: 'Asturias' } };
 
 describe('keptExperienceDescription', () => {
     // Regression: saving an official route from the experience editor replaced its description with "7-day trip to Asturias".

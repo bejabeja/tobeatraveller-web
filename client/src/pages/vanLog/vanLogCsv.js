@@ -1,4 +1,4 @@
-import { localCalendarDay } from "@tobeatraveller/shared";
+import { localCalendarDay, placeName } from "@tobeatraveller/shared";
 
 // A spreadsheet runs what starts like this as a formula, and a trip's title may come from someone
 // else's trip. With an apostrophe before it, it is only text.
@@ -23,7 +23,7 @@ export const buildVanLogCsv = (entriesToExport, t, categoryLabel) => {
     entry.amount ?? "",
     entry.currency ?? "",
     entry.pricePerLiter ?? "",
-    entry.location?.name ?? "",
+    placeName(entry.location),
     entry.location?.country ?? "",
     entry.notes ?? "",
     entry.itinerary?.title ?? "",

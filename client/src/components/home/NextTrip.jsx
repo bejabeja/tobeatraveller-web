@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { findNextTrip, listsForTrip, localCalendarDay } from "@tobeatraveller/shared";
+import { findNextTrip, listsForTrip, localCalendarDay, placeName } from "@tobeatraveller/shared";
 import { getPackingLists } from "../../services/packingChecklist";
 import { usePackingListProgress } from "../../hooks/usePackingListProgress";
 import { loadKeepingCopy } from "../../offline/keptCopy";
@@ -79,7 +79,7 @@ const NextTrip = ({ isStarting = false }) => {
     <TripPanel
       label={`${next.isOngoing ? t("home.onTripLabel") : t("home.nextTripLabel")} · ${when}`}
       title={itinerary.title}
-      text={itinerary.location?.name}
+      text={placeName(itinerary.location)}
       to={`/itinerary/${itinerary.id}`}
       action={t("home.openRoute")}
     >

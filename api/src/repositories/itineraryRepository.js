@@ -19,6 +19,10 @@ const ORDER_BY_SORT_OPTION = {
 };
 
 // An official route shown in Spanish is found by the Spanish title the visitor read.
+// The name is saved in English and the label in the language of whoever chose it: "Sevilla" finds "Seville".
+const placeMatches = (paramIndex) =>
+  `(LOWER(location_name) LIKE LOWER($${paramIndex}) OR LOWER(location_label) LIKE LOWER($${paramIndex}))`;
+
 const translatedTitleMatches = (paramIndex) => `EXISTS (
   SELECT 1 FROM itinerary_translations
   WHERE itinerary_translations.itinerary_id = itineraries.id
@@ -258,6 +262,7 @@ export class ItineraryRepository {
     const result = await client.query(`
       SELECT
         location_name AS name,
+        MAX(location_label) AS label,
         ROUND(AVG(latitude)::numeric, 6) AS lat,
         ROUND(AVG(longitude)::numeric, 6) AS lon,
         MAX(location_country_code) AS "countryCode",
@@ -361,7 +366,7 @@ export class ItineraryRepository {
     }
 
     if (filters.destination) {
-      conditions.push(`LOWER(location_name) LIKE LOWER($${i++})`);
+      conditions.push(placeMatches(i++));
       values.push(containsPattern(filters.destination));
     }
 
@@ -377,7 +382,7 @@ export class ItineraryRepository {
     // a title/description match at once instead of either one.
     if (filters.query) {
       conditions.push(
-        `(LOWER(location_name) LIKE LOWER($${i}) OR LOWER(title) LIKE LOWER($${i}) OR LOWER(description) LIKE LOWER($${i}) OR ${translatedTitleMatches(i)})`
+        `(${placeMatches(i)} OR LOWER(title) LIKE LOWER($${i}) OR LOWER(description) LIKE LOWER($${i}) OR ${translatedTitleMatches(i)})`
       );
       values.push(containsPattern(filters.query));
       i++;

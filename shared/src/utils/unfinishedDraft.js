@@ -1,3 +1,4 @@
+import { placeName } from './placeName.js';
 import { ITINERARY_DRAFT_KINDS } from './itineraryDraft.js';
 
 // The unfinished trip worth offering on Home: the one saved last, whichever of
@@ -14,7 +15,7 @@ export const draftToResume = ({ form = null, plan = null } = {}) => {
     const { kind, draft } = found[0];
     return {
         kind,
-        name: draft.values.title?.trim() || draft.values.destination?.name || '',
+        name: draft.values.title?.trim() || placeName(draft.values.destination),
         savedAt: draft.savedAt,
     };
 };

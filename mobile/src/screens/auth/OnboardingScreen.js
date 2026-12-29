@@ -7,7 +7,7 @@ import {
 import { showAlert } from '../../utils/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { followUser, getSuggestedUsers, selectAuthUser, setUserInfo, unfollowUser, ANALYTICS_EVENTS } from '@tobeatraveller/shared';
+import { followUser, getSuggestedUsers, selectAuthUser, setUserInfo, unfollowUser, ANALYTICS_EVENTS, placeName } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import { useDispatch, useSelector } from 'react-redux';
 import { shadow } from '../../utils/styles';
@@ -173,7 +173,7 @@ const OnboardingScreen = ({ navigation }) => {
 const UserCard = ({ user, isFollowing, onToggle, t }) => {
   const [avatarError, setAvatarError] = useState(false);
   const photo = user.lastItinerary?.photoUrl;
-  const destination = user.lastItinerary?.location?.name || user.lastItinerary?.title;
+  const destination = placeName(user.lastItinerary?.location) || user.lastItinerary?.title;
   const initial = user.username?.charAt(0).toUpperCase() || '?';
 
   return (

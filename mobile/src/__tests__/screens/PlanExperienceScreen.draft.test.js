@@ -18,6 +18,7 @@ jest.mock('../../components/ExperienceStartDate', () => () => null);
 jest.mock('../../components/PhotoPickerCard', () => ({ PhotoPickerCard: () => null }));
 jest.mock('../../hooks/useProfileVehicle', () => ({ useProfileVehicle: () => ({ vehicleType: null, canSaveToProfile: false, saveToProfile: jest.fn() }) }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
   ...jest.requireActual('../../../../shared/src/utils/itineraryDraft.js'),
   ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
   ...jest.requireActual('../../../../shared/src/utils/analyticsEvents.js'),

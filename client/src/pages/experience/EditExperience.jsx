@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { keptExperienceDescription, ownCoverPhotoUrl, pickableTripCategory, splitStepNote, SUPPORTED_APP_LANGUAGES, tripSaveError } from "@tobeatraveller/shared";
+import { keptExperienceDescription, ownCoverPhotoUrl, pickableTripCategory, splitStepNote, SUPPORTED_APP_LANGUAGES, tripSaveError, placeName } from "@tobeatraveller/shared";
 import AiGenerationUpsell from "../../components/aiGenerationUpsell/AiGenerationUpsell";
 import { getItineraryById, updateItinerary } from "../../services/itinerary";
 import { setUserInfo, setUserInfoItineraries } from "../../store/user/userInfoActions";
@@ -66,7 +66,7 @@ const EditExperience = () => {
       form.setCategory(pickableTripCategory(data.category));
       form.setTravelers(data.numberOfPeople ?? MIN_TRAVELERS);
       form.setBudget(Number(data.budget) > 0 ? Number(data.budget) : null);
-      form.setKeptDescription(keptExperienceDescription(data.description, { days: data.tripTotalDays, destination: data.location?.name }, t));
+      form.setKeptDescription(keptExperienceDescription(data.description, { days: data.tripTotalDays, location: data.location }, t));
       form.setIsPublic(data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK);
       form.setVehicleType(data.vehicleType ?? null);
 
@@ -76,7 +76,7 @@ const EditExperience = () => {
         coordinates: { lat: data.location?.lat ?? 0, lon: data.location?.lon ?? 0 },
       };
       form.setDestination(destination);
-      form.setDestQuery(destination.name);
+      form.setDestQuery(placeName(destination));
       form.setSteps([...(data.places ?? [])].sort(byDayThenOrder).map(toStep));
       setLoading(false);
     }).catch(() => {

@@ -9,6 +9,7 @@ import {
   getVanLogMainCurrency, groupVanLogEntriesByMonth, groupVanLogEntriesByTrip, isPremiumRequiredError,
   normalizeSearchText, vanLogCategories, refreshUnreadCountSoon, applyPendingChanges, CHANGE_KINDS, COLLECTIONS,
   filterVanLogEntries, isNetworkError, sortByEntryDateDesc, withLinkedTrip, getVanLogStatsFromEntries,
+  locationLine,
 } from "@tobeatraveller/shared";
 import FeatureLoadState from "../../components/featureLoadState/FeatureLoadState";
 import OfflineNotice from "../../components/offlineNotice/OfflineNotice";
@@ -237,7 +238,7 @@ const VanLog = () => {
   const searchedEntries = searchQuery
     ? entries.filter((entry) => {
         const haystack = normalizeSearchText(
-          [entry.title, entry.notes, entry.location?.name, entry.location?.country].filter(Boolean).join(" ")
+          [entry.title, entry.notes, entry.location?.name, entry.location?.country, locationLine(entry.location)].filter(Boolean).join(" ")
         );
         return haystack.includes(searchQuery);
       })

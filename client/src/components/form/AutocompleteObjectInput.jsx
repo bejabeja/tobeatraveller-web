@@ -3,12 +3,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Controller } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { translateValidationMessage } from "@tobeatraveller/shared";
+import { translateValidationMessage, placeName } from "@tobeatraveller/shared";
 import { useGeocodeSearch } from "../../hooks/useGeocodeSearch";
 import { useCurrentLocation } from "../../hooks/useCurrentLocation";
 import SuggestionField from "./SuggestionField";
 import UseCurrentLocationButton from "./UseCurrentLocationButton";
 import "./InputForm.scss";
+
+// What is being typed is left as it is: only a place chosen from the list has a label.
+const shownValue = (place) => (place?.label ? placeName(place) : place?.name ?? "");
 
 const AutocompleteObjectInput = ({
   label,
@@ -113,7 +116,7 @@ const AutocompleteObjectInput = ({
           <>
             <SuggestionField
               id={name}
-              value={field.value?.name ?? ""}
+              value={shownValue(field.value)}
               onChange={(e) => handleInputChange(e.target.value, field.onChange)}
               placeholder={placeholder}
               className={`input__field ${error ? "input__field--invalid" : ""}`}

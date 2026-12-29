@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
   findNextTrip, getPackingLists, listsForTrip, localCalendarDay, selectAuthUser, selectMyItineraries, selectMyItinerariesLoaded,
+  placeName,
 } from '@tobeatraveller/shared';
 import { useUnfinishedDraft } from '../hooks/useUnfinishedDraft';
 
@@ -80,7 +81,7 @@ const NextTripCard = ({ navigation }) => {
       >
         <Text style={styles.label}>{next.isOngoing ? t('home.onTripLabel') : t('home.nextTripLabel')}</Text>
         <Text style={styles.title} numberOfLines={1}>{itinerary.title}</Text>
-        <Text style={styles.when} numberOfLines={1}>{[when, itinerary.location?.name].filter(Boolean).join(' · ')}</Text>
+        <Text style={styles.when} numberOfLines={1}>{[when, placeName(itinerary.location)].filter(Boolean).join(' · ')}</Text>
       </TouchableOpacity>
       <View style={styles.links}>
         {tripList === undefined ? null : tripList ? (

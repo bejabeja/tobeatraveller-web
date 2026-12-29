@@ -1,7 +1,7 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { formatDate } from '@tobeatraveller/shared';
+import { formatDate, placeName } from '@tobeatraveller/shared';
 import { shadow } from '../utils/styles';
 
 // Shown instead of a form that would start empty over a trip left unfinished:
@@ -9,7 +9,7 @@ import { shadow } from '../utils/styles';
 export const ItineraryDraftPrompt = ({ draft, onContinue, onDiscard }) => {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
-  const name = draft.values.title || draft.values.destination?.name || '';
+  const name = draft.values.title || placeName(draft.values.destination);
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>

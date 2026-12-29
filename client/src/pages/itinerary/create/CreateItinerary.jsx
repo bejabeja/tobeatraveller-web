@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ADMIN_ROLES, DEFAULT_AI_PACE, DEFAULT_TRIP_CURRENCY, DEFAULT_TRIP_VEHICLE_TYPE, isPremiumRequiredError, ITINERARY_DRAFT_KINDS, localCalendarDay, NO_TRIP_CATEGORY, pickableTripCategory, selectBillingConfirmedOn, translateApiError, tripSaveError, TRIP_TITLE_MAX_LENGTH } from "@tobeatraveller/shared";
+import { ADMIN_ROLES, DEFAULT_AI_PACE, DEFAULT_TRIP_CURRENCY, DEFAULT_TRIP_VEHICLE_TYPE, isPremiumRequiredError, ITINERARY_DRAFT_KINDS, localCalendarDay, NO_TRIP_CATEGORY, pickableTripCategory, selectBillingConfirmedOn, translateApiError, tripSaveError, TRIP_TITLE_MAX_LENGTH, placeName } from "@tobeatraveller/shared";
 import ItineraryDraftPrompt from "../../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../../hooks/useItineraryDraft";
 import { useGoBack } from "../../../hooks/useGoBack";
@@ -144,7 +144,7 @@ const CreateItinerary = () => {
     if (!hasPlaces) setDays(Array.from({ length: tripDays }, (_, index) => index + 1));
   }, [tripDays, hasPlaces]);
 
-  const destinationName = watch("destination")?.name;
+  const destinationName = placeName(watch("destination"));
   const canAdvance = Boolean(destinationName);
 
   // Saving is pressed on the last step, where the field that failed is not on screen: without
@@ -242,7 +242,7 @@ const CreateItinerary = () => {
   // The page names the trip; the person changes it from the trip itself.
   const nameTrip = (count) => setValue(
     "title",
-    t("planTrip.routeTitle", { count, destination: getValues("destination").name }).slice(0, TRIP_TITLE_MAX_LENGTH),
+    t("planTrip.routeTitle", { count, destination: placeName(getValues("destination")) }).slice(0, TRIP_TITLE_MAX_LENGTH),
   );
   const goToNextStep = async () => {
     if (!(await isStepValid())) return;

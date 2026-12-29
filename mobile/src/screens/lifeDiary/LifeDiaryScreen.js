@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import {
   formatCalendarDay, getLifeDiaryEntries, isNetworkError, LIFE_DIARY_PAGE_SIZE, isPremiumRequiredError, selectAuthUser,
   locationLine,
+  placeName,
 } from '@tobeatraveller/shared';
 import FeatureLoadState from '../../components/FeatureLoadState';
 import { PendingChangesNotice } from '../../components/PendingChangesNotice';
@@ -134,7 +135,7 @@ const LifeDiaryScreen = ({ navigation }) => {
                 collection: COLLECTIONS.LIFE_DIARY,
                 kind: CHANGE_KINDS.DELETE,
                 entityId: entry.id,
-                label: entry.location?.name || entryDay(entry.entryDate),
+                label: placeName(entry.location) || entryDay(entry.entryDate),
               });
               if (!queued) fetchEntries();
             } catch (err) {

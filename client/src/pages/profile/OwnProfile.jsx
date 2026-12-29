@@ -1,7 +1,7 @@
 import { IoBusOutline, IoLocationOutline, IoSettingsOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { RECAP_SOURCES, summarizePassport } from "@tobeatraveller/shared";
+import { RECAP_SOURCES, summarizePassport, placeName } from "@tobeatraveller/shared";
 import EmptyState from "../../components/emptyState/EmptyState";
 import LoadError from "../../components/loadError/LoadError";
 import RecapBanner from "../../components/recap/RecapBanner";
@@ -75,7 +75,7 @@ const OwnProfile = ({ user, trips, tripsLoaded, tripsError, onRetryTrips, savedT
 
         {user.activeTrip && (
           <Link to={`/itinerary/${user.activeTrip.id}`} className="profile-view__traveling">
-            <IoBusOutline aria-hidden="true" /> {t("profile.travelingNow", { destination: user.activeTrip.location?.name })}
+            <IoBusOutline aria-hidden="true" /> {t("profile.travelingNow", { destination: placeName(user.activeTrip.location) })}
           </Link>
         )}
         {user.bio && !isBioInAbout && <p>{user.bio}</p>}

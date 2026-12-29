@@ -1,4 +1,4 @@
-import { formatAmount, formatCalendarDay } from "@tobeatraveller/shared";
+import { formatAmount, formatCalendarDay, placeName, countryShown } from "@tobeatraveller/shared";
 import { useTranslation } from "react-i18next";
 import { IoTimeOutline } from "react-icons/io5";
 import { getExpenseIcon } from "../../assets/icons";
@@ -10,7 +10,7 @@ const VanLogEntryRow = ({ entry, onEdit, categoryLabel, language }) => {
   const details = [
     entry.title ? categoryLabel(entry.category) : null,
     entry.entryDate ? formatCalendarDay(entry.entryDate, language, SHORT_DAY) : null,
-    entry.location?.name || entry.location?.country,
+    placeName(entry.location) || countryShown(entry.location?.country),
   ].filter(Boolean).join(" · ");
 
   return (

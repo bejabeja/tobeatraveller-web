@@ -49,6 +49,20 @@ describe('searchDestinations', () => {
         expect(result[0].label).not.toContain('CB');
     });
 
+    // Regression: "Barcelona" was offered twice, as the city and as its province.
+    it('keeps where the city is when its province has a plainer label', async () => {
+        const feature = (formatted, lat, lon) => ({ properties: { city: 'Barcelona', country: 'Spain', country_code: 'es', formatted, lat, lon } });
+        global.fetch.mockResolvedValue({ ok: true, json: async () => ({ features: [
+            feature('Barcelona, Barcelonès, CT, Spain', 41.38, 2.18), feature('Barcelona, CT, Spain', 41.73, 1.99),
+        ] }) });
+
+        const result = await searchDestinations('barcelona', { apiKey: 'key-1' });
+
+        expect(result).toHaveLength(1);
+        expect(result[0].label).not.toContain('Barcelonès');
+        expect(result[0].coordinates).toEqual({ lat: 41.38, lon: 2.18 });
+    });
+
     it('lists a city and its province once when nothing tells them apart', async () => {
         const feature = (lat, lon) => ({ properties: { city: 'Toledo', country: 'Spain', formatted: 'Toledo, CM, Spain', lat, lon } });
         global.fetch.mockResolvedValue({ ok: true, json: async () => ({ features: [feature(39.86, -4.02), feature(39.8, -4.6)] }) });
@@ -106,6 +120,90 @@ describe('searchDestinations', () => {
         const result = await searchDestinations('camping picos de europa', { apiKey: 'key-1' });
 
         expect(result.map((destination) => destination.name)).toEqual(['Camping Picos de Europa']);
+    });
+
+    describe('in an app that is not in English', () => {
+        beforeEach(() => setContentLanguage('es'));
+        afterEach(() => setContentLanguage('en'));
+
+        const munich = { country_code: 'de', lat: 48.1371, lon: 11.5754 };
+        const answers = { en: { ...munich, city: 'Munich', country: 'Germany', formatted: 'Munich, BY, Germany' }, es: { ...munich, city: 'Múnich', country: 'Alemania', formatted: 'Múnich, BY, Alemania' } };
+        const mapAnswers = (failing) => global.fetch.mockImplementation(async (url) => {
+            const language = new URL(url).searchParams.get('lang');
+            return { ok: language !== failing, json: async () => ({ features: [{ properties: answers[language] }] }) };
+        });
+
+        // Regression: "Sevilla" was offered as "Seville, AN, España".
+        it('shows the place in the language of the app, and saves its name in English', async () => {
+            mapAnswers();
+
+            const [destination] = await searchDestinations('munich', { apiKey: 'key-1' });
+
+            expect(destination).toMatchObject({ name: 'Munich', country: 'Germany', label: 'Múnich, BY, Alemania' });
+        });
+
+        it('still offers the place when the answer in that language fails', async () => {
+            mapAnswers('es');
+
+            const [destination] = await searchDestinations('munich', { apiKey: 'key-1' });
+
+            expect(destination.name).toBe('Munich');
+        });
+
+        it('names where someone is in the language of the app, and saves it in English', async () => {
+            mapAnswers();
+
+            const place = await reverseGeocode({ lat: 48.1371, lon: 11.5754, apiKey: 'key-1' });
+
+            expect(place).toMatchObject({ name: 'Munich', country: 'Germany', label: 'Múnich, Alemania' });
+        });
+    });
+
+    describe('areas the map search does not find', () => {
+        const mapFinds = (...features) => global.fetch.mockResolvedValue({ ok: true, json: async () => ({ features: features.map((properties) => ({ properties })) }) });
+
+        afterEach(() => setContentLanguage('en'));
+
+        // Regression: "Algarve" only offered a district of a city in Brazil.
+        it('offers the area first, before the places that share its name', async () => {
+            mapFinds({ result_type: 'suburb', name: 'Algarve', city: 'Alvorada', country: 'Brazil', country_code: 'br', formatted: 'Algarve, Alvorada, RS, Brazil', lat: -30.03, lon: -51.08 });
+
+            const result = await searchDestinations('algarve', { apiKey: 'key-1' });
+
+            expect(result.map(({ name, country }) => [name, country])).toEqual([['Algarve', 'Portugal'], ['Alvorada', 'Brazil']]);
+        });
+
+        it('finds it by its name in another language and without accents, and saves the one in English', async () => {
+            setContentLanguage('es');
+            mapFinds();
+
+            const [corsica] = await searchDestinations('corcega', { apiKey: 'key-1' });
+
+            expect(corsica).toMatchObject({ name: 'Corsica', country: 'France', label: 'Córcega, Francia' });
+        });
+
+        it('names a country once', async () => {
+            setContentLanguage('es');
+            mapFinds();
+
+            const [iceland] = await searchDestinations('islandia', { apiKey: 'key-1' });
+
+            expect(iceland.label).toBe('Islandia');
+        });
+
+        it('does not repeat an area the map also finds', async () => {
+            mapFinds({ result_type: 'state', state: 'Corsica', country: 'France', country_code: 'fr', formatted: 'Corsica, France', lat: 42.4, lon: 8.7 });
+
+            const result = await searchDestinations('corsica', { apiKey: 'key-1' });
+
+            expect(result).toHaveLength(1);
+        });
+
+        it('does not offer an area for letters in the middle of its name', async () => {
+            mapFinds();
+
+            expect(await searchDestinations('garve', { apiKey: 'key-1' })).toEqual([]);
+        });
     });
 
     it('sends a proximity bias parameter when bias is provided', async () => {

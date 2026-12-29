@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { getSuggestedUsers } from "@tobeatraveller/shared";
+import { getSuggestedUsers, placeName } from "@tobeatraveller/shared";
 import { useFollow } from "../../../hooks/useFollow";
 import { generateAvatar } from "../../../utils/constants/constants";
 import "./SuggestedUsersWidget.scss";
@@ -56,7 +56,7 @@ const SuggestedUserRow = ({ user }) => {
         />
         <span className="suggested-users__username">@{user.username}</span>
         {user.location?.name && (
-          <span className="suggested-users__location">{user.location.name}</span>
+          <span className="suggested-users__location">{placeName(user.location)}</span>
         )}
       </Link>
       <button

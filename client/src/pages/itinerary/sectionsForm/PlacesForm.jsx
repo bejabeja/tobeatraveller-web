@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { IoAddOutline, IoMoonOutline, IoTrashOutline } from "react-icons/io5";
 import { MdClose, MdKeyboardArrowDown, MdKeyboardArrowRight, MdKeyboardArrowUp } from "react-icons/md";
 import toast from "react-hot-toast";
-import { aiPaceOptions, dayPlacesPreview, daysToFold, DEFAULT_AI_PACE, isPremiumRequiredError } from "@tobeatraveller/shared";
+import { aiPaceOptions, dayPlacesPreview, daysToFold, DEFAULT_AI_PACE, isPremiumRequiredError, placeName } from "@tobeatraveller/shared";
 import { getCategoryIcon } from "../../../assets/icons";
 import AiGenerationUpsell from "../../../components/aiGenerationUpsell/AiGenerationUpsell";
 import AiIntentionField from "./AiIntentionField";
@@ -322,7 +322,7 @@ const PlacesForm = ({
         <div className="form__ai-panel">
           <AiIntentionField
             intention={intention} setIntention={setIntention}
-            destinationName={destination?.name} disabled={isGenerating}
+            destinationName={placeName(destination)} disabled={isGenerating}
           />
           <div className="form__ai-controls">
             <SelectMenu

@@ -5,6 +5,7 @@ const mockT = (key, values) => (values ? `${key} ${Object.values(values).join(",
 const mockI18n = { language: "es" };
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: mockT, i18n: mockI18n }) }));
 jest.mock("@tobeatraveller/shared", () => ({
+  placeName: (place) => place?.name ?? "",
   ...jest.requireActual("@tobeatraveller/shared/src/utils/tripDays.js"),
   ...jest.requireActual("@tobeatraveller/shared/src/utils/formatLocale.js"),
   ...jest.requireActual("@tobeatraveller/shared/src/utils/constants/packingTemplates.js"),

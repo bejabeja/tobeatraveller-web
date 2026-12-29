@@ -25,6 +25,7 @@ jest.mock('../../screens/itinerary/ItineraryFormShared', () => {
   };
 });
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
   EXISTING_ITINERARY_VISIBILITY_FALLBACK: true,
   parseDecimalInput: jest.requireActual('../../../../shared/src/utils/decimalInput.js').parseDecimalInput,
   pickableTripCategory: jest.requireActual('../../../../shared/src/utils/constants/constants.js').pickableTripCategory,

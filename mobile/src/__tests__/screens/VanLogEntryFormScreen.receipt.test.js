@@ -33,6 +33,7 @@ jest.mock('@tobeatraveller/shared', () => {
   const nextTrip = jest.requireActual('../../../../shared/src/utils/nextTrip.js');
   const validationMessages = jest.requireActual('../../../../shared/src/utils/validationMessages.js');
   return {
+    ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
     ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
     createOutbox: jest.requireActual('../../../../shared/src/offline/outbox.js').createOutbox,
     executeChange: jest.fn(),

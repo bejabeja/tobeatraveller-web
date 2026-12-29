@@ -121,6 +121,15 @@ describe('ItineraryRepository.buildFilters()', () => {
         expect(values).toContain('%volcano%');
     });
 
+    // Regression: "Sevilla" found no trip to "Seville", the name it is saved with.
+    it('also finds a trip by the name its destination has for whoever wrote it', () => {
+        const fromQuery = repo.buildFilters({ query: 'sevilla' }).conditions.join(' ');
+        const fromDestination = repo.buildFilters({ destination: 'sevilla' }).conditions.join(' ');
+
+        expect(fromQuery).toContain('LOWER(location_label)');
+        expect(fromDestination).toContain('LOWER(location_label)');
+    });
+
     // Regression: "Lagos de Covadonga" found nothing, though the Spanish site showed that route.
     it('also finds an official route by the title of its translation', () => {
         const fromQuery = repo.buildFilters({ query: 'covadonga' }).conditions.join(' ');

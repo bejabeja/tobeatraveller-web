@@ -1,7 +1,7 @@
 import { IoMoonOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { tripDays } from "@tobeatraveller/shared";
+import { tripDays, placeName } from "@tobeatraveller/shared";
 import { useExampleRoute } from "../../hooks/useExampleRoute";
 import { useVanTrips } from "../../hooks/useVanTrips";
 import { dayLeg } from "../../utils/dayLeg";
@@ -23,7 +23,7 @@ const FirstDay = ({ route }) => {
 
   return (
     <div className="landing__first-day">
-      <p className="landing__label">{[route.location?.name, t("itinerary.dayHeader", { n: firstDay.day })].filter(Boolean).join(" · ")}</p>
+      <p className="landing__label">{[placeName(route.location), t("itinerary.dayHeader", { n: firstDay.day })].filter(Boolean).join(" · ")}</p>
       <p className="landing__first-day-leg">{dayLeg(firstDay)}</p>
       <p className="landing__small landing__facts">{dayFacts(firstDay)}</p>
       {firstDay.night && (

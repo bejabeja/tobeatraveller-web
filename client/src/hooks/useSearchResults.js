@@ -10,8 +10,8 @@ const NOTHING = { routes: [], totalRoutes: 0, people: [], places: [] };
 
 const placesNamed = (destinations, query, language) => {
   const wanted = normalizeSearchText(query);
-  return destinations.filter(({ name, countryCode }) =>
-    normalizeSearchText(tripPlace({ name, countryCode }, language)).includes(wanted));
+  return destinations.filter((place) =>
+    [place.name, tripPlace(place, language)].some((name) => normalizeSearchText(name).includes(wanted)));
 };
 
 const search = async (query, language) => {

@@ -1,13 +1,13 @@
 import { IoDocumentTextOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
-import { formatDate } from "@tobeatraveller/shared";
+import { formatDate, placeName } from "@tobeatraveller/shared";
 import "./ItineraryDraftPrompt.scss";
 
 // Shown instead of a form that would start empty over a trip left unfinished:
 // the person decides before anything is saved.
 const ItineraryDraftPrompt = ({ draft, onContinue, onDiscard }) => {
   const { t, i18n } = useTranslation();
-  const name = draft.values.title || draft.values.destination?.name || "";
+  const name = draft.values.title || placeName(draft.values.destination);
   const savedOn = formatDate(draft.savedAt, i18n.resolvedLanguage, { dateStyle: "medium" });
 
   return (

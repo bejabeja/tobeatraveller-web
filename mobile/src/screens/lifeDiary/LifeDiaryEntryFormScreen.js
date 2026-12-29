@@ -11,6 +11,7 @@ import {
   createLifeDiaryEntry, createRetryEntityId, hasSomethingOnThePage, isNetworkError, lifeDiaryEntrySchema, reverseGeocode, searchDestinations,
   updateLifeDiaryEntry,
   localCalendarDay, userFacingError,
+  placeName,
 } from '@tobeatraveller/shared';
 import { shadow } from '../../utils/styles';
 import { GEOAPIFY_KEY } from '../../utils/config';
@@ -38,7 +39,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
 
   const [entryDate, setEntryDate] = useState(entry?.entryDate ? entry.entryDate.slice(0, 10) : localCalendarDay());
   const [location, setLocation] = useState(() => normalizeLocation(entry?.location));
-  const [locationQuery, setLocationQuery] = useState(entry?.location?.name ?? '');
+  const [locationQuery, setLocationQuery] = useState(placeName(entry?.location));
   const [locationResults, setLocationResults] = useState([]);
   const [locationSearching, setLocationSearching] = useState(false);
   const [bestMoment, setBestMoment] = useState(entry?.bestMoment ?? '');
@@ -64,7 +65,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
   const searchLocation = (text) => {
     setLocationQuery(text);
     setIsDirty(true);
-    if (location && text !== location.name) setLocation(null);
+    if (location && text !== placeName(location)) setLocation(null);
     if (!text || text.length < 2) { setLocationResults([]); return; }
     clearTimeout(searchTimer.current);
     searchTimer.current = setTimeout(async () => {
@@ -80,7 +81,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
 
   const selectLocation = (loc) => {
     setLocation(loc);
-    setLocationQuery(loc.name);
+    setLocationQuery(placeName(loc));
     setLocationResults([]);
     setIsDirty(true);
   };
@@ -213,7 +214,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
           kind: isEditing ? CHANGE_KINDS.UPDATE : CHANGE_KINDS.CREATE,
           entityId,
           payload: isEditing ? payload : { ...payload, id: entityId },
-          label: payload.location?.name || payload.entryDate,
+          label: placeName(payload.location) || payload.entryDate,
         });
       }
       leaveWithoutAsking();
@@ -287,7 +288,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
                       style={[styles.locationResult, i < locationResults.length - 1 && styles.locationResultBorder]}
                       onPress={() => selectLocation(r)}
                     >
-                      <Text style={styles.locationResultName}>{r.name}</Text>
+                      <Text style={styles.locationResultName}>{placeName(r)}</Text>
                       <Text style={styles.locationResultLabel} numberOfLines={1}>{r.label}</Text>
                     </TouchableOpacity>
                   ))}

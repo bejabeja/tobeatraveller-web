@@ -11,6 +11,7 @@ import {
   localCalendarDay, removeVanLogReceiptPhoto, reverseGeocode, searchDestinations, selectMyItineraries,
   translateValidationMessage, tripsToLinkTo, uploadVanLogReceiptPhoto, vanLogCategories, vanLogCategoryEmoji as CATEGORY_EMOJI, vanLogCommonCurrencies, vanLogEntrySchema,
   decimalPlaceholder,
+  placeName,
 } from '@tobeatraveller/shared';
 import { shadow } from '../../utils/styles';
 import { GEOAPIFY_KEY } from '../../utils/config';
@@ -61,7 +62,7 @@ const VanLogEntryFormScreen = ({ navigation, route }) => {
   const [odometerKm, setOdometerKm] = useState(entry?.odometerKm != null ? String(entry.odometerKm) : '');
   const [entryDate, setEntryDate] = useState(entry?.entryDate ? entry.entryDate.slice(0, 10) : localCalendarDay());
   const [location, setLocation] = useState(() => normalizeLocation(entry?.location));
-  const [locationQuery, setLocationQuery] = useState(entry?.location?.name ?? '');
+  const [locationQuery, setLocationQuery] = useState(placeName(entry?.location));
   const [locationResults, setLocationResults] = useState([]);
   const [locationSearching, setLocationSearching] = useState(false);
   const [notes, setNotes] = useState(entry?.notes ?? '');
@@ -84,7 +85,7 @@ const VanLogEntryFormScreen = ({ navigation, route }) => {
   const searchLocation = (text) => {
     setLocationQuery(text);
     setIsDirty(true);
-    if (location && text !== location.name) setLocation(null);
+    if (location && text !== placeName(location)) setLocation(null);
     if (!text || text.length < 2) { setLocationResults([]); return; }
     clearTimeout(searchTimer.current);
     searchTimer.current = setTimeout(async () => {
@@ -100,7 +101,7 @@ const VanLogEntryFormScreen = ({ navigation, route }) => {
 
   const selectLocation = (loc) => {
     setLocation(loc);
-    setLocationQuery(loc.name);
+    setLocationQuery(placeName(loc));
     setLocationResults([]);
     setIsDirty(true);
   };
@@ -419,7 +420,7 @@ const VanLogEntryFormScreen = ({ navigation, route }) => {
                       style={[styles.locationResult, i < locationResults.length - 1 && styles.locationResultBorder]}
                       onPress={() => selectLocation(r)}
                     >
-                      <Text style={styles.locationResultName}>{r.name}</Text>
+                      <Text style={styles.locationResultName}>{placeName(r)}</Text>
                       <Text style={styles.locationResultLabel} numberOfLines={1}>{r.label}</Text>
                     </TouchableOpacity>
                   ))}

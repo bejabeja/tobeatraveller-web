@@ -16,6 +16,7 @@ import {
   setUserInfo, setUserInfoItineraries,
   stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, experienceDates, isCalendarDay, joinStepNote, tripCreatedProperties, userFacingError,
   TRIP_TITLE_MAX_LENGTH,
+  placeName,
 } from '@tobeatraveller/shared';
 import { VehicleTypeSection } from './ItineraryFormShared';
 import { useProfileVehicle } from '../../hooks/useProfileVehicle';
@@ -129,7 +130,7 @@ const PlanExperienceScreen = ({ navigation }) => {
     const saved = pendingDraft.values;
     setTitle(saved.title ?? '');
     setDestination(saved.destination ?? null);
-    setDestQuery(saved.destQuery ?? saved.destination?.name ?? '');
+    setDestQuery(saved.destQuery ?? placeName(saved.destination));
     setDays(saved.days ?? 7);
     setStartDateText(saved.startDateText ?? '');
     setCategory(pickableTripCategory(saved.category));
@@ -153,7 +154,7 @@ const PlanExperienceScreen = ({ navigation }) => {
   // ─── Destination search ───────────────────────────────────────────────────
   const searchDestination = (text) => {
     setDestQuery(text);
-    if (destination && text !== destination.name) setDestination(null);
+    if (destination && text !== placeName(destination)) setDestination(null);
     if (!text || text.length < 2) { setDestResults([]); return; }
     clearTimeout(destTimer.current);
     destTimer.current = setTimeout(async () => {
@@ -169,7 +170,7 @@ const PlanExperienceScreen = ({ navigation }) => {
 
   const selectDestination = (dest) => {
     setDestination(dest);
-    setDestQuery(dest.name);
+    setDestQuery(placeName(dest));
     setDestResults([]);
   };
 
@@ -241,7 +242,7 @@ const PlanExperienceScreen = ({ navigation }) => {
       trackEvent(ANALYTICS_EVENTS.AI_ITINERARY_GENERATED, { kind: TRIP_KINDS.EXPERIENCE, pace, days });
       setSteps(generated);
       setEstimatedBudget(data.estimatedBudget ?? null);
-      setTitle(ce('defaultTitle', { destination: destination.name }));
+      setTitle(ce('defaultTitle', { destination: placeName(destination) }));
       setPhase('review');
     } catch (error) {
       if (isGivenUp()) return;
@@ -273,11 +274,11 @@ const PlanExperienceScreen = ({ navigation }) => {
   const selectLocation = (result) => {
     setEditDraft(d => ({
       ...d,
-      name: d.name?.trim() || result.name,
+      name: d.name?.trim() || placeName(result),
       lat: result.coordinates?.lat ?? 0,
       lon: result.coordinates?.lon ?? 0,
     }));
-    setLocQuery(result.name);
+    setLocQuery(placeName(result));
     setLocResults([]);
   };
 
@@ -343,7 +344,7 @@ const PlanExperienceScreen = ({ navigation }) => {
       const body = {
         userId: me?.id,
         title: title.trim(),
-        description: ce('autoDescription', { count: days, destination: destination.name }),
+        description: ce('autoDescription', { count: days, destination: placeName(destination) }),
         location: {
           name: destination.name,
           label: destination.label ?? destination.name,
@@ -418,7 +419,7 @@ const PlanExperienceScreen = ({ navigation }) => {
             {phase === 'input' ? ce('heroInput') : ce('heroReview')}
           </Text>
           {phase === 'review' && destination?.name && (
-            <Text style={ls.headerSub}>{destination.name}</Text>
+            <Text style={ls.headerSub}>{placeName(destination)}</Text>
           )}
         </View>
         {phase === 'review' ? (
@@ -434,7 +435,7 @@ const PlanExperienceScreen = ({ navigation }) => {
       </LinearGradient>
 
       {generating ? (
-        <PreparingRoute destinationName={destination?.name ?? ''} onCancel={giveUpRoute} />
+        <PreparingRoute destinationName={placeName(destination)} onCancel={giveUpRoute} />
       ) : phase === 'input' ? (
         /* ── INPUT PHASE ─────────────────────────────────────────────── */
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -466,7 +467,7 @@ const PlanExperienceScreen = ({ navigation }) => {
                       style={[ls.destResult, i < destResults.length - 1 && ls.destResultBorder]}
                       onPress={() => selectDestination(r)}
                     >
-                      <Text style={ls.destResultName}>{r.name}</Text>
+                      <Text style={ls.destResultName}>{placeName(r)}</Text>
                       <Text style={ls.destResultLabel} numberOfLines={1}>{r.label}</Text>
                     </TouchableOpacity>
                   ))}
@@ -585,7 +586,7 @@ const PlanExperienceScreen = ({ navigation }) => {
                 style={ls.intentionInput}
                 value={intention}
                 onChangeText={setIntention}
-                placeholder={ce('intentionPlaceholder', { destination: destination?.name ?? '…' })}
+                placeholder={ce('intentionPlaceholder', { destination: placeName(destination) || '…' })}
                 placeholderTextColor="#6b7280"
                 multiline
                 numberOfLines={3}
@@ -786,7 +787,7 @@ const PlanExperienceScreen = ({ navigation }) => {
                     style={[ls.locResult, i < locResults.length - 1 && ls.locResultBorder]}
                     onPress={() => selectLocation(r)}
                   >
-                    <Text style={ls.locResultName}>{r.name}</Text>
+                    <Text style={ls.locResultName}>{placeName(r)}</Text>
                     <Text style={ls.locResultLabel} numberOfLines={1}>{r.label}</Text>
                   </TouchableOpacity>
                 ))}
