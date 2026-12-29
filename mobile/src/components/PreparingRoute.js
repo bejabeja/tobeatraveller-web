@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useReduceMotion } from '../hooks/useReduceMotion';
-import { COLORS } from '../utils/styles';
+import { COLORS, FIELD_BOX } from '../utils/styles';
 
-// The API does not say how far it is, so this tells what is being done, not what is finished.
 const PREPARING_STEPS = ['preparingPlaces', 'preparingDays', 'preparingNights'];
-const STEP_MS = 2400;
+const LAST_STEP = PREPARING_STEPS.length - 1;
+// The API does not say how far it is: the steps are ticked by the time a route usually takes.
+const STEP_MS = 6000;
 const TURN_MS = 2400;
+const DONE_COLOR = '#2E7D4F';
 
 // The brand's symbol, as on the web (client PreparingRoute.jsx), drawn on a 200 x 200 square.
 const SYMBOL_SIZE = 140;
@@ -65,10 +68,12 @@ const PreparingRoute = ({ destinationName, onCancel }) => {
   const { t } = useTranslation();
   const [currentStep, setCurrentStep] = useState(0);
 
+  // The last one is never ticked: it goes on until the route comes and takes the place of this screen.
   useEffect(() => {
-    const timer = setInterval(() => setCurrentStep((step) => (step + 1) % PREPARING_STEPS.length), STEP_MS);
-    return () => clearInterval(timer);
-  }, []);
+    if (currentStep === LAST_STEP) return undefined;
+    const timer = setTimeout(() => setCurrentStep(currentStep + 1), STEP_MS);
+    return () => clearTimeout(timer);
+  }, [currentStep]);
 
   return (
     <View style={styles.root}>
@@ -76,7 +81,16 @@ const PreparingRoute = ({ destinationName, onCancel }) => {
       <Text style={styles.title} accessibilityRole="header">{t('planTrip.preparingTitle', { destination: destinationName })}</Text>
       <View style={styles.steps}>
         {PREPARING_STEPS.map((step, index) => (
-          <Text key={step} style={[styles.step, index === currentStep && styles.stepCurrent]}>{t(`planTrip.${step}`)}</Text>
+          <View key={step} style={styles.step}>
+            <View style={styles.mark}>
+              {index < currentStep && <Ionicons name="checkmark-circle" size={24} color={DONE_COLOR} />}
+              {index === currentStep && <ActivityIndicator size="small" color={COLORS.accent} />}
+              {index > currentStep && <View style={styles.markNext} />}
+            </View>
+            <Text style={[styles.stepText, index <= currentStep && styles.stepTextReached, index === currentStep && styles.stepTextCurrent]}>
+              {t(`planTrip.${step}`)}
+            </Text>
+          </View>
         ))}
       </View>
       <Text style={styles.wait} accessibilityLiveRegion="polite">{t('planTrip.preparingWait')}</Text>
@@ -93,9 +107,13 @@ const styles = StyleSheet.create({
   wave: { ...StyleSheet.absoluteFillObject, borderRadius: SYMBOL_SIZE / 2, backgroundColor: COLORS.primary },
   dot: { position: 'absolute', width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2, backgroundColor: COLORS.bg },
   title: { fontSize: 24, fontWeight: '700', color: COLORS.text, textAlign: 'center' },
-  steps: { gap: 8 },
-  step: { fontSize: 15, color: COLORS.textSub, textAlign: 'center' },
-  stepCurrent: { color: COLORS.accent },
+  steps: { gap: 12 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  stepText: { flexShrink: 1, fontSize: 15, color: COLORS.textSub },
+  stepTextReached: { color: COLORS.text },
+  stepTextCurrent: { fontWeight: '600' },
+  mark: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
+  markNext: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: FIELD_BOX.borderColor },
   wait: { fontSize: 14, color: COLORS.textSub, textAlign: 'center' },
   cancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20 },
   cancelText: { fontSize: 15, fontWeight: '600', color: COLORS.textSub },

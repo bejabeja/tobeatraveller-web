@@ -40,7 +40,7 @@ const TripBasicsForm = ({ control, errors, setValue, vehicleTypeFromProfile, onS
         name="vehicleType"
         control={control}
         render={({ field }) => (
-          <VehicleTypePicker value={field.value} onChange={field.onChange} titleClassName="input__label" fromProfile={vehicleTypeFromProfile} onSaveToProfile={onSaveVehicleToProfile} />
+          <VehicleTypePicker value={field.value} onChange={field.onChange} fromProfile={vehicleTypeFromProfile} onSaveToProfile={onSaveVehicleToProfile} />
         )}
       />
     </div>

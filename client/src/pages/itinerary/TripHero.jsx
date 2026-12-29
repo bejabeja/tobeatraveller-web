@@ -1,4 +1,4 @@
-import { IoArrowBackOutline, IoCalendarOutline, IoCopyOutline, IoFlagOutline, IoHeart, IoHeartOutline, IoLocationOutline, IoLockClosedOutline, IoShareSocialOutline } from "react-icons/io5";
+import { IoArrowBackOutline, IoCalendarOutline, IoCopyOutline, IoFlagOutline, IoHeart, IoHeartOutline, IoLocationOutline, IoLockClosedOutline, IoShareSocialOutline, IoTrashOutline } from "react-icons/io5";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -19,7 +19,8 @@ import SaveTrip from "./SaveTrip";
 const COVER_WIDTH = 1600;
 const PHONE_COVER_WIDTH = 900;
 
-const TripHero = ({ itinerary, author, isMine, onShare, onReport, onDuplicate }) => {
+// `onShare` is left out where the page offers to share it somewhere else.
+const TripHero = ({ itinerary, author, isMine, onShare, onReport, onDuplicate, onDelete }) => {
   const { t, i18n } = useTranslation();
   const isPhone = useIsPhone();
   const isTablet = useIsTablet();
@@ -45,7 +46,7 @@ const TripHero = ({ itinerary, author, isMine, onShare, onReport, onDuplicate })
           <span className="itinerary__like-count">{likesCount}</span>
         </button>
       )}
-      {!isMine && (
+      {onShare && (
         <button type="button" className="action-icon-btn" onClick={onShare} title={t("itinerary.shareTrip")} aria-label={t("itinerary.shareTrip")}>
           <IoShareSocialOutline />
         </button>
@@ -53,7 +54,10 @@ const TripHero = ({ itinerary, author, isMine, onShare, onReport, onDuplicate })
       {isAuthenticated && (
         <TripActionsMenu
           items={isMine
-            ? [{ key: "duplicate", label: t("itinerary.cloneTrip"), Icon: IoCopyOutline, onSelect: onDuplicate }]
+            ? [
+              { key: "duplicate", label: t("itinerary.cloneTrip"), Icon: IoCopyOutline, onSelect: onDuplicate },
+              { key: "delete", label: t("itinerary.deleteItinerary"), Icon: IoTrashOutline, onSelect: onDelete, danger: true },
+            ]
             : [{ key: "report", label: t("report.button"), Icon: IoFlagOutline, onSelect: onReport }]}
         />
       )}

@@ -1,9 +1,10 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MdOutlineFilterCenterFocus } from "react-icons/md";
-import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { spreadOverlappingPins } from "../../map/spreadOverlappingPins";
 
 const MOON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 
@@ -15,6 +16,9 @@ const createStopIcon = (content, isNight = false) =>
     iconAnchor: [14, 14],
     popupAnchor: [0, -16],
   });
+
+// Two stops of the same town are moved apart just enough to read both numbers.
+const STOP_SPREAD = { overlapPx: 26, spreadPx: 15 };
 
 const STILL_MAP = {
   dragging: false, zoomControl: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false,
@@ -36,6 +40,20 @@ const MapController = ({ coords, resetRef }) => {
   useEffect(() => { reset(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return null;
+};
+
+const StopMarkers = ({ stops, isStill, hasSeveralDays }) => {
+  const { t } = useTranslation();
+  const map = useMap();
+  const [zoom, setZoom] = useState(() => map.getZoom());
+  useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+  const pins = spreadOverlappingPins(map, stops.map((stop) => ({ ...stop, lat: stop.position[0], lon: stop.position[1] })), zoom, STOP_SPREAD);
+
+  return pins.map(({ key, lat, lon, name, number, isNight }) => (
+    <Marker key={key} position={[lat, lon]} icon={createStopIcon(isNight ? MOON : number, isNight)} interactive={!isStill} keyboard={!isStill} alt={name}>
+      {!isStill && <Popup><strong>{hasSeveralDays ? `${t("itinerary.dayHeader", { n: number })} · ` : `${number}. `}{name}</strong></Popup>}
+    </Marker>
+  ));
 };
 
 // Where a trip goes. The whole one says which day each stop is of; that of a day (`isStill`, a
@@ -74,11 +92,7 @@ const Map = ({ location, places = [], nightPlace, isStill = false }) => {
         )}
 
         {stops.length > 0 ? (
-          stops.map(({ key, position, name, number, isNight }) => (
-            <Marker key={key} position={position} icon={createStopIcon(isNight ? MOON : number, isNight)} interactive={!isStill} keyboard={!isStill} alt={name}>
-              {!isStill && <Popup><strong>{hasSeveralDays ? `${t("itinerary.dayHeader", { n: number })} · ` : `${number}. `}{name}</strong></Popup>}
-            </Marker>
-          ))
+          <StopMarkers stops={stops} isStill={isStill} hasSeveralDays={hasSeveralDays} />
         ) : (
           <Marker position={center} icon={createStopIcon("")}>
             <Popup>{location.name}</Popup>

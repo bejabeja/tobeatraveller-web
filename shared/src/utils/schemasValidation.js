@@ -88,13 +88,17 @@ export const changePasswordSchema = resetPasswordSchema.extend({
     currentPassword: z.string().min(1, "validation.currentPasswordRequired"),
 });
 
+// The official routes are saved to edit as they are: their titles reach 95 characters, and their texts 546.
+export const TRIP_TITLE_MAX_LENGTH = 100;
+export const TRIP_DESCRIPTION_MAX_LENGTH = 1000;
+
 export const createItinerarySchema = z
     .object({
         imageUrl: z.string().optional(),
         title: z
             .string()
             .min(2, "validation.titleRequired")
-            .max(50, "validation.tooLong"),
+            .max(TRIP_TITLE_MAX_LENGTH, "validation.tooLong"),
 
         destination: z
             .object({
@@ -108,7 +112,7 @@ export const createItinerarySchema = z
 
         description: z
             .string()
-            .max(500, "validation.tooLong")
+            .max(TRIP_DESCRIPTION_MAX_LENGTH, "validation.tooLong")
             .optional(),
 
         startDate: z

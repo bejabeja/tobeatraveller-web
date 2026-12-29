@@ -439,15 +439,12 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-xs);
-  }
 
-  & &__delete {
-    width: 44px;
-    padding: 0;
-    color: var(--error-color);
-
-    svg {
-      margin: 0;
+    @media (max-width: 767px) {
+      .btn {
+        flex: 1;
+        min-height: 48px;
+      }
     }
   }
 }

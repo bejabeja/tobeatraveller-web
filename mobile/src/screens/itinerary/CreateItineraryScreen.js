@@ -12,6 +12,7 @@ import {
   createItinerary, DEFAULT_TRIP_CURRENCY, DEFAULT_TRIP_VEHICLE_TYPE, hasItineraryDraftProgress, NO_TRIP_CATEGORY, pickableTripCategory, localCalendarDay, NEW_ITINERARY_DEFAULT_VISIBILITY, reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries, ANALYTICS_EVENTS, TRIP_KINDS, tripCreatedProperties,
   parseDecimalInput,
+  TRIP_DESCRIPTION_MAX_LENGTH, TRIP_TITLE_MAX_LENGTH,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import {
@@ -349,14 +350,14 @@ const CreateItineraryScreen = ({ navigation }) => {
 
           {/* Basic Info */}
           <Card title={t('createItinerary.basicInfo')} badge={isBasicComplete}>
-            <Field label={t('itineraryForm.titleLabel')} error={errors.title} hint={`${title.length}/50`} hintWarn={title.length > 45}>
+            <Field label={t('itineraryForm.titleLabel')} error={errors.title} hint={`${title.length}/${TRIP_TITLE_MAX_LENGTH}`} hintWarn={title.length > TRIP_TITLE_MAX_LENGTH * 0.9}>
               <TextInput
                 style={[s.input, errors.title && s.inputError]}
                 value={title}
                 onChangeText={v => { setTitle(v); setErrors(e => ({ ...e, title: null })); }}
                 placeholder={t('createItinerary.titlePlaceholder')}
                 placeholderTextColor="#6b7280"
-                maxLength={50}
+                maxLength={TRIP_TITLE_MAX_LENGTH}
               />
             </Field>
 
@@ -392,7 +393,7 @@ const CreateItineraryScreen = ({ navigation }) => {
               </View>
             </Field>
 
-            <Field label={t('itineraryForm.descriptionLabel')} error={errors.description} hint={`${description.length}/500`} hintWarn={description.length > 450}>
+            <Field label={t('itineraryForm.descriptionLabel')} error={errors.description} hint={`${description.length}/${TRIP_DESCRIPTION_MAX_LENGTH}`} hintWarn={description.length > TRIP_DESCRIPTION_MAX_LENGTH * 0.9}>
               <TextInput
                 style={[s.input, s.textarea, errors.description && s.inputError]}
                 value={description}
@@ -400,7 +401,7 @@ const CreateItineraryScreen = ({ navigation }) => {
                 placeholder={t('createItinerary.descriptionPlaceholder')}
                 placeholderTextColor="#6b7280"
                 multiline
-                maxLength={500}
+                maxLength={TRIP_DESCRIPTION_MAX_LENGTH}
               />
             </Field>
           </Card>

@@ -16,6 +16,7 @@ import {
   reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries,
   stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, experienceDates, isCalendarDay, joinStepNote, keptExperienceDescription, splitStepNote, userFacingError,
+  TRIP_TITLE_MAX_LENGTH,
 } from '@tobeatraveller/shared';
 import { VehicleTypeSection } from './ItineraryFormShared';
 import { trackEvent } from '../../utils/analytics';
@@ -451,7 +452,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
           {/* Title */}
           <View style={ls.card}>
             <Text style={ls.cardLabel}>{ce('experienceName')}</Text>
-            <TextInput style={ls.titleInput} value={title} onChangeText={setTitle} placeholder={ce('namePlaceholder')} placeholderTextColor="#6b7280" maxLength={50} />
+            <TextInput style={ls.titleInput} value={title} onChangeText={setTitle} placeholder={ce('namePlaceholder')} placeholderTextColor="#6b7280" maxLength={TRIP_TITLE_MAX_LENGTH} />
           </View>
 
           {/* Cover photo */}

@@ -321,8 +321,6 @@
 
 // One whole turn of the waiting screen: the route is drawn, reaches its place, and starts again.
 $preparing-turn: 2.4s;
-// Each line of what is being done has its moment, one after another.
-$preparing-step: 2.4s;
 
 .preparing-route {
   display: flex;
@@ -375,19 +373,50 @@ $preparing-step: 2.4s;
   &__steps {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
+    gap: var(--space-sm);
     list-style: none;
+    text-align: left;
+  }
 
-    li {
-      color: var(--text-secondary-color);
-      animation: preparing-route-step (3 * $preparing-step) linear infinite;
+  &__step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--text-secondary-color);
+    transition: color 0.3s ease;
 
-      @for $index from 2 through 3 {
-        &:nth-child(#{$index}) {
-          animation-delay: #{($index - 1) * $preparing-step};
-        }
-      }
+    &--current {
+      font-weight: var(--weight-semibold);
+      color: var(--text-color);
     }
+
+    &--done {
+      color: var(--text-color);
+    }
+  }
+
+  &__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--control-border-color);
+    border-radius: 50%;
+  }
+
+  &__step--current &__mark {
+    border-color: var(--accent-color);
+    border-top-color: transparent;
+    animation: preparing-route-spin 0.9s linear infinite;
+  }
+
+  &__step--done &__mark {
+    border-color: var(--tick-color);
+    background: var(--tick-color);
+    color: var(--white-color);
+    animation: preparing-route-tick 0.35s ease-out;
   }
 
   &__wait {
@@ -409,11 +438,6 @@ $preparing-step: 2.4s;
     &__symbol-dot {
       animation-name: preparing-route-dot-fade;
       animation-duration: (2 * $preparing-turn) !important;
-      animation-iteration-count: infinite !important;
-    }
-
-    &__steps li {
-      animation-duration: (3 * $preparing-step) !important;
       animation-iteration-count: infinite !important;
     }
   }
@@ -441,10 +465,14 @@ $preparing-step: 2.4s;
   100% { opacity: 0; transform: scale(1.45); }
 }
 
-@keyframes preparing-route-step {
-  0%, 28% { color: var(--accent-color); }
-  36%, 94% { color: var(--text-secondary-color); }
-  100% { color: var(--accent-color); }
+@keyframes preparing-route-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes preparing-route-tick {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
 }
 
 .route-proposal {

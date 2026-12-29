@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createItinerarySchema, supplyItemSchema, updateUserSchema, vanLogEntrySchema } from '../../utils/schemasValidation.js';
+import { createItinerarySchema, TRIP_DESCRIPTION_MAX_LENGTH, TRIP_TITLE_MAX_LENGTH, supplyItemSchema, updateUserSchema, vanLogEntrySchema } from '../../utils/schemasValidation.js';
 
 // Regression coverage for the "can't save profile without a location" bug: the
 // signup flow never asks for a location, but this schema required at least 2
@@ -157,5 +157,30 @@ describe('amounts typed with a decimal comma', () => {
         const result = supplyItemSchema.safeParse({ name: 'Arroz', category: 'food', amount: '1,5', unit: 'kg' });
 
         expect(result.data.amount).toBe(1.5);
+    });
+});
+
+// Regression: a copy of an official route could not be saved after editing it, as its title was longer than allowed.
+describe('createItinerarySchema title and description', () => {
+    const baseItinerary = {
+        title: 'A weekend in Rome',
+        destination: { name: 'Rome', label: 'Rome, Italy', coordinates: { lat: 41.9, lon: 12.5 } },
+        startDate: '2026-01-01',
+        endDate: '2026-01-05',
+        category: 'city',
+        currency: '',
+    };
+
+    it('accepts a title and a description as long as those of the official routes', () => {
+        const result = createItinerarySchema.safeParse({ ...baseItinerary, budget: '', title: 'a'.repeat(95), description: 'a'.repeat(546) });
+
+        expect(result.success).toBe(true);
+    });
+
+    it('rejects those past the limit', () => {
+        const isValid = (fields) => createItinerarySchema.safeParse({ ...baseItinerary, budget: '', ...fields }).success;
+
+        expect(isValid({ title: 'a'.repeat(TRIP_TITLE_MAX_LENGTH + 1) })).toBe(false);
+        expect(isValid({ description: 'a'.repeat(TRIP_DESCRIPTION_MAX_LENGTH + 1) })).toBe(false);
     });
 });

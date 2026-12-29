@@ -1,7 +1,11 @@
+import { useEffect, useState } from "react";
+import { IoCheckmark } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 
-// The API does not say how far it is, so this tells what is being done, not what is finished.
 const PREPARING_STEPS = ["preparingPlaces", "preparingDays", "preparingNights"];
+const LAST_STEP = PREPARING_STEPS.length - 1;
+// The API does not say how far it is: the steps are ticked by the time a route usually takes.
+const STEP_MS = 6000;
 
 const ROUTE_DOTS = [[92, 133.9], [111.8, 123.1], [103.6, 104.8], [83.8, 94.3], [95.5, 76.9]];
 
@@ -20,13 +24,30 @@ const RouteSymbol = () => (
 
 const PreparingRoute = ({ destinationName, onCancel }) => {
   const { t } = useTranslation();
+  const [currentStep, setCurrentStep] = useState(0);
+
+  // The last one is never ticked: it goes on until the route comes and takes the place of this screen.
+  useEffect(() => {
+    if (currentStep === LAST_STEP) return undefined;
+    const timer = setTimeout(() => setCurrentStep(currentStep + 1), STEP_MS);
+    return () => clearTimeout(timer);
+  }, [currentStep]);
 
   return (
     <div className="preparing-route">
       <RouteSymbol />
       <h1 className="plan-trip-page__title" tabIndex={-1}>{t("planTrip.preparingTitle", { destination: destinationName })}</h1>
       <ul className="preparing-route__steps">
-        {PREPARING_STEPS.map((step) => <li key={step}>{t(`planTrip.${step}`)}</li>)}
+        {PREPARING_STEPS.map((step, index) => {
+          const isDone = index < currentStep;
+          const state = isDone ? "done" : index === currentStep ? "current" : "next";
+          return (
+            <li key={step} className={`preparing-route__step preparing-route__step--${state}`} aria-current={state === "current" ? "step" : undefined}>
+              <span className="preparing-route__mark" aria-hidden="true">{isDone && <IoCheckmark />}</span>
+              {t(`planTrip.${step}`)}
+            </li>
+          );
+        })}
       </ul>
       <p className="preparing-route__wait" role="status">{t("planTrip.preparingWait")}</p>
       <button type="button" className="btn btn--ghost" onClick={onCancel}>{t("common.cancel")}</button>

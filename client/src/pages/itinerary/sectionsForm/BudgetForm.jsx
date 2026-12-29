@@ -53,7 +53,7 @@ const BudgetForm = ({ control, errors, isComplete, tripDays, setValue }) => {
         </>
       )}
 
-      <div className="form__row-group">
+      <div className="form__row-group form__row-group--pair">
         <InputForm
           name="budget"
           label={f("budget")}

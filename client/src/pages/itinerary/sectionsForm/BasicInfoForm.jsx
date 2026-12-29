@@ -4,7 +4,7 @@ import { IoCheckmarkOutline } from "react-icons/io5";
 import { getCategoryIcon } from "../../../assets/icons";
 import AutocompleteObjectInput from "../../../components/form/AutocompleteObjectInput";
 import { InputForm, TextAreaForm } from "../../../components/form/InputForm";
-import { NO_TRIP_CATEGORY, itineraryCategories } from "@tobeatraveller/shared";
+import { NO_TRIP_CATEGORY, TRIP_DESCRIPTION_MAX_LENGTH, TRIP_TITLE_MAX_LENGTH, itineraryCategories } from "@tobeatraveller/shared";
 import VehicleTypePicker from "../../../components/vehicleTypePicker/VehicleTypePicker";
 
 const BasicInfoForm = ({ control, errors, isComplete, vehicleTypeFromProfile = false, onSaveVehicleToProfile }) => {
@@ -24,7 +24,7 @@ const BasicInfoForm = ({ control, errors, isComplete, vehicleTypeFromProfile = f
           type="text"
           control={control}
           error={errors.title}
-          maxLength={50}
+          maxLength={TRIP_TITLE_MAX_LENGTH}
           required
           inputProps={{ placeholder: f("titlePlaceholderForm") }}
         />
@@ -45,7 +45,7 @@ const BasicInfoForm = ({ control, errors, isComplete, vehicleTypeFromProfile = f
         label={f("descriptionLabel")}
         control={control}
         error={errors.description}
-        maxLength={500}
+        maxLength={TRIP_DESCRIPTION_MAX_LENGTH}
         placeholder={t("createItinerary.descriptionPlaceholder")}
       />
       <TripCategoryForm control={control} />
@@ -59,7 +59,7 @@ const TripCategoryForm = ({ control }) => {
 
   return (
     <div className="form__trip-type">
-      <h2 className="form__subtitle">{t("itineraryForm.tripCategory")}</h2>
+      <h3 className="input__label">{t("itineraryForm.tripCategory")}</h3>
       <div className="form__icon-group">
         <Controller
           name="category"

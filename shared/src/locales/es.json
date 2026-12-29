@@ -990,7 +990,7 @@
     "ofBudget": "de {{amount}} de presupuesto",
     "deleteTitle": "¿Borrar «{{title}}»?",
     "summaryDays": "Días",
-    "summarySpending": "Gasto",
+    "summarySpending": "Presupuesto",
     "openSavedTrip": "Ver en mis viajes"
   },
   "favorites": {

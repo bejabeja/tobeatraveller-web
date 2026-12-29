@@ -68,7 +68,7 @@ const GalleryUpload = ({ images, onChange }) => {
 
   return (
     <div className="gallery-upload">
-      <h3 className="input__label">{f("galleryTitle")}</h3>
+      <h2 className="form__subtitle">{f("galleryTitle")}</h2>
       <div className="gallery-upload__grid">
         {images.map((item, index) => (
           <div className="gallery-upload__thumb" key={toKey(item, index)}>

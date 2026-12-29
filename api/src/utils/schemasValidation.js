@@ -247,9 +247,12 @@ const MAX_ITINERARY_PLACES = 100;
 // Left out or null, the trip or the van has none.
 const vehicleTypeSchema = z.enum(VEHICLE_TYPES, { error: "validation.invalid" }).nullable().optional();
 
+// Keep in sync with shared/src/utils/schemasValidation.js#TRIP_DESCRIPTION_MAX_LENGTH.
+const TRIP_DESCRIPTION_MAX_LENGTH = 1000;
+
 const itineraryDataFields = {
     title: z.string().min(2, "validation.titleRequired").max(255, "validation.tooLong"),
-    description: z.string().max(500, "validation.tooLong").nullable().optional(),
+    description: z.string().max(TRIP_DESCRIPTION_MAX_LENGTH, "validation.tooLong").nullable().optional(),
     location: itineraryLocationSchema,
     startDate: requiredDateSchema.nullable().optional(),
     endDate: requiredDateSchema.nullable().optional(),

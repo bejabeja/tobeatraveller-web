@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ADMIN_ROLES, DEFAULT_AI_PACE, DEFAULT_TRIP_CURRENCY, DEFAULT_TRIP_VEHICLE_TYPE, isPremiumRequiredError, ITINERARY_DRAFT_KINDS, localCalendarDay, NO_TRIP_CATEGORY, pickableTripCategory, selectBillingConfirmedOn, translateApiError, tripSaveError } from "@tobeatraveller/shared";
+import { ADMIN_ROLES, DEFAULT_AI_PACE, DEFAULT_TRIP_CURRENCY, DEFAULT_TRIP_VEHICLE_TYPE, isPremiumRequiredError, ITINERARY_DRAFT_KINDS, localCalendarDay, NO_TRIP_CATEGORY, pickableTripCategory, selectBillingConfirmedOn, translateApiError, tripSaveError, TRIP_TITLE_MAX_LENGTH } from "@tobeatraveller/shared";
 import ItineraryDraftPrompt from "../../../components/itineraryDraft/ItineraryDraftPrompt";
 import { useItineraryDraft } from "../../../hooks/useItineraryDraft";
 import { useGoBack } from "../../../hooks/useGoBack";
@@ -41,7 +41,6 @@ const DRAFT_SAVE_DELAY_MS = 600;
 
 const BASICS_STEP = 0;
 const PLACES_STEP = 1;
-const TITLE_MAX_LENGTH = 50;
 const MILLISECONDS_PER_DAY = 86400000;
 
 // The screens of a new trip: the AI's three, and the form of who makes it by hand.
@@ -243,7 +242,7 @@ const CreateItinerary = () => {
   // The page names the trip; the person changes it from the trip itself.
   const nameTrip = (count) => setValue(
     "title",
-    t("planTrip.routeTitle", { count, destination: getValues("destination").name }).slice(0, TITLE_MAX_LENGTH),
+    t("planTrip.routeTitle", { count, destination: getValues("destination").name }).slice(0, TRIP_TITLE_MAX_LENGTH),
   );
   const goToNextStep = async () => {
     if (!(await isStepValid())) return;

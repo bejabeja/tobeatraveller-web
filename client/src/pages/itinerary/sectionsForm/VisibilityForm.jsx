@@ -17,6 +17,7 @@ const VisibilityForm = ({ control, publishNotice }) => {
             <button
               type="button"
               className={`form__visibility-option ${field.value ? "selected" : ""}`}
+              aria-pressed={Boolean(field.value)}
               onClick={() => field.onChange(true)}
             >
               <IoEarthOutline className="form__visibility-icon" aria-hidden="true" />
@@ -26,6 +27,7 @@ const VisibilityForm = ({ control, publishNotice }) => {
             <button
               type="button"
               className={`form__visibility-option ${!field.value ? "selected" : ""}`}
+              aria-pressed={!field.value}
               onClick={() => field.onChange(false)}
             >
               <IoLockClosedOutline className="form__visibility-icon" aria-hidden="true" />

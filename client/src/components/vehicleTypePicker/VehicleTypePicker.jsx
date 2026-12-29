@@ -7,7 +7,7 @@ import { getVehicleTypeIcon } from "../../assets/icons";
 // With onSaveToProfile, a person whose "Mi furgo" has no kind yet can save the chosen one there.
 const VehicleTypePicker = ({
   value, onChange, fromProfile = false, onSaveToProfile,
-  className = "form__trip-type", titleClassName = "form__subtitle", buttonClassName = "form__icon-group-button",
+  className = "form__trip-type", titleClassName = "input__label", buttonClassName = "form__icon-group-button",
 }) => {
   const { t } = useTranslation();
   const f = (key) => t(`itineraryForm.${key}`);

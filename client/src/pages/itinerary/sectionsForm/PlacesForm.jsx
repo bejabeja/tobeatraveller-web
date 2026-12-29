@@ -21,6 +21,7 @@ const PLACE_TO_SLEEP_CATEGORY = "camping";
 const placeCardId = (index) => `place-card-${index}`;
 
 const PlacesForm = ({
+  title,
   control, errors, fields, append, remove, replace, move,
   destination, days, setDays, isPublic, tripDays,
   category, numberOfTravellers, budget, currency,
@@ -185,10 +186,15 @@ const PlacesForm = ({
         </div>
       )}
 
-      {daysWithPlaces.length > 1 && (
-        <button type="button" className="form__days-fold-all" onClick={toggleAllDays}>
-          {allFolded ? f("unfoldAllDays") : f("foldAllDays")}
-        </button>
+      {(title || daysWithPlaces.length > 1) && (
+        <div className="form__subtitle-row">
+          {title && <h2 className="form__subtitle">{title}</h2>}
+          {daysWithPlaces.length > 1 && (
+            <button type="button" className="form__days-fold-all" onClick={toggleAllDays}>
+              {allFolded ? f("unfoldAllDays") : f("foldAllDays")}
+            </button>
+          )}
+        </div>
       )}
 
       {days.map((day) => {

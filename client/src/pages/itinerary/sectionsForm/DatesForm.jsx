@@ -49,7 +49,7 @@ const DatesForm = ({ control, errors, watch, setValue, isComplete, lastDayWithSt
           </button>
         ))}
       </div>
-      <div className="form__row-group">
+      <div className="form__row-group form__row-group--pair">
         <InputForm
           name="startDate"
           label={f("startDate")}

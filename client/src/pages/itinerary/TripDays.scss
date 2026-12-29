@@ -225,8 +225,10 @@
     }
   }
 
-  > &__link {
-    margin-top: -0.5rem;
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-lg);
   }
 
   &--night {

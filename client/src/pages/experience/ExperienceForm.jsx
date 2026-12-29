@@ -9,7 +9,7 @@ import {
   IoRefreshOutline,
 } from "react-icons/io5";
 import { PiVan } from "react-icons/pi";
-import { AI_INTENTION_MAX_LENGTH, aiPaceOptions, NO_TRIP_CATEGORY, itineraryCategories } from "@tobeatraveller/shared";
+import { AI_INTENTION_MAX_LENGTH, aiPaceOptions, NO_TRIP_CATEGORY, itineraryCategories, TRIP_TITLE_MAX_LENGTH } from "@tobeatraveller/shared";
 import DecimalInput from "../../components/form/DecimalInput";
 import UseCurrentLocationButton from "../../components/form/UseCurrentLocationButton";
 import VehicleTypePicker from "../../components/vehicleTypePicker/VehicleTypePicker";
@@ -27,7 +27,6 @@ import "./CreateExperience.scss";
 // The most the budget column (DECIMAL(10,2)) holds; past it the trip could not be saved.
 const MAX_BUDGET_AMOUNT = 99999999;
 
-const TITLE_MAX_LENGTH = 50;
 
 // The two phases of editing an experience (what to ask the AI, then the plan it
 // wrote). `form` is what useExperienceForm returns.
@@ -216,14 +215,14 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
           <div className="cexp__card">
             <div className="cexp__card-label-row">
               <span className="cexp__card-label">{ce("experienceName")}</span>
-              <span className="cexp__title-counter">{title.length}/{TITLE_MAX_LENGTH}</span>
+              <span className="cexp__title-counter">{title.length}/{TRIP_TITLE_MAX_LENGTH}</span>
             </div>
             <input
               className="cexp__title-input"
               value={title}
               onChange={e => form.setTitle(e.target.value)}
               placeholder={ce("namePlaceholder")}
-              maxLength={TITLE_MAX_LENGTH}
+              maxLength={TRIP_TITLE_MAX_LENGTH}
             />
           </div>
 

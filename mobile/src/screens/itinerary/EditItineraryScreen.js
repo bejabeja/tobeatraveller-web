@@ -10,6 +10,7 @@ import {
   EXISTING_ITINERARY_VISIBILITY_FALLBACK, getItineraryById, pickableTripCategory, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries, updateItinerary,
   parseDecimalInput,
+  TRIP_DESCRIPTION_MAX_LENGTH, TRIP_TITLE_MAX_LENGTH,
 } from '@tobeatraveller/shared';
 import {
   BudgetSection, Card, CategorySection, DatesSection, VehicleTypeSection,
@@ -250,14 +251,14 @@ const EditItineraryScreen = ({ route, navigation }) => {
 
           {/* Basic Info */}
           <Card title={t('createItinerary.basicInfo')}>
-            <Field label={t('itineraryForm.titleLabel')} error={errors.title} hint={`${title.length}/50`} hintWarn={title.length > 45}>
+            <Field label={t('itineraryForm.titleLabel')} error={errors.title} hint={`${title.length}/${TRIP_TITLE_MAX_LENGTH}`} hintWarn={title.length > TRIP_TITLE_MAX_LENGTH * 0.9}>
               <TextInput
                 style={[s.input, errors.title && s.inputError]}
                 value={title}
                 onChangeText={v => { setTitle(v); setErrors(e => ({ ...e, title: null })); }}
                 placeholder={t('createItinerary.titlePlaceholder')}
                 placeholderTextColor="#6b7280"
-                maxLength={50}
+                maxLength={TRIP_TITLE_MAX_LENGTH}
               />
             </Field>
             <Field label={t('itineraryForm.destinationLabel')}>
@@ -266,7 +267,7 @@ const EditItineraryScreen = ({ route, navigation }) => {
               </View>
               <Text style={ls.fieldNote}>{t('editItinerary.destinationLocked')}</Text>
             </Field>
-            <Field label={t('itineraryForm.descriptionLabel')} error={errors.description} hint={`${description.length}/500`} hintWarn={description.length > 450}>
+            <Field label={t('itineraryForm.descriptionLabel')} error={errors.description} hint={`${description.length}/${TRIP_DESCRIPTION_MAX_LENGTH}`} hintWarn={description.length > TRIP_DESCRIPTION_MAX_LENGTH * 0.9}>
               <TextInput
                 style={[s.input, s.textarea, errors.description && s.inputError]}
                 value={description}
@@ -274,7 +275,7 @@ const EditItineraryScreen = ({ route, navigation }) => {
                 placeholder={t('createItinerary.descriptionPlaceholder')}
                 placeholderTextColor="#6b7280"
                 multiline
-                maxLength={500}
+                maxLength={TRIP_DESCRIPTION_MAX_LENGTH}
               />
             </Field>
           </Card>

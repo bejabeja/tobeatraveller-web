@@ -166,6 +166,11 @@ const Itinerary = () => {
     }
   };
 
+  const isAsking = justPublished || !hasPlaces;
+  const shareTrip = () => setShareSource(TRIP_SHARE_SOURCES.TRIP_PAGE);
+  // On a phone the buttons under the cover have no room for it.
+  const ownShareOnCover = isPhone && itinerary.isPublic !== false && !isAsking;
+
   const overview = (
     <div className="itinerary__overview">
       <TripMap location={itinerary.location} places={itinerary.places} />
@@ -187,9 +192,10 @@ const Itinerary = () => {
         itinerary={itinerary}
         author={author}
         isMine={isMine}
-        onShare={() => setShareSource(TRIP_SHARE_SOURCES.TRIP_PAGE)}
+        onShare={isMine && !ownShareOnCover ? undefined : shareTrip}
         onReport={() => setIsReportOpen(true)}
         onDuplicate={duplicateTrip}
+        onDelete={() => setIsConfirmingDelete(true)}
       />
 
       <div className="section__container itinerary__content">
@@ -207,11 +213,10 @@ const Itinerary = () => {
         {isMine && (
           <OwnTripActions
             itinerary={itinerary}
-            isAsking={justPublished || !hasPlaces}
+            isAsking={isAsking}
             onSetPublic={setPublic}
             isChangingVisibility={isChanging}
-            onShare={() => setShareSource(TRIP_SHARE_SOURCES.TRIP_PAGE)}
-            onDelete={() => setIsConfirmingDelete(true)}
+            onShare={isPhone ? undefined : shareTrip}
           />
         )}
         {!isMine && (
@@ -237,6 +242,7 @@ const Itinerary = () => {
           </div>
         ) : (
           <>
+            {isMine && <TripSummary itinerary={itinerary} />}
             {isGuest && !isPhone && <GuestIntro />}
             <div className="itinerary__top">
               {itinerary.description && <TripDescription text={itinerary.description} />}
@@ -248,7 +254,6 @@ const Itinerary = () => {
             {placesEmpty}
             {tripDaysList}
 
-            {isMine && <TripSummary itinerary={itinerary} />}
             {isMine && <TripSpending itinerary={itinerary} />}
             {isMine && <TripLists itineraryId={itinerary.id} />}
           </>

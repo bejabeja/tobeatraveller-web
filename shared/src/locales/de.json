@@ -970,7 +970,7 @@
     "ofBudget": "von {{amount}} Budget",
     "deleteTitle": "„{{title}}“ löschen?",
     "summaryDays": "Tage",
-    "summarySpending": "Kosten",
+    "summarySpending": "Budget",
     "openSavedTrip": "In meinen Reisen ansehen"
   },
   "myItineraries": {

@@ -131,7 +131,7 @@ const EditItinerary = () => {
         description: response.description,
         startDate: response.startDate.split("T")[0],
         endDate: response.endDate.split("T")[0],
-        budget: response.budget?.toString() ?? "",
+        budget: response.budget ? String(Number(response.budget)) : "",
         currency: response.currency,
         numberOfTravellers: response.numberOfPeople.toString(),
         category: pickableTripCategory(response.category),
@@ -267,7 +267,7 @@ const EditItinerary = () => {
 
   if (!itineraryData) {
     return (
-      <section className="section__container">
+      <section className="edit-trip section__container">
         <h1 className="form__title">{t("itinerary.editItinerary")}</h1>
         <FormSkeleton />
       </section>
@@ -275,7 +275,7 @@ const EditItinerary = () => {
   }
 
   return (
-    <section className="section__container">
+    <section className="edit-trip section__container">
       <h1 className="form__title">{t("itinerary.editItinerary")}</h1>
 
       <form className="form__container" onSubmit={(e) => e.preventDefault()} noValidate>
@@ -301,6 +301,7 @@ const EditItinerary = () => {
         </div>
         <div id="edit-places" className="edit-section" tabIndex={-1}>
           <PlacesForm
+            title={t("itinerary.places")}
             control={control}
             errors={errors}
             fields={fields}

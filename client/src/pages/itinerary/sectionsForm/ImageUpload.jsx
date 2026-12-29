@@ -73,10 +73,10 @@ const ImageUpload = ({ onUpload, imageUrl: initialImageUrl, isComplete }) => {
         <div className="form__dropzone-preview">
           <img src={previewUrl} alt={f("coverPhotoTitle")} className="image-upload-preview" />
           <div className="form__dropzone-actions">
-            <label htmlFor="image-upload-input" className="btn btn--secondary">
+            <label htmlFor="image-upload-input" className="btn btn--secondary btn--sm">
               {f("changePhoto")}
             </label>
-            <button type="button" className="btn btn--danger-outline image-upload-clear" onClick={handleClear}>
+            <button type="button" className="btn btn--danger-outline btn--sm image-upload-clear" onClick={handleClear}>
               {f("removePhoto")}
             </button>
           </div>

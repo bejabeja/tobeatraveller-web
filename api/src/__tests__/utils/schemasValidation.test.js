@@ -135,6 +135,14 @@ describe('createItineraryDataSchema', () => {
         currency: 'EUR',
     };
 
+    // Regression: a copy of an official route was refused when edited, as its description was longer than allowed.
+    it('accepts a description of up to 1000 characters', () => {
+        const isValid = (length) => createItineraryDataSchema.safeParse({ ...baseItinerary, description: 'a'.repeat(length) }).success;
+
+        expect(isValid(1000)).toBe(true);
+        expect(isValid(1001)).toBe(false);
+    });
+
     // Every trip is in a van: "road trip" repeated "by van" and is no longer a category.
     it('refuses road trip as a category', () => {
         const result = createItineraryDataSchema.safeParse({ ...baseItinerary, category: 'roadtrip' });

@@ -36,6 +36,8 @@
   --error-light: #FBEAE7;
   --error-text: #7A2A1F;
   --success-color: var(--accent-color);
+  // Only for the tick of a step just finished while waiting.
+  --tick-color: #2E7D4F;
   --success-light: var(--accent-light);
   --warning-color: #8A5A12;
   --warning-light: #FFF4E5;

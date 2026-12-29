@@ -112,17 +112,19 @@ const DayContent = ({ tripDay: { stops, night }, editPath }) => {
                 <h4 className="place__name">{place.name}</h4>
                 {place.description && <p className="place__description">{place.description}</p>}
                 {place.address && <p className="place__address">{place.address}</p>}
-                {directionsUrl && (
-                  <a className="place__link" href={directionsUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t("itinerary.directions")}: ${place.name}`}>
-                    {t("itinerary.directions")}
-                  </a>
-                )}
+                <div className="place__links">
+                  {directionsUrl && (
+                    <a className="place__link" href={directionsUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t("itinerary.directions")}: ${place.name}`}>
+                      {t("itinerary.directions")}
+                    </a>
+                  )}
+                  {editPath && (
+                    <Link to={editPath} className="place__link" aria-label={`${t("itinerary.changeStop")}: ${place.name}`}>
+                      {t("itinerary.changeStop")}
+                    </Link>
+                  )}
+                </div>
               </div>
-              {editPath && (
-                <Link to={editPath} className="place__link" aria-label={`${t("itinerary.changeStop")}: ${place.name}`}>
-                  {t("itinerary.changeStop")}
-                </Link>
-              )}
             </li>
           );
         })}

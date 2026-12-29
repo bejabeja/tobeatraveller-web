@@ -15,6 +15,7 @@ import {
   reverseGeocode, searchDestinations, selectAuthUser, selectMe,
   setUserInfo, setUserInfoItineraries,
   stepNameHintKey, ANALYTICS_EVENTS, TRIP_KINDS, experienceDates, isCalendarDay, joinStepNote, tripCreatedProperties, userFacingError,
+  TRIP_TITLE_MAX_LENGTH,
 } from '@tobeatraveller/shared';
 import { VehicleTypeSection } from './ItineraryFormShared';
 import { useProfileVehicle } from '../../hooks/useProfileVehicle';
@@ -656,7 +657,7 @@ const PlanExperienceScreen = ({ navigation }) => {
               onChangeText={setTitle}
               placeholder={ce('namePlaceholder')}
               placeholderTextColor="#6b7280"
-              maxLength={50}
+              maxLength={TRIP_TITLE_MAX_LENGTH}
             />
           </View>
 

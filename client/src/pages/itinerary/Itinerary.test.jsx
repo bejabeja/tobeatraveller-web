@@ -468,7 +468,8 @@ it("announces a deleted trip without the success icon", async () => {
       <Routes><Route path="/itinerary/:id" element={<Itinerary />} /></Routes>
     </MemoryRouter>
   );
-  fireEvent.click(await screen.findByRole("button", { name: "itinerary.deleteItinerary" }));
+  fireEvent.click(await screen.findByRole("button", { name: "common.moreOptions" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "itinerary.deleteItinerary" }));
 
   fireEvent.click(document.querySelector(".modal__btn-confirm"));
 
