@@ -12,6 +12,8 @@ const LEADERBOARD_SIZE = 10;
 // database connection pool when many trips start on the same day.
 const DAILY_EVALUATION_BATCH_SIZE = 20;
 
+const OFFICIAL_ROLE = 'official';
+
 // Others see an earned badge only while its public metric (from what they
 // can see, like public trips) still reaches the threshold.
 const isShownToOthers = (badge, metrics) => badge.publicMetric != null && metrics[badge.publicMetric] >= badge.threshold;
@@ -72,7 +74,7 @@ export class BadgeService {
         // yet: it can get there before the evaluation an action started, and
         // only whichever saves it first announces it.
         const [{ metrics, earned, visits }, declared] = await Promise.all([
-            isOwner ? this._evaluate(profileUserId, { notify: true }) : this._loadState(profileUserId),
+            this._stateToShow(owner, isOwner),
             this.badgeRepository.findDeclaredCountries(profileUserId),
         ]);
         const earnedAtById = new Map(earned.map(badge => [badge.badgeId, badge.earnedAt]));
@@ -164,6 +166,14 @@ export class BadgeService {
         const keptCodes = declared.map(country => country.countryCode).filter(code => earnedCodes.has(code));
         const unique = [...new Set([...countryCodes.map(code => code.toUpperCase()), ...keptCodes])];
         await this.badgeRepository.replaceDeclaredCountries(userId, unique);
+    }
+
+    // The routes of the official accounts are written straight into the database, so no action of
+    // theirs ever earns what those routes bring: it is saved, telling nobody, when someone looks.
+    _stateToShow(owner, isOwner) {
+        if (isOwner) return this._evaluate(owner.id, { notify: true });
+        if (owner.role === OFFICIAL_ROLE) return this._evaluate(owner.id, { notify: false });
+        return this._loadState(owner.id);
     }
 
     async _loadState(userId) {

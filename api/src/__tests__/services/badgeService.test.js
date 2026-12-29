@@ -544,6 +544,19 @@ describe('BadgeService', () => {
             await expect(service.getPassport('missing', null)).rejects.toMatchObject({ statusCode: 404 });
         });
 
+        // Regression: an official account with 6 trips in 5 countries showed those stamps as locked.
+        it('shows a visitor the stamps the routes of an official account have earned, telling nobody', async () => {
+            userRepository.getUserById.mockResolvedValue({ id: 'user-1', username: 'official', role: 'official' });
+            badgeRepository.getMetrics.mockResolvedValue(metrics({ publicItineraries: 6 }));
+
+            const { achievements } = await service.getPassport('user-1', 'visitor-1');
+
+            const earnedIds = achievements.filter(({ earnedAt }) => earnedAt).map(({ id }) => id);
+            expect(earnedIds).toEqual(['explorer', 'adventurer']);
+            expect(notificationsService.createNotification).not.toHaveBeenCalled();
+            expect(notificationsService.notifyFollowers).not.toHaveBeenCalled();
+        });
+
         it('does not evaluate anything when someone else views the passport', async () => {
             badgeRepository.getMetrics.mockResolvedValue(metrics({ vanLogEntries: 1 }));
 
