@@ -288,3 +288,19 @@ describe("EditExperience: planning it with AI", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("createExperience.generatingNotice");
   });
 });
+
+describe("EditExperience: when the trip does not load", () => {
+  // Regression: it threw the person out to their profile, with no way to try again.
+  it("stays on the page and loads it on retry", async () => {
+    getItineraryById.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(TRIP);
+    render(
+      <MemoryRouter initialEntries={["/experience/edit/t1"]}>
+        <Routes><Route path="/experience/edit/:id" element={<EditExperience />} /></Routes>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "common.retry" }));
+
+    expect(await screen.findByRole("button", { name: "createExperience.saveExperience" })).toBeInTheDocument();
+  });
+});

@@ -3,10 +3,18 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 // The same objects on every render, as the store gives them: new ones would ask for the profile again each time.
 const mockMe = { id: "me" };
 const mockNone = [];
-jest.mock("react-redux", () => ({ useSelector: (selector) => selector() }));
+let mockMeData = mockMe;
+let mockMeError = null;
+let mockFollowersError = null;
+const mockDispatch = jest.fn();
+jest.mock("react-redux", () => ({ useSelector: (selector) => selector(), useDispatch: () => mockDispatch }));
+jest.mock("../store/user/userInfoActions", () => ({ loadMyUserInfo: (id) => ({ type: "load my info", id }) }));
 jest.mock("../store/auth/authSelectors", () => ({ selectAuthUser: () => mockMe, selectIsAuthenticated: () => true }));
 jest.mock("../store/user/userInfoSelectors", () => ({
-  selectMe: () => mockMe,
+  selectMe: () => mockMeData,
+  selectMeError: () => mockMeError,
+  selectMyFollowersError: () => mockFollowersError,
+  selectMyFollowingError: () => null,
   selectMeLoading: () => false,
   selectMyFollowers: () => mockNone,
   selectMyFollowing: () => mockNone,
@@ -26,6 +34,9 @@ import { useProfileData } from "./useProfileData";
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockMeData = mockMe;
+  mockMeError = null;
+  mockFollowersError = null;
   getItinerariesByUserId.mockResolvedValue([]);
   getAllFollowers.mockResolvedValue([]);
   getAllFollowing.mockResolvedValue([{ id: "u3" }]);
@@ -70,5 +81,35 @@ describe("useProfileData: retry", () => {
 
     expect(result.current.loadingFollowers).toBe(false);
     await waitFor(() => expect(getUserById).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe("useProfileData: your own profile", () => {
+  // Regression: it stayed in grey boxes for ever, with no way to ask again.
+  it("says it could not load, and loads everything of yours again on retry", () => {
+    mockMeData = null;
+    mockMeError = "offline";
+    const { result } = renderHook(() => useProfileData("me"));
+    expect(result.current.error).toBeTruthy();
+
+    act(() => result.current.retry());
+
+    expect(mockDispatch).toHaveBeenCalledWith({ type: "load my info", id: "me" });
+  });
+
+  it("keeps showing what it had when only a refresh failed", () => {
+    mockMeError = "offline";
+    const { result } = renderHook(() => useProfileData("me"));
+
+    expect(result.current.error).toBeNull();
+    expect(result.current.user).toBe(mockMe);
+  });
+
+  // Regression: followers that failed to load read as having none.
+  it("says the followers could not load, only where they are shown", () => {
+    mockFollowersError = "offline";
+
+    expect(renderHook(() => useProfileData("me", { withFollows: true })).result.current.error).toBeTruthy();
+    expect(renderHook(() => useProfileData("me")).result.current.error).toBeNull();
   });
 });

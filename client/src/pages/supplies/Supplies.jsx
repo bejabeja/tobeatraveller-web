@@ -171,8 +171,8 @@ const Supplies = () => {
 
   if (error) {
     return (
-      <section className="section__container">
-        <FeatureLoadState status={error} feature="supplies" onRetry={loadData} />
+      <section className="tool-page section__container">
+        <FeatureLoadState status={error} feature="supplies" title={s("title")} onRetry={loadData} />
       </section>
     );
   }

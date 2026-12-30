@@ -183,6 +183,7 @@ const Passport = () => {
     return (
       <div className="passport section__container">
         {topBar}
+        <h1 className="passport__title">{t("passport.title")}</h1>
         <LoadError message={t("passport.loadError")} onRetry={reload} />
       </div>
     );

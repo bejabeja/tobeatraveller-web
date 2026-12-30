@@ -1,21 +1,26 @@
 import { useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { getAllFollowers, getAllFollowing } from "../services/followers";
 import { getItinerariesByUserId } from "../services/itineraries";
 import { getUserById } from "../services/users";
 import { selectAuthUser, selectIsAuthenticated } from "../store/auth/authSelectors";
-import { selectMe, selectMeLoading, selectMyFollowers, selectMyFollowing, selectMyItineraries, selectMyItinerariesError, selectMyItinerariesLoaded, selectMyItinerariesLoading } from "../store/user/userInfoSelectors";
+import { loadMyUserInfo } from "../store/user/userInfoActions";
+import { selectMe, selectMeError, selectMeLoading, selectMyFollowers, selectMyFollowersError, selectMyFollowing, selectMyFollowingError, selectMyItineraries, selectMyItinerariesError, selectMyItinerariesLoaded, selectMyItinerariesLoading } from "../store/user/userInfoSelectors";
 
 export const useProfileData = (profileId, { withFollows = false } = {}) => {
+    const dispatch = useDispatch();
     const authUser = useSelector(selectAuthUser)
     const userMe = useSelector(selectMe)
     const userMeLoading = useSelector(selectMeLoading)
+    const userMeError = useSelector(selectMeError)
     const myItineraries = useSelector(selectMyItineraries)
     const myItinerariesLoading = useSelector(selectMyItinerariesLoading)
     const myItinerariesLoaded = useSelector(selectMyItinerariesLoaded)
     const myItinerariesError = useSelector(selectMyItinerariesError)
     const myFollowers = useSelector(selectMyFollowers)
     const myFollowing = useSelector(selectMyFollowing)
+    const myFollowersError = useSelector(selectMyFollowersError)
+    const myFollowingError = useSelector(selectMyFollowingError)
     const isAuthenticated = useSelector(selectIsAuthenticated)
 
     const [userData, setUserData] = useState(null);
@@ -38,6 +43,8 @@ export const useProfileData = (profileId, { withFollows = false } = {}) => {
     const user = isMyProfile ? userMe : userData;
     const followers = isMyProfile ? myFollowers : followersData;
     const following = isMyProfile ? myFollowing : followingData;
+    // Yours comes from the store, already loaded on entering: what was kept there is still shown when a refresh fails.
+    const myError = (!userMe && userMeError) || (withFollows && (myFollowersError || myFollowingError)) || null;
     const itineraries = isMyProfile ? myItineraries : userItineraries;
 
     useEffect(() => {
@@ -105,8 +112,8 @@ export const useProfileData = (profileId, { withFollows = false } = {}) => {
         loadingItineraries: isMyProfile ? myItinerariesLoading : loadingItineraries,
         itinerariesLoaded: isMyProfile ? myItinerariesLoaded : !loadingItineraries,
         itinerariesError: isMyProfile ? myItinerariesError : null,
-        error,
-        retry: () => setAttempt((count) => count + 1),
+        error: isMyProfile ? myError : error,
+        retry: () => (isMyProfile ? dispatch(loadMyUserInfo(profileId)) : setAttempt((count) => count + 1)),
         isAuthenticated
     };
 };

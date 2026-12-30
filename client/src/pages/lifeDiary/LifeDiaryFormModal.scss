@@ -28,6 +28,13 @@
     }
   }
 
+  // One more field here, not a section as in a trip.
+  &__photos .form__subtitle {
+    margin-bottom: var(--space-2xs);
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+  }
+
   // With no photo yet, the place to add one takes the whole width.
   &__photos .gallery-upload__add:only-child {
     grid-column: 1 / -1;

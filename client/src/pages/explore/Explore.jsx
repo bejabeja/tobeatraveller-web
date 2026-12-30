@@ -173,7 +173,7 @@ const Explore = () => {
 
         {isMapView ? (
           <Suspense fallback={<div className="skeleton explore__map-placeholder" />}>
-            <ExploreMap filters={filters} sortBy={sortBy} onClearFilters={clearAllFilters} />
+            <ExploreMap filters={filters} sortBy={sortBy} hasActiveFilters={hasActiveFilters} onClearFilters={clearAllFilters} />
           </Suspense>
         ) : (
         <div className="explore__results">
@@ -230,7 +230,7 @@ const Explore = () => {
         )}
       </div>
 
-      <button type="button" className="explore__view-switch" onClick={() => showMap(!isMapView)}>
+      <button type="button" className={`explore__view-switch${isMapView ? " explore__view-switch--on-map" : ""}`} onClick={() => showMap(!isMapView)}>
         {isMapView ? <IoListOutline aria-hidden="true" /> : <IoMapOutline aria-hidden="true" />}
         {t(isMapView ? "explore.seeList" : "explore.map")}
       </button>

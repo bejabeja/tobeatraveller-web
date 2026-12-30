@@ -118,6 +118,12 @@ const PackingList = () => {
     if (await editItem(editingItem, edits)) setEditingItem(null);
   };
 
+  const backToLists = (
+    <Link to={LISTS_PATH} className="packing-checklist__back" aria-label={p("allLists")}>
+      <IoChevronBackOutline aria-hidden="true" />
+    </Link>
+  );
+
   // Deleted elsewhere (on the phone, say): trying again wouldn't help.
   if (error === "notFound" || (!loading && !error && !list)) {
     return (
@@ -131,8 +137,9 @@ const PackingList = () => {
 
   if (error) {
     return (
-      <section className="section__container">
-        <FeatureLoadState status="error" feature="packingChecklist" onRetry={loadList} />
+      <section className="packing-checklist tool-page section__container">
+        <div className="packing-checklist__top">{backToLists}</div>
+        <FeatureLoadState status="error" title={p("title")} onRetry={loadList} />
       </section>
     );
   }
@@ -153,9 +160,7 @@ const PackingList = () => {
       <OfflineNotice showsKeptCopy={showingCached} />
 
       <div className="packing-checklist__top">
-        <Link to={LISTS_PATH} className="packing-checklist__back" aria-label={p("allLists")}>
-          <IoChevronBackOutline aria-hidden="true" />
-        </Link>
+        {backToLists}
         {reordering ? (
           <button type="button" className="btn btn--link" onClick={() => setReordering(false)}>{p("reorderDone")}</button>
         ) : isPhone && checkedCount > 0 && (

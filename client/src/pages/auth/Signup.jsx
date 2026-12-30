@@ -126,13 +126,12 @@ const Signup = () => {
 
       <p className="auth__other">
         {t("auth.alreadyHaveAccount")} <Link to="/login" state={passReturnTo(location.state)} replace>{t("nav.login")}</Link>
-        {!referralOpen && (
-          <>
-            {" · "}
-            <button type="button" onClick={() => setReferralOpen(true)}>{t("referral.signupCodeToggle")}</button>
-          </>
-        )}
       </p>
+      {!referralOpen && (
+        <p className="auth__other">
+          <button type="button" onClick={() => setReferralOpen(true)}>{t("referral.signupCodeToggle")}</button>
+        </p>
+      )}
     </AuthPage>
   );
 };

@@ -6,11 +6,13 @@ import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { usePageMeta } from "../../../hooks/usePageMeta";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ownCoverPhotoUrl, pickableTripCategory, tripSaveError } from "@tobeatraveller/shared";
+import { isNotFoundError, ownCoverPhotoUrl, pickableTripCategory, tripSaveError } from "@tobeatraveller/shared";
 import FormSkeleton from "../../../components/pageSkeleton/FormSkeleton";
 import "../create/CreateItinerary.scss";
 import EditSectionIndex from "./EditSectionIndex";
 import { EDIT_SECTIONS } from "./editSections";
+import Error from "../../error/Error";
+import NotFound from "../../error/NotFound";
 import Modal from "../../../components/modal/Modal";
 import { useGoBack } from "../../../hooks/useGoBack";
 import { getItineraryById, updateItinerary } from "../../../services/itinerary";
@@ -46,6 +48,8 @@ const EditItinerary = () => {
   const leave = useGoBack(myTripsPath);
 
   const [itineraryData, setItineraryData] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [coverRemoved, setCoverRemoved] = useState(false);
@@ -111,12 +115,12 @@ const EditItinerary = () => {
 
   useEffect(() => {
     const fetchItineraryData = async () => {
+      setLoadError(null);
       let response;
       try {
         response = await getItineraryById(id);
-      } catch {
-        toast.error(t("errors.itineraryLoad"));
-        navigate(myTripsPath);
+      } catch (error) {
+        setLoadError(error);
         return;
       }
       const resetValues = {
@@ -164,7 +168,7 @@ const EditItinerary = () => {
       setDays(existingDays);
     };
     fetchItineraryData();
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps -- loaded once per trip; reloading would undo the person's edits
+  }, [id, loadAttempt]); // eslint-disable-line react-hooks/exhaustive-deps -- loaded once per trip; reloading would undo the person's edits
 
   // Opened on one part, such as "Add places" from a trip without any: it goes there once the trip has loaded.
   useEffect(() => {
@@ -266,6 +270,10 @@ const EditItinerary = () => {
     if (isDirty || imageFile || coverRemoved || galleryChanged()) setShowExitConfirm(true);
     else leave();
   };
+
+  // Asking again cannot bring back a trip that does not exist or is private.
+  if (isNotFoundError(loadError)) return <NotFound message={t("errors.itineraryNotFoundOrPrivate")} />;
+  if (loadError) return <Error message={t("errors.itineraryLoad")} onRetry={() => setLoadAttempt((count) => count + 1)} />;
 
   if (!itineraryData) {
     return (

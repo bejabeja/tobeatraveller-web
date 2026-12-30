@@ -30,7 +30,7 @@ const AiPlanForm = ({
       >
         {onBackToRoute ? <IoChevronBack aria-hidden="true" /> : <IoCloseOutline aria-hidden="true" />}
       </button>
-      <h1 className="plan-trip-page__title plan-trip-page__title--bar" tabIndex={-1}>{t("planTrip.formTitle")}</h1>
+      <h1 className="plan-trip-page__title" tabIndex={-1}>{t("planTrip.formTitle")}</h1>
     </div>
   );
 

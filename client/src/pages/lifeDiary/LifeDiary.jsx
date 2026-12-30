@@ -170,8 +170,8 @@ const LifeDiary = () => {
 
   if (error) {
     return (
-      <section className="section__container">
-        <FeatureLoadState status={error} feature="lifeDiary" onRetry={loadEntries} />
+      <section className="tool-page section__container">
+        <FeatureLoadState status={error} feature="lifeDiary" title={d("title")} onRetry={loadEntries} />
       </section>
     );
   }

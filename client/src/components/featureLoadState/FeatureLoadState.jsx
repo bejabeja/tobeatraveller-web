@@ -4,12 +4,14 @@ import { useSelector } from "react-redux";
 import { IoLockClosedOutline } from "react-icons/io5";
 import { PREMIUM_FEATURES } from "@tobeatraveller/shared";
 import { selectMe } from "../../store/user/userInfoSelectors";
+import ToolHeader from "../toolPage/ToolHeader";
 import LoadError from "../loadError/LoadError";
 import "./FeatureLoadState.scss";
 
 // Shown instead of a feature's normal empty/error state when the list failed
 // to load, so a 403 (premium required) doesn't look like a generic error.
-const FeatureLoadState = ({ status, feature, onRetry }) => {
+// `title`: the page's own, so it still says where they are when nothing could load.
+const FeatureLoadState = ({ status, feature, title, onRetry }) => {
   const { t } = useTranslation();
   const userMe = useSelector(selectMe);
 
@@ -35,7 +37,12 @@ const FeatureLoadState = ({ status, feature, onRetry }) => {
     );
   }
 
-  return <LoadError message={t("premium.loadErrorDesc")} onRetry={onRetry} />;
+  return (
+    <>
+      {title && <ToolHeader title={title} />}
+      <LoadError message={t("premium.loadErrorDesc")} onRetry={onRetry} />
+    </>
+  );
 };
 
 export default FeatureLoadState;

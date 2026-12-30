@@ -69,6 +69,12 @@
   }
 }
 
+.edit-trip .form__title {
+  font-size: var(--text-page);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+}
+
 .edit-trip .form__container,
 .edit-trip .form__container > .edit-section {
   gap: var(--space-md);

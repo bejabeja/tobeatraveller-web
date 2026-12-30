@@ -1,17 +1,26 @@
 import { describe, expect, it } from 'vitest';
+import { parseDecimalInput } from '../../utils/decimalInput.js';
 import { initialVanLogTripId, vanLogEntryToFormValues, vanLogFormValuesToPayload } from '../../utils/vanLogEntryForm.js';
 
 describe('vanLogEntryToFormValues', () => {
-    it('writes the amount with its cents in full, in a form a number field accepts', () => {
-        const amountOf = (amount) => vanLogEntryToFormValues({ category: 'fuel', amount, entryDate: '2026-09-01' }).amount;
+    it('writes the amount with its cents in full, with the decimal mark of the language', () => {
+        const amountOf = (amount, language) => vanLogEntryToFormValues({ category: 'fuel', amount, entryDate: '2026-09-01' }, language).amount;
 
-        expect(amountOf(62.4)).toBe('62.40');
-        expect(amountOf('12345.5')).toBe('12345.50');
-        expect(amountOf(1500)).toBe('1500');
+        expect(amountOf(62.4, 'en')).toBe('62.40');
+        expect(amountOf(62.4, 'es')).toBe('62,40');
+        expect(amountOf('12345.5', 'es')).toBe('12345,50');
+        expect(amountOf(1500, 'es')).toBe('1500');
+    });
+
+    it('gives back the same amount and price once the form is read again', () => {
+        const values = vanLogEntryToFormValues({ category: 'fuel', amount: 12345.5, pricePerLiter: 1.789, entryDate: '2026-09-01' }, 'de');
+
+        expect(parseDecimalInput(values.amount)).toBe(12345.5);
+        expect(parseDecimalInput(values.pricePerLiter)).toBe(1.789);
     });
 
     it('starts a new expense blank, in euros, dated today', () => {
-        const values = vanLogEntryToFormValues(null, '2026-09-29');
+        const values = vanLogEntryToFormValues(null, 'en', '2026-09-29');
 
         expect(values).toMatchObject({ category: '', amount: '', currency: 'EUR', entryDate: '2026-09-29', notes: '' });
     });
@@ -21,7 +30,7 @@ describe('vanLogEntryToFormValues', () => {
             category: 'fuel', title: 'Diesel', amount: 45.5, currency: 'CHF', pricePerLiter: 1.789, odometerKm: 182450,
             entryDate: '2026-09-01T00:00:00.000Z', notes: 'Full tank',
             location: { name: 'Zurich', country: 'Switzerland', label: 'Zurich, CH', lat: '47.37', lon: 8.54 },
-        });
+        }, 'en');
 
         expect(values).toEqual({
             category: 'fuel', title: 'Diesel', amount: '45.50', currency: 'CHF', pricePerLiter: '1.789', odometerKm: '182450',
@@ -45,7 +54,7 @@ describe('vanLogEntryToFormValues', () => {
     });
 
     it('keeps the entry date when editing instead of resetting it to today', () => {
-        expect(vanLogEntryToFormValues({ category: 'other', entryDate: '2026-01-05' }, '2026-09-29').entryDate).toBe('2026-01-05');
+        expect(vanLogEntryToFormValues({ category: 'other', entryDate: '2026-01-05' }, 'en', '2026-09-29').entryDate).toBe('2026-01-05');
     });
 });
 

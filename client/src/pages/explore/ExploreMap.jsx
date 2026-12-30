@@ -8,7 +8,7 @@ import "./ExploreMap.scss";
 
 const hasPoint = ({ location }) => Boolean(Number(location?.lat) && Number(location?.lon));
 
-const ExploreMap = ({ filters, sortBy, onClearFilters }) => {
+const ExploreMap = ({ filters, sortBy, hasActiveFilters, onClearFilters }) => {
   const { t } = useTranslation();
   const { routes, loading, error, retry } = useMapRoutes({ filters, sortBy });
   const [chosenId, setChosenId] = useState(null);
@@ -27,7 +27,7 @@ const ExploreMap = ({ filters, sortBy, onClearFilters }) => {
       {!loading && routesOnMap.length === 0 ? (
         <div className="explore-map__empty" role="status">
           <p>{t("explore.noRoutesOnMap")}</p>
-          <button type="button" className="btn btn--secondary" onClick={onClearFilters}>{t("explore.clearFiltersLink")}</button>
+          {hasActiveFilters && <button type="button" className="btn btn--secondary" onClick={onClearFilters}>{t("explore.clearFiltersLink")}</button>}
         </div>
       ) : (
         <ul className="explore-map__routes" aria-busy={loading}>

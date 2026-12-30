@@ -8,12 +8,13 @@
   color: var(--toast-text);
   background: var(--toast-bg);
   border: 1px solid var(--border-color);
-  padding: 12px 20px;
+  padding: 0 20px;
   border-radius: var(--radius-sm);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1), 0 3px 3px rgba(0, 0, 0, 0.05);
 
   &__button {
     width: fit-content;
+    min-height: 44px;
     flex-shrink: 0;
     background: none;
     border: none;

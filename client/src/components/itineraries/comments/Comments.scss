@@ -15,6 +15,8 @@
 
 .comments {
   display: grid;
+  // Without a lower limit, one long word made the column wider than the phone.
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-lg);
 
   @media (min-width: 1024px) {
@@ -102,6 +104,8 @@
         min-width: 0;
         min-height: 48px;
         max-height: 120px;
+        // Under 16px an iPhone zooms the page in when writing.
+        font-size: 1rem;
         field-sizing: content;
 
         // One line until they write.

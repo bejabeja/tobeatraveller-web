@@ -36,7 +36,10 @@
   }
 
   &__logo {
+    display: flex;
+    align-items: center;
     width: fit-content;
+    min-height: 44px;
   }
 
   &__tagline {
@@ -67,6 +70,11 @@
     width: auto;
     min-width: max-content;
 
+    // Each link is already tall enough to be pressed.
+    @media (max-width: 767px) {
+      gap: 0;
+    }
+
     a,
     .footer__cookie-preferences {
       color: rgba(255, 255, 255, 0.82);
@@ -74,6 +82,13 @@
       font-size: var(--text-small);
       transition: color 0.15s;
       width: fit-content;
+
+      @media (max-width: 767px) {
+        display: flex;
+        align-items: center;
+        min-width: 44px;
+        min-height: 44px;
+      }
 
       &:hover {
         color: var(--white-color);

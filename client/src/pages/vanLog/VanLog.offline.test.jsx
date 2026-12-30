@@ -126,3 +126,26 @@ describe("deleting an expense that has not been sent yet", () => {
     expect(await screen.findAllByText("Mercado")).toHaveLength(1);
   });
 });
+
+// Regression: the title went away, and a second message about the totals came on top.
+it("keeps the title and says it once when nothing could load", async () => {
+  getVanLogEntries.mockRejectedValue(new Error("server"));
+  getVanLogStats.mockRejectedValue(new Error("server"));
+
+  renderPage();
+
+  expect(await screen.findByRole("button", { name: "common.retry" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: "vanLog.title" })).toBeInTheDocument();
+  await act(async () => {});
+  expect(toast.error).not.toHaveBeenCalled();
+});
+
+it("says the totals could not load when the list did", async () => {
+  getVanLogEntries.mockResolvedValue([keptEntry]);
+  getVanLogStats.mockRejectedValue(new Error("server"));
+
+  renderPage();
+
+  expect(await screen.findByText("Gasoil en Burgos")).toBeInTheDocument();
+  expect(toast.error).toHaveBeenCalledWith("vanLog.statsLoadError");
+});

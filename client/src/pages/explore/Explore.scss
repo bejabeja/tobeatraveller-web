@@ -83,6 +83,11 @@
     transform: translateX(-50%);
     cursor: pointer;
 
+    // Above the map's credits, which have to be readable: up to two lines on a phone.
+    &--on-map {
+      margin-bottom: 24px;
+    }
+
     svg {
       width: 1.25rem;
       height: 1.25rem;

@@ -3,15 +3,16 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { DEFAULT_TRIP_CURRENCY, keptExperienceDescription, ownCoverPhotoUrl, pickableTripCategory, splitStepNote, SUPPORTED_APP_LANGUAGES, tripSaveError, placeName } from "@tobeatraveller/shared";
+import { DEFAULT_TRIP_CURRENCY, isNotFoundError, keptExperienceDescription, ownCoverPhotoUrl, pickableTripCategory, splitStepNote, SUPPORTED_APP_LANGUAGES, tripSaveError, placeName } from "@tobeatraveller/shared";
 import AiGenerationUpsell from "../../components/aiGenerationUpsell/AiGenerationUpsell";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { getItineraryById, updateItinerary } from "../../services/itinerary";
 import { setUserInfo, setUserInfoItineraries } from "../../store/user/userInfoActions";
-import { selectAuthUser } from "../../store/auth/authSelectors";
 import { selectMe } from "../../store/user/userInfoSelectors";
 import { EXISTING_ITINERARY_VISIBILITY_FALLBACK } from "../../utils/schemasValidation";
 import ExperienceForm from "./ExperienceForm";
+import Error from "../error/Error";
+import NotFound from "../error/NotFound";
 import FormSkeleton from "../../components/pageSkeleton/FormSkeleton";
 import { DEFAULT_EXPERIENCE_DAYS, MIN_TRAVELERS, useExperienceForm } from "./useExperienceForm";
 
@@ -40,10 +41,11 @@ const EditExperience = () => {
   const dispatch   = useDispatch();
   const navigate   = useNavigate();
   const userMe     = useSelector(selectMe);
-  const authUser   = useSelector(selectAuthUser);
   const ce = (key, vars) => t(`createExperience.${key}`, vars);
 
   const [loading, setLoading]   = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [saving, setSaving]     = useState(false);
   const [photoUrl, setPhotoUrl] = useState("");
   const [ownerId, setOwnerId]   = useState(null);
@@ -58,6 +60,7 @@ const EditExperience = () => {
   const isMyItinerary = !!userMe && !!ownerId && userMe.id === ownerId;
 
   useEffect(() => {
+    setLoadError(null);
     // The automatic description may be in a language the web has not loaded: telling it apart needs them all.
     Promise.all([getItineraryById(id), i18n.loadLanguages(SUPPORTED_APP_LANGUAGES).catch(() => {})]).then(([data]) => {
       setOwnerId(data.userId ?? null);
@@ -82,11 +85,8 @@ const EditExperience = () => {
       form.setDestQuery(placeName(destination));
       form.setSteps([...(data.places ?? [])].sort(byDayThenOrder).map(toStep));
       setLoading(false);
-    }).catch(() => {
-      toast.error(t("errors.itineraryLoad"));
-      navigate(`/profile/${authUser?.id}`);
-    });
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+    }).catch(setLoadError);
+  }, [id, loadAttempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSave = async () => {
     if (!form.title.trim()) { toast.error(ce("addTitleError")); return; }
@@ -104,6 +104,10 @@ const EditExperience = () => {
       setSaving(false);
     }
   };
+
+  // Asking again cannot bring back a trip that does not exist or is private.
+  if (isNotFoundError(loadError)) return <NotFound message={t("errors.itineraryNotFoundOrPrivate")} />;
+  if (loadError) return <Error message={t("errors.itineraryLoad")} onRetry={() => setLoadAttempt((count) => count + 1)} />;
 
   if (loading) {
     return (

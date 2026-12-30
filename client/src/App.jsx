@@ -197,6 +197,9 @@ const App = () => {
     return regex.test(location.pathname);
   });
 
+  // Signed in on a phone, the bottom bar takes its place.
+  const hasFooter = isPublicRoute && !(isAuthenticated && isPhone);
+
   // Anonymous visitors get a horizontal top nav (marketing site layout)
   // instead of the logged-in app's left sidebar; not on auth routes, which
   // hide the nav entirely and always render full-width.
@@ -212,7 +215,7 @@ const App = () => {
       <div className={`main-content${isAuthRoute ? " main-content--auth" : ""}`}>
         {isAuthenticated && !isAuthRoute && <Topbar />}
         {isAuthenticated && !isAuthRoute && <EmailVerificationBanner />}
-        <main className={`content${isPublicRoute ? " content--above-footer" : ""}`}>
+        <main className={`content${hasFooter ? " content--above-footer" : ""}`}>
           {/* Outside the boundary that starts afresh on each address: a new Suspense always shows its
               fallback, so going to a page whose code had not arrived showed the generic skeleton and
               then the page's own. Kept across pages, the router's transition keeps the page on screen
@@ -307,7 +310,7 @@ const App = () => {
         </main>
 
         {/* On a phone, signed in, all it has is in the settings and the bottom bar. */}
-        {isPublicRoute && !(isAuthenticated && isPhone) && <Footer />}
+        {hasFooter && <Footer />}
       </div>
 
       {celebrations.celebration && !isAuthRoute && (

@@ -287,3 +287,33 @@ describe("EditItinerary: saving", () => {
     expect(updateItinerary).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("EditItinerary when the trip does not load", () => {
+  const renderEdit = () => render(
+    <MemoryRouter initialEntries={["/itinerary/edit/trip-1"]}>
+      <Routes>
+        <Route path="/itinerary/edit/:id" element={<EditItinerary />} />
+        <Route path="/profile/:id" element={<p>the profile</p>} />
+      </Routes>
+    </MemoryRouter>
+  );
+
+  // Regression: it threw the person out to their profile, with no way to try again.
+  it("stays on the page and loads it on retry", async () => {
+    getItineraryById.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(TRIP);
+    renderEdit();
+
+    fireEvent.click(await screen.findByRole("button", { name: "common.retry" }));
+
+    expect(await screen.findByLabelText("vehicle")).toBeInTheDocument();
+    expect(screen.queryByText("the profile")).not.toBeInTheDocument();
+  });
+
+  it("does not offer to try again with a trip that is gone", async () => {
+    getItineraryById.mockRejectedValueOnce(Object.assign(new Error("gone"), { status: 404 }));
+    renderEdit();
+
+    expect(await screen.findByText("errors.itineraryNotFoundOrPrivate")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "common.retry" })).not.toBeInTheDocument();
+  });
+});

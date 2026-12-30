@@ -100,43 +100,46 @@ const VanLog = () => {
   // resolve after a newer one, silently reverting the charts to stale data.
   const requestIdRef = useRef(0);
 
-  const loadStats = (requestId) => {
+  const loadStats = (requestId, entriesLoading) => {
     getVanLogStats(filters)
       .then((res) => { if (requestId === requestIdRef.current) setStats(res); })
-      .catch((err) => {
-        // Without a connection the list below already says it shows what was kept.
-        if (requestId === requestIdRef.current && !isNetworkError(err)) toast.error(t("vanLog.statsLoadError"));
+      .catch(async (err) => {
+        // Without a connection the list below already says it shows what was kept, and with no
+        // list at all the page itself says it could not load.
+        const isListShown = !isNetworkError(err) && await entriesLoading;
+        if (isListShown && requestId === requestIdRef.current) toast.error(t("vanLog.statsLoadError"));
       });
   };
 
   const loadEntries = (requestId) => {
     setLoading(true);
-    getVanLogEntries(filters)
+    return getVanLogEntries(filters)
       .then((res) => {
-        if (requestId !== requestIdRef.current) return;
+        if (requestId !== requestIdRef.current) return false;
         setServerEntries(res.filter((entry) => !isPendingDelete(entry.id)));
         setError(null);
         setShowingCached(false);
         if (!hasActiveFilters) cacheSet(cacheKey, res);
+        return true;
       })
       .catch((err) => {
-        if (requestId !== requestIdRef.current) return;
+        if (requestId !== requestIdRef.current) return false;
         const cached = isNetworkError(err) ? cacheGet(cacheKey) : null;
         if (cached) {
           setServerEntries(cached.filter((entry) => !isPendingDelete(entry.id)));
           setError(null);
           setShowingCached(true);
-          return;
+          return true;
         }
         setError(isPremiumRequiredError(err) ? "premium" : "error");
+        return false;
       })
       .finally(() => { if (requestId === requestIdRef.current) setLoading(false); });
   };
 
   const refresh = () => {
     const requestId = ++requestIdRef.current;
-    loadStats(requestId);
-    loadEntries(requestId);
+    loadStats(requestId, loadEntries(requestId));
   };
   // A delete ends up to UNDO_DELETE_WINDOW_MS later, maybe with other filters chosen meanwhile:
   // it asks again with the filters on screen then, not the ones of when it was deleted.
@@ -200,8 +203,8 @@ const VanLog = () => {
 
   if (error) {
     return (
-      <section className="section__container">
-        <FeatureLoadState status={error} feature="vanLog" onRetry={refresh} />
+      <section className="tool-page section__container">
+        <FeatureLoadState status={error} feature="vanLog" title={t("vanLog.title")} onRetry={refresh} />
       </section>
     );
   }

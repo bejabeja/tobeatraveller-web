@@ -162,9 +162,11 @@
   }
 
   &__text-link {
-    display: inline;
+    display: inline-flex;
+    align-items: center;
     width: auto;
-    padding: var(--space-xs) 0;
+    min-height: 44px;
+    padding: 0;
     border: none;
     background: none;
     font: inherit;

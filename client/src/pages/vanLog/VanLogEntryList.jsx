@@ -8,7 +8,7 @@ const VanLogEntryList = ({ groups, onEdit, categoryLabel, language }) => (
       <ToolGroup
         key={group.key}
         title={group.label}
-        detail={group.total != null ? formatAmount(group.total, group.currency, language) : null}
+        detail={group.total != null && group.currency ? formatAmount(group.total, group.currency, language) : null}
       >
         <div className="van-log__group-rows">
           {group.entries.map((entry) => (

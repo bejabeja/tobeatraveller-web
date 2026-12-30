@@ -74,10 +74,10 @@ Los valores viven en `client/src/index.scss` como variables CSS (los colores de 
 - **Ventanas**: `Sheet` (sube desde abajo en móvil, centrada en el resto) y `Modal` para confirmar. No crear otras por pantalla.
 - **Avisos y vacíos**: `Notice` (`error`, `done`, `warning`, `offline`) para lo que se queda en la página, `EmptyState` para lo que está vacío.
 - **Cabeceras**: `SectionHeader` para las secciones, `ToolHeader` para las herramientas, `PageHeader` (con `.inner-page`) para las páginas a las que se entra desde otra, como Ajustes o Ayuda. No crear otras por pantalla.
-- **Móvil primero**: se diseña y se comprueba a 360, 390 y 430 px, y luego en ordenador. Hasta 767 px hay barra inferior; de 768 a 1023 px, menú estrecho; desde 1024 px, menú completo. La flecha de volver es solo del móvil: desde 768 px la salida es el menú (en los pasos de crear un viaje se queda).
+- **Móvil primero**: la web en el móvil es lo más importante de la plataforma, por delante del ordenador y de la app nativa. Se diseña y se comprueba primero a 360, 390 y 430 px (también ventanas, errores, vacíos y sin conexión), y luego en ordenador. Hasta 767 px hay barra inferior; de 768 a 1023 px, menú estrecho; desde 1024 px, menú completo. La flecha de volver es solo del móvil: desde 768 px la salida es el menú (en los pasos de crear un viaje se queda).
 - **Contraste**: al menos 4,5:1 en el texto normal.
 - **Excepciones**: foto de portada y celebraciones conservan su estilo propio. La portada sin sesión usa `--text-cover` y `--text-cover-section`, y repite «Crear mi cuenta gratis» arriba y en el cierre, que nunca se ven a la vez.
-- **Pendiente**: la app nativa (`mobile/`) solo comparte los colores; sus pantallas no están migradas.
+- **App nativa** (`mobile/`): sigue las mismas reglas con los valores de `mobile/src/utils/styles.js` (`THEME`, `TEXT`, `RADIUS`, `FIELD_BOX`, `CHIP`). Los formularios guardan con `SaveBar` y los iconos de contenido salen de `utils/contentIcons.js`. Los sellos del pasaporte, el resumen del año y las imágenes para compartir conservan su estilo propio.
 
 ## Flujos de usuario (web y mobile)
 

@@ -114,7 +114,7 @@ const Navbar = () => {
               </div>
               {asksForAccountItself
                 ? <Link to="/login" state={returnToState(location)} className="mobile-header__login">{t("nav.login")}</Link>
-                : <Link to="/register" className="btn btn--primary mobile-header__register">{t(isBetaFree ? "nav.joinFree" : "nav.signUpShort")}</Link>}
+                : <Link to="/register" className="btn btn--outline btn--sm mobile-header__register">{t(isBetaFree ? "nav.joinFree" : "nav.signUpShort")}</Link>}
             </div>
           )}
         </header>

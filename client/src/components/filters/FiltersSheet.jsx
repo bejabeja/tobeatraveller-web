@@ -30,14 +30,16 @@ const FiltersSheet = ({ filters, onChange, countries, mostRouted, total, onToggl
         </>
       }
     >
-      <FilterGroup label={t("explore.country")}>
-        {shownCountries.map((code) => (
-          <FilterPill key={code} isOn={filters.country === code} onClick={() => onToggle("country", code)}>{countryName(code, i18n.language)}</FilterPill>
-        ))}
-        {!showsAllCountries && countries.length > mostRouted.length && (
-          <button type="button" className="filter-chip" onClick={() => setShowsAllCountries(true)}>{t("explore.moreCountries")}</button>
-        )}
-      </FilterGroup>
+      {countries.length > 0 && (
+        <FilterGroup label={t("explore.country")}>
+          {shownCountries.map((code) => (
+            <FilterPill key={code} isOn={filters.country === code} onClick={() => onToggle("country", code)}>{countryName(code, i18n.language)}</FilterPill>
+          ))}
+          {!showsAllCountries && countries.length > mostRouted.length && (
+            <button type="button" className="filter-chip" onClick={() => setShowsAllCountries(true)}>{t("explore.moreCountries")}</button>
+          )}
+        </FilterGroup>
+      )}
       <FilterGroup label={t("explore.duration")}>
         {DURATIONS.map((duration) => (
           <FilterPill key={duration.labelKey} isOn={isDuration(duration, filters)} onClick={() => onToggleDuration(duration)}>{t(duration.labelKey)}</FilterPill>

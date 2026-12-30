@@ -20,7 +20,8 @@ import { checkUsernameAvailable, updateUser } from "../../services/users";
 import { initAuthUser } from "../../store/auth/authActions";
 import { selectAuthUser } from "../../store/auth/authSelectors";
 import { setUserInfo } from "../../store/user/userInfoActions";
-import { selectMe } from "../../store/user/userInfoSelectors";
+import { selectMe, selectMeError } from "../../store/user/userInfoSelectors";
+import Error from "../error/Error";
 import { generateAvatar } from "../../utils/constants/constants";
 import { updateUserSchema } from "../../utils/schemasValidation";
 import "./EditProfile.scss";
@@ -40,6 +41,7 @@ const EditProfile = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const userMe = useSelector(selectMe);
+  const loadError = useSelector(selectMeError);
   const authUser = useSelector(selectAuthUser);
   const navigate = useNavigate();
   const goBack = useGoBack(`/profile/${id}`);
@@ -118,6 +120,7 @@ const EditProfile = () => {
     return () => clearTimeout(timer);
   }, [usernameValue, userMe]);
 
+  if (!userMe && loadError) return <Error message={t("errors.profileLoad")} onRetry={() => dispatch(setUserInfo(id))} />;
   if (!userMe) return <EditProfileSkeleton />;
 
   const hasChanges = isDirty || !!avatarFile || removeAvatar;

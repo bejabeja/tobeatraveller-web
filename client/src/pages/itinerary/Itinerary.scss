@@ -69,7 +69,7 @@
   }
 
   &__hero-title {
-    font-size: 1.625rem;
+    font-size: var(--text-page);
     font-weight: var(--weight-bold);
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -185,6 +185,12 @@
     padding: 0 var(--space-sm);
     border-radius: var(--radius-pill);
     background: rgba(255, 255, 255, 0.94);
+
+    @media (max-width: 359px) {
+      img {
+        height: 20px;
+      }
+    }
   }
 
   &__hero-date {
@@ -317,6 +323,17 @@
   padding: var(--space-md) 0;
   border-radius: var(--radius-lg);
   background: var(--white-color);
+
+  // Four side by side broke their names letter by letter.
+  @media (max-width: 359px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-sm);
+
+    .trip-summary__figure:nth-child(odd) {
+      border-left: none;
+    }
+  }
 
   // As wide as each needs: "1.200 km" beside a "2".
   &__figure {
@@ -465,7 +482,7 @@
   }
 
   &__amount {
-    font-size: 1.5rem;
+    font-size: var(--text-section);
     font-weight: var(--weight-bold);
     line-height: 1.3;
   }

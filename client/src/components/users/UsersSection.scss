@@ -139,19 +139,9 @@
       font-size: var(--text-small);
     }
 
-    &__tagline {
-      font-size: var(--text-label);
-    }
-
-    &__location,
-    &__trips {
-      font-size: var(--text-label);
-    }
-
     & &__follow {
       width: calc(100% - 1.2rem);
       margin: 0 0.6rem 0.6rem;
-      font-size: var(--text-label);
     }
   }
 }

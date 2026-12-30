@@ -16,8 +16,8 @@ const FILTERS = { country: "ES" };
 const route = (id, location) => ({ id, title: `Route ${id}`, tripTotalDays: 7, location });
 const ROUTES = [route("a", { name: "Asturias", lat: 43, lon: -5 }), route("b", { name: "Galicia", lat: 42, lon: -8 }), route("lost", { name: "Nowhere" })];
 
-const renderMap = (onClearFilters = jest.fn()) =>
-  render(<MemoryRouter><ExploreMap filters={FILTERS} sortBy="featured" onClearFilters={onClearFilters} /></MemoryRouter>);
+const renderMap = (onClearFilters = jest.fn(), hasActiveFilters = true) =>
+  render(<MemoryRouter><ExploreMap filters={FILTERS} sortBy="featured" onClearFilters={onClearFilters} hasActiveFilters={hasActiveFilters} /></MemoryRouter>);
 
 describe("ExploreMap", () => {
   it("shows the routes of the search that have a place, with the first one open", async () => {
@@ -49,6 +49,14 @@ describe("ExploreMap", () => {
     fireEvent.click(await screen.findByRole("button", { name: "explore.clearFiltersLink" }));
 
     expect(onClearFilters).toHaveBeenCalled();
+  });
+
+  it("does not offer to clear filters nobody set", async () => {
+    getItinerariesByFilters.mockResolvedValue({ itineraries: [] });
+    renderMap(jest.fn(), false);
+
+    expect(await screen.findByText("explore.noRoutesOnMap")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "explore.clearFiltersLink" })).not.toBeInTheDocument();
   });
 
   it("asks again when the routes could not be loaded", async () => {

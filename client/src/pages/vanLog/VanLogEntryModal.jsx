@@ -33,6 +33,8 @@ import { useGeocodeSearch } from "../../hooks/useGeocodeSearch";
 import "./VanLogEntryModal.scss";
 
 const AMOUNT_DECIMALS = 2;
+// A comma or a point takes less than half the room of a digit; the rest is for the cursor.
+const amountWidth = (text) => `${text.replace(/[.,]/g, "").length + 0.5}ch`;
 
 const NOTES_MAX_LENGTH = 1000;
 const COMMON_CATEGORIES = ["fuel", "overnight_stay", "groceries", "water_fresh", "maintenance", "other"];
@@ -61,7 +63,7 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, onDelete, initialCap
   const [capReached, setCapReached] = useState(!isEditing && initialCapReached);
   const { control, register, handleSubmit, getValues, resetField, setValue, formState: { errors, isSubmitting, isDirty } } = useForm({
     resolver: zodResolver(vanLogEntrySchema),
-    defaultValues: vanLogEntryToFormValues(entry),
+    defaultValues: vanLogEntryToFormValues(entry, i18n.language),
   });
   const [category, amount] = useWatch({ control, name: ["category", "amount"] });
   const { getLocationIfPermitted } = useCurrentLocation();
@@ -179,7 +181,7 @@ const VanLogEntryModal = ({ entry = null, onClose, onSaved, onDelete, initialCap
             <input
               id="van-log-entry-amount"
               className="van-log-entry-modal__amount-input"
-              style={{ width: `${(amount || amountPlaceholder).length + 0.5}ch` }}
+              style={{ width: amountWidth(amount || amountPlaceholder) }}
               type="text"
               inputMode="decimal"
               autoComplete="off"

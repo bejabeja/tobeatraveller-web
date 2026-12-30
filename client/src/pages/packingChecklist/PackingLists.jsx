@@ -129,8 +129,8 @@ const PackingLists = () => {
 
   if (error) {
     return (
-      <section className="section__container">
-        <FeatureLoadState status={error} feature="packingChecklist" onRetry={loadLists} />
+      <section className="tool-page section__container">
+        <FeatureLoadState status={error} feature="packingChecklist" title={p("title")} onRetry={loadLists} />
       </section>
     );
   }
