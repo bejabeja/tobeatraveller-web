@@ -32,7 +32,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   checkIsLiked: jest.fn(() => Promise.resolve({ isLiked: false, likesCount: 0 })), deleteComment: jest.fn(),
   cloneItinerary: jest.fn(), deleteItinerary: jest.fn(() => Promise.resolve()), getCommentsPage: jest.fn(() => Promise.resolve({ comments: [], totalCount: 0 })), COMMENTS_PAGE_SIZE: 50,
   isNotFoundError: (error) => error?.status === 404,
-  getItineraryById: jest.fn(), getUserById: jest.fn(() => Promise.resolve({ id: 'u1', username: 'tbat' })),
+  getItineraryById: jest.fn(), getItineraryRoads: jest.fn(() => Promise.resolve([])), getUserById: jest.fn(() => Promise.resolve({ id: 'u1', username: 'tbat' })),
   removeFavorite: jest.fn(), toggleLike: jest.fn(), setItineraryVisibility: jest.fn(),
   userFacingError: (t, error, fallback) => fallback, placeDirectionsUrl: () => null,
   selectIsAuthenticated: () => mockIsAuthenticated, selectAuthUser: () => (mockIsAuthenticated ? { id: 'u1', username: 'tbat' } : null),

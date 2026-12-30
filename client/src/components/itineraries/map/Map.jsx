@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MdOutlineFilterCenterFocus } from "react-icons/md";
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { tripLines } from "./tripLines";
 import { spreadOverlappingPins } from "../../map/spreadOverlappingPins";
 
 const MOON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
@@ -25,7 +26,13 @@ const STILL_MAP = {
   dragging: false, zoomControl: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false,
 };
 
-const MapController = ({ coords, resetRef }) => {
+const LINE = { color: "#1E4E55", interactive: false };
+const ROAD_LINE = { ...LINE, weight: 4, opacity: 0.8 };
+// Dashed: they go from one to the other, but not that way.
+const STRAIGHT_LINE = { ...LINE, weight: 2, opacity: 0.6, dashArray: "4 8" };
+const ROADS_ATTRIBUTION = 'Powered by <a href="https://www.geoapify.com/">Geoapify</a>';
+
+const MapController = ({ coords, resetRef, refitsWhen }) => {
   const map = useMap();
 
   const reset = useCallback(() => {
@@ -38,7 +45,8 @@ const MapController = ({ coords, resetRef }) => {
   }, [coords, map]);
 
   useEffect(() => { resetRef.current = reset; }, [reset, resetRef]);
-  useEffect(() => { reset(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Only then: a map someone has moved is not taken back.
+  useEffect(() => { reset(); }, [refitsWhen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return null;
 };
@@ -57,9 +65,10 @@ const StopMarkers = ({ stops, isStill, hasSeveralDays }) => {
   ));
 };
 
-// Where a trip goes. The whole one says which day each stop is of; that of a day (`isStill`, a
-// picture that does not catch the finger scrolling the page) numbers them as the list beside it.
-const Map = ({ location, places = [], nightPlace, isStill = false }) => {
+// Where a trip goes, by the road that arrives at each place (`roads`) when it is known. The whole
+// one says which day each stop is of; that of a day (`isStill`, a picture that does not catch the
+// finger scrolling the page) numbers them as the list beside it.
+const Map = ({ location, places = [], roads, nightPlace, isStill = false }) => {
   const { t } = useTranslation();
   const resetRef = useRef(null);
   const hasSeveralDays = new Set(places.map(({ dayNumber }) => dayNumber ?? 1)).size > 1;
@@ -68,6 +77,7 @@ const Map = ({ location, places = [], nightPlace, isStill = false }) => {
     .map((place, index) => ({
       key: index,
       position: [parseFloat(place.latitude), parseFloat(place.longitude)],
+      road: roads?.[index],
       name: place.name,
       number: hasSeveralDays ? place.dayNumber ?? 1 : index + 1,
       isNight: place === nightPlace,
@@ -78,6 +88,7 @@ const Map = ({ location, places = [], nightPlace, isStill = false }) => {
   if (!center) return <p className="map__error">{t("itinerary.noMap")}</p>;
 
   const positions = stops.map(({ position }) => position);
+  const { roadLines, straightLines } = tripLines(stops);
 
   return (
     <div className="map">
@@ -88,9 +99,8 @@ const Map = ({ location, places = [], nightPlace, isStill = false }) => {
           maxZoom={19}
         />
 
-        {positions.length > 1 && (
-          <Polyline positions={positions} pathOptions={{ color: "#1E4E55", weight: 2, opacity: 0.6, interactive: false }} />
-        )}
+        {straightLines.length > 0 && <Polyline positions={straightLines} pathOptions={STRAIGHT_LINE} />}
+        {roadLines.length > 0 && <Polyline positions={roadLines} pathOptions={ROAD_LINE} attribution={ROADS_ATTRIBUTION} />}
 
         {stops.length > 0 ? (
           <StopMarkers stops={stops} isStill={isStill} hasSeveralDays={hasSeveralDays} />
@@ -100,7 +110,7 @@ const Map = ({ location, places = [], nightPlace, isStill = false }) => {
           </Marker>
         )}
 
-        <MapController coords={positions.length > 0 ? positions : [center]} resetRef={resetRef} />
+        <MapController coords={positions.length > 0 ? [...positions, ...roadLines.flat()] : [center]} resetRef={resetRef} refitsWhen={isStill && roadLines.length > 0} />
       </MapContainer>
 
       {!isStill && (

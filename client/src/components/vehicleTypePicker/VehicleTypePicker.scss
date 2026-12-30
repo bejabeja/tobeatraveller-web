@@ -1,0 +1,27 @@
+// On a phone only one fits in most rows, each of its own width: four equal boxes instead.
+@media (max-width: 767px) {
+  // Both classes, not to depend on which stylesheet loads last.
+  .form__icon-group.vehicle-types {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xs);
+
+    > button {
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-2xs);
+      width: 100%;
+      max-width: none;
+      min-height: 76px;
+      padding: var(--space-xs);
+      border-radius: var(--radius-md);
+      line-height: 1.25;
+      text-align: center;
+
+      svg {
+        width: 24px;
+        height: 24px;
+      }
+    }
+  }
+}

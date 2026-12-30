@@ -29,7 +29,7 @@ describe('TermsScreen', () => {
   it('dates the terms in the reader\'s language', () => {
     renderScreen();
 
-    expect(screen.getByText('legalTerms.lastUpdated: 29 de diciembre de 2026')).toBeTruthy();
+    expect(screen.getByText('legalTerms.lastUpdated: 30 de diciembre de 2026')).toBeTruthy();
   });
 
   it('explains how content is reported and moderated', () => {

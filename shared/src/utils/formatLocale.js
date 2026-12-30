@@ -48,10 +48,12 @@ export const formatTripDates = (startDay, endDay, language) => {
 
 const OFFICIAL_ROLE = 'official';
 
+export const isOfficialAccount = (user) => user?.role === OFFICIAL_ROLE;
+
 // The route of an official account is an idea for any year: a past date makes it look out of date.
 // Its own account still sees it. The author arrives after the trip, so until then no date is shown.
 export const showsTripDates = ({ startDate, endDate }, author, isMine) => Boolean(startDate && endDate)
-    && (isMine || Boolean(author && author.role !== OFFICIAL_ROLE));
+    && (isMine || Boolean(author && !isOfficialAccount(author)));
 
 const NO_DECIMALS = { minimumFractionDigits: 0, maximumFractionDigits: 0 };
 

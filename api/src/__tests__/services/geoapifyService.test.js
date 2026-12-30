@@ -297,6 +297,71 @@ describe('GeoapifyService.drivingKm()', () => {
     });
 });
 
+describe('GeoapifyService.roadPaths()', () => {
+    let fetchMock;
+    const ARCOS = { lat: 36.75, lon: -5.81 };
+    const RONDA = { lat: 36.74, lon: -5.16 };
+    const roadOf = (distance, coordinates) => ({
+        ok: true, status: 200, json: async () => ({ features: [{ properties: { distance }, geometry: { type: 'MultiLineString', coordinates: [coordinates] } }] }),
+    });
+    const noRoad = { ok: false, status: 400, json: async () => ({}) };
+
+    beforeEach(() => {
+        fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('gives the points of the road as latitude and longitude', async () => {
+        fetchMock.mockResolvedValue(roadOf(80000, [[-5.81, 36.75], [-5.5, 36.9], [-5.16, 36.74]]));
+
+        expect(await new GeoapifyService('key').roadPaths([[ARCOS, RONDA]])).toEqual([[[36.75, -5.81], [36.9, -5.5], [36.74, -5.16]]]);
+    });
+
+    it('gives none for a drive with no road, and the others theirs', async () => {
+        fetchMock.mockImplementation(async (address) => {
+            const url = new URL(address);
+            if (url.pathname.includes('places')) return { ok: true, status: 200, json: async () => ({ features: [] }) };
+            return url.searchParams.get('waypoints').startsWith('36.75') ? roadOf(80000, [[-5.81, 36.75], [-5.16, 36.74]]) : noRoad;
+        });
+
+        const paths = await new GeoapifyService('key').roadPaths([[ARCOS, RONDA], [RONDA, ARCOS]]);
+
+        expect(paths).toEqual([[[36.75, -5.81], [36.74, -5.16]], null]);
+    });
+
+    it('gives none when the road goes round the mountains to the other side', async () => {
+        fetchMock.mockResolvedValue(roadOf(400000, [[-5.81, 36.75], [-5.16, 36.74]]));
+
+        expect(await new GeoapifyService('key').roadPaths([[ARCOS, RONDA]])).toEqual([null]);
+    });
+
+    it('tells apart a road that failed from one that does not exist, and gives the others', async () => {
+        fetchMock.mockImplementation(async (address) => (new URL(address).searchParams.get('waypoints').startsWith('36.75')
+            ? roadOf(80000, [[-5.81, 36.75], [-5.16, 36.74]])
+            : { ok: false, status: 500 }));
+
+        const paths = await new GeoapifyService('key').roadPaths([[ARCOS, RONDA], [RONDA, ARCOS]]);
+
+        expect(paths).toEqual([[[36.75, -5.81], [36.74, -5.16]], undefined]);
+    });
+
+    it('leaves the rest for later when a trip of many stops takes too long', async () => {
+        vi.useFakeTimers();
+        fetchMock.mockImplementation(async () => {
+            vi.advanceTimersByTime(3000);
+            return roadOf(80000, [[-5.81, 36.75], [-5.16, 36.74]]);
+        });
+
+        const paths = await new GeoapifyService('key').roadPaths(Array(12).fill([ARCOS, RONDA]));
+        vi.useRealTimers();
+
+        expect(paths[0]).toHaveLength(2);
+        expect(paths).toHaveLength(12);
+        expect(paths[11]).toBeUndefined();
+    });
+});
+
 describe('GeoapifyService.findLocalProducersNear()', () => {
     let fetchMock;
     const producer = (name, lat, lon) => ({ properties: { name, lat, lon } });

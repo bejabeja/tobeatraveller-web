@@ -23,7 +23,7 @@ import { WEB_URL } from '../../utils/config';
 import {
   addComment, checkIsFavorite, checkIsLiked, deleteComment,
   deleteItinerary, getCommentsPage, COMMENTS_PAGE_SIZE, nextCommentsOffset, withCommentsPage, withPostedComment,
-  getItineraryById, getUserById, isNotFoundError, removeFavorite, setItineraryVisibility, toggleLike, userFacingError,
+  getItineraryById, getItineraryRoads, getUserById, isNotFoundError, removeFavorite, setItineraryVisibility, toggleLike, userFacingError,
   selectAuthUser, selectIsAuthenticated, selectMe, MAX_COMMENT_LENGTH, updateCommentsCount, setUserInfo, setUserInfoItineraries,
   COMMENT_HIGHLIGHT_DURATION_MS, formatTimeAgo, formatTripDates, showsTripDates, tripCategoryLabelKey, ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES,
   placeName,
@@ -56,6 +56,7 @@ const ItineraryScreen = ({ route, navigation }) => {
   const insets = useSafeAreaInsets();
 
   const [itinerary, setItinerary] = useState(null);
+  const [roads, setRoads] = useState(null);
   const [author, setAuthor] = useState(null);
   const [loading, setLoading] = useState(true);
   // A trip that could not be read is not a trip that does not exist: the first can be tried again.
@@ -103,6 +104,17 @@ const ItineraryScreen = ({ route, navigation }) => {
       finally { setLoading(false); }
     })();
   }, [id, loadAttempt]);
+
+  // Without them the map only shows the stops.
+  const places = itinerary?.places;
+  useEffect(() => {
+    if (Platform.OS === 'web' || !places || places.length < 2) return undefined;
+    let isCancelled = false;
+    getItineraryRoads(id)
+      .catch(() => null)
+      .then((found) => { if (!isCancelled) setRoads(found); });
+    return () => { isCancelled = true; };
+  }, [id, places]);
 
   // Back from editing it, the trip is asked for again: it showed what it was before the edit, places included.
   const focusedBefore = useRef(false);
@@ -473,7 +485,7 @@ const ItineraryScreen = ({ route, navigation }) => {
 
         {/* Map: native only */}
         {Platform.OS !== 'web' && itinerary.places?.some(p => p.latitude && p.longitude) && (
-          <ItineraryMap places={itinerary.places} t={t} />
+          <ItineraryMap places={itinerary.places} roads={roads} t={t} />
         )}
 
         {hasPlaces && <TripDays places={itinerary.places} onChangeStop={isMyItinerary ? addPlaces : undefined} />}

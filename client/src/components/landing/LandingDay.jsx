@@ -4,13 +4,15 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { dayLeg, formatBudgetAmount, formatNumber, tripDays, tripTotalKm, placeName } from "@tobeatraveller/shared";
 import { useNearViewport } from "../../hooks/useNearViewport";
+import { useTripRoads } from "../../hooks/useTripRoads";
 import TripMap from "../itineraries/map/TripMap";
 import { useDayFacts } from "./useDayFacts";
 
-const DayCard = ({ days }) => {
+const DayCard = ({ routeId, days }) => {
   const { t } = useTranslation();
   const dayFacts = useDayFacts();
   const [mapRef, isMapNear] = useNearViewport();
+  const roads = useTripRoads(isMapNear ? routeId : null);
   const [chosenDay, setChosenDay] = useState(days[0].day);
   const tripDay = days.find(({ day }) => day === chosenDay) ?? days[0];
   const { day, stops, night } = tripDay;
@@ -18,7 +20,7 @@ const DayCard = ({ days }) => {
   return (
     <div className="landing__day">
       <div ref={mapRef} className="landing__day-map">
-        {isMapNear && <TripMap key={day} places={stops.map(({ place }) => place)} nightPlace={night?.place} isStill />}
+        {isMapNear && <TripMap key={day} places={stops.map(({ place }) => place)} roads={stops.map(({ index }) => roads?.[index])} nightPlace={night?.place} isStill />}
       </div>
       <div className="landing__day-body">
         <div className="landing__days" role="group" aria-label={t("itinerary.goToDay")}>
@@ -84,7 +86,7 @@ const LandingDay = ({ route, isLoading }) => {
           ))}
         </dl>
       </div>
-      {route ? <DayCard key={route.id} days={days} /> : <div className="skeleton landing__day-skeleton" />}
+      {route ? <DayCard key={route.id} routeId={route.id} days={days} /> : <div className="skeleton landing__day-skeleton" />}
       {route && <Link to={`/itinerary/${route.id}`} className="btn btn--secondary landing__see-route">{t("landing.seeRoute")}</Link>}
     </section>
   );

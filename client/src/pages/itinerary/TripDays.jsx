@@ -12,7 +12,7 @@ import "./TripDays.scss";
 const isOnMap = ({ place }) => Boolean(Number(place.latitude) && Number(place.longitude));
 
 // `editPath` is where its owner changes the stops; nobody else has one.
-const TripDays = ({ places, editPath }) => {
+const TripDays = ({ places, roads, editPath }) => {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
   const listId = useId();
@@ -34,7 +34,7 @@ const TripDays = ({ places, editPath }) => {
     return (
       <section className="trip-days">
         <h2 className="itinerary__section-title">{t("itinerary.places")} ({places.length})</h2>
-        <div className="trip-day"><DayContent tripDay={days[0]} editPath={editPath} /></div>
+        <div className="trip-day"><DayContent tripDay={days[0]} roads={roads} editPath={editPath} /></div>
       </section>
     );
   }
@@ -57,7 +57,7 @@ const TripDays = ({ places, editPath }) => {
                 </button>
               )}
             </h3>
-            <div id={contentId} hidden={!isOpen}>{isOpen && <DayContent tripDay={tripDay} editPath={editPath} />}</div>
+            <div id={contentId} hidden={!isOpen}>{isOpen && <DayContent tripDay={tripDay} roads={roads} editPath={editPath} />}</div>
           </article>
         );
       })}
@@ -85,7 +85,7 @@ const DayTitle = ({ tripDay }) => {
   );
 };
 
-const DayContent = ({ tripDay: { stops, night }, editPath }) => {
+const DayContent = ({ tripDay: { stops, night }, roads, editPath }) => {
   const { t } = useTranslation();
   // A route may have as many maps as days: each is drawn on the way to it.
   const [mapRef, isMapNear] = useNearViewport();
@@ -95,7 +95,7 @@ const DayContent = ({ tripDay: { stops, night }, editPath }) => {
     <div className={`trip-day__content${hasMap ? " trip-day__content--with-map" : ""}`}>
       {hasMap && (
         <div ref={mapRef} className="trip-day__map">
-          {isMapNear && <TripMap places={stops.map(({ place }) => place)} nightPlace={night?.place} isStill />}
+          {isMapNear && <TripMap places={stops.map(({ place }) => place)} roads={stops.map(({ index }) => roads?.[index])} nightPlace={night?.place} isStill />}
         </div>
       )}
       <ol className="trip-day__places">

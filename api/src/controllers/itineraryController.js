@@ -12,8 +12,9 @@ const parseItineraryBody = (rawBody) => {
 };
 
 export class ItineraryController {
-    constructor(itineraryService) {
+    constructor(itineraryService, itineraryRoadsService) {
         this.itineraryService = itineraryService;
+        this.itineraryRoadsService = itineraryRoadsService;
     }
     async getItineraryById(req, res, next) {
         // Trip ids are UUIDs: any other id names no trip, and the database would turn it down as a bad request.
@@ -22,6 +23,16 @@ export class ItineraryController {
             const { id } = req.params;
             const itinerary = await this.itineraryService.getItineraryById(id, req.user?.id, contentLanguageOf(req));
             res.status(200).json(itinerary);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async getRoads(req, res, next) {
+        if (!itineraryIdParamSchema.safeParse(req.params.id).success) return next(new NotFoundError("Itinerary not found"));
+        try {
+            const roads = await this.itineraryRoadsService.getRoads(req.params.id, req.user?.id);
+            res.status(200).json({ roads });
         } catch (error) {
             next(error);
         }

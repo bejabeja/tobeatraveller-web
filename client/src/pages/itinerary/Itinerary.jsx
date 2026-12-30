@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { isNotFoundError, ownCoverPhotoUrl, placeName } from "@tobeatraveller/shared";
+import { isNotFoundError, isOfficialAccount, ownCoverPhotoUrl, placeName } from "@tobeatraveller/shared";
 import GuestIntro from "../../components/guestIntro/GuestIntro";
 import TripMap from "../../components/itineraries/map/TripMap";
 import PublishedNotice from "../../components/itineraries/PublishedNotice.jsx";
@@ -14,6 +14,7 @@ import JsonLd from "../../components/seo/JsonLd.jsx";
 import { useIsScrolledPast } from "../../hooks/useIsScrolledPast";
 import { useIsPhone, useIsTablet } from "../../hooks/useScreen";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
+import { useTripRoads } from "../../hooks/useTripRoads";
 import { useTripVisibility } from "../../hooks/useTripVisibility";
 import { cloneItinerary, deleteItinerary, getItineraryById } from "../../services/itinerary.js";
 import { getUserById } from "../../services/users.js";
@@ -21,6 +22,7 @@ import { selectAuthUser, selectIsAuthenticated } from "../../store/auth/authSele
 import { setUserInfo, setUserInfoItineraries } from "../../store/user/userInfoActions.js";
 import { trackEvent } from "../../utils/analytics";
 import { ANALYTICS_EVENTS, TRIP_SHARE_SOURCES } from "../../utils/analyticsEvents";
+import { countOfficialRoute } from "../../utils/visitCount";
 import { optimizedImageUrl } from "../../utils/imageUrl.js";
 import { buildItineraryJsonLd } from "../../utils/jsonLd.js";
 import { DELETION_TOAST_OPTIONS } from "../../utils/toastOptions";
@@ -80,7 +82,11 @@ const Itinerary = () => {
         // The trip shows without waiting for its author, a second trip to the API; the author
         // fills in when they arrive, and the trip is still worth showing if they never do.
         getUserById(itineraryData.userId)
-          .then((userData) => { if (!cancelled) setAuthor(userData); })
+          .then((userData) => {
+            if (cancelled) return;
+            setAuthor(userData);
+            if (isOfficialAccount(userData)) countOfficialRoute(itineraryData.title);
+          })
           .catch(() => {});
       } catch (err) {
         if (!cancelled) setError(isNotFoundError(err) ? "notFound" : "loadFailed");
@@ -92,6 +98,7 @@ const Itinerary = () => {
     return () => { cancelled = true; };
   }, [id, loadAttempt]);
 
+  const roads = useTripRoads(itinerary?.places?.length > 1 ? itinerary.id : null);
   const isMine = Boolean(itinerary) && authUser?.id === itinerary.userId;
 
   const itineraryDescription = itinerary?.description
@@ -171,7 +178,7 @@ const Itinerary = () => {
 
   const overview = (
     <div className="itinerary__overview">
-      <TripMap location={itinerary.location} places={itinerary.places} />
+      <TripMap location={itinerary.location} places={itinerary.places} roads={roads} />
     </div>
   );
   const placesEmpty = isMine && !hasPlaces && !justPublished && (
@@ -181,7 +188,7 @@ const Itinerary = () => {
       <Link to={addPlacesPath} className="btn btn--primary">{t("itinerary.addPlaces")}</Link>
     </div>
   );
-  const tripDaysList = <TripDays key={itinerary.id} places={itinerary.places ?? []} editPath={isMine ? addPlacesPath : null} />;
+  const tripDaysList = <TripDays key={itinerary.id} places={itinerary.places ?? []} roads={roads} editPath={isMine ? addPlacesPath : null} />;
 
   const hasSaveBar = isGuest && !isPhone && !isMine;
 

@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { VEHICLE_TYPES } from "@tobeatraveller/shared";
 import { getVehicleTypeIcon } from "../../assets/icons";
+import "./VehicleTypePicker.scss";
 
 // What a trip was done in. Tapping the chosen one again clears it: a trip not done in a van has none.
 // With onSaveToProfile, a person whose "Mi furgo" has no kind yet can save the chosen one there.
@@ -27,7 +28,7 @@ const VehicleTypePicker = ({
     <div className={className} role="group" aria-labelledby={titleId}>
       <h2 id={titleId} className={titleClassName}>{f("vehicleType")}</h2>
       <p className="form__field-note">{fromProfile ? f("vehicleTypeFromProfile") : f("vehicleTypeHint")}</p>
-      <div className="form__icon-group">
+      <div className="form__icon-group vehicle-types">
         {VEHICLE_TYPES.map((type) => {
           const Icon = getVehicleTypeIcon(type);
           return (

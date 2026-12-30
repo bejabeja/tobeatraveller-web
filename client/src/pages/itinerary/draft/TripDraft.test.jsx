@@ -13,6 +13,7 @@ jest.mock("../../../services/itinerary", () => ({
   getItineraryById: jest.fn(), cloneItinerary: jest.fn(), createItinerary: jest.fn(), updateItinerary: jest.fn(),
 }));
 jest.mock("../../../utils/analytics", () => ({ trackEvent: jest.fn() }));
+jest.mock("../../../utils/visitCount", () => ({ countCopiedTripSaved: jest.fn() }));
 jest.mock("../create/plan/StopsMap", () => () => null);
 jest.mock("../../../hooks/useGeocodeSearch", () => ({ useGeocodeSearch: () => ({ searchPOIs: () => Promise.resolve([]) }) }));
 

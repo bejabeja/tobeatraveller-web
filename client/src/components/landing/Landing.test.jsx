@@ -17,7 +17,7 @@ jest.mock("../loadError/LoadError", () => ({ onRetry }) => <button type="button"
 jest.mock("../../hooks/useVanTrips", () => ({ useVanTrips: () => mockVanTrips }));
 let mockDraft = null;
 jest.mock("../../hooks/useUnfinishedDraft", () => ({ useUnfinishedDraft: () => mockDraft }));
-jest.mock("../../services/itinerary", () => ({ getItineraryById: jest.fn() }));
+jest.mock("../../services/itinerary", () => ({ getItineraryRoads: jest.fn(() => Promise.resolve([])), getItineraryById: jest.fn() }));
 
 import { getItineraryById } from "../../services/itinerary";
 import Landing from "./Landing";

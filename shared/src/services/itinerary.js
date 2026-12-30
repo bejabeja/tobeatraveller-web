@@ -15,6 +15,14 @@ export const getItineraryById = async (id) => {
     return response.json();
 };
 
+// The road that arrives at each place of a trip, as [lat, lon] points; null where there is none.
+export const getItineraryRoads = async (id) => {
+    const response = await authFetch(`${baseUrl()}/${id}/roads`);
+    if (!response.ok) await parseError(response, "Failed to fetch the roads of the trip");
+    const { roads } = await response.json();
+    return roads;
+};
+
 export const createItinerary = async (formData) => {
     const response = await authFetch(`${baseUrl()}`, {
         method: "POST",

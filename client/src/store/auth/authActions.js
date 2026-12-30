@@ -8,6 +8,7 @@ import { resetUserInfo } from "../user/userInfoActions";
 import { getUserHint, saveUserHint } from "./userHint";
 import { clearOutbox } from "../../offline/outbox";
 import { cacheClearAll } from "../../utils/offlineCache";
+import { countAccountCreated } from "../../utils/visitCount";
 import { renewPush, unregisterPush, unsubscribeFromPush } from "../../utils/webPush";
 
 // What the forms need to put the error next to its field: the API's status and field, not its
@@ -32,6 +33,7 @@ export const createUser = (user, onSuccess) => {
     return async (dispatch) => {
         try {
             await createNewUser(user);
+            countAccountCreated();
             signIn(dispatch, await login(user), "auth.accountCreated");
             onSuccess?.();
         } catch (error) {
@@ -81,6 +83,7 @@ export const createUserWithGoogle = (signup, onSuccess) => {
     return async (dispatch) => {
         try {
             signIn(dispatch, await completeGoogleSignup(signup), "auth.accountCreated");
+            countAccountCreated();
             onSuccess();
         } catch (error) {
             // There is no field to say it next to.

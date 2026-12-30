@@ -1,4 +1,6 @@
 import { estimatedRoadKm } from '../utils/dayDrivingDistance.js';
+import { logger } from '../utils/logger.js';
+import { simplifyPath } from '../utils/simplifyPath.js';
 
 const PLACES_URL = 'https://api.geoapify.com/v2/places';
 const GEOCODE_URL = 'https://api.geoapify.com/v1/geocode/search';
@@ -32,6 +34,10 @@ const NO_ROAD_NEARBY_STATUS = 400;
 // goes there, and is estimated instead. The roads over the Pyrenees are about twice as long.
 const WRONG_ROAD_TIMES_LONGER = 3;
 const WRONG_ROAD_MIN_KM = 60;
+// The free plan takes 5 requests a second.
+const ROADS_ASKED_AT_ONCE = 4;
+// Whoever opened the map is waiting: a trip of many stops is left for later from here on.
+const ROADS_TIME_LIMIT_MS = 8000;
 // The model invents small businesses it cannot remember by name ("Quesería La Cabra"): it is given
 // the real ones on the map to choose from.
 // What each one is, for the AI: from the name alone it said a brewery made honey.
@@ -64,6 +70,9 @@ const nameWithItsTown = ({ name, city, town, village }) => {
     const placeTown = city ?? town ?? village;
     return placeTown && !name.toLowerCase().includes(placeTown.toLowerCase()) ? `${name}, ${placeTown}` : name;
 };
+
+const isAWrongRoad = (km, expectedKm) => km > WRONG_ROAD_MIN_KM && km > expectedKm * WRONG_ROAD_TIMES_LONGER;
+const expectedKmBetween = (waypoints) => estimatedRoadKm(waypoints.map(({ lat, lon }) => ({ latitude: lat, longitude: lon })));
 
 export class GeoapifyService {
     constructor(apiKey = process.env.GEOAPIFY_API_KEY) {
@@ -172,11 +181,51 @@ export class GeoapifyService {
 
         const response = await this._route(waypoints);
         if (response.status === NO_ROAD_NEARBY_STATUS) {
-            const nearRoads = await Promise.all(waypoints.map(async (waypoint) => (await this._carParkNear(waypoint).catch(() => null)) ?? waypoint));
+            const nearRoads = await this._nearestCarParks(waypoints);
             const retried = await this._route(nearRoads);
             return retried.status === NO_ROAD_NEARBY_STATUS ? null : this._routeKm(retried, nearRoads);
         }
         return this._routeKm(response, waypoints);
+    }
+
+    // The road of each drive ([from, to]) as [lat, lon] points; null for one with no road, or that
+    // goes round the mountains to a road on the other side. Each is asked on its own (it costs the
+    // same as all in one), so a stop with no road leaves the others with theirs. Undefined for one that
+    // failed or there was no time for, to be asked later.
+    async roadPaths(drives) {
+        const paths = drives.map(() => undefined);
+        if (!this.apiKey) return paths;
+
+        const deadline = Date.now() + ROADS_TIME_LIMIT_MS;
+        for (let start = 0; start < drives.length && Date.now() < deadline; start += ROADS_ASKED_AT_ONCE) {
+            const asked = drives.slice(start, start + ROADS_ASKED_AT_ONCE);
+            const answers = await Promise.allSettled(asked.map((drive) => this._roadPath(drive)));
+            answers.forEach(({ status, value, reason }, position) => {
+                if (status === 'fulfilled') paths[start + position] = value;
+                else logger.warn(`Could not get a road: ${reason.message}`);
+            });
+        }
+        return paths;
+    }
+
+    async _roadPath(drive) {
+        let response = await this._route(drive);
+        if (response.status === NO_ROAD_NEARBY_STATUS) {
+            response = await this._route(await this._nearestCarParks(drive));
+            if (response.status === NO_ROAD_NEARBY_STATUS) return null;
+        }
+        if (!response.ok) throw new Error(`Geoapify answered ${response.status}`);
+
+        const { features = [] } = await response.json();
+        const { properties, geometry } = features[0] ?? {};
+        // A line for each drive, each point as [lon, lat].
+        const points = (geometry?.coordinates ?? []).flat().map(([lon, lat]) => [lat, lon]);
+        if (points.length < 2 || isAWrongRoad(properties.distance / METERS_PER_KM, expectedKmBetween(drive))) return null;
+        return simplifyPath(points);
+    }
+
+    _nearestCarParks(waypoints) {
+        return Promise.all(waypoints.map(async (waypoint) => (await this._carParkNear(waypoint).catch(() => null)) ?? waypoint));
     }
 
     _route(waypoints) {
@@ -193,12 +242,10 @@ export class GeoapifyService {
         const { features = [] } = await response.json();
         const { distance, legs = [] } = features[0]?.properties ?? {};
         if (!Number.isFinite(distance)) return null;
-        const stops = waypoints.map(({ lat, lon }) => ({ latitude: lat, longitude: lon }));
         const kmByAWrongRoad = legs.reduce((total, leg, index) => {
             const legKm = leg.distance / METERS_PER_KM;
-            const expectedKm = estimatedRoadKm(stops.slice(index, index + 2));
-            const isAWrongRoad = legKm > WRONG_ROAD_MIN_KM && legKm > expectedKm * WRONG_ROAD_TIMES_LONGER;
-            return isAWrongRoad ? total + legKm - expectedKm : total;
+            const expectedKm = expectedKmBetween(waypoints.slice(index, index + 2));
+            return isAWrongRoad(legKm, expectedKm) ? total + legKm - expectedKm : total;
         }, 0);
         return distance / METERS_PER_KM - kmByAWrongRoad;
     }

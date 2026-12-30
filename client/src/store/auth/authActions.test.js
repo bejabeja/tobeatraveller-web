@@ -3,6 +3,7 @@ jest.mock("../../services/auth", () => ({ createNewUser: jest.fn(), login: jest.
 jest.mock("react-hot-toast", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 jest.mock("../../services/users", () => ({ getUserForAuth: jest.fn() }));
 jest.mock("../../utils/analytics", () => ({ resetAnalytics: jest.fn() }));
+jest.mock("../../utils/visitCount", () => ({ countAccountCreated: jest.fn() }));
 jest.mock("../user/userInfoActions", () => ({ resetUserInfo: () => ({ type: "@userInfo/reset" }) }));
 
 jest.mock("../../utils/webPush", () => ({
@@ -15,6 +16,7 @@ import { getUserForAuth } from "../../services/users";
 import { toast } from "react-hot-toast";
 import { completeGoogleSignup, createNewUser, login, logout } from "../../services/auth";
 import { createUser, createUserWithGoogle, finishGoogleSignIn, initAuthUser, logoutUser } from "./authActions";
+import { countAccountCreated } from "../../utils/visitCount";
 import { renewPush, unregisterPush, unsubscribeFromPush } from "../../utils/webPush";
 
 const HINT = { id: "u1", username: "jane", avatarUrl: null, role: "user" };
@@ -167,5 +169,22 @@ describe("createUser", () => {
     await createUser(ACCOUNT, jest.fn())(() => {});
 
     expect(toast.error).toHaveBeenCalled();
+  });
+});
+
+describe("counting the new accounts", () => {
+  it("counts one made with an email or with Google, and none that failed", async () => {
+    createNewUser.mockResolvedValue({});
+    login.mockResolvedValue(HINT);
+    completeGoogleSignup.mockResolvedValue(HINT);
+    await createUser({}, jest.fn())(() => {});
+    await createUserWithGoogle({}, jest.fn())(() => {});
+    expect(countAccountCreated).toHaveBeenCalledTimes(2);
+
+    createNewUser.mockRejectedValue(new Error("taken"));
+    completeGoogleSignup.mockRejectedValue(new Error("expired"));
+    await createUser({}, jest.fn())(() => {});
+    await createUserWithGoogle({}, jest.fn())(() => {});
+    expect(countAccountCreated).toHaveBeenCalledTimes(2);
   });
 });

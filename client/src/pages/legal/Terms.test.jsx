@@ -21,7 +21,7 @@ describe("Terms", () => {
   it("dates the terms in the reader's language", () => {
     renderTerms();
 
-    expect(screen.getByText("legalTerms.lastUpdated: 29 de diciembre de 2026")).toBeInTheDocument();
+    expect(screen.getByText("legalTerms.lastUpdated: 30 de diciembre de 2026")).toBeInTheDocument();
   });
 
   it("explains the Premium subscription: payments, renewal and the right of withdrawal", () => {

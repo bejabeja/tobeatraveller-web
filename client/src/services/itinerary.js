@@ -1,1 +1,1 @@
-export { getItineraryById, createItinerary, cloneItinerary, deleteItinerary, updateItinerary, setItineraryVisibility } from '@tobeatraveller/shared';
+export { getItineraryById, getItineraryRoads, createItinerary, cloneItinerary, deleteItinerary, updateItinerary, setItineraryVisibility } from '@tobeatraveller/shared';

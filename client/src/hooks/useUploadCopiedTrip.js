@@ -9,6 +9,7 @@ import { selectAuthUser } from "../store/auth/authSelectors";
 import { setUserInfoItineraries } from "../store/user/userInfoActions";
 import { trackEvent } from "../utils/analytics";
 import { ANALYTICS_EVENTS } from "../utils/analyticsEvents";
+import { countCopiedTripSaved } from "../utils/visitCount";
 
 const asFormData = (body) => {
   const formData = new FormData();
@@ -40,6 +41,7 @@ export const useUploadCopiedTrip = (tripId, { onUploaded }) => {
 
   const open = (id) => {
     onUploaded();
+    countCopiedTripSaved();
     dispatch(setUserInfoItineraries());
     navigate(`/itinerary/${id}`, { replace: true });
   };

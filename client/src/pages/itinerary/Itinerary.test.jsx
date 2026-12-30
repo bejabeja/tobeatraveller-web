@@ -10,10 +10,11 @@ jest.mock("../../store/auth/authSelectors", () => ({ selectIsAuthenticated: () =
 jest.mock("../../hooks/usePackingListProgress", () => ({ usePackingListProgress: () => (list) => list }));
 jest.mock("../../store/user/userInfoSelectors.js", () => ({ selectMe: () => null }));
 jest.mock("../../store/user/userInfoActions.js", () => ({ setUserInfo: jest.fn(), setUserInfoItineraries: jest.fn() }));
-jest.mock("../../services/itinerary.js", () => ({ getItineraryById: jest.fn(), cloneItinerary: jest.fn(), deleteItinerary: jest.fn(), setItineraryVisibility: jest.fn() }));
+jest.mock("../../services/itinerary.js", () => ({ getItineraryRoads: jest.fn(() => Promise.resolve([])), getItineraryById: jest.fn(), cloneItinerary: jest.fn(), deleteItinerary: jest.fn(), setItineraryVisibility: jest.fn() }));
 jest.mock("../../services/users.js", () => ({ getUserById: jest.fn(() => Promise.resolve({ id: "u2", username: "ana" })) }));
 jest.mock("../../hooks/useLike.js", () => ({ useLike: () => ({ isLiked: false, likesCount: 0, handleToggleLike: jest.fn() }) }));
 jest.mock("../../hooks/usePageMeta.js", () => ({ usePageMeta: jest.fn() }));
+jest.mock("../../utils/visitCount", () => ({ countOfficialRoute: jest.fn() }));
 jest.mock("../../utils/analytics", () => ({ trackEvent: jest.fn() }));
 jest.mock("../../services/vanLogs", () => ({ getVanLogStats: jest.fn(() => Promise.resolve({ byTrip: [] })) }));
 jest.mock("../../components/itineraries/map/Map.jsx", () => () => null);
@@ -26,6 +27,7 @@ import toast from "react-hot-toast";
 import { getUserById } from "../../services/users.js";
 import { getVanLogStats } from "../../services/vanLogs";
 import { trackEvent } from "../../utils/analytics";
+import { countOfficialRoute } from "../../utils/visitCount";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import { draftOfTrip, readCopiedTrip, saveCopiedTrip } from "../../utils/copiedTripStorage";
 import Itinerary from "./Itinerary";
@@ -49,6 +51,20 @@ it("shows the trip with its dates in the app language", async () => {
 
   expect(await screen.findByRole("heading", { name: "Algarve" })).toBeInTheDocument();
   expect(screen.getByText(/2.4 oct 2026/)).toBeInTheDocument();
+});
+
+it("counts by its title the visit to an official route, and never which trip of a person is seen", async () => {
+  countOfficialRoute.mockClear();
+  getItineraryById.mockResolvedValue(TRIP);
+  const { unmount } = renderTrip();
+  await screen.findByText("@ana");
+  expect(countOfficialRoute).not.toHaveBeenCalled();
+  unmount();
+
+  getUserById.mockResolvedValueOnce({ id: "u2", username: "tobeatraveller_espana", role: "official" });
+  renderTrip();
+  await screen.findByText("@tobeatraveller_espana");
+  expect(countOfficialRoute).toHaveBeenCalledWith("Algarve");
 });
 
 it("leaves out the dates of an official route, which is an idea for any year", async () => {

@@ -5,9 +5,16 @@ import { COLORS, RADIUS, TEXT, THEME } from '../../utils/styles';
 // Map only on native, react-native-maps doesn't support web
 const MapView = Platform.OS !== 'web' ? require('react-native-maps').default : null;
 const Marker  = Platform.OS !== 'web' ? require('react-native-maps').Marker  : null;
+const Polyline = Platform.OS !== 'web' ? require('react-native-maps').Polyline : null;
 
-const ItineraryMap = ({ places, t }) => {
+const ROADS_CREDIT = 'Powered by Geoapify © OpenStreetMap';
+
+const toCoordinate = ([latitude, longitude]) => ({ latitude, longitude });
+
+// `roads` has the one that arrives at each place, in the same order.
+const ItineraryMap = ({ places, roads, t }) => {
   const mapRef = useRef(null);
+  const knownRoads = (roads ?? []).filter(Boolean);
   const validPlaces = places.filter(p => p.latitude && p.longitude);
   // Numbered as the list below is: by day, or by stop in a trip of one day.
   const isOneDay = new Set(places.map(({ dayNumber }) => dayNumber ?? 1)).size === 1;
@@ -48,6 +55,9 @@ const ItineraryMap = ({ places, t }) => {
             }
           }}
         >
+          {knownRoads.map((road, index) => (
+            <Polyline key={`road-${index}`} coordinates={road.map(toCoordinate)} strokeColor={COLORS.accent} strokeWidth={4} />
+          ))}
           {validPlaces.map((place, i) => (
             <Marker
               key={i}
@@ -64,6 +74,7 @@ const ItineraryMap = ({ places, t }) => {
           ))}
         </MapView>
       </View>
+      {knownRoads.length > 0 && <Text style={mapStyles.credit}>{ROADS_CREDIT}</Text>}
     </View>
   );
 };
@@ -72,6 +83,7 @@ const mapStyles = StyleSheet.create({
   title: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text, marginBottom: 12 },
   container: { borderRadius: RADIUS.card, overflow: 'hidden' },
   map: { width: '100%', height: 240 },
+  credit: { marginTop: 4, fontSize: TEXT.label, color: THEME.secondary },
   marker: {
     width: 28, height: 28, borderRadius: 14,
     backgroundColor: COLORS.primary, borderWidth: 2, borderColor: '#fff',
