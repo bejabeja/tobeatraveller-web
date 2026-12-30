@@ -23,7 +23,8 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-redux': ['redux', 'react-redux', '@reduxjs/toolkit', 'redux-thunk'],
-          'vendor-map': ['leaflet', 'react-leaflet', 'maplibre-gl', '@maplibre/maplibre-gl-leaflet'],
+          // Without maplibre, seven times bigger and only for the map of Explore: it goes with that one.
+          'vendor-map': ['leaflet', 'react-leaflet'],
           'vendor-ui': ['react-icons', 'react-hot-toast'],
           'vendor-utils': ['lodash'],
         }
