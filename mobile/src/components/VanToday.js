@@ -1,9 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { formatAmount } from '@tobeatraveller/shared';
 import { useVanToday } from '../hooks/useVanToday';
-import { shadow } from '../utils/styles';
+import { PAGE_GUTTER, RADIUS, TEXT, THEME } from '../utils/styles';
+import AppButton from './AppButton';
 import MaintenanceDueNotice from './MaintenanceDueNotice';
 import ToolShortcuts from './ToolShortcuts';
 
@@ -34,10 +34,7 @@ const VanToday = ({ navigation, userId }) => {
     <View style={styles.wrap}>
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">{t('vanToday.title')}</Text>
-        <TouchableOpacity style={styles.addBtn} onPress={() => navigation.navigate('VanLogEntryForm')} accessibilityRole="button">
-          <Ionicons name="add" size={18} color="#fff" />
-          <Text style={styles.addBtnText}>{t('vanToday.addExpense')}</Text>
-        </TouchableOpacity>
+        <AppButton kind="outline" icon="add" label={t('vanToday.addExpense')} onPress={() => navigation.navigate('VanLogEntryForm')} />
       </View>
 
       <View style={styles.cards}>
@@ -59,22 +56,13 @@ const VanToday = ({ navigation, userId }) => {
 };
 
 const styles = StyleSheet.create({
-  wrap: {
-    margin: 16, marginBottom: 0, padding: 16, gap: 14,
-    backgroundColor: '#fff', borderRadius: 16,
-    ...shadow(2, 0.06, 8, 2),
-  },
+  wrap: { marginHorizontal: PAGE_GUTTER, gap: 12 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  title: { flex: 1, fontSize: 18, fontWeight: '800', color: '#111827' },
-  addBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: '#B5501B', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14,
-  },
-  addBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  cards: { flexDirection: 'row', gap: 10 },
-  card: { flex: 1, backgroundColor: '#f8fafc', borderRadius: 12, padding: 12, gap: 4 },
-  cardLabel: { fontSize: 12, color: '#6b7280' },
-  cardValue: { fontSize: 15, fontWeight: '700', color: '#111827' },
+  title: { flex: 1, fontSize: TEXT.section, fontWeight: '700', color: THEME.text },
+  cards: { flexDirection: 'row', gap: 12 },
+  card: { flex: 1, padding: 16, gap: 4, borderRadius: RADIUS.card, backgroundColor: THEME.surface },
+  cardLabel: { fontSize: TEXT.small, color: THEME.secondary },
+  cardValue: { fontSize: TEXT.section, lineHeight: 26, fontWeight: '700', color: THEME.text },
 });
 
 export default VanToday;

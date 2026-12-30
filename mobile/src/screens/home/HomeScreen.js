@@ -3,7 +3,6 @@ import {
   Image, RefreshControl, ScrollView,
   StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -17,6 +16,7 @@ import {
   greetingName, HOME_TABS, initNotifications, refreshUnreadCount, selectAuthUser, selectIsAuthenticated, selectMe, selectUnreadCount,
 } from '@tobeatraveller/shared';
 import { EmailVerificationBanner } from '../../components/EmailVerificationBanner';
+import AppButton from '../../components/AppButton';
 import ItineraryCard from '../../components/ItineraryCard';
 import NextTripCard from '../../components/NextTripCard';
 import VanToday from '../../components/VanToday';
@@ -24,7 +24,7 @@ import HomeNews from '../../components/HomeNews';
 import AccountMenuButton from '../../components/AccountMenuButton';
 import WorldMapSection from '../../components/WorldMapSection';
 import { ItineraryCardSkeleton, UserAvatarSkeleton } from '../../components/Skeleton';
-import { COLORS, shadow } from '../../utils/styles';
+import { COLORS, PAGE_GUTTER, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 
 const HomeScreen = ({ navigation }) => {
   const { t, i18n } = useTranslation();
@@ -69,7 +69,7 @@ const HomeScreen = ({ navigation }) => {
     dispatch(initFeed(1));
   }, [isAuthenticated, dispatch]);
 
-
+  const followsSomeone = me?.followingListIds?.length > 0;
   const tab = chosenTab ?? HOME_TABS.DISCOVER;
 
   const handleRefresh = async () => {
@@ -88,55 +88,38 @@ const HomeScreen = ({ navigation }) => {
     <ScrollView
       style={styles.container}
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingBottom: 24 }}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#B5501B" />}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={COLORS.accent} />}
     >
-      {/* Hero */}
-      <LinearGradient
-        colors={[COLORS.accentDark, COLORS.accent]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.hero, { paddingTop: insets.top + 20 }]}
-      >
-        <View style={styles.heroRow}>
-          {isAuthenticated ? (
-            <Text style={[styles.heroTitle, styles.heroGreeting]} numberOfLines={1}>
-              {t('home.heroGreeting', { username: greetingName({ name: me?.name, username: me?.username ?? authUser?.username }) })}
-            </Text>
-          ) : (
-            <View style={styles.heroHeading}>
-              <Text style={styles.heroTitle}>{t('home.heroTitle')}</Text>
-              <Text style={styles.heroSubtitle}>{t('home.heroSubtitle')}</Text>
-              <View style={styles.heroGuestButtons}>
-                <TouchableOpacity style={styles.heroPrimaryBtn} onPress={() => navigation.navigate('Register')} accessibilityRole="button">
-                  <Text style={styles.heroPrimaryBtnText}>{t('nav.createAccountBtn')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.heroSecondaryBtn} onPress={() => navigation.navigate('Login')} accessibilityRole="button">
-                  <Text style={styles.heroSecondaryBtnText}>{t('nav.login')}</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+      <View style={styles.greeting}>
+        <Text style={styles.greetingTitle} accessibilityRole="header">
+          {isAuthenticated
+            ? t('home.heroGreeting', { username: greetingName({ name: me?.name, username: me?.username ?? authUser?.username }) })
+            : t('home.heroTitle')}
+        </Text>
+        <View style={styles.greetingActions}>
+          {isAuthenticated && (
+            <TouchableOpacity
+              style={styles.bell}
+              onPress={() => navigation.navigate('Notifications')}
+              accessibilityRole="button"
+              accessibilityLabel={unreadCount > 0 ? `${t('nav.notifications')}, ${t('notifications.newCount', { count: unreadCount })}` : t('nav.notifications')}
+            >
+              <Ionicons name="notifications-outline" size={24} color={THEME.text} />
+              {unreadCount > 0 && <View style={styles.bellDot} />}
+            </TouchableOpacity>
           )}
-          <View style={styles.heroActions}>
-            {isAuthenticated && (
-              <TouchableOpacity
-                style={styles.bellBtn}
-                onPress={() => navigation.navigate('Notifications')}
-                activeOpacity={0.7}
-              >
-                <Ionicons name="notifications-outline" size={24} color="#fff" />
-                {unreadCount > 0 && (
-                  <View style={styles.bellBadge}>
-                    <Text style={styles.bellBadgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            )}
-            <AccountMenuButton navigation={navigation} color="#fff" isGuest={!isAuthenticated} />
-          </View>
+          <AccountMenuButton navigation={navigation} color={THEME.text} style={styles.bell} isGuest={!isAuthenticated} />
         </View>
-        {isAuthenticated && <NextTripCard navigation={navigation} />}
-      </LinearGradient>
+      </View>
+
+      {isAuthenticated ? <NextTripCard navigation={navigation} /> : (
+        <View style={styles.pitch}>
+          <Text style={styles.pitchText}>{t('home.heroSubtitle')}</Text>
+          <AppButton label={t('nav.createAccountBtn')} onPress={() => navigation.navigate('Register')} />
+          <AppButton kind="outline" label={t('nav.login')} onPress={() => navigation.navigate('Login')} />
+        </View>
+      )}
 
       {isAuthenticated && <EmailVerificationBanner />}
 
@@ -180,28 +163,14 @@ const HomeScreen = ({ navigation }) => {
           ) : feed.length === 0 && feedFailed ? (
             <View style={styles.feedEmpty}>
               <Text style={styles.feedEmptyTitle}>{t('explore.errorMsg')}</Text>
-              <TouchableOpacity style={styles.feedEmptyBtn} onPress={() => dispatch(initFeed(1))} accessibilityRole="button">
-                <Text style={styles.feedEmptyBtnText}>{t('common.retry')}</Text>
-              </TouchableOpacity>
+              <AppButton kind="outline" label={t('common.retry')} onPress={() => dispatch(initFeed(1))} />
             </View>
           ) : feed.length === 0 ? (
             <View style={styles.feedEmpty}>
-              <Text style={styles.feedEmptyIcon}>🗺️</Text>
-              <Text style={styles.feedEmptyTitle}>{t('home.noFeedTrips')}</Text>
-              <View style={styles.feedEmptyCtas}>
-                <TouchableOpacity
-                  style={styles.feedEmptyBtn}
-                  onPress={() => navigation.navigate('Community')}
-                >
-                  <Text style={styles.feedEmptyBtnText}>{t('home.findTravelers')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.feedEmptyBtn, styles.feedEmptyBtnPrimary]}
-                  onPress={() => navigation.navigate('CreateItinerary')}
-                >
-                  <Text style={[styles.feedEmptyBtnText, styles.feedEmptyBtnTextPrimary]}>{t('home.shareFirstTrip')}</Text>
-                </TouchableOpacity>
-              </View>
+              <Ionicons name="person-add-outline" size={28} color={THEME.paragraph} />
+              <Text style={styles.feedEmptyTitle}>{t(followsSomeone ? 'home.noFeedTrips' : 'home.notFollowing')}</Text>
+              <Text style={styles.feedEmptyText}>{t('home.noFeedText')}</Text>
+              <AppButton label={t('home.seePeople')} onPress={() => navigation.navigate('Community')} />
             </View>
           ) : (
             <View style={styles.grid}>
@@ -229,12 +198,10 @@ const HomeScreen = ({ navigation }) => {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <View style={styles.sectionHeading}>
-            <Text style={styles.sectionTitle}>{t('home.featuredTrips')}</Text>
+            <Text style={styles.sectionTitle} accessibilityRole="header">{t('home.vanTrips')}</Text>
             {!isAuthenticated && <Text style={styles.sectionSubtitle}>{t('home.featuredSubtitle')}</Text>}
           </View>
-          <TouchableOpacity onPress={() => navigation.navigate('Explore')}>
-            <Text style={styles.seeAll}>{t('common.seeAll')}</Text>
-          </TouchableOpacity>
+          <AppButton kind="link" label={t('home.seeAll')} onPress={() => navigation.navigate('Explore')} />
         </View>
 
         <View style={styles.grid}>
@@ -261,12 +228,10 @@ const HomeScreen = ({ navigation }) => {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <View style={styles.sectionHeading}>
-            <Text style={styles.sectionTitle}>{t('home.peopleYouMayLike')}</Text>
+            <Text style={styles.sectionTitle} accessibilityRole="header">{t('home.peopleYouMayLike')}</Text>
             {!isAuthenticated && <Text style={styles.sectionSubtitle}>{t('home.peopleSubtitle')}</Text>}
           </View>
-          <TouchableOpacity onPress={() => navigation.navigate('Community')}>
-            <Text style={styles.seeAll}>{t('home.seeAllPeople')}</Text>
-          </TouchableOpacity>
+          <AppButton kind="link" label={t('home.seeAllPeople')} onPress={() => navigation.navigate('Community')} />
         </View>
 
         <ScrollView
@@ -283,15 +248,13 @@ const HomeScreen = ({ navigation }) => {
                   onPress={() => navigation.navigate('UserProfile', { id: user.id })}
                   activeOpacity={0.8}
                 >
-                  <View style={styles.avatarWrapper}>
-                    {user.avatarUrl ? (
-                      <Image source={{ uri: user.avatarUrl }} style={styles.avatar} />
-                    ) : (
-                      <View style={[styles.avatar, styles.avatarFallback]}>
-                        <Text style={styles.avatarInitial}>{user.username?.charAt(0).toUpperCase() || '?'}</Text>
-                      </View>
-                    )}
-                  </View>
+                  {user.avatarUrl ? (
+                    <Image source={{ uri: user.avatarUrl }} style={styles.avatar} />
+                  ) : (
+                    <View style={[styles.avatar, styles.avatarFallback]}>
+                      <Text style={styles.avatarInitial}>{user.username?.charAt(0).toUpperCase() || '?'}</Text>
+                    </View>
+                  )}
                   <Text style={styles.username} numberOfLines={1}>@{user.username}</Text>
                   {user.totalItineraries > 0 && (
                     <Text style={styles.userTrips}>{t('community.trips', { count: user.totalItineraries })}</Text>
@@ -309,7 +272,6 @@ const HomeScreen = ({ navigation }) => {
       {/* CTA for guests */}
       {!isAuthenticated && (
         <View style={styles.cta}>
-          <Text style={styles.ctaEmoji}>✈️</Text>
           <Text style={styles.ctaTitle}>{t('home.joinCommunity')}</Text>
           <Text style={styles.ctaSubtitle}>
             {t('home.joinCommunityDesc')}
@@ -328,97 +290,57 @@ const HomeScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg },
+  container: { flex: 1, backgroundColor: THEME.page },
+  content: { gap: 24, paddingBottom: 32 },
 
-  hero: {
-    paddingHorizontal: 20, paddingBottom: 4,
+  greeting: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingLeft: PAGE_GUTTER, paddingRight: PAGE_GUTTER - 10, marginBottom: -8 },
+  greetingTitle: { flex: 1, paddingTop: 6, fontSize: TEXT.page, lineHeight: 32, fontWeight: '700', color: THEME.text },
+  greetingActions: { flexDirection: 'row' },
+  bell: { width: TOUCH_SIZE, height: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
+  bellDot: {
+    position: 'absolute', top: 9, right: 10, width: 10, height: 10, borderRadius: 5,
+    borderWidth: 2, borderColor: THEME.page, backgroundColor: COLORS.primary,
   },
-  heroRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: 20 },
-  heroTitle: { fontSize: 26, fontWeight: '800', color: '#fff', letterSpacing: -0.3 },
-  heroSubtitle: { fontSize: 14, color: '#A8D5C7', marginTop: 4 },
-  heroGuestButtons: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  heroPrimaryBtn: { backgroundColor: '#fff', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 18 },
-  heroPrimaryBtnText: { color: COLORS.accent, fontWeight: '700', fontSize: 14 },
-  heroSecondaryBtn: { borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 18 },
-  heroSecondaryBtnText: { color: '#fff', fontWeight: '600', fontSize: 14 },
-  heroGreeting: { flex: 1, marginRight: 12 },
-  heroHeading: { flex: 1 },
 
-  heroActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  bellBtn: { padding: 4, position: 'relative' },
-  bellBadge: {
-    position: 'absolute', top: 0, right: 0,
-    minWidth: 16, height: 16, borderRadius: 8,
-    paddingHorizontal: 3,
-    backgroundColor: '#B5501B',
-    alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1.5, borderColor: COLORS.accentDark,
-  },
-  bellBadgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },
+  pitch: { gap: 12, paddingHorizontal: PAGE_GUTTER },
+  pitchText: { marginBottom: 4, fontSize: TEXT.body, lineHeight: 23, color: THEME.paragraph },
 
   tabs: {
-    flexDirection: 'row', gap: 4, marginHorizontal: 16, marginTop: 20, padding: 4,
-    backgroundColor: '#eef0f3', borderRadius: 12,
+    flexDirection: 'row', marginHorizontal: PAGE_GUTTER, marginBottom: -8, padding: 4,
+    borderRadius: RADIUS.control, backgroundColor: THEME.surfaceMuted,
   },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 9 },
-  tabActive: { backgroundColor: '#fff', ...shadow(1, 0.08, 4, 1) },
-  tabText: { fontSize: 13, fontWeight: '600', color: '#6b7280' },
-  tabTextActive: { color: '#111827' },
+  tab: { flex: 1, minHeight: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center', borderRadius: 9 },
+  tabActive: { backgroundColor: THEME.surface },
+  tabText: { fontSize: TEXT.small, color: THEME.paragraph },
+  tabTextActive: { fontWeight: '600', color: THEME.text },
 
-  feedEmpty: { alignItems: 'center', paddingVertical: 40, gap: 8 },
-  feedEmptyIcon: { fontSize: 40 },
-  feedEmptyTitle: { fontSize: 16, fontWeight: '700', color: '#111827' },
-  feedEmptySub: { fontSize: 13, color: '#6b7280', textAlign: 'center' },
-  feedEmptyCtas: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 8 },
-  feedEmptyBtn: {
-    backgroundColor: COLORS.primary, borderRadius: 999,
-    paddingVertical: 10, paddingHorizontal: 20,
-  },
-  feedEmptyBtnText: { color: '#fff', fontWeight: '600', fontSize: 13 },
-  feedEmptyBtnPrimary: { backgroundColor: COLORS.accent },
-  feedEmptyBtnTextPrimary: { color: '#fff' },
+  feedEmpty: { alignItems: 'center', gap: 10, padding: 24, borderRadius: RADIUS.card, backgroundColor: THEME.surface },
+  feedEmptyTitle: { fontSize: TEXT.card, fontWeight: '600', color: THEME.text, textAlign: 'center' },
+  feedEmptyText: { marginBottom: 6, fontSize: TEXT.small, lineHeight: 20, color: THEME.secondary, textAlign: 'center' },
 
-  section: { paddingHorizontal: 16, paddingTop: 20 },
-  sectionHeader: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'flex-start', marginBottom: 12,
-  },
-  sectionHeading: { flex: 1, marginRight: 12 },
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: '#111827' },
-  sectionSubtitle: { fontSize: 13, color: '#6b7280', marginTop: 2 },
-  seeAll: { fontSize: 13, color: COLORS.primary, fontWeight: '600', paddingTop: 2 },
-  loader: { marginVertical: 20 },
-  empty: { color: '#6b7280', fontSize: 14, marginTop: 8 },
+  section: { paddingHorizontal: PAGE_GUTTER },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 8 },
+  sectionHeading: { flex: 1 },
+  sectionTitle: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text },
+  sectionSubtitle: { marginTop: 2, fontSize: TEXT.small, color: THEME.secondary },
+  empty: { fontSize: TEXT.small, color: THEME.secondary },
 
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  gridItem: { width: '47.5%' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
+  gridItem: { width: '48.2%' },
 
-  usersList: { gap: 12, paddingVertical: 4 },
+  usersList: { gap: 12 },
   userCard: { width: 88, alignItems: 'center' },
-  avatarWrapper: { ...shadow(2, 0.08, 6, 2), borderRadius: 32 },
   avatar: { width: 64, height: 64, borderRadius: 32 },
-  avatarFallback: { backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center' },
-  avatarInitial: { color: '#fff', fontSize: 22, fontWeight: '700' },
-  username: { fontSize: 12, color: '#374151', marginTop: 6, textAlign: 'center', width: 88 },
-  userTrips: { fontSize: 11, color: '#6b7280', marginTop: 1 },
+  avatarFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.accent },
+  avatarInitial: { fontSize: 22, fontWeight: '700', color: '#fff' },
+  username: { width: 88, marginTop: 6, fontSize: TEXT.label, color: THEME.paragraph, textAlign: 'center' },
+  userTrips: { marginTop: 1, fontSize: TEXT.label, color: THEME.secondary },
 
-  cta: {
-    margin: 16, marginTop: 20,
-    backgroundColor: COLORS.accent, borderRadius: 16,
-    padding: 24, alignItems: 'center',
-    ...shadow(4, 0.18, 12, 4),
-  },
-  ctaEmoji: { fontSize: 32, marginBottom: 8 },
-  ctaTitle: { fontSize: 20, fontWeight: '800', color: '#fff', textAlign: 'center' },
-  ctaSubtitle: {
-    fontSize: 13, color: '#A8D5C7', textAlign: 'center',
-    marginTop: 8, lineHeight: 20, marginBottom: 16,
-  },
-  ctaBtn: {
-    backgroundColor: '#fff', borderRadius: 999,
-    paddingHorizontal: 24, paddingVertical: 12,
-  },
-  ctaBtnText: { fontSize: 14, fontWeight: '700', color: COLORS.accent },
+  cta: { alignItems: 'center', marginHorizontal: PAGE_GUTTER, padding: 24, borderRadius: RADIUS.card, backgroundColor: COLORS.accent },
+  ctaTitle: { fontSize: TEXT.section, fontWeight: '700', color: '#fff', textAlign: 'center' },
+  ctaSubtitle: { marginTop: 8, marginBottom: 16, fontSize: TEXT.small, lineHeight: 20, color: 'rgba(255,255,255,0.9)', textAlign: 'center' },
+  ctaBtn: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, borderRadius: RADIUS.control, backgroundColor: THEME.surface },
+  ctaBtnText: { fontSize: TEXT.body, fontWeight: '600', color: THEME.text },
 });
 
 export default HomeScreen;

@@ -4,7 +4,7 @@ import { Alert, FlatList, Image, Modal, ScrollView, StyleSheet, Text, TextInput,
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import {
-  currencyOptions, getCurrencySymbol, isNetworkError, NO_TRIP_CATEGORY, placeCategoriesToPick, formatBudgetAmount,
+  aiPaceOptions, currencyOptions, getCurrencySymbol, isNetworkError, NO_TRIP_CATEGORY, placeCategoriesToPick, formatBudgetAmount,
   TRIP_BUDGET_PRESETS, TRIP_QUICK_DURATIONS, itineraryCategories, VEHICLE_TYPES,
   localCalendarDay, stepNameHintKey, tripEndDate, parseDecimalInput,
 } from '@tobeatraveller/shared';
@@ -341,33 +341,65 @@ export const BudgetSection = ({ budget, setBudget, currency, setCurrency, travel
   );
 };
 
+// ─── Stepper ─────────────────────────────────────────────────────────────────
+export const Stepper = ({ value, max, onChange }) => {
+  const { t } = useTranslation();
+  return (
+    <View style={s.stepperBox}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('common.decrease')}
+        style={[s.stepperBtn, value <= 1 && s.stepperBtnDisabled]}
+        onPress={() => onChange(value - 1)}
+        disabled={value <= 1}
+      >
+        <Ionicons name="remove" size={20} color={THEME.text} />
+      </TouchableOpacity>
+      <Text style={s.stepperValue}>{value}</Text>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('common.increase')}
+        style={[s.stepperBtn, value >= max && s.stepperBtnDisabled]}
+        onPress={() => onChange(value + 1)}
+        disabled={value >= max}
+      >
+        <Ionicons name="add" size={20} color={THEME.text} />
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+// ─── PacePicker ──────────────────────────────────────────────────────────────
+export const PacePicker = ({ value, onChange }) => {
+  const { t } = useTranslation();
+  const chosen = aiPaceOptions.find((option) => option.value === value);
+  return (
+    <>
+      <View style={s.paceRow}>
+        {aiPaceOptions.map((option) => (
+          <TouchableOpacity
+            key={option.value}
+            style={[s.paceOption, value === option.value && s.paceOptionOn]}
+            onPress={() => onChange(option.value)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: value === option.value }}
+          >
+            <Text style={[s.paceText, value === option.value && s.paceTextOn]}>{t(`itineraryForm.${option.labelKey}`)}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+      {chosen && <Text style={s.hint}>{t(`itineraryForm.${chosen.descKey}`)}</Text>}
+    </>
+  );
+};
+
 // ─── TravellersSection ───────────────────────────────────────────────────────
 export const TravellersSection = ({ value, onChange }) => {
   const { t } = useTranslation();
   return (
     <Card title={t('itineraryForm.travellers')}>
       <View style={s.stepperRow}>
-        <View style={s.stepperBox}>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={t('common.decrease')}
-            style={[s.stepperBtn, value <= 1 && s.stepperBtnDisabled]}
-            onPress={() => onChange(Math.max(1, value - 1))}
-            disabled={value <= 1}
-          >
-            <Ionicons name="remove" size={20} color={THEME.text} />
-          </TouchableOpacity>
-          <Text style={s.stepperValue}>{value}</Text>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={t('common.increase')}
-            style={[s.stepperBtn, value >= 20 && s.stepperBtnDisabled]}
-            onPress={() => onChange(Math.min(20, value + 1))}
-            disabled={value >= 20}
-          >
-            <Ionicons name="add" size={20} color={THEME.text} />
-          </TouchableOpacity>
-        </View>
+        <View style={s.travellersStepper}><Stepper value={value} max={20} onChange={onChange} /></View>
         <Text style={s.stepperLabel}>{value === 1 ? t('itineraryForm.travellingSolo') : t('itineraryForm.groupOf', { count: value })}</Text>
       </View>
     </Card>
@@ -492,7 +524,8 @@ export const s = StyleSheet.create({
   perPerson: { fontSize: TEXT.small, color: THEME.secondary },
 
   stepperRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  stepperBox: { ...FIELD_BOX, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: 160, paddingHorizontal: 0 },
+  stepperBox: { ...FIELD_BOX, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 0 },
+  travellersStepper: { width: 160 },
   stepperBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   stepperBtnDisabled: { opacity: 0.35 },
   stepperValue: { minWidth: 28, fontSize: FIELD_BOX.fontSize, fontWeight: '600', color: THEME.text, textAlign: 'center' },

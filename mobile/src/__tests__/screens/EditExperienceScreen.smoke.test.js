@@ -12,12 +12,16 @@ jest.mock('../../components/ExperienceStartDate', () => () => null);
 jest.mock('../../components/PhotoPickerCard', () => ({ PhotoPickerCard: () => null }));
 // The sections are other tests' business; the kind of vehicle is the one thing needed here.
 jest.mock('../../screens/itinerary/ItineraryFormShared', () => ({
+  ...jest.requireActual('../../screens/itinerary/ItineraryFormShared'),
   VehicleTypeSection: ({ value, onChange }) => {
     const { TextInput } = require('react-native');
     return <TextInput testID="vehicle-type" value={value ?? ''} onChangeText={(text) => onChange(text || null)} />;
   },
 }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/tripDays.js'),
+  ...jest.requireActual('../../../../shared/src/utils/dayLeg.js'),
+  ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
   ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
   ...jest.requireActual('../../../../shared/src/utils/experienceDates.js'),
   ...jest.requireActual('../../../../shared/src/utils/experienceStepNote.js'),
@@ -205,4 +209,18 @@ describe('a public experience without moments', () => {
     expect(savedBody().isPublic).toBe(false);
     alertSpy.mockRestore();
   });
+});
+
+// Regression: the back arrow opened the questions for the AI, never asked for, instead of leaving.
+it('goes back to the trip from the route, and to the route from the questions for the AI', async () => {
+  await renderScreen(TRIP);
+
+  fireEvent.press(screen.getByText('planTrip.another'));
+  expect(screen.getByText('createExperience.heroInput')).toBeTruthy();
+  fireEvent.press(screen.getByLabelText('common.back'));
+
+  expect(screen.getByText('editItinerary.title')).toBeTruthy();
+  expect(navigation.goBack).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByLabelText('common.back'));
+  expect(navigation.goBack).toHaveBeenCalled();
 });

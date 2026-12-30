@@ -9,6 +9,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key, vars) => (vars ? `${key}:${vars.email}` : key) }),
 }));
 jest.mock('@tobeatraveller/shared', () => ({
+  COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
   resendVerificationEmail: jest.fn(),
   selectMe: jest.fn(),
   setUserInfo: (id) => ({ type: 'setUserInfo', id }),

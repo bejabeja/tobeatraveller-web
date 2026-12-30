@@ -15,13 +15,13 @@ it('can be left without a date', () => {
   render(<ExperienceStartDate value="" days={5} onChange={jest.fn()} />);
 
   expect(screen.queryByText('createExperience.notSureYet')).toBeNull();
-  expect(screen.queryByText(/📅/)).toBeNull();
+  expect(screen.queryByText(/20\d\d/)).toBeNull();
 });
 
 it('shows when the experience runs once the day is typed', () => {
   render(<ExperienceStartDate value="2026-10-30" days={5} onChange={jest.fn()} />);
 
-  expect(screen.getByText(/📅/)).toBeTruthy();
+  expect(screen.getByText(/3 nov/)).toBeTruthy();
   expect(screen.queryByText('createExperience.invalidDate')).toBeNull();
 });
 

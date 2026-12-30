@@ -83,7 +83,7 @@ const CreateButton = ({ onPress, label }) => (
 
 // Room for the icon and its label; the phone's bottom inset (the iPhone home
 // indicator) is added on top so neither ends up under it.
-const TAB_BAR_HEIGHT = 64;
+const TAB_BAR_HEIGHT = 68;
 const TAB_BAR_BOTTOM_PADDING = 8;
 
 const TabNavigator = ({ navigation }) => {
@@ -115,7 +115,7 @@ const TabNavigator = ({ navigation }) => {
             paddingTop: 6,
             backgroundColor: '#fff',
           },
-          tabBarLabelStyle: { fontSize: 11, fontWeight: '500' },
+          tabBarLabelStyle: { fontSize: 11, lineHeight: 15, fontWeight: '500' },
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons
               name={TAB_ICONS[route.name]
@@ -235,15 +235,15 @@ const tb = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 27,
-    backgroundColor: '#B5501B',
+    backgroundColor: COLORS.accent,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
     borderColor: '#fff',
     ...Platform.select({
-      web: { boxShadow: '0px 4px 12px rgba(181, 80, 27,0.45)' },
+      web: { boxShadow: '0px 4px 12px rgba(30, 77, 85,0.35)' },
       default: {
-        shadowColor: '#B5501B',
+        shadowColor: COLORS.accent,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.45,
         shadowRadius: 10,

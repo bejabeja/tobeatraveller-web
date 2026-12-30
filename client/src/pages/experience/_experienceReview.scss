@@ -193,26 +193,13 @@
   &:hover .cexp-step__edit-hint { opacity: 1; }
 }
 
-// Meta row: badge + mood tag
+// Meta row: badge
 .cexp-step__meta {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
   margin-bottom: 2px;
-}
-
-// Mood tag on step card
-.cexp-step__mood-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 0.67rem;
-  font-weight: var(--weight-semibold);
-  color: var(--accent-color);
-  background: var(--accent-light);
-  border-radius: var(--radius-pill);
-  padding: 2px 7px;
 }
 
 // Personal note on step card

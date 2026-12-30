@@ -16,8 +16,8 @@ import {
 } from './ItineraryFormShared';
 import { PlacesSection } from './PlacesSection';
 import { DestinationField } from './DestinationField';
-import { CoverPhotoCard, TripFormScreen } from './TripFormScreen';
-import { COLORS, PAGE_GUTTER, RADIUS, TEXT, THEME } from '../../utils/styles';
+import { CoverPhotoCard, ReviewNote, TripFormScreen } from './TripFormScreen';
+import { COLORS, PAGE_GUTTER, TEXT, THEME } from '../../utils/styles';
 import { useItineraryDraft } from '../../hooks/useItineraryDraft';
 import { useProfileVehicle } from '../../hooks/useProfileVehicle';
 import { ItineraryDraftPrompt } from '../../components/ItineraryDraftPrompt';
@@ -326,9 +326,7 @@ const CreateItineraryScreen = ({ navigation }) => {
 
       {/* Submit hint */}
       {missingItems.length > 0 && (
-        <View style={ls.missingHint}>
-          <Text style={ls.missingHintText}>{t('createItinerary.stillNeeded', { items: missingItems.join(', ') })}</Text>
-        </View>
+        <ReviewNote>{t('createItinerary.stillNeeded', { items: missingItems.join(', ') })}</ReviewNote>
       )}
     </TripFormScreen>
   );
@@ -339,8 +337,6 @@ const ls = StyleSheet.create({
   progressBar: { flex: 1, height: 4, borderRadius: 2, overflow: 'hidden', backgroundColor: THEME.surfaceMuted },
   progressFill: { height: '100%', backgroundColor: COLORS.accent },
   progressLabel: { fontSize: TEXT.label, color: THEME.secondary },
-  missingHint: { padding: 14, borderRadius: RADIUS.control, backgroundColor: THEME.warningLight },
-  missingHintText: { fontSize: TEXT.small, lineHeight: 20, color: THEME.warningText },
 });
 
 export default CreateItineraryScreen;

@@ -8,6 +8,7 @@ import {
   placeName,
 } from '@tobeatraveller/shared';
 import { useUnfinishedDraft } from '../hooks/useUnfinishedDraft';
+import { COLORS, PAGE_GUTTER, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../utils/styles';
 
 const NextTripCard = ({ navigation }) => {
   const { t } = useTranslation();
@@ -35,35 +36,23 @@ const NextTripCard = ({ navigation }) => {
 
   if (!loaded) return null;
 
-  const planTrip = () => navigation.navigate('CreateItinerary');
+  const draftName = draft && (draft.name || t('home.draftUnnamed'));
+  const openDraft = () => navigation.navigate(draft.screen);
 
   // What they left half done comes first when they have no trip coming: it is the next
-  // thing they were doing. With one coming it is a link under it, not a second card.
+  // thing they were doing. With one coming it is a link in it, not a second panel.
   if (!next && draft) {
-    return (
-      <View style={styles.wrap}>
-        <TouchableOpacity style={styles.card} onPress={() => navigation.navigate(draft.screen)} accessibilityRole="button" activeOpacity={0.8}>
-          <Text style={styles.label}>{t('home.draftLabel')}</Text>
-          <Text style={styles.title} numberOfLines={1}>{draft.name || t('home.draftUnnamed')}</Text>
-          <Text style={styles.when} numberOfLines={1}>{t('home.draftContinue')} →</Text>
-        </TouchableOpacity>
-        <View style={styles.links}>
-          <TouchableOpacity style={styles.planPill} onPress={planTrip} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={styles.planLink}>{t('home.planTrip')}</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
+    return <TripPanel label={t('home.draftLabel')} title={draftName} action={t('home.draftContinue')} onPress={openDraft} />;
   }
 
   if (!next) {
     return (
-      <View style={styles.none}>
-        <Text style={styles.noneText}>{t('home.noNextTrip')}</Text>
-        <TouchableOpacity style={styles.planBtn} onPress={planTrip} accessibilityRole="button">
-          <Text style={styles.planBtnText}>{t('home.planTrip')}</Text>
-        </TouchableOpacity>
-      </View>
+      <TripPanel
+        label={t('home.nextTripLabel')}
+        title={t('home.noNextTrip')}
+        action={t('home.planTrip')}
+        onPress={() => navigation.navigate('CreateItinerary')}
+      />
     );
   }
 
@@ -72,72 +61,58 @@ const NextTripCard = ({ navigation }) => {
     ? t('home.onTripDay', { day: next.dayOfTrip, total: next.totalDays })
     : t('home.nextTripIn', { count: next.daysUntil });
   return (
-    <View style={styles.wrap}>
-      <TouchableOpacity
-        style={styles.card}
-        onPress={() => navigation.navigate('Itinerary', { id: itinerary.id })}
-        accessibilityRole="button"
-        activeOpacity={0.8}
-      >
-        <Text style={styles.label}>{next.isOngoing ? t('home.onTripLabel') : t('home.nextTripLabel')}</Text>
-        <Text style={styles.title} numberOfLines={1}>{itinerary.title}</Text>
-        <Text style={styles.when} numberOfLines={1}>{[when, placeName(itinerary.location)].filter(Boolean).join(' · ')}</Text>
-      </TouchableOpacity>
-      <View style={styles.links}>
-        {tripList === undefined ? null : tripList ? (
-          <TouchableOpacity
-            style={styles.planPill}
-            onPress={() => navigation.navigate('PackingList', { listId: tripList.id, name: tripList.name, itinerary: tripList.itinerary })}
-            accessibilityRole="button"
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Text style={styles.planLink}>🎒 {t('home.tripListProgress', { name: tripList.name, checked: tripList.checkedCount, total: tripList.itemCount })}</Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            style={styles.planPill}
-            onPress={() => navigation.navigate('PackingChecklist', { forTripId: itinerary.id })}
-            accessibilityRole="button"
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Text style={styles.planLink}>🎒 {t('home.prepareTrip')}</Text>
-          </TouchableOpacity>
-        )}
-        {draft && (
-          <TouchableOpacity style={styles.planPill} onPress={() => navigation.navigate(draft.screen)} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={styles.planLink}>✏️ {t('home.draftLabel')}: {draft.name || t('home.draftUnnamed')}</Text>
-          </TouchableOpacity>
-        )}
-        <TouchableOpacity style={styles.planPill} onPress={planTrip} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Text style={styles.planLink}>{t('home.planTrip')}</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+    <TripPanel
+      label={`${t(next.isOngoing ? 'home.onTripLabel' : 'home.nextTripLabel')} · ${when}`}
+      title={itinerary.title}
+      text={placeName(itinerary.location)}
+      action={t('home.openRoute')}
+      onPress={() => navigation.navigate('Itinerary', { id: itinerary.id })}
+    >
+      {tripList && (
+        <PanelLink
+          label={t('home.tripListProgress', { name: tripList.name, checked: tripList.checkedCount, total: tripList.itemCount })}
+          onPress={() => navigation.navigate('PackingList', { listId: tripList.id, name: tripList.name, itinerary: tripList.itinerary })}
+        />
+      )}
+      {tripList === null && (
+        <PanelLink label={t('home.prepareTrip')} onPress={() => navigation.navigate('PackingChecklist', { forTripId: itinerary.id })} />
+      )}
+      {draft && <PanelLink label={`${t('home.draftLabel')}: ${draftName}`} onPress={openDraft} />}
+    </TripPanel>
   );
 };
 
-const styles = StyleSheet.create({
-  wrap: { gap: 10, paddingBottom: 16 },
-  card: {
-    backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 14,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)',
-    paddingVertical: 12, paddingHorizontal: 16,
-  },
-  label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', color: 'rgba(255,255,255,0.85)' },
-  title: { fontSize: 17, fontWeight: '700', color: '#fff', marginTop: 2 },
-  when: { fontSize: 13, color: 'rgba(255,255,255,0.9)', marginTop: 2 },
-  // Buttons, not underlined words: they are things to tap, and they were easy to miss on the gradient.
-  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  planPill: {
-    borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)', backgroundColor: 'rgba(255,255,255,0.12)',
-    paddingVertical: 7, paddingHorizontal: 14,
-  },
-  planLink: { fontSize: 13, fontWeight: '600', color: '#fff' },
+// The one petrol panel of the home, as on the web.
+const TripPanel = ({ label, title, text, action, onPress, children }) => (
+  <View style={styles.panel}>
+    <Text style={styles.label}>{label}</Text>
+    <Text style={styles.title} accessibilityRole="header">{title}</Text>
+    {!!text && <Text style={styles.text}>{text}</Text>}
+    <View style={styles.actions}>
+      <TouchableOpacity style={styles.button} onPress={onPress} accessibilityRole="button">
+        <Text style={styles.buttonText}>{action}</Text>
+      </TouchableOpacity>
+      {children}
+    </View>
+  </View>
+);
 
-  none: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingBottom: 16 },
-  noneText: { flex: 1, fontSize: 14, color: 'rgba(255,255,255,0.92)' },
-  planBtn: { backgroundColor: '#B5501B', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 16 },
-  planBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+const PanelLink = ({ label, onPress }) => (
+  <TouchableOpacity style={styles.link} onPress={onPress} accessibilityRole="button">
+    <Text style={styles.linkText}>{label}</Text>
+  </TouchableOpacity>
+);
+
+const styles = StyleSheet.create({
+  panel: { marginHorizontal: PAGE_GUTTER, padding: 20, borderRadius: RADIUS.card, backgroundColor: COLORS.accent },
+  label: { fontSize: TEXT.label, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', color: 'rgba(255,255,255,0.85)' },
+  title: { marginTop: 4, fontSize: TEXT.section, lineHeight: 26, fontWeight: '700', color: '#fff' },
+  text: { marginTop: 4, fontSize: TEXT.small, color: 'rgba(255,255,255,0.9)' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 20, rowGap: 4, marginTop: 14 },
+  button: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, borderRadius: RADIUS.control, backgroundColor: THEME.surface },
+  buttonText: { fontSize: TEXT.body, fontWeight: '600', color: THEME.text },
+  link: { minHeight: TOUCH_SIZE, justifyContent: 'center' },
+  linkText: { fontSize: TEXT.small, fontWeight: '600', color: '#fff', textDecorationLine: 'underline' },
 });
 
 export default NextTripCard;

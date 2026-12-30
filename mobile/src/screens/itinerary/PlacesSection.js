@@ -3,13 +3,13 @@ import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import {
-  aiPaceOptions, dayPlacesPreview, daysToFold, DEFAULT_AI_PACE, GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary,
+  dayPlacesPreview, daysToFold, DEFAULT_AI_PACE, GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary,
   isPremiumRequiredError, ANALYTICS_EVENTS, TRIP_KINDS, userFacingError,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import AppButton from '../../components/AppButton';
 import { THEME } from '../../utils/styles';
-import { Card, PlaceCard, s } from './ItineraryFormShared';
+import { Card, PacePicker, PlaceCard, s } from './ItineraryFormShared';
 
 export const PlacesSection = ({
   places, days, setPlaces, setDays, isPublic, complete,
@@ -182,26 +182,12 @@ export const PlacesSection = ({
     }
   };
 
-  const chosenPace = aiPaceOptions.find(({ value }) => value === pace);
   const canGenerate = !!(destination?.name ?? destination);
   const showSyncHint = tripDays && tripDays > days.length;
 
   return (
     <Card title={t('itineraryForm.placesCount', { count: places.length })} badge={complete}>
-      <View style={s.paceRow}>
-        {aiPaceOptions.map(({ value, labelKey }) => (
-          <TouchableOpacity
-            key={value}
-            style={[s.paceOption, pace === value && s.paceOptionOn]}
-            onPress={() => setPace(value)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: pace === value }}
-          >
-            <Text style={[s.paceText, pace === value && s.paceTextOn]}>{t(`itineraryForm.${labelKey}`)}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-      {chosenPace && <Text style={s.hint}>{t(`itineraryForm.${chosenPace.descKey}`)}</Text>}
+      <PacePicker value={pace} onChange={setPace} />
 
       <AppButton
         kind="outline"

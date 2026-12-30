@@ -120,7 +120,6 @@ export const useExperienceForm = ({
         dayNumber: p.dayNumber ?? 1,
         lat: parseFloat(p.latitude ?? p.lat ?? 0),
         lon: parseFloat(p.longitude ?? p.lng ?? 0),
-        mood: null,
         personalNote: "",
       }));
       trackEvent(ANALYTICS_EVENTS.AI_ITINERARY_GENERATED, { kind: TRIP_KINDS.EXPERIENCE, pace, days });
@@ -186,7 +185,7 @@ export const useExperienceForm = ({
     const lastDay = steps.length > 0 ? Math.max(...steps.map(s => s.dayNumber)) : 1;
     const fresh = {
       _key: `new-${Date.now()}`, name: "", description: "", category: "other",
-      dayNumber: lastDay, lat: 0, lon: 0, mood: null, personalNote: "",
+      dayNumber: lastDay, lat: 0, lon: 0, personalNote: "",
     };
     setSteps(prev => [...prev, fresh]);
     openEdit(fresh);

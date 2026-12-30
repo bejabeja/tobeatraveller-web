@@ -55,6 +55,11 @@ export const CoverPhotoCard = ({ uri, onPick }) => {
   );
 };
 
+// Something to bear in mind before going on.
+export const ReviewNote = ({ children }) => (
+  <View style={styles.note}><Text style={styles.noteText}>{children}</Text></View>
+);
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: THEME.page },
   header: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: PAGE_GUTTER - 10, paddingBottom: 8 },
@@ -62,6 +67,8 @@ const styles = StyleSheet.create({
   title: { flex: 1, fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
   scroll: { paddingHorizontal: PAGE_GUTTER, paddingTop: 8, paddingBottom: 32, gap: 16 },
   footer: { paddingTop: 12, paddingHorizontal: PAGE_GUTTER, borderTopWidth: 1, borderTopColor: THEME.line, backgroundColor: THEME.surface },
+  note: { padding: 14, borderRadius: RADIUS.control, backgroundColor: THEME.warningLight },
+  noteText: { fontSize: TEXT.small, lineHeight: 20, color: THEME.warningText },
   photo: { width: '100%', height: 180, borderRadius: RADIUS.control },
   photoEmpty: {
     alignItems: 'center', justifyContent: 'center', gap: 8,

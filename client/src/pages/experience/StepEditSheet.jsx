@@ -6,7 +6,7 @@ import DeleteLink from "../../components/form/DeleteLink";
 import UseCurrentLocationButton from "../../components/form/UseCurrentLocationButton";
 import Sheet from "../../components/sheet/Sheet";
 import { placeCategoriesToPick } from "../../utils/constants/constants";
-import { getStepCfg, MOODS } from "./experienceSteps";
+import { getStepCfg } from "./experienceSteps";
 import "../../components/form/InputForm.scss";
 
 // The sheet to edit one moment of the plan; `form` is what useExperienceForm returns.
@@ -96,17 +96,6 @@ const StepEditSheet = ({ form }) => {
           rows={2}
           maxLength={500}
         />
-      </div>
-
-      <div className="filter-group" role="group" aria-label={ce("theFeeling")}>
-        <span className="input__label" aria-hidden="true">{ce("theFeeling")}</span>
-        <div className="filter-group__options">
-          {MOODS.map((mood) => (
-            <FilterPill key={mood} isOn={editDraft?.mood === mood} onClick={() => change({ mood: editDraft?.mood === mood ? null : mood })}>
-              {ce(`moods.${mood}`)}
-            </FilterPill>
-          ))}
-        </div>
       </div>
 
       <div className="input">

@@ -11,6 +11,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key, vars) => (vars ? `${key}:${Object.values(vars).join('/')}` : key) }),
 }));
 jest.mock('@tobeatraveller/shared', () => ({
+  COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
   ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
   ...jest.requireActual('../../../../shared/src/utils/nextTrip.js'),
   ...jest.requireActual('../../../../shared/src/utils/packingLists.js'),
@@ -35,8 +36,9 @@ it('shows the trip under way and opens it', () => {
   const navigation = { navigate: jest.fn() };
   render(<NextTripCard navigation={navigation} />);
 
-  expect(screen.getByText('home.onTripDay:3/7 · Noruega')).toBeTruthy();
-  fireEvent.press(screen.getByText('Fiordos'));
+  expect(screen.getByText('home.onTripLabel · home.onTripDay:3/7')).toBeTruthy();
+  expect(screen.getByText('Noruega')).toBeTruthy();
+  fireEvent.press(screen.getByText('home.openRoute'));
 
   expect(navigation.navigate).toHaveBeenCalledWith('Itinerary', { id: 't1' });
 });
@@ -45,8 +47,7 @@ it('counts down to the next trip', () => {
   mockTrips = [{ id: 't2', title: 'Lisboa', startDate: '2026-10-02', endDate: '2026-10-05' }];
   render(<NextTripCard navigation={{ navigate: jest.fn() }} />);
 
-  expect(screen.getByText('home.nextTripLabel')).toBeTruthy();
-  expect(screen.getByText('home.nextTripIn:5')).toBeTruthy();
+  expect(screen.getByText('home.nextTripLabel · home.nextTripIn:5')).toBeTruthy();
 });
 
 it('invites to plan one when there is no trip ahead', () => {
@@ -66,7 +67,7 @@ it('offers to get packing for the next trip when it has no list', async () => {
   render(<NextTripCard navigation={navigation} />);
   await act(async () => {});
 
-  fireEvent.press(screen.getByText('🎒 home.prepareTrip'));
+  fireEvent.press(screen.getByText('home.prepareTrip'));
 
   expect(navigation.navigate).toHaveBeenCalledWith('PackingChecklist', { forTripId: 't2' });
 });
@@ -78,7 +79,7 @@ it('shows how far along the next trip\'s list is, and opens it', async () => {
   render(<NextTripCard navigation={navigation} />);
   await act(async () => {});
 
-  fireEvent.press(screen.getByText('🎒 home.tripListProgress:Equipaje/4/12'));
+  fireEvent.press(screen.getByText('home.tripListProgress:Equipaje/4/12'));
 
   expect(navigation.navigate).toHaveBeenCalledWith('PackingList', { listId: 'l1', name: 'Equipaje', itinerary: { id: 't2', title: 'Lisboa' } });
 });
@@ -95,8 +96,8 @@ it('picks up the list made for the trip when Home comes back into view', async (
 
   await act(async () => { mockRefocus(); });
 
-  expect(screen.getByText('🎒 home.tripListProgress:Equipaje/0/12')).toBeTruthy();
-  expect(screen.queryByText('🎒 home.prepareTrip')).toBeNull();
+  expect(screen.getByText('home.tripListProgress:Equipaje/0/12')).toBeTruthy();
+  expect(screen.queryByText('home.prepareTrip')).toBeNull();
 });
 
 it("doesn't offer to start a list when the lists couldn't be loaded", async () => {
@@ -105,7 +106,7 @@ it("doesn't offer to start a list when the lists couldn't be loaded", async () =
   render(<NextTripCard navigation={{ navigate: jest.fn() }} />);
   await act(async () => {});
 
-  expect(screen.queryByText('🎒 home.prepareTrip')).toBeNull();
+  expect(screen.queryByText('home.prepareTrip')).toBeNull();
 });
 
 describe('with a trip left unfinished', () => {
@@ -118,7 +119,8 @@ describe('with a trip left unfinished', () => {
     const navigation = { navigate: jest.fn() };
     render(<NextTripCard navigation={navigation} />);
 
-    fireEvent.press(screen.getByText('Escapada a Lisboa'));
+    expect(screen.getByText('Escapada a Lisboa')).toBeTruthy();
+    fireEvent.press(screen.getByText('home.draftContinue'));
 
     expect(navigation.navigate).toHaveBeenCalledWith('CreateItinerary');
     expect(screen.queryByText('home.noNextTrip')).toBeNull();
@@ -130,7 +132,7 @@ describe('with a trip left unfinished', () => {
     const navigation = { navigate: jest.fn() };
     render(<NextTripCard navigation={navigation} />);
 
-    fireEvent.press(screen.getByText('Lisboa'));
+    fireEvent.press(screen.getByText('home.draftContinue'));
 
     expect(navigation.navigate).toHaveBeenCalledWith('PlanExperience');
   });

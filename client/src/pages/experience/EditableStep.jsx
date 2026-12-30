@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { IoPencilOutline } from "react-icons/io5";
-import { getStepCfg, MOODS } from "./experienceSteps";
+import { getStepCfg } from "./experienceSteps";
 
 const EditableStep = ({ step, isLast, onEdit }) => {
   const { t } = useTranslation();
@@ -18,7 +18,6 @@ const EditableStep = ({ step, isLast, onEdit }) => {
           <span className="cexp-step__badge" style={{ background: cfg.color + "22", color: cfg.color }}>
             {t(`placeCategories.${cfg.key}`).toUpperCase()}
           </span>
-          {MOODS.includes(step.mood) && <span className="cexp-step__mood-tag">{t(`createExperience.moods.${step.mood}`)}</span>}
         </div>
         <span className="cexp-step__name">
           {step.name || <em className="cexp-step__placeholder">…</em>}

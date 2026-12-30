@@ -1,6 +1,6 @@
 jest.mock('react-native-webview', () => ({ WebView: () => null }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
-jest.mock('../../utils/styles', () => ({ COLORS: {}, shadow: () => ({}) }));
+jest.mock('@tobeatraveller/shared', () => ({ COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS }));
 
 import { buildMapHTML } from '../../components/WorldMapSection';
 

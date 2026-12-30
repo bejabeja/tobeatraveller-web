@@ -33,9 +33,6 @@ const STEP_CONFIG = {
   other:         { Icon: IoLocationOutline, color: "#94A3B8" },
 };
 
-// Named through createExperience.moods.<key> in the locales.
-export const MOODS = ["peaceful", "thrilling", "social", "curious", "grounding", "indulgent"];
-
 // Named through placeCategories.<key> in the locales; an unknown type is "other".
 export const getStepCfg = (cat) => {
   const key = STEP_CONFIG[cat] ? cat : "other";

@@ -1,5 +1,6 @@
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key, vars) => `${key}:${vars?.count}` }) }));
 jest.mock('@tobeatraveller/shared', () => ({
+  COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
   ...jest.requireActual('../../../../shared/src/utils/vehicle.js'),
   isNetworkError: (err) => Boolean(err?.isNetworkError),
   getVehicle: jest.fn(),
@@ -26,7 +27,7 @@ it('says how many things on the van are near or past due, and opens the van', as
   getVehicle.mockResolvedValue({ reminders: [{ status: 'overdue' }, { status: 'soon' }, { status: 'ok' }] });
 
   const navigation = await renderNotice();
-  fireEvent.press(screen.getByText('🔧 vehicle.dueSummary:2'));
+  fireEvent.press(screen.getByText('vehicle.dueSummary:2'));
 
   expect(navigation.navigate).toHaveBeenCalledWith('Vehicle');
 });
@@ -45,5 +46,5 @@ it('counts from the last copy without a connection', async () => {
 
   await renderNotice();
 
-  expect(screen.getByText('🔧 vehicle.dueSummary:1')).toBeTruthy();
+  expect(screen.getByText('vehicle.dueSummary:1')).toBeTruthy();
 });

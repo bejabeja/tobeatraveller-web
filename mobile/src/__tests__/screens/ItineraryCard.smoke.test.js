@@ -1,13 +1,12 @@
 jest.mock('react-redux', () => ({ useSelector: (selector) => selector() }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }) }));
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: ({ children }) => children ?? null }));
 jest.mock('../../utils/analytics', () => ({ trackEvent: jest.fn() }));
 jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
   ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
   COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
-  VEHICLE_TYPE_EMOJI: jest.requireActual('../../../../shared/src/utils/vehicle.js').VEHICLE_TYPE_EMOJI,
   ANALYTICS_EVENTS: {},
   checkIsLiked: jest.fn(() => Promise.resolve({ isLiked: false, likesCount: 2 })),
   toggleLike: jest.fn(),

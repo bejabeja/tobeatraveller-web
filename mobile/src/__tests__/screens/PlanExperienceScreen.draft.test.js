@@ -28,6 +28,8 @@ jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/constants/constants.js'),
   ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   ...jest.requireActual('../../../../shared/src/utils/vehicle.js'),
+  ...jest.requireActual('../../../../shared/src/utils/tripDays.js'),
+  ...jest.requireActual('../../../../shared/src/utils/dayLeg.js'),
   GENERATE_TIMEOUT_MESSAGE: 'AI generation timed out',
   generateSmartItinerary: jest.fn(),
   createItinerary: jest.fn(),
@@ -51,7 +53,7 @@ const SAVED_AT = new Date('2026-09-20T10:00:00Z');
 const SAVE_PAUSE_MS = 700;
 const AI_PLAN = ITINERARY_DRAFT_KINDS.AI_PLAN;
 const FORM = ITINERARY_DRAFT_KINDS.FORM;
-const STEP = { _key: 's1', name: 'Praia da Bordeira', description: 'Una playa', category: 'beach', dayNumber: 1, lat: 1, lon: 2, mood: null, personalNote: '' };
+const STEP = { _key: 's1', name: 'Praia da Bordeira', description: 'Una playa', category: 'beach', dayNumber: 1, lat: 1, lon: 2, personalNote: '' };
 
 const storeDraft = (userId, kind, { step = 1, title = 'Ruta por Portugal', places = [STEP], estimatedBudget } = {}) => AsyncStorage.setItem(
   itineraryDraftKey(userId, kind),
@@ -81,6 +83,7 @@ const renderScreen = async () => {
 };
 
 beforeEach(async () => {
+  jest.clearAllMocks();
   jest.useFakeTimers().setSystemTime(new Date('2026-10-01T10:00:00Z'));
   await AsyncStorage.clear();
   selectAuthUser.mockReturnValue({ id: 'user-1' });
@@ -184,7 +187,7 @@ it('keeps the unfinished plan untouched while the person decides', async () => {
 
 describe('kind of vehicle', () => {
   it('brings back a draft with no vehicle as none', async () => {
-    await storeDraft('user-1', AI_PLAN, { step: 0, places: [] });
+    await storeDraft('user-1', AI_PLAN);
     await renderScreen();
     fireEvent.press(screen.getByText('createItinerary.draftContinue'));
 
@@ -194,7 +197,7 @@ describe('kind of vehicle', () => {
   });
 
   it('keeps the vehicle chosen in the draft', async () => {
-    await storeDraft('user-1', AI_PLAN, { step: 0, places: [] });
+    await storeDraft('user-1', AI_PLAN);
     await renderScreen();
     fireEvent.press(screen.getByText('createItinerary.draftContinue'));
 
@@ -246,5 +249,55 @@ describe('while the route is being prepared', () => {
 
     expect(screen.getByText('createExperience.buildExperience')).toBeTruthy();
     expect(screen.queryByText('createExperience.heroReview')).toBeNull();
+  });
+});
+
+// Regression: the button was dead without a destination, with a small line under it as the only clue.
+it('says the destination is missing when asked for a route without one', async () => {
+  await renderScreen();
+
+  fireEvent.press(screen.getByText('createExperience.buildExperience'));
+
+  expect(screen.getByText('createExperience.enterDest')).toBeTruthy();
+  expect(generateSmartItinerary).not.toHaveBeenCalled();
+});
+
+describe('changing the stops of the route', () => {
+  const openRoute = async () => {
+    await storeDraft('user-1', AI_PLAN);
+    await renderScreen();
+    fireEvent.press(screen.getByText('createItinerary.draftContinue'));
+  };
+  const nameField = () => screen.getByLabelText('createExperience.momentName');
+
+  it('changes the name of one', async () => {
+    await openRoute();
+
+    fireEvent.press(screen.getByLabelText('planTrip.changePlace:{"place":"Praia da Bordeira"}'));
+    fireEvent.changeText(nameField(), 'Praia do Amado');
+    fireEvent.press(screen.getByText('createExperience.done'));
+
+    expect(screen.getAllByText(/Praia do Amado/).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Praia da Bordeira')).toBeNull();
+  });
+
+  // Regression: closing a new stop without writing anything left an empty one in the route.
+  it('leaves the route as it was when a new one is closed without a name', async () => {
+    await openRoute();
+
+    fireEvent.press(screen.getByText('createExperience.addMoment'));
+    fireEvent.press(screen.getByText('createExperience.done'));
+
+    expect(screen.queryByLabelText('createExperience.momentName')).toBeNull();
+    expect(screen.getByText(/itinerary.stopCount:{"count":1}/)).toBeTruthy();
+  });
+
+  it('takes one off', async () => {
+    await openRoute();
+
+    fireEvent.press(screen.getByLabelText('planTrip.changePlace:{"place":"Praia da Bordeira"}'));
+    fireEvent.press(screen.getByText('createExperience.remove'));
+
+    expect(screen.queryByText(/Praia da Bordeira/)).toBeNull();
   });
 });

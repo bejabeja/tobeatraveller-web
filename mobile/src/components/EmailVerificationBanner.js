@@ -4,6 +4,8 @@ import { useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { resendVerificationEmail, selectMe, setUserInfo } from '@tobeatraveller/shared';
+import AppButton from './AppButton';
+import { COLORS, PAGE_GUTTER, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../utils/styles';
 
 const TOO_MANY_REQUESTS_STATUS = 429;
 
@@ -47,39 +49,32 @@ export const EmailVerificationBanner = () => {
     <View style={styles.banner} accessibilityRole="alert">
       <View style={styles.message}>
         <Text style={styles.text}>{t('emailVerification.bannerText', { email: me.email })}</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Settings')} accessibilityRole="link" hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+        <TouchableOpacity onPress={() => navigation.navigate('Settings')} accessibilityRole="link" style={styles.change}>
           <Text style={styles.changeLink}>{t('emailVerification.changeLink')}</Text>
         </TouchableOpacity>
       </View>
       {status === 'sent' ? (
         <Text style={styles.sent}>{t('emailVerification.bannerSent')}</Text>
       ) : (
-        <TouchableOpacity
-          style={[styles.button, status === 'sending' && styles.buttonDisabled]}
+        <AppButton
+          kind="outline"
+          label={t(status === 'sending' ? 'emailVerification.bannerSending' : 'emailVerification.bannerSend')}
           onPress={handleSend}
           disabled={status === 'sending'}
-          accessibilityRole="button"
-        >
-          <Text style={styles.buttonText}>
-            {status === 'sending' ? t('emailVerification.bannerSending') : t('emailVerification.bannerSend')}
-          </Text>
-        </TouchableOpacity>
+        />
       )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  // One strip, the message on the left and the action on the right, instead of three stacked lines on every screen it shows on.
   banner: {
-    backgroundColor: '#fff7ed', borderBottomWidth: 1, borderBottomColor: '#fed7aa',
-    paddingVertical: 8, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: PAGE_GUTTER, padding: 14,
+    borderRadius: RADIUS.control, backgroundColor: THEME.warningLight,
   },
-  message: { flex: 1, gap: 2 },
-  text: { color: '#9a3412', fontSize: 12 },
-  sent: { color: '#9a3412', fontSize: 13, fontWeight: '700' },
-  button: { borderWidth: 1.5, borderColor: '#9a3412', borderRadius: 999, paddingVertical: 5, paddingHorizontal: 16 },
-  changeLink: { color: '#9a3412', fontSize: 12, textDecorationLine: 'underline' },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: '#9a3412', fontSize: 12, fontWeight: '700' },
+  message: { flex: 1 },
+  text: { fontSize: TEXT.small, lineHeight: 20, color: THEME.warningText },
+  sent: { fontSize: TEXT.small, fontWeight: '600', color: THEME.warningText },
+  change: { minHeight: TOUCH_SIZE, justifyContent: 'center' },
+  changeLink: { fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent },
 });

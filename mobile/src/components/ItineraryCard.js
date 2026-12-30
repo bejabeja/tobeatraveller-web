@@ -4,10 +4,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { checkIsLiked, formatBudgetAmount, toggleLike, selectIsAuthenticated, ANALYTICS_EVENTS, VEHICLE_TYPE_EMOJI, placeName } from '@tobeatraveller/shared';
+import { checkIsLiked, formatBudgetAmount, toggleLike, selectIsAuthenticated, ANALYTICS_EVENTS, placeName } from '@tobeatraveller/shared';
 import { cardInnerActions } from '../utils/accessibility';
 import { trackEvent } from '../utils/analytics';
 import TripPhoto from './TripPhoto';
+import VehicleTypeIcon from './VehicleTypeIcon';
 import { SIGN_IN_REASONS, useSignInPrompt } from './SignInPrompt';
 import { COLORS, shadow } from '../utils/styles';
 
@@ -102,9 +103,9 @@ const ItineraryCard = ({ itinerary, onPress, compact = false }) => {
               {placeName(itinerary.location)}
             </Text>
             {itinerary.vehicleType && (
-              <Text style={[styles.vanBadge, compact && styles.vanBadgeCompact]} accessibilityLabel={t(`vehicle.types.${itinerary.vehicleType}`)}>
-                {VEHICLE_TYPE_EMOJI[itinerary.vehicleType]}
-              </Text>
+              <View accessible accessibilityLabel={t(`vehicle.types.${itinerary.vehicleType}`)}>
+                <VehicleTypeIcon type={itinerary.vehicleType} size={compact ? 13 : 15} color="#fff" />
+              </View>
             )}
           </View>
         )}
@@ -179,8 +180,6 @@ const styles = StyleSheet.create({
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   locationText: { fontSize: 11, color: 'rgba(255,255,255,0.85)', flex: 1 },
   locationTextCompact: { fontSize: 10 },
-  vanBadge: { fontSize: 11 },
-  vanBadgeCompact: { fontSize: 10 },
   metaRow: { flexDirection: 'row', gap: 8, marginTop: 1, flexWrap: 'wrap' },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   metaText: { fontSize: 10, color: 'rgba(255,255,255,0.72)' },

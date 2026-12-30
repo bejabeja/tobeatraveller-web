@@ -1,11 +1,12 @@
 import { useCallback } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { initNotifications, selectNotifications } from '@tobeatraveller/shared';
+import AppButton from './AppButton';
 import NotificationRow from './NotificationRow';
-import { shadow } from '../utils/styles';
+import { PAGE_GUTTER, RADIUS, TEXT, THEME } from '../utils/styles';
 
 const MAX_NEWS = 3;
 
@@ -31,9 +32,7 @@ const HomeNews = ({ navigation }) => {
     <View style={styles.wrap}>
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">{t('home.newsTitle')}</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Notifications')} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Text style={styles.seeAll}>{t('home.seeAllNews')}</Text>
-        </TouchableOpacity>
+        <AppButton kind="link" label={t('home.seeAllNews')} onPress={() => navigation.navigate('Notifications')} />
       </View>
       {news.slice(0, MAX_NEWS).map((notification) => (
         <NotificationRow key={notification.id} notification={notification} navigation={navigation} />
@@ -44,13 +43,11 @@ const HomeNews = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   wrap: {
-    margin: 16, marginBottom: 0, paddingHorizontal: 16, paddingTop: 12,
-    backgroundColor: '#fff', borderRadius: 16, overflow: 'hidden',
-    ...shadow(2, 0.06, 8, 2),
+    marginHorizontal: PAGE_GUTTER, paddingHorizontal: 16, paddingTop: 8,
+    borderRadius: RADIUS.card, overflow: 'hidden', backgroundColor: THEME.surface,
   },
-  header: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingBottom: 4 },
-  title: { fontSize: 17, fontWeight: '800', color: '#111827' },
-  seeAll: { fontSize: 13, fontWeight: '600', color: '#B5501B' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  title: { flex: 1, fontSize: TEXT.section, fontWeight: '700', color: THEME.text },
 });
 
 export default HomeNews;

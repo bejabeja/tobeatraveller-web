@@ -12,6 +12,7 @@ jest.mock('../../components/NotificationRow', () => {
   return ({ notification }) => <Text>{`row ${notification.id}`}</Text>;
 });
 jest.mock('@tobeatraveller/shared', () => ({
+  COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
   initNotifications: () => 'init-notifications',
   selectNotifications: () => mockNotifications,
 }));

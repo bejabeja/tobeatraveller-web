@@ -6,7 +6,7 @@ jest.mock("../../components/form/UseCurrentLocationButton", () => () => null);
 
 import StepEditSheet from "./StepEditSheet";
 
-const MOMENT = { _key: "m1", name: "Mirador", description: "", category: "nature", mood: null, personalNote: "", lat: 0, lon: 0 };
+const MOMENT = { _key: "m1", name: "Mirador", description: "", category: "nature", personalNote: "", lat: 0, lon: 0 };
 
 const renderSheet = (over = {}) => {
   const form = {
@@ -20,18 +20,6 @@ const renderSheet = (over = {}) => {
   render(<Editing />);
   return form;
 };
-
-const mood = () => screen.getByRole("button", { name: "createExperience.moods.peaceful" });
-
-it("picks a feeling, and a second tap takes it away", () => {
-  renderSheet();
-
-  fireEvent.click(mood());
-  expect(mood()).toHaveAttribute("aria-pressed", "true");
-
-  fireEvent.click(mood());
-  expect(mood()).toHaveAttribute("aria-pressed", "false");
-});
 
 // Regression: the places found were plain rows, out of reach without a mouse.
 it("offers the places found as buttons", () => {

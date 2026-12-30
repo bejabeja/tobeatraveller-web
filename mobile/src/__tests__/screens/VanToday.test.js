@@ -9,6 +9,7 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 jest.mock('@tobeatraveller/shared', () => ({
+  COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
   ...jest.requireActual('../../../../shared/src/utils/vanToday.js'),
   ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
   getVanLogStats: jest.fn(),

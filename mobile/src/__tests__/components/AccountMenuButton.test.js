@@ -15,11 +15,11 @@ jest.mock('react-native-safe-area-context', () => ({
 let mockBillingOff = false;
 jest.mock('react-redux', () => ({ useSelector: (selector) => selector() }));
 jest.mock('@tobeatraveller/shared', () => ({
+  COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
   ...jest.requireActual('../../../../shared/src/utils/constants/languages.js'),
   selectBillingConfirmedOff: () => mockBillingOff,
 }));
 
-jest.mock('../../utils/styles', () => ({ shadow: () => ({}) }));
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import AccountMenuButton from '../../components/AccountMenuButton';

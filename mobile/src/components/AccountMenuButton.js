@@ -7,7 +7,7 @@ import VehicleTypeIcon from './VehicleTypeIcon';
 import { useSelector } from 'react-redux';
 import { APP_LANGUAGES, selectBillingConfirmedOff, toAppLanguage } from '@tobeatraveller/shared';
 import i18n, { changeLanguage } from '../i18n';
-import { shadow } from '../utils/styles';
+import { COLORS, shadow, THEME } from '../utils/styles';
 
 const TOOLS = [
   { screen: 'VanLog', icon: 'book-outline', labelKey: 'nav.vanLog' },
@@ -55,7 +55,7 @@ const AccountMenuButton = ({ navigation, color = '#374151', style, isGuest = fal
 
   const renderItem = ({ screen, icon, labelKey }) => (
     <TouchableOpacity key={screen} style={styles.item} onPress={() => go(screen)} accessibilityRole="button">
-      {icon ? <Ionicons name={icon} size={22} color="#B5501B" /> : <VehicleTypeIcon type="camper_van" size={22} color="#B5501B" />}
+      {icon ? <Ionicons name={icon} size={22} color={THEME.paragraph} /> : <VehicleTypeIcon type="camper_van" size={22} color={THEME.paragraph} />}
       <Text style={styles.itemText}>{t(labelKey)}</Text>
       <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
     </TouchableOpacity>
@@ -87,7 +87,7 @@ const AccountMenuButton = ({ navigation, color = '#374151', style, isGuest = fal
                 {GUEST_SIGN_IN_ITEMS.map(renderItem)}
                 <View style={styles.divider} />
                 <TouchableOpacity style={styles.item} onPress={() => setLanguagesOpen(openNow => !openNow)} accessibilityRole="button" accessibilityState={{ expanded: languagesOpen }}>
-                  <Ionicons name="language-outline" size={22} color="#B5501B" />
+                  <Ionicons name="language-outline" size={22} color={THEME.paragraph} />
                   <Text style={styles.itemText}>{t('settings.language')}</Text>
                   <Text style={styles.itemValue}>{currentLanguage?.flag} {currentLanguage?.name}</Text>
                   <Ionicons name={languagesOpen ? 'chevron-up' : 'chevron-down'} size={18} color="#D1D5DB" />
@@ -101,7 +101,7 @@ const AccountMenuButton = ({ navigation, color = '#374151', style, isGuest = fal
                     accessibilityState={{ selected: code === currentLanguageCode }}
                   >
                     <Text style={[styles.languageText, code === currentLanguageCode && styles.languageTextSelected]}>{flag} {name}</Text>
-                    {code === currentLanguageCode && <Ionicons name="checkmark" size={18} color="#B5501B" />}
+                    {code === currentLanguageCode && <Ionicons name="checkmark" size={18} color={COLORS.accent} />}
                   </TouchableOpacity>
                 ))}
                 {GUEST_INFO_ITEMS.map(renderItem)}

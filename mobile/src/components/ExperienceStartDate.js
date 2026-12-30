@@ -1,7 +1,7 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { experienceDates, formatTripDates, isCalendarDay, localCalendarDay } from '@tobeatraveller/shared';
-import { COLORS, FIELD_BOX } from '../utils/styles';
+import { COLORS, FIELD_BOX, TEXT, THEME, TOUCH_SIZE } from '../utils/styles';
 import DateField from './DateField';
 
 const CALENDAR_DAY_LENGTH = 'YYYY-MM-DD'.length;
@@ -31,31 +31,32 @@ const ExperienceStartDate = ({ value, days, onChange }) => {
           accessibilityLabel={ce('whenLeaving')}
         />
         {value.length > 0 && (
-          <TouchableOpacity onPress={() => onChange('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button">
-            <Text style={styles.clear}>{ce('notSureYet')}</Text>
+          <TouchableOpacity style={styles.clear} onPress={() => onChange('')} accessibilityRole="button">
+            <Text style={styles.clearText}>{ce('notSureYet')}</Text>
           </TouchableOpacity>
         )}
       </View>
       {invalid && <Text style={styles.error}>{ce('invalidDate')}</Text>}
       {valid && (
-        <Text style={styles.range}>📅 {formatTripDates(value, experienceDates(value, days).endDate, i18n.language)}</Text>
+        <Text style={styles.range}>{formatTripDates(value, experienceDates(value, days).endDate, i18n.language)}</Text>
       )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  section: { gap: 8 },
-  label: { fontSize: 15, fontWeight: '700', color: COLORS.text },
-  hint: { fontSize: 12, color: COLORS.textSub, marginTop: -4 },
+  section: { gap: 6 },
+  label: { fontSize: TEXT.small, fontWeight: '600', color: THEME.text },
+  hint: { fontSize: TEXT.small, lineHeight: 20, color: THEME.secondary },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   input: {
     ...FIELD_BOX, minWidth: 150, justifyContent: 'center',
   },
-  inputError: { borderColor: '#dc2626' },
-  clear: { fontSize: 13, fontWeight: '600', color: COLORS.accent, textDecorationLine: 'underline' },
-  error: { fontSize: 12, color: '#dc2626' },
-  range: { fontSize: 13, fontWeight: '600', color: COLORS.accent },
+  inputError: { borderColor: THEME.error },
+  clear: { minHeight: TOUCH_SIZE, justifyContent: 'center' },
+  clearText: { fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent },
+  error: { fontSize: TEXT.small, color: THEME.error },
+  range: { fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent },
 });
 
 export default ExperienceStartDate;

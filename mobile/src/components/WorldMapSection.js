@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useTranslation } from 'react-i18next';
-import { COLORS, shadow } from '../utils/styles';
+import { COLORS, PAGE_GUTTER, RADIUS, TEXT, THEME } from '../utils/styles';
 
 // The destinations go inside the page's <script>, and their names come from the trips people
 // publish: \u003c keeps a "</script>" in a name from ending the script and starting its own.
@@ -116,27 +116,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'flex-start', marginBottom: 12,
   },
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: '#111827' },
+  sectionTitle: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text },
   chipsLabel: { marginTop: 0, marginBottom: 8 },
-  sectionSubtitle: { fontSize: 13, color: '#6b7280', marginTop: 2 },
+  sectionSubtitle: { fontSize: TEXT.small, color: THEME.secondary, marginTop: 2 },
 
-  mapSection: { paddingHorizontal: 16, paddingTop: 20 },
+  mapSection: { paddingHorizontal: PAGE_GUTTER },
   mapContainer: {
-    borderRadius: 14, overflow: 'hidden', height: 220,
-    ...shadow(2, 0.08, 8, 3),
+    borderRadius: RADIUS.card, overflow: 'hidden', height: 220,
   },
   map: { flex: 1 },
   destChips: { gap: 8, paddingVertical: 4 },
   destChip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     backgroundColor: '#fff', borderRadius: 12, padding: 10,
-    borderWidth: 1, borderColor: '#e5e7eb',
-    ...shadow(1, 0.05, 4, 1),
   },
-  destChipName: { fontSize: 13, fontWeight: '600', color: '#111827' },
+  destChipName: { fontSize: TEXT.small, fontWeight: '600', color: THEME.text },
   destChipCount: {
-    fontSize: 11, fontWeight: '700', color: '#fff',
-    backgroundColor: COLORS.primary, borderRadius: 999,
+    fontSize: TEXT.label, fontWeight: '700', color: '#fff',
+    backgroundColor: COLORS.accent, borderRadius: 999,
     paddingVertical: 1, paddingHorizontal: 6,
   },
 });

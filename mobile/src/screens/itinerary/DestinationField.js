@@ -11,8 +11,8 @@ import { Field, s } from './ItineraryFormShared';
 const SEARCH_DELAY_MS = 400;
 const SEARCH_MIN_LENGTH = 2;
 
-// Where the trip goes, always one of the places found: `value` is null while something else is typed.
-export const DestinationField = ({ value, onChange, error }) => {
+// Where the trip goes, or one of its stops with its own `label`: always one of the places found: `value` is null while something else is typed.
+export const DestinationField = ({ value, onChange, error, label, placeholder }) => {
   const { t } = useTranslation();
   const [query, setQuery] = useState(placeName(value));
   const [results, setResults] = useState([]);
@@ -65,13 +65,14 @@ export const DestinationField = ({ value, onChange, error }) => {
   };
 
   return (
-    <Field label={t('itineraryForm.destinationLabel')} error={error}>
+    <Field label={label ?? t('itineraryForm.destinationLabel')} error={error}>
       <View style={styles.inputRow}>
         <TextInput
           style={[s.input, styles.input, error && s.inputError]}
           value={query}
           onChangeText={search}
-          placeholder={t('createItinerary.destinationPlaceholder')}
+          placeholder={placeholder ?? t('createItinerary.destinationPlaceholder')}
+          accessibilityLabel={label ?? t('itineraryForm.destinationLabel')}
           placeholderTextColor={THEME.secondary}
         />
         {searching && <ActivityIndicator size="small" color={COLORS.accent} style={styles.spinner} />}
