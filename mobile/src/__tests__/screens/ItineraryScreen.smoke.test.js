@@ -26,7 +26,9 @@ jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
   ...jest.requireActual('../../../../shared/src/utils/coverPhoto.js'),
   ...jest.requireActual('../../../../shared/src/utils/commentPages.js'),
-  addComment: jest.fn(), addFavorite: jest.fn(), checkIsFavorite: jest.fn(() => Promise.resolve(false)),
+  ...jest.requireActual('../../../../shared/src/utils/tripDays.js'),
+  ...jest.requireActual('../../../../shared/src/utils/dayLeg.js'),
+  addComment: jest.fn(), checkIsFavorite: jest.fn(() => Promise.resolve(false)),
   checkIsLiked: jest.fn(() => Promise.resolve({ isLiked: false, likesCount: 0 })), deleteComment: jest.fn(),
   cloneItinerary: jest.fn(), deleteItinerary: jest.fn(() => Promise.resolve()), getCommentsPage: jest.fn(() => Promise.resolve({ comments: [], totalCount: 0 })), COMMENTS_PAGE_SIZE: 50,
   isNotFoundError: (error) => error?.status === 404,
@@ -37,7 +39,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   selectMe: () => (mockIsAuthenticated && mockIsProfileLoaded ? { id: 'u1', username: 'tbat' } : null),
   MAX_COMMENT_LENGTH: 500, updateCommentsCount: jest.fn(),
   setUserInfo: (id) => ({ type: 'load-me', id }), setUserInfoItineraries: () => ({ type: 'load-my-trips' }),
-  COMMENT_HIGHLIGHT_DURATION_MS: 1000, formatBudgetAmount: () => '500 €', formatTimeAgo: () => '',
+  COMMENT_HIGHLIGHT_DURATION_MS: 1000, formatBudgetAmount: () => '500 €', formatNumber: String, formatTimeAgo: () => '',
   formatTripDates: jest.requireActual('../../../../shared/src/utils/formatLocale.js').formatTripDates,
   showsTripDates: jest.requireActual('../../../../shared/src/utils/formatLocale.js').showsTripDates,
   tripCategoryLabelKey: () => 'tripCategories.other',
@@ -49,7 +51,7 @@ import { Alert, Share } from 'react-native';
 import { trackEvent } from '../../utils/analytics';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { cloneItinerary, deleteItinerary, getCommentsPage, getItineraryById, setItineraryVisibility } from '@tobeatraveller/shared';
+import { cloneItinerary, deleteItinerary, checkIsFavorite, getCommentsPage, getItineraryById, getUserById, removeFavorite, setItineraryVisibility } from '@tobeatraveller/shared';
 import ItineraryScreen from '../../screens/itinerary/ItineraryScreen';
 
 const INITIAL_METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
@@ -58,8 +60,8 @@ const TRIP = {
   startDate: '2026-10-02', endDate: '2026-10-04', tripTotalDays: 3, budget: 500, currency: 'EUR', numberOfPeople: 2, category: 'other',
 };
 
-const renderTrip = async (navigation = { navigate: jest.fn(), goBack: jest.fn() }) => {
-  getItineraryById.mockResolvedValue(TRIP);
+const renderTrip = async (navigation = { navigate: jest.fn(), goBack: jest.fn() }, details = {}) => {
+  getItineraryById.mockResolvedValue({ ...TRIP, ...details });
   render(
     <SafeAreaProvider initialMetrics={INITIAL_METRICS}>
       <ItineraryScreen route={{ params: { id: 't1' } }} navigation={navigation} />
@@ -74,6 +76,29 @@ it('writes the trip dates in the app language', async () => {
   await renderTrip();
 
   expect(await screen.findByText(/2.4 oct 2026/)).toBeTruthy();
+});
+
+// Regression: a past date made an official route, an idea for any year, look out of date.
+it('leaves out the dates of an official route', async () => {
+  getUserById.mockResolvedValueOnce({ id: 'off', username: 'tobeatraveller_espana', role: 'official' });
+  getItineraryById.mockResolvedValue({ ...TRIP, userId: 'off' });
+  render(
+    <SafeAreaProvider initialMetrics={INITIAL_METRICS}>
+      <ItineraryScreen route={{ params: { id: 't1' } }} navigation={{ navigate: jest.fn(), goBack: jest.fn() }} />
+    </SafeAreaProvider>
+  );
+
+  expect(await screen.findByText('@tobeatraveller_espana')).toBeTruthy();
+  expect(screen.queryByText(/oct 2026/)).toBeNull();
+});
+
+it('tells each day of the route, with where it sleeps', async () => {
+  const stop = (name, dayNumber, category = 'city') => ({ id: name, name, dayNumber, category });
+  await renderTrip(undefined, { places: [stop('Sagres', 1), stop('Camping Orbitur', 1, 'camping'), stop('Odeceixe', 2)] });
+
+  expect(screen.getByText(/ITINERARY.DAYHEADER\s+Sagres$/)).toBeTruthy();
+  expect(screen.getByText('ITINERARY.SLEEP')).toBeTruthy();
+  expect(screen.getByLabelText('itinerary.changeStop: Odeceixe')).toBeTruthy();
 });
 
 // Regression: a failed load of the comments looked the same as a trip with none, and the web already lets it be retried.
@@ -312,7 +337,7 @@ describe('a trip of yours without places', () => {
 describe("someone else's trip", () => {
   const OTHERS_TRIP = { ...TRIP, userId: 'u2', title: 'Algarve' };
 
-  const renderOthersTrip = async (navigation = { navigate: jest.fn(), goBack: jest.fn() }) => {
+  const renderOthersTrip = async (navigation = { navigate: jest.fn(), push: jest.fn(), goBack: jest.fn() }) => {
     getItineraryById.mockResolvedValue(OTHERS_TRIP);
     render(
       <SafeAreaProvider initialMetrics={INITIAL_METRICS}>
@@ -325,37 +350,47 @@ describe("someone else's trip", () => {
 
   const optionsOf = (alertSpy) => alertSpy.mock.calls.at(-1)[2];
 
-  it('offers to copy it to my trips and to report it, behind the "more" button', async () => {
+  it('offers to report it behind the "more" button', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await renderOthersTrip();
 
     fireEvent.press(screen.getByLabelText('common.moreOptions'));
 
-    expect(optionsOf(alertSpy).map((option) => option.text)).toEqual(['itinerary.cloneToMyTrips', 'report.button', 'common.cancel']);
+    expect(optionsOf(alertSpy).map((option) => option.text)).toEqual(['report.button', 'common.cancel']);
   });
 
-  it('opens the copy to edit it before publishing', async () => {
+  it('lets a trip saved before be taken off the saved ones', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    checkIsFavorite.mockResolvedValueOnce(true);
+    removeFavorite.mockResolvedValueOnce({});
+    await renderOthersTrip();
+
+    fireEvent.press(screen.getByLabelText('common.moreOptions'));
+    await act(async () => { await optionsOf(alertSpy).find((option) => option.text === 'itinerary.unsaveTrip').onPress(); });
+
+    expect(removeFavorite).toHaveBeenCalledWith('t1');
+  });
+
+  it('is kept as one of my own trips, which opens', async () => {
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     cloneItinerary.mockResolvedValue({ id: 'copy-1', source: 'itinerary' });
     const navigation = await renderOthersTrip();
 
-    fireEvent.press(screen.getByLabelText('common.moreOptions'));
-    await act(async () => { await optionsOf(alertSpy).find((option) => option.text === 'itinerary.cloneToMyTrips').onPress(); });
+    await act(async () => { fireEvent.press(screen.getByText('itinerary.saveToMyTrips')); });
 
     expect(cloneItinerary).toHaveBeenCalledWith('t1');
-    expect(navigation.navigate).toHaveBeenCalledWith('EditItinerary', { id: 'copy-1' });
+    expect(navigation.push).toHaveBeenCalledWith('Itinerary', { id: 'copy-1' });
   });
 
-  it('says the copy failed, and goes nowhere', async () => {
+  it('says it could not be saved, and goes nowhere', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     cloneItinerary.mockRejectedValue(new Error('down'));
     const navigation = await renderOthersTrip();
 
-    fireEvent.press(screen.getByLabelText('common.moreOptions'));
-    await act(async () => { await optionsOf(alertSpy).find((option) => option.text === 'itinerary.cloneToMyTrips').onPress(); });
+    await act(async () => { fireEvent.press(screen.getByText('itinerary.saveToMyTrips')); });
 
-    expect(alertSpy).toHaveBeenLastCalledWith('errors.somethingWrong', 'itinerary.cloneFailed');
-    expect(navigation.navigate).not.toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenLastCalledWith('errors.somethingWrong', 'itinerary.saveToMyTripsFailed');
+    expect(navigation.push).not.toHaveBeenCalled();
   });
 });
 
@@ -367,7 +402,7 @@ describe('moderating the comments on my own trip', () => {
     await renderTrip();
 
     expect(screen.getByLabelText('report.button')).toBeTruthy();
-    expect(screen.getByText('✕')).toBeTruthy();
+    expect(screen.getByLabelText('common.delete')).toBeTruthy();
   });
 });
 
@@ -404,7 +439,7 @@ describe('for a signed-out visitor', () => {
   it('asks them to sign in, saying why, when they like or save the trip', async () => {
     await renderTrip();
 
-    fireEvent.press(screen.getByLabelText('itinerary.saveTrip'));
+    fireEvent.press(screen.getByText('itinerary.saveToMyTrips'));
 
     expect(mockPromptSignIn).toHaveBeenCalledWith('save');
   });

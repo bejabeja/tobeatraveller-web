@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import VehicleTypeIcon from './VehicleTypeIcon';
 import { useSelector } from 'react-redux';
 import { APP_LANGUAGES, selectBillingConfirmedOff, toAppLanguage } from '@tobeatraveller/shared';
 import i18n, { changeLanguage } from '../i18n';
@@ -13,7 +14,7 @@ const TOOLS = [
   { screen: 'Supplies', icon: 'cart-outline', labelKey: 'nav.supplies' },
   { screen: 'PackingChecklist', icon: 'briefcase-outline', labelKey: 'nav.packingChecklist' },
   { screen: 'LifeDiary', icon: 'journal-outline', labelKey: 'nav.lifeDiary' },
-  { screen: 'Vehicle', icon: 'car-outline', labelKey: 'nav.vehicle' },
+  { screen: 'Vehicle', labelKey: 'nav.vehicle' },
 ];
 
 const ACCOUNT_ITEMS = [
@@ -54,7 +55,7 @@ const AccountMenuButton = ({ navigation, color = '#374151', style, isGuest = fal
 
   const renderItem = ({ screen, icon, labelKey }) => (
     <TouchableOpacity key={screen} style={styles.item} onPress={() => go(screen)} accessibilityRole="button">
-      <Ionicons name={icon} size={22} color="#B5501B" />
+      {icon ? <Ionicons name={icon} size={22} color="#B5501B" /> : <VehicleTypeIcon type="camper_van" size={22} color="#B5501B" />}
       <Text style={styles.itemText}>{t(labelKey)}</Text>
       <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
     </TouchableOpacity>

@@ -26,6 +26,14 @@ it("lists the trip's packing lists and offers a new one for it", async () => {
   expect(screen.getByRole("link", { name: /packingChecklist.newListForTrip/ })).toHaveAttribute("href", "/packing-checklist?forTrip=t1");
 });
 
+it("says what a list is for while the trip has none", async () => {
+  getPackingLists.mockResolvedValue({ lists: [] });
+
+  render(<MemoryRouter><TripLists itineraryId="t1" /></MemoryRouter>);
+
+  expect(await screen.findByText("packingChecklist.tripListsHint")).toBeInTheDocument();
+});
+
 it("shows the trip's lists kept from the last visit when there is no connection", async () => {
   cacheSet(packingListsCacheKey("user-1"), { lists: [
     { id: "l1", name: "Equipaje", itemCount: 12, checkedCount: 4, itinerary: { id: "t1", title: "Algarve" } },

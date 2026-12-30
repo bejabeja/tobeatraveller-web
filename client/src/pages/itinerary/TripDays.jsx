@@ -2,11 +2,10 @@ import { useId, useState } from "react";
 import { IoChevronDownOutline, IoMoonOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { formatNumber, placeDirectionsUrl, tripDays } from "@tobeatraveller/shared";
+import { dayLeg, formatNumber, placeDirectionsUrl, tripDays } from "@tobeatraveller/shared";
 import TripMap from "../../components/itineraries/map/TripMap";
 import { useIsPhone } from "../../hooks/useScreen";
 import { useNearViewport } from "../../hooks/useNearViewport";
-import { dayLeg } from "../../utils/dayLeg";
 import DayPills from "./DayPills";
 import "./TripDays.scss";
 

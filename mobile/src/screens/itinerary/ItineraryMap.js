@@ -1,14 +1,16 @@
 import { useRef } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import { COLORS, shadow } from '../../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME } from '../../utils/styles';
 
 // Map only on native, react-native-maps doesn't support web
 const MapView = Platform.OS !== 'web' ? require('react-native-maps').default : null;
 const Marker  = Platform.OS !== 'web' ? require('react-native-maps').Marker  : null;
 
-const ItineraryMap = ({ places, location, t }) => {
+const ItineraryMap = ({ places, t }) => {
   const mapRef = useRef(null);
   const validPlaces = places.filter(p => p.latitude && p.longitude);
+  // Numbered as the list below is: by day, or by stop in a trip of one day.
+  const isOneDay = new Set(places.map(({ dayNumber }) => dayNumber ?? 1)).size === 1;
 
   const initialRegion = (() => {
     if (validPlaces.length === 0) return null;
@@ -27,7 +29,7 @@ const ItineraryMap = ({ places, location, t }) => {
   if (!initialRegion || !MapView) return null;
 
   return (
-    <View style={mapStyles.section}>
+    <View>
       <Text style={mapStyles.title}>{t('itinerary.tripArea')}</Text>
       <View style={mapStyles.container}>
         <MapView
@@ -56,7 +58,7 @@ const ItineraryMap = ({ places, location, t }) => {
               title={place.name}
             >
               <View style={mapStyles.marker}>
-                <Text style={mapStyles.markerText}>{i + 1}</Text>
+                <Text style={mapStyles.markerText}>{isOneDay ? places.indexOf(place) + 1 : place.dayNumber}</Text>
               </View>
             </Marker>
           ))}
@@ -67,16 +69,15 @@ const ItineraryMap = ({ places, location, t }) => {
 };
 
 const mapStyles = StyleSheet.create({
-  section: { marginBottom: 28 },
-  title: { fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 10 },
-  container: { borderRadius: 14, overflow: 'hidden', ...shadow(2, 0.08, 8, 2) },
+  title: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text, marginBottom: 12 },
+  container: { borderRadius: RADIUS.card, overflow: 'hidden' },
   map: { width: '100%', height: 240 },
   marker: {
     width: 28, height: 28, borderRadius: 14,
     backgroundColor: COLORS.primary, borderWidth: 2, borderColor: '#fff',
     alignItems: 'center', justifyContent: 'center',
   },
-  markerText: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  markerText: { color: '#fff', fontSize: TEXT.label, fontWeight: '700' },
 });
 
 export default ItineraryMap;

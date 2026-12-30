@@ -1,12 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { IoMoonOutline } from "react-icons/io5";
-import { formatNumber, tripDays } from "@tobeatraveller/shared";
+import { dayLeg, formatNumber, tripDays } from "@tobeatraveller/shared";
 import TripMap from "../../../../components/itineraries/map/TripMap";
 import Notice from "../../../../components/notice/Notice";
 import "../../../../components/toolPage/ToolPage.scss";
 import { useIsPhone } from "../../../../hooks/useScreen";
 import { asTripPlace } from "./asTripPlace";
-import { dayLeg } from "../../../../utils/dayLeg";
 
 // The route the AI made, to be read whole before keeping it.
 const RouteProposal = ({ title, places, onChangePlace, onMakeAnother, onSave, isSaving }) => {

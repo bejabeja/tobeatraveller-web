@@ -23,6 +23,7 @@ import { useProfileVehicle } from '../../hooks/useProfileVehicle';
 import { trackEvent } from '../../utils/analytics';
 import { COLORS, FIELD_BOX, shadow } from '../../utils/styles';
 import { getStepConfig } from '../../utils/stepConfig';
+import { TRIP_CATEGORY_ICONS } from '../../utils/tripCategoryIcons';
 import { GEOAPIFY_KEY } from '../../utils/config';
 import PreparingRoute from '../../components/PreparingRoute';
 import ExperienceStartDate from '../../components/ExperienceStartDate';
@@ -31,13 +32,6 @@ import { useCurrentLocation } from '../../hooks/useCurrentLocation';
 import { useItineraryDraft } from '../../hooks/useItineraryDraft';
 import { ItineraryDraftPrompt } from '../../components/ItineraryDraftPrompt';
 import { UseCurrentLocationButton } from '../../components/UseCurrentLocationButton';
-
-const CATEGORY_EMOJI = {
-  adventure:'🧗', relax:'🧘', culture:'🏛', romantic:'💕',
-  family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
-  gastronomic:'🍽', party:'🎉', sport:'⚽', other:'📍',
-};
-
 
 const MOODS = [
   { key: 'peaceful',  emoji: '🌅' },
@@ -547,7 +541,7 @@ const PlanExperienceScreen = ({ navigation }) => {
                     accessibilityState={{ selected: category === cat.value }}
                     activeOpacity={0.75}
                   >
-                    <Text style={ls.catCardEmoji}>{CATEGORY_EMOJI[cat.value]}</Text>
+                    <Ionicons name={TRIP_CATEGORY_ICONS[cat.value]} size={20} color={COLORS.accent} />
                     <Text style={[ls.catCardName, category === cat.value && ls.catCardNameOn]}>
                       {t(`tripCategories.${cat.value}`)}
                     </Text>
@@ -581,7 +575,7 @@ const PlanExperienceScreen = ({ navigation }) => {
 
             {/* Intention */}
             <View style={ls.section}>
-              <Text style={ls.sectionLabel}>💡 {ce('lookingFor')}</Text>
+              <Text style={ls.sectionLabel}>{ce('lookingFor')}</Text>
               <TextInput
                 style={ls.intentionInput}
                 value={intention}
@@ -605,7 +599,7 @@ const PlanExperienceScreen = ({ navigation }) => {
                   onPress={() => setIsPublic(true)}
                   activeOpacity={0.75}
                 >
-                  <Text style={ls.visibilityEmoji}>🌍</Text>
+                  <Ionicons name="earth-outline" size={20} color={COLORS.accent} />
                   <Text style={[ls.visibilityOptName, isPublic && ls.visibilityOptNameOn]}>{ce('visibilityPublic')}</Text>
                   <Text style={ls.visibilityOptDesc}>{ce('visibilityPublicDesc')}</Text>
                 </TouchableOpacity>
@@ -614,7 +608,7 @@ const PlanExperienceScreen = ({ navigation }) => {
                   onPress={() => setIsPublic(false)}
                   activeOpacity={0.75}
                 >
-                  <Text style={ls.visibilityEmoji}>🔒</Text>
+                  <Ionicons name="lock-closed-outline" size={20} color={COLORS.accent} />
                   <Text style={[ls.visibilityOptName, !isPublic && ls.visibilityOptNameOn]}>{ce('visibilityPrivate')}</Text>
                   <Text style={ls.visibilityOptDesc}>{ce('visibilityPrivateDesc')}</Text>
                 </TouchableOpacity>
@@ -969,7 +963,6 @@ const ls = StyleSheet.create({
     borderRadius: 12, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#fff',
   },
   visibilityOptOn: { borderColor: COLORS.accent, backgroundColor: '#E8F4F2' },
-  visibilityEmoji: { fontSize: 18 },
   visibilityOptName: { fontSize: 13, fontWeight: '700', color: '#111827', textAlign: 'center' },
   visibilityOptNameOn: { color: COLORS.accent },
   visibilityOptDesc: { fontSize: 10, color: '#6b7280', textAlign: 'center', lineHeight: 14 },
@@ -983,7 +976,6 @@ const ls = StyleSheet.create({
     alignItems: 'center', gap: 3,
   },
   catCardOn: { borderColor: COLORS.accent, backgroundColor: '#E8F4F2' },
-  catCardEmoji: { fontSize: 20 },
   catCardName: { fontSize: 11, fontWeight: '700', color: '#111827', textAlign: 'center' },
   catCardNameOn: { color: COLORS.accent },
   catCardDesc: { fontSize: 11, color: '#6b7280', textAlign: 'center', lineHeight: 15 },

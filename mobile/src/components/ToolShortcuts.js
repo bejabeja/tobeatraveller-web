@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import VehicleTypeIcon from './VehicleTypeIcon';
 
 // The tools of the road, within reach of the first screen.
 const TOOLS = [
@@ -8,7 +9,7 @@ const TOOLS = [
   { screen: 'Supplies', icon: 'cart-outline', labelKey: 'nav.supplies' },
   { screen: 'PackingChecklist', icon: 'briefcase-outline', labelKey: 'nav.packingChecklist' },
   { screen: 'LifeDiary', icon: 'journal-outline', labelKey: 'nav.lifeDiary' },
-  { screen: 'Vehicle', icon: 'car-outline', labelKey: 'nav.vehicle' },
+  { screen: 'Vehicle', labelKey: 'nav.vehicle' },
 ];
 
 const ToolShortcuts = ({ navigation }) => {
@@ -18,7 +19,7 @@ const ToolShortcuts = ({ navigation }) => {
     <View style={styles.tools}>
       {TOOLS.map(({ screen, icon, labelKey }) => (
         <TouchableOpacity key={screen} style={styles.tool} onPress={() => navigation.navigate(screen)} accessibilityRole="button">
-          <Ionicons name={icon} size={22} color="#B5501B" />
+          {icon ? <Ionicons name={icon} size={22} color="#B5501B" /> : <VehicleTypeIcon type="camper_van" size={22} color="#B5501B" />}
           <Text style={styles.toolText} numberOfLines={2}>{t(labelKey)}</Text>
         </TouchableOpacity>
       ))}

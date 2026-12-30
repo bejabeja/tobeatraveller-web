@@ -1,9 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Alert, TextInput, View } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
@@ -11,14 +8,15 @@ import {
   setUserInfo, setUserInfoItineraries, updateItinerary,
   parseDecimalInput,
   TRIP_DESCRIPTION_MAX_LENGTH, TRIP_TITLE_MAX_LENGTH,
-  placeName,
 } from '@tobeatraveller/shared';
 import {
   BudgetSection, Card, CategorySection, DatesSection, VehicleTypeSection,
   Field, GallerySection, TravellersSection, useGalleryPicker, VisibilitySection, s,
 } from './ItineraryFormShared';
 import { PlacesSection } from './PlacesSection';
-import { shadow } from '../../utils/styles';
+import { DestinationField } from './DestinationField';
+import { CoverPhotoCard, TripFormScreen } from './TripFormScreen';
+import { THEME } from '../../utils/styles';
 import { FormSkeleton } from '../../components/Skeleton';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { EDIT_FOCUS_PLACES } from './editFocus';
@@ -26,11 +24,16 @@ import { EDIT_FOCUS_PLACES } from './editFocus';
 // What the form holds, as one string to compare with what was loaded: edited means different.
 const formSnapshot = (form) => JSON.stringify(form);
 
+const destinationOf = (location) => (location?.name ? {
+  name: location.name,
+  label: location.label ?? location.name,
+  coordinates: { lat: Number(location.lat) || 0, lon: Number(location.lon) || 0 },
+} : null);
+
 const EditItineraryScreen = ({ route, navigation }) => {
   const { id, focus } = route.params;
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const insets = useSafeAreaInsets();
   const meDetail = useSelector(selectMe);
   const authUser = useSelector(selectAuthUser);
   const me = meDetail ?? authUser;
@@ -44,6 +47,7 @@ const EditItineraryScreen = ({ route, navigation }) => {
   const [existingImages, setExistingImages] = useState([]);
   const [newPhotos, setNewPhotos] = useState([]);
   const [title, setTitle] = useState('');
+  const [destination, setDestination] = useState(null);
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState(null);
   const [vehicleType, setVehicleType] = useState(null);
@@ -58,9 +62,9 @@ const EditItineraryScreen = ({ route, navigation }) => {
   const [errors, setErrors] = useState({});
   const [loadedSnapshot, setLoadedSnapshot] = useState(null);
   const currentSnapshot = useMemo(() => formSnapshot({
-    title, description, category, startDate, endDate, budget, currency, travellers, isPublic, vehicleType, places, days,
+    title, destination, description, category, startDate, endDate, budget, currency, travellers, isPublic, vehicleType, places, days,
     keptImageIds: existingImages.map((image) => image.id),
-  }), [title, description, category, startDate, endDate, budget, currency, travellers, isPublic, vehicleType, places, days, existingImages]);
+  }), [title, destination, description, category, startDate, endDate, budget, currency, travellers, isPublic, vehicleType, places, days, existingImages]);
   const hasUnsavedChanges = loadedSnapshot !== null
     && (currentSnapshot !== loadedSnapshot || Boolean(photoUri) || newPhotos.length > 0);
   const leaveWithoutAsking = useDiscardGuard(navigation, hasUnsavedChanges);
@@ -71,6 +75,7 @@ const EditItineraryScreen = ({ route, navigation }) => {
         const data = await getItineraryById(id);
         setItinerary(data);
         setTitle(data.title ?? '');
+        setDestination(destinationOf(data.location));
         setDescription(data.description ?? '');
         setCategory(pickableTripCategory(data.category));
         setVehicleType(data.vehicleType ?? null);
@@ -94,7 +99,7 @@ const EditItineraryScreen = ({ route, navigation }) => {
           : [1];
         setDays(uniqueDays);
         setLoadedSnapshot(formSnapshot({
-          title: data.title ?? '', description: data.description ?? '', category: pickableTripCategory(data.category),
+          title: data.title ?? '', destination: destinationOf(data.location), description: data.description ?? '', category: pickableTripCategory(data.category),
           startDate: data.startDate?.split('T')[0] ?? '', endDate: data.endDate?.split('T')[0] ?? '',
           budget: data.budget?.toString() ?? '', currency: data.currency ?? 'EUR', travellers: data.numberOfPeople ?? 1,
           isPublic: data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK, vehicleType: data.vehicleType ?? null,
@@ -117,8 +122,7 @@ const EditItineraryScreen = ({ route, navigation }) => {
   const validate = () => {
     const e = {};
     if (!title.trim() || title.length < 2) e.title = t('createItinerary.titleMin');
-    if (title.length > 50) e.title = t('createItinerary.titleMax');
-    if (description.length > 500) e.description = t('createItinerary.descriptionMax');
+    if (!destination) e.destination = t('createItinerary.destinationRequired');
     if (!startDate) e.startDate = t('createItinerary.startDateRequired');
     if (!endDate) e.endDate = t('createItinerary.endDateRequired');
     if (startDate && endDate && endDate < startDate) e.endDate = t('createItinerary.endDateAfterStart');
@@ -143,10 +147,10 @@ const EditItineraryScreen = ({ route, navigation }) => {
         title: title.trim(),
         description: description.trim(),
         location: {
-          name: itinerary.location.name,
-          label: itinerary.location.label,
-          lat: itinerary.location.lat,
-          lon: itinerary.location.lon,
+          name: destination.name,
+          label: destination.label ?? destination.name,
+          lat: destination.coordinates?.lat ?? 0,
+          lon: destination.coordinates?.lon ?? 0,
         },
         startDate, endDate,
         budget: parseDecimalInput(budget), currency,
@@ -204,154 +208,88 @@ const EditItineraryScreen = ({ route, navigation }) => {
   const currentPhoto = photoUri || itinerary?.photoUrl;
 
   return (
-    <View style={ls.root}>
-      <View style={[ls.header, { paddingTop: insets.top + 4 }]}>
-        <TouchableOpacity
-          style={ls.headerBack}
-          onPress={handleCancel}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          accessibilityLabel={t('common.back')}
-        >
-          <Text style={ls.headerBackText}>←</Text>
-        </TouchableOpacity>
-        <Text style={ls.headerTitle}>{t('editItinerary.title')}</Text>
-        <TouchableOpacity
-          style={[ls.headerSave, saving && ls.btnDisabled]}
-          onPress={handleSave}
-          disabled={saving}
-        >
-          <Text style={ls.headerSaveText}>{saving ? t('common.saving') : t('common.save')}</Text>
-        </TouchableOpacity>
+    <TripFormScreen
+      title={t('editItinerary.title')}
+      onBack={handleCancel}
+      submitLabel={t(saving ? 'common.saving' : 'common.saveChanges')}
+      onSubmit={handleSave}
+      submitting={saving}
+      scrollRef={scrollRef}
+    >
+      {/* Basic Info */}
+      <Card title={t('createItinerary.basicInfo')}>
+        <Field label={t('itineraryForm.titleLabel')} error={errors.title} hint={`${title.length}/${TRIP_TITLE_MAX_LENGTH}`} hintWarn={title.length > TRIP_TITLE_MAX_LENGTH * 0.9}>
+          <TextInput
+            style={[s.input, errors.title && s.inputError]}
+            value={title}
+            onChangeText={v => { setTitle(v); setErrors(e => ({ ...e, title: null })); }}
+            placeholder={t('createItinerary.titlePlaceholder')}
+            placeholderTextColor={THEME.secondary}
+            maxLength={TRIP_TITLE_MAX_LENGTH}
+          />
+        </Field>
+        <DestinationField
+          value={destination}
+          onChange={v => { setDestination(v); setErrors(e => ({ ...e, destination: null })); }}
+          error={errors.destination}
+        />
+        <Field label={t('itineraryForm.descriptionLabel')} error={errors.description} hint={`${description.length}/${TRIP_DESCRIPTION_MAX_LENGTH}`} hintWarn={description.length > TRIP_DESCRIPTION_MAX_LENGTH * 0.9}>
+          <TextInput
+            style={[s.input, s.textarea, errors.description && s.inputError]}
+            value={description}
+            onChangeText={setDescription}
+            placeholder={t('createItinerary.descriptionPlaceholder')}
+            placeholderTextColor={THEME.secondary}
+            multiline
+            maxLength={TRIP_DESCRIPTION_MAX_LENGTH}
+          />
+        </Field>
+      </Card>
+
+      <CategorySection value={category} onChange={setCategory} />
+      <VehicleTypeSection value={vehicleType} onChange={setVehicleType} />
+
+      <DatesSection
+        startDate={startDate} endDate={endDate}
+        onStartChange={v => { setStartDate(v); setErrors(e => ({ ...e, startDate: null })); }}
+        onEndChange={v => { setEndDate(v); setErrors(e => ({ ...e, endDate: null })); }}
+        errors={errors}
+      />
+
+      <CoverPhotoCard uri={currentPhoto} onPick={pickPhoto} />
+      <GallerySection
+        existingImages={existingImages}
+        newPhotos={newPhotos}
+        onPickPhotos={pickGalleryPhotos}
+        onRemoveExisting={imgId => setExistingImages(prev => prev.filter(img => img.id !== imgId))}
+        onRemoveNew={uri => setNewPhotos(prev => prev.filter(p => p.uri !== uri))}
+      />
+
+      <View onLayout={scrollToFocus(EDIT_FOCUS_PLACES)}>
+        <PlacesSection
+          places={places} days={days}
+          setPlaces={setPlaces} setDays={setDays}
+          isPublic={isPublic}
+          tripDays={tripDays}
+          destination={destination}
+          category={category}
+          travellers={travellers}
+          budget={budget}
+          currency={currency}
+        />
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          ref={scrollRef}
-          contentContainerStyle={[ls.scroll, { paddingBottom: insets.bottom + 40 }]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {/* Photo */}
-          <TouchableOpacity style={ls.photoCard} onPress={pickPhoto} activeOpacity={0.85}>
-            {currentPhoto
-              ? <Image source={{ uri: currentPhoto }} style={ls.photo} resizeMode="cover" />
-              : <View style={ls.photoPlaceholder}><Text style={ls.photoPlaceholderText}>{t('createItinerary.addCoverPhoto')}</Text></View>
-            }
-            <View style={ls.photoOverlay}>
-              <Text style={ls.photoOverlayText}>{t('createItinerary.changePhoto')}</Text>
-            </View>
-          </TouchableOpacity>
+      <BudgetSection
+        budget={budget} setBudget={setBudget}
+        currency={currency} setCurrency={setCurrency}
+        travellers={travellers} tripDays={tripDays}
+        errors={errors}
+      />
 
-          <GallerySection
-            existingImages={existingImages}
-            newPhotos={newPhotos}
-            onPickPhotos={pickGalleryPhotos}
-            onRemoveExisting={imgId => setExistingImages(prev => prev.filter(img => img.id !== imgId))}
-            onRemoveNew={uri => setNewPhotos(prev => prev.filter(p => p.uri !== uri))}
-          />
-
-          {/* Basic Info */}
-          <Card title={t('createItinerary.basicInfo')}>
-            <Field label={t('itineraryForm.titleLabel')} error={errors.title} hint={`${title.length}/${TRIP_TITLE_MAX_LENGTH}`} hintWarn={title.length > TRIP_TITLE_MAX_LENGTH * 0.9}>
-              <TextInput
-                style={[s.input, errors.title && s.inputError]}
-                value={title}
-                onChangeText={v => { setTitle(v); setErrors(e => ({ ...e, title: null })); }}
-                placeholder={t('createItinerary.titlePlaceholder')}
-                placeholderTextColor="#6b7280"
-                maxLength={TRIP_TITLE_MAX_LENGTH}
-              />
-            </Field>
-            <Field label={t('itineraryForm.destinationLabel')}>
-              <View style={[s.input, ls.inputDisabled]}>
-                <Text style={ls.inputDisabledText}>{placeName(itinerary?.location) || '-'}</Text>
-              </View>
-              <Text style={ls.fieldNote}>{t('editItinerary.destinationLocked')}</Text>
-            </Field>
-            <Field label={t('itineraryForm.descriptionLabel')} error={errors.description} hint={`${description.length}/${TRIP_DESCRIPTION_MAX_LENGTH}`} hintWarn={description.length > TRIP_DESCRIPTION_MAX_LENGTH * 0.9}>
-              <TextInput
-                style={[s.input, s.textarea, errors.description && s.inputError]}
-                value={description}
-                onChangeText={setDescription}
-                placeholder={t('createItinerary.descriptionPlaceholder')}
-                placeholderTextColor="#6b7280"
-                multiline
-                maxLength={TRIP_DESCRIPTION_MAX_LENGTH}
-              />
-            </Field>
-          </Card>
-
-          <CategorySection value={category} onChange={setCategory} />
-          <VehicleTypeSection value={vehicleType} onChange={setVehicleType} />
-
-          <DatesSection
-            startDate={startDate} endDate={endDate}
-            onStartChange={v => { setStartDate(v); setErrors(e => ({ ...e, startDate: null })); }}
-            onEndChange={v => { setEndDate(v); setErrors(e => ({ ...e, endDate: null })); }}
-            errors={errors}
-          />
-
-          <View onLayout={scrollToFocus(EDIT_FOCUS_PLACES)}>
-            <PlacesSection
-              places={places} days={days}
-              setPlaces={setPlaces} setDays={setDays}
-              isPublic={isPublic}
-              tripDays={tripDays}
-              destination={itinerary?.location}
-              category={category}
-              travellers={travellers}
-              budget={budget}
-              currency={currency}
-            />
-          </View>
-
-          <BudgetSection
-            budget={budget} setBudget={setBudget}
-            currency={currency} setCurrency={setCurrency}
-            travellers={travellers} tripDays={tripDays}
-            errors={errors}
-          />
-
-          <TravellersSection value={travellers} onChange={setTravellers} />
-          <VisibilitySection value={isPublic} onChange={setIsPublic} />
-
-
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </View>
+      <TravellersSection value={travellers} onChange={setTravellers} />
+      <VisibilitySection value={isPublic} onChange={setIsPublic} />
+    </TripFormScreen>
   );
 };
-
-const ls = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#f8fafc' },
-  header: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
-  },
-  headerBack: { padding: 8, marginRight: 4 },
-  headerBackText: { fontSize: 20, color: '#374151' },
-  headerTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: '#111827', textAlign: 'center' },
-  headerSave: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 7, paddingHorizontal: 16,
-  },
-  headerSaveText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  btnDisabled: { opacity: 0.5 },
-  scroll: { padding: 16, gap: 14 },
-  photoCard: { height: 180, borderRadius: 14, overflow: 'hidden', backgroundColor: '#e5e7eb', position: 'relative' },
-  photo: { width: '100%', height: '100%' },
-  photoPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  photoPlaceholderText: { fontSize: 16, color: '#6b7280' },
-  photoOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.3)', alignItems: 'center', justifyContent: 'center',
-  },
-  photoOverlayText: { color: '#fff', fontWeight: '600', fontSize: 14 },
-  inputDisabled: { backgroundColor: '#f3f4f6', justifyContent: 'center', paddingVertical: 13 },
-  inputDisabledText: { fontSize: 15, color: '#6b7280' },
-  fieldNote: { fontSize: 11, color: '#6b7280', marginTop: 4 },
-});
 
 export default EditItineraryScreen;

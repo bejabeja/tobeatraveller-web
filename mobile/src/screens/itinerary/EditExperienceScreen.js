@@ -23,6 +23,7 @@ import { VehicleTypeSection } from './ItineraryFormShared';
 import { trackEvent } from '../../utils/analytics';
 import { COLORS, FIELD_BOX, shadow } from '../../utils/styles';
 import { getStepConfig } from '../../utils/stepConfig';
+import { TRIP_CATEGORY_ICONS } from '../../utils/tripCategoryIcons';
 import { GEOAPIFY_KEY } from '../../utils/config';
 import ExperienceStartDate from '../../components/ExperienceStartDate';
 import { PhotoPickerCard } from '../../components/PhotoPickerCard';
@@ -30,12 +31,6 @@ import { useCurrentLocation } from '../../hooks/useCurrentLocation';
 import { UseCurrentLocationButton } from '../../components/UseCurrentLocationButton';
 import { FormSkeleton } from '../../components/Skeleton';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
-
-const CATEGORY_EMOJI = {
-  adventure:'🧗', relax:'🧘', culture:'🏛', romantic:'💕',
-  family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
-  gastronomic:'🍽', party:'🎉', sport:'⚽', other:'📍',
-};
 
 const MOODS = [
   { key: 'peaceful',  emoji: '🌅' },
@@ -405,7 +400,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
                     accessibilityState={{ selected: category === cat.value }}
                     activeOpacity={0.75}
                   >
-                    <Text style={ls.catCardEmoji}>{CATEGORY_EMOJI[cat.value]}</Text>
+                    <Ionicons name={TRIP_CATEGORY_ICONS[cat.value]} size={20} color={COLORS.accent} />
                     <Text style={[ls.catCardName, category === cat.value && ls.catCardNameOn]}>{t(`tripCategories.${cat.value}`)}</Text>
                     <Text style={ls.catCardDesc} numberOfLines={2}>{ce(`catDetails.${cat.value}`)}</Text>
                   </TouchableOpacity>
@@ -432,7 +427,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
 
             {/* Intention */}
             <View style={ls.section}>
-              <Text style={ls.sectionLabel}>💡 {ce('lookingFor')}</Text>
+              <Text style={ls.sectionLabel}>{ce('lookingFor')}</Text>
               <TextInput style={ls.intentionInput} value={intention} onChangeText={setIntention} placeholder={`e.g. ${placeName(destination) || '…'}`} placeholderTextColor="#6b7280" multiline numberOfLines={3} maxLength={400} textAlignVertical="top" />
               <Text style={ls.intentionHint}>{ce('intentionHint')}</Text>
             </View>
@@ -499,12 +494,12 @@ const EditExperienceScreen = ({ navigation, route }) => {
             <Text style={ls.sectionLabel}>{ce('visibilityLabel')}</Text>
             <View style={ls.visibilityRow}>
               <TouchableOpacity style={[ls.visibilityOpt, isPublic && ls.visibilityOptOn]} onPress={() => setIsPublic(true)}>
-                <Text style={ls.visibilityOptIcon}>🌍</Text>
+                <Ionicons name="earth-outline" size={20} color={COLORS.accent} />
                 <Text style={ls.visibilityOptName}>{ce('visibilityPublic')}</Text>
                 <Text style={ls.visibilityOptDesc}>{ce('visibilityPublicDesc')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[ls.visibilityOpt, !isPublic && ls.visibilityOptOn]} onPress={() => setIsPublic(false)}>
-                <Text style={ls.visibilityOptIcon}>🔒</Text>
+                <Ionicons name="lock-closed-outline" size={20} color={COLORS.accent} />
                 <Text style={ls.visibilityOptName}>{ce('visibilityPrivate')}</Text>
                 <Text style={ls.visibilityOptDesc}>{ce('visibilityPrivateDesc')}</Text>
               </TouchableOpacity>
@@ -663,7 +658,6 @@ const ls = StyleSheet.create({
   catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   catCard: { width: '30.5%', paddingVertical: 10, paddingHorizontal: 6, borderRadius: 12, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#fff', alignItems: 'center', gap: 3 },
   catCardOn: { borderColor: COLORS.accent, backgroundColor: '#E8F4F2' },
-  catCardEmoji: { fontSize: 20 },
   catCardName: { fontSize: 11, fontWeight: '700', color: '#111827', textAlign: 'center' },
   catCardNameOn: { color: COLORS.accent },
   catCardDesc: { fontSize: 11, color: '#6b7280', textAlign: 'center', lineHeight: 15 },
@@ -689,7 +683,6 @@ const ls = StyleSheet.create({
   visibilityRow: { flexDirection: 'row', gap: 10 },
   visibilityOpt: { flex: 1, padding: 12, borderRadius: 14, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#fff', alignItems: 'center', gap: 3 },
   visibilityOptOn: { borderColor: COLORS.accent, backgroundColor: '#E8F4F2' },
-  visibilityOptIcon: { fontSize: 18 },
   visibilityOptName: { fontSize: 12, fontWeight: '700', color: '#111827' },
   visibilityOptDesc: { fontSize: 10, color: '#6b7280', textAlign: 'center' },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },

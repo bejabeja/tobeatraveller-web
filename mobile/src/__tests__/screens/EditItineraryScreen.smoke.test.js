@@ -24,7 +24,15 @@ jest.mock('../../screens/itinerary/ItineraryFormShared', () => {
     VisibilitySection: none, useGalleryPicker: () => jest.fn(), s: {},
   };
 });
+let mockChosenDestination;
+jest.mock('../../screens/itinerary/DestinationField', () => ({
+  DestinationField: ({ onChange }) => {
+    const { Text } = require('react-native');
+    return <Text onPress={() => onChange(mockChosenDestination)}>change destination</Text>;
+  },
+}));
 jest.mock('@tobeatraveller/shared', () => ({
+  COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,
   ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
   EXISTING_ITINERARY_VISIBILITY_FALLBACK: true,
   parseDecimalInput: jest.requireActual('../../../../shared/src/utils/decimalInput.js').parseDecimalInput,
@@ -82,7 +90,7 @@ const leave = () => {
 };
 
 const savedBody = () => JSON.parse(updateItinerary.mock.calls[0][1].get('itinerary'));
-const save = async () => { await act(async () => { fireEvent.press(screen.getByText('common.save')); }); };
+const save = async () => { await act(async () => { fireEvent.press(screen.getByText('common.saveChanges')); }); };
 
 beforeEach(() => jest.clearAllMocks());
 
@@ -202,4 +210,34 @@ it('saves a budget typed with a decimal comma', async () => {
   await save();
 
   expect(savedBody().budget).toBe(120.5);
+});
+
+describe('editing a trip: its destination', () => {
+  it('keeps it when it is not touched', async () => {
+    await renderScreen(TRIP);
+
+    await save();
+
+    expect(savedBody().location).toEqual(TRIP.location);
+  });
+
+  it('can be changed after creating the trip', async () => {
+    mockChosenDestination = { name: 'Asturias', label: 'Asturias, España', coordinates: { lat: 43.3, lon: -5.8 } };
+    await renderScreen(TRIP);
+
+    fireEvent.press(screen.getByText('change destination'));
+    await save();
+
+    expect(savedBody().location).toEqual({ name: 'Asturias', label: 'Asturias, España', lat: 43.3, lon: -5.8 });
+  });
+});
+
+// Regression: titles take up to 100 characters, but this screen still turned down those over 50.
+it('saves a title of more than 50 characters', async () => {
+  const title = '5 días por los pueblos blancos de Andalucía en furgo: Grazalema y Ronda';
+  await renderScreen({ ...TRIP, title });
+
+  await save();
+
+  expect(savedBody().title).toBe(title);
 });

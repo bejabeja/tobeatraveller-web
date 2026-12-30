@@ -35,7 +35,7 @@ const TripLists = ({ itineraryId }) => {
   return (
     <section className="trip-lists" aria-labelledby="trip-lists-title">
       <h2 id="trip-lists-title" className="itinerary__section-title">{p("tripLists")}</h2>
-      {lists.length > 0 && (
+      {lists.length > 0 ? (
         <ul className="trip-lists__items" data-private>
           {lists.map(progressOf).map((list) => (
             <li key={list.id}>
@@ -52,8 +52,8 @@ const TripLists = ({ itineraryId }) => {
             </li>
           ))}
         </ul>
-      )}
-      <Link to={`/packing-checklist?forTrip=${itineraryId}`} className="btn btn--ghost trip-lists__new">
+      ) : <p className="trip-lists__hint">{p("tripListsHint")}</p>}
+      <Link to={`/packing-checklist?forTrip=${itineraryId}`} className="btn btn--outline trip-lists__new">
         <IoAddOutline aria-hidden="true" /> {p("newListForTrip")}
       </Link>
     </section>

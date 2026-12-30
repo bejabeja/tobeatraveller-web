@@ -12,6 +12,8 @@ import { useTranslation } from 'react-i18next';
 
 import { ItineraryDetailSkeleton } from '../../components/Skeleton';
 import PublishedNotice from '../../components/PublishedNotice';
+import AppButton from '../../components/AppButton';
+import VehicleTypeIcon from '../../components/VehicleTypeIcon';
 import TripPhoto from '../../components/TripPhoto';
 import CoverCredit from '../../components/CoverCredit';
 import { SIGN_IN_REASONS, useSignInPrompt } from '../../components/SignInPrompt';
@@ -19,18 +21,22 @@ import TripListsSection from '../../components/TripListsSection';
 import ReportModal from '../../components/ReportModal';
 import { WEB_URL } from '../../utils/config';
 import {
-  addComment, addFavorite, checkIsFavorite, checkIsLiked, cloneItinerary, deleteComment,
+  addComment, checkIsFavorite, checkIsLiked, deleteComment,
   deleteItinerary, getCommentsPage, COMMENTS_PAGE_SIZE, nextCommentsOffset, withCommentsPage, withPostedComment,
   getItineraryById, getUserById, isNotFoundError, removeFavorite, setItineraryVisibility, toggleLike, userFacingError,
   selectAuthUser, selectIsAuthenticated, selectMe, MAX_COMMENT_LENGTH, updateCommentsCount, setUserInfo, setUserInfoItineraries,
-  COMMENT_HIGHLIGHT_DURATION_MS, formatBudgetAmount, formatTimeAgo, formatTripDates, showsTripDates, tripCategoryLabelKey, ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES, VEHICLE_TYPE_EMOJI,
+  COMMENT_HIGHLIGHT_DURATION_MS, formatTimeAgo, formatTripDates, showsTripDates, tripCategoryLabelKey, ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES,
   placeName,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import { EDIT_FOCUS_PLACES } from './editFocus';
 import ItineraryMap from './ItineraryMap';
 import { styles } from './itineraryScreenStyles';
-import TimelineStep from './TimelineStep';
+import SaveTripBar from './SaveTripBar';
+import TripDays from './TripDays';
+import TripDescription from './TripDescription';
+import TripSummary from './TripSummary';
+import { COLORS, THEME } from '../../utils/styles';
 
 
 // "Other" says nothing about the trip, so it gets no badge.
@@ -179,27 +185,19 @@ const ItineraryScreen = ({ route, navigation }) => {
       <TouchableOpacity
         style={[styles.errorBackBtn, { top: insets.top + 12 }]}
         onPress={() => navigation.goBack()}
+        accessibilityRole="button"
+        accessibilityLabel={t('common.back')}
       >
-        <Text style={styles.errorBackBtnText}>←</Text>
+        <Ionicons name="chevron-back" size={24} color={THEME.text} />
       </TouchableOpacity>
       <Text style={styles.errorText}>{t(loadFailed ? 'errors.itineraryLoad' : 'itinerary.itineraryNotFound')}</Text>
       {loadFailed && (
-        <TouchableOpacity style={styles.errorRetryBtn} onPress={retryLoad}>
-          <Text style={styles.errorRetryBtnText}>{t('common.retry')}</Text>
-        </TouchableOpacity>
+        <AppButton style={styles.errorRetryBtn} label={t('common.retry')} onPress={retryLoad} />
       )}
     </View>
   );
 
   const isMyItinerary = myId === itinerary.userId;
-  const hasBudget = itinerary.budget !== null && itinerary.budget !== undefined && itinerary.budget !== '';
-  const budget = parseFloat(itinerary.budget);
-  // Both with the currency, as the language writes it: "500 € · 250 € por persona".
-  const money = (amount) => formatBudgetAmount(amount, itinerary.currency, i18n.language);
-  const perPerson = hasBudget && itinerary.numberOfPeople > 1 && !isNaN(budget)
-    ? money(budget / itinerary.numberOfPeople)
-    : null;
-
   const justPublished = isMyItinerary && Boolean(route.params.justPublished);
   const editRoute = itinerary.source === 'experience' ? 'EditExperience' : 'EditItinerary';
   // Asked for once: dropped from the params so coming back to the screen does not show it again.
@@ -235,18 +233,12 @@ const ItineraryScreen = ({ route, navigation }) => {
     } catch {}
   };
 
-  const handleFavorite = async () => {
-    if (!isAuthenticated) { promptSignIn(SIGN_IN_REASONS.SAVE); return; }
-    const wasFavorite = isFavorite;
-    setIsFavorite(!wasFavorite);
+  const removeFromSaved = async () => {
+    setIsFavorite(false);
     try {
-      if (wasFavorite) await removeFavorite(itinerary.id);
-      else {
-        await addFavorite(itinerary.id);
-        trackEvent(ANALYTICS_EVENTS.TRIP_SAVED);
-      }
+      await removeFavorite(itinerary.id);
     } catch {
-      setIsFavorite(wasFavorite);
+      setIsFavorite(true);
       Alert.alert(t('errors.somethingWrong'), t('itinerary.errorFavorite'));
     }
   };
@@ -283,22 +275,11 @@ const ItineraryScreen = ({ route, navigation }) => {
     ]);
   };
 
-  const handleClone = async () => {
-    try {
-      const cloned = await cloneItinerary(itinerary.id);
-      trackEvent(ANALYTICS_EVENTS.TRIP_CLONED);
-      if (myId) dispatch(setUserInfoItineraries());
-      Alert.alert(t('itinerary.cloneSuccess'));
-      navigation.navigate(cloned.source === 'experience' ? 'EditExperience' : 'EditItinerary', { id: cloned.id });
-    } catch {
-      Alert.alert(t('errors.somethingWrong'), t('itinerary.cloneFailed'));
-    }
-  };
-
   // What someone can do with a trip that is not theirs, behind "⋯" like the owner's actions.
   const openVisitorActions = () => {
     Alert.alert(itinerary.title, undefined, [
-      { text: t('itinerary.cloneToMyTrips'), onPress: handleClone },
+      // Trips saved before saving one made it their own.
+      ...(isFavorite ? [{ text: t('itinerary.unsaveTrip'), onPress: removeFromSaved }] : []),
       { text: t('report.button'), onPress: () => setReportTarget({ targetType: 'itinerary', targetId: itinerary.id }) },
       { text: t('common.cancel'), style: 'cancel' },
     ]);
@@ -377,40 +358,30 @@ const ItineraryScreen = ({ route, navigation }) => {
         <TouchableOpacity
           style={[styles.backBtn, { top: insets.top + 12 }]}
           onPress={() => navigation.goBack()}
-          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+          accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.backBtnText}>←</Text>
+          <Ionicons name="arrow-back" size={20} color={THEME.text} />
         </TouchableOpacity>
 
         <View style={[styles.heroActions, { top: insets.top + 12 }]}>
           <TouchableOpacity
-            style={[styles.actionBtn, styles.likeBtn, isLiked && styles.actionBtnLiked]}
+            style={[styles.actionBtn, styles.likeBtn]}
             onPress={handleLike}
             accessibilityRole="button"
             accessibilityLabel={t('itinerary.like')}
             accessibilityState={{ selected: isLiked }}
           >
-            <Ionicons name={isLiked ? 'heart' : 'heart-outline'} size={17} color="#fff" />
+            <Ionicons name={isLiked ? 'heart' : 'heart-outline'} size={18} color={isLiked ? COLORS.primary : THEME.text} />
             <Text style={styles.likeCountText}>{likesCount}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionBtn} onPress={() => handleShare(TRIP_SHARE_SOURCES.TRIP_PAGE)} accessibilityRole="button" accessibilityLabel={t('itinerary.shareTrip')}>
-            <Text style={styles.actionIcon}>⤴</Text>
+            <Ionicons name="share-social-outline" size={18} color={THEME.text} />
           </TouchableOpacity>
-          {isMyItinerary ? (
+          {isMyItinerary && (
             // Edit and delete behind "⋯": delete isn't one slip from "like".
             <TouchableOpacity style={styles.actionBtn} onPress={openOwnerActions} accessibilityRole="button" accessibilityLabel={t('common.moreOptions')}>
-              <Ionicons name="ellipsis-horizontal" size={18} color="#fff" />
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              style={[styles.actionBtn, isFavorite && styles.actionBtnSaved]}
-              onPress={handleFavorite}
-              accessibilityRole="button"
-              accessibilityLabel={t('itinerary.saveTrip')}
-              accessibilityState={{ selected: isFavorite }}
-            >
-              <Text style={styles.actionIcon}>{isFavorite ? '🔖' : '📌'}</Text>
+              <Ionicons name="ellipsis-horizontal" size={18} color={THEME.text} />
             </TouchableOpacity>
           )}
           {!isMyItinerary && isAuthenticated && (
@@ -420,7 +391,7 @@ const ItineraryScreen = ({ route, navigation }) => {
               accessibilityRole="button"
               accessibilityLabel={t('common.moreOptions')}
             >
-              <Ionicons name="ellipsis-horizontal" size={18} color="#fff" />
+              <Ionicons name="ellipsis-horizontal" size={18} color={THEME.text} />
             </TouchableOpacity>
           )}
         </View>
@@ -428,7 +399,8 @@ const ItineraryScreen = ({ route, navigation }) => {
         <View style={styles.heroContent}>
           {itinerary.vehicleType && (
             <View style={styles.badge}>
-              <Text style={styles.badgeText}>{VEHICLE_TYPE_EMOJI[itinerary.vehicleType]} {t(`vehicle.types.${itinerary.vehicleType}`)}</Text>
+              <VehicleTypeIcon type={itinerary.vehicleType} size={16} color="#fff" />
+              <Text style={styles.badgeText}>{t(`vehicle.types.${itinerary.vehicleType}`)}</Text>
             </View>
           )}
           {categoryKey && categoryKey !== OTHER_CATEGORY_KEY && (
@@ -438,7 +410,8 @@ const ItineraryScreen = ({ route, navigation }) => {
           )}
           {isMyItinerary && itinerary.isPublic === false && (
             <View style={[styles.badge, styles.privateBadge]}>
-              <Text style={[styles.badgeText, styles.privateBadgeText]}>🔒 {t('itinerary.privateOwnerBadge')}</Text>
+              <Ionicons name="lock-closed-outline" size={13} color="#fff" />
+              <Text style={styles.badgeText}>{t('itinerary.privateOwnerBadge')}</Text>
             </View>
           )}
           <Text style={styles.heroTitle}>{itinerary.title}</Text>
@@ -457,7 +430,16 @@ const ItineraryScreen = ({ route, navigation }) => {
               {author?.username && <Text style={styles.authorName}>@{author.username}</Text>}
             </TouchableOpacity>
             {showsTripDates(itinerary, author, isMyItinerary) && (
-              <Text style={styles.heroDate}>📅 {formatTripDates(itinerary.startDate, itinerary.endDate, i18n.language)}</Text>
+              <View style={styles.heroFact}>
+                <Ionicons name="calendar-outline" size={14} color="#fff" />
+                <Text style={styles.heroFactText}>{formatTripDates(itinerary.startDate, itinerary.endDate, i18n.language)}</Text>
+              </View>
+            )}
+            {!!itinerary.location?.name && (
+              <View style={styles.heroFact}>
+                <Ionicons name="location-outline" size={14} color="#fff" />
+                <Text style={styles.heroFactText}>{placeName(itinerary.location)}</Text>
+              </View>
             )}
           </View>
           <CoverCredit credit={itinerary.photoCredit} />
@@ -477,99 +459,30 @@ const ItineraryScreen = ({ route, navigation }) => {
           />
         )}
 
-        {/* About */}
-        {!!itinerary.description && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t('itinerary.aboutTrip')}</Text>
-            <Text style={styles.description}>{itinerary.description}</Text>
-          </View>
-        )}
+        <TripSummary itinerary={itinerary} />
 
-        {/* Stats */}
-        <View style={styles.statsGrid}>
-          {!!itinerary.location?.name && (
-            <StatCard icon="📍" label={t('itinerary.destination')} value={placeName(itinerary.location)} />
-          )}
-          <StatCard
-            icon="🗓"
-            label={t('itinerary.duration')}
-            value={`${itinerary.tripTotalDays} ${itinerary.tripTotalDays === 1 ? t('itinerary.day') : t('itinerary.days')}`}
-          />
-          <StatCard
-            icon="💰"
-            label={t('itinerary.budget')}
-            value={hasBudget ? (isNaN(budget) ? itinerary.budget : money(budget)) : t('itinerary.budgetNotSpecified')}
-            subvalue={perPerson ? t('itinerary.perPersonAmount', { amount: perPerson }) : null}
-          />
-          <StatCard
-            icon="👥"
-            label={t('itinerary.travelers')}
-            value={`${itinerary.numberOfPeople} ${itinerary.numberOfPeople === 1 ? t('itinerary.person') : t('itinerary.people')}`}
-          />
-        </View>
-
-        {isMyItinerary && <TripListsSection itineraryId={itinerary.id} navigation={navigation} />}
+        {!!itinerary.description && <TripDescription text={itinerary.description} />}
 
         {isMyItinerary && !hasPlaces && !justPublished && (
-          <View style={[styles.section, styles.placesEmpty]}>
-            <Text style={styles.sectionTitle}>{t('itinerary.noPlacesYet')}</Text>
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>{t('itinerary.noPlacesYet')}</Text>
             <Text style={styles.placesEmptyText}>{t('itinerary.noPlacesYetText')}</Text>
-            <TouchableOpacity style={styles.placesEmptyButton} onPress={addPlaces} accessibilityRole="button">
-              <Text style={styles.placesEmptyButtonText}>{t('itinerary.addPlaces')}</Text>
-            </TouchableOpacity>
+            <AppButton label={t('itinerary.addPlaces')} onPress={addPlaces} />
           </View>
         )}
-
-        {/* Places: timeline */}
-        {itinerary.places?.length > 0 && (() => {
-          const dayMap = {};
-          itinerary.places.forEach((place, i) => {
-            const day = place.dayNumber ?? 1;
-            if (!dayMap[day]) dayMap[day] = [];
-            dayMap[day].push({ place, i });
-          });
-          const dayNumbers = Object.keys(dayMap).map(Number).sort((a, b) => a - b);
-          const isMultiDay = dayNumbers.length > 1;
-
-          return (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>
-                {t('itinerary.places')} ({itinerary.places.length})
-              </Text>
-              {isMultiDay ? dayNumbers.map(day => (
-                <View key={day}>
-                  <View style={styles.dayHeader}>
-                    <View style={styles.dayHeaderDot} />
-                    <Text style={styles.dayLabel}>{t('itinerary.dayHeader', { n: day })}</Text>
-                    <View style={styles.dayLine} />
-                  </View>
-                  {dayMap[day].map(({ place, i }, position) => (
-                    <TimelineStep
-                      key={i}
-                      place={place}
-                      isLast={position === dayMap[day].length - 1}
-                    />
-                  ))}
-                </View>
-              )) : itinerary.places.map((place, i) => (
-                <TimelineStep
-                  key={i}
-                  place={place}
-                  isLast={i === itinerary.places.length - 1}
-                />
-              ))}
-            </View>
-          );
-        })()}
 
         {/* Map: native only */}
         {Platform.OS !== 'web' && itinerary.places?.some(p => p.latitude && p.longitude) && (
-          <ItineraryMap places={itinerary.places} location={itinerary.location} t={t} />
+          <ItineraryMap places={itinerary.places} t={t} />
         )}
 
+        {hasPlaces && <TripDays places={itinerary.places} onChangeStop={isMyItinerary ? addPlaces : undefined} />}
+
+        {isMyItinerary && <TripListsSection itineraryId={itinerary.id} navigation={navigation} />}
+
         {/* Comments */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('comments.title')} ({commentsTotal})</Text>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle} accessibilityRole="header">{t('comments.title')} ({commentsTotal})</Text>
 
           {isAuthenticated && (
             <View style={styles.commentForm}>
@@ -583,7 +496,7 @@ const ItineraryScreen = ({ route, navigation }) => {
                 <TextInput
                   style={styles.commentInput}
                   placeholder={t('comments.addComment')}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                   value={commentText}
                   onChangeText={setCommentText}
                   multiline
@@ -655,7 +568,7 @@ const ItineraryScreen = ({ route, navigation }) => {
                       accessibilityRole="button"
                       accessibilityLabel={t('common.delete')}
                     >
-                      <Text style={styles.commentDeleteText}>✕</Text>
+                      <Ionicons name="trash-outline" size={16} color={THEME.secondary} />
                     </TouchableOpacity>
                   )}
                   {isAuthenticated && myId !== comment.user?.id && (
@@ -669,7 +582,7 @@ const ItineraryScreen = ({ route, navigation }) => {
                         accessibilityRole="button"
                         accessibilityLabel={t('report.button')}
                       >
-                        <Ionicons name="flag-outline" size={14} color="#9ca3af" />
+                        <Ionicons name="flag-outline" size={16} color={THEME.secondary} />
                       </TouchableOpacity>
                     )
                   )}
@@ -695,9 +608,7 @@ const ItineraryScreen = ({ route, navigation }) => {
         <View style={styles.guestCta}>
           <Text style={styles.guestCtaTitle}>{t('guestPrompt.tripCtaTitle')}</Text>
           <Text style={styles.guestCtaText}>{t('guestPrompt.tripCtaText')}</Text>
-          <TouchableOpacity style={styles.guestCtaButton} onPress={() => navigation.navigate('Register')} accessibilityRole="button">
-            <Text style={styles.guestCtaButtonText}>{t('nav.createAccountBtn')}</Text>
-          </TouchableOpacity>
+          <AppButton kind="outline" label={t('nav.createAccountBtn')} onPress={() => navigation.navigate('Register')} />
           <TouchableOpacity onPress={() => navigation.navigate('Login')} accessibilityRole="button">
             <Text style={styles.guestCtaLogin}>{t('profile.alreadyHaveAccount')} <Text style={styles.guestCtaLoginAccent}>{t('auth.signInLink')}</Text></Text>
           </TouchableOpacity>
@@ -711,18 +622,9 @@ const ItineraryScreen = ({ route, navigation }) => {
         />
       )}
     </ScrollView>
+    {!isMyItinerary && <SaveTripBar itinerary={itinerary} navigation={navigation} />}
     </KeyboardAvoidingView>
   );
 };
-
-// ─── StatCard ─────────────────────────────────────────────────────────────────
-const StatCard = ({ icon, label, value, subvalue }) => (
-  <View style={styles.statCard}>
-    <Text style={styles.statIcon}>{icon}</Text>
-    <Text style={styles.statLabel}>{label}</Text>
-    <Text style={styles.statValue}>{value}</Text>
-    {subvalue && <Text style={styles.statSubvalue}>{subvalue}</Text>}
-  </View>
-);
 
 export default ItineraryScreen;

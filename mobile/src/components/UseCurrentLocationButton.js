@@ -1,8 +1,9 @@
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { COLORS, TEXT } from '../utils/styles';
 
-export const UseCurrentLocationButton = ({ onPress, loading, color = '#B5501B' }) => {
+export const UseCurrentLocationButton = ({ onPress, loading, color = COLORS.accent }) => {
   const { t } = useTranslation();
 
   return (
@@ -14,7 +15,7 @@ export const UseCurrentLocationButton = ({ onPress, loading, color = '#B5501B' }
     >
       {loading
         ? <ActivityIndicator size="small" color={color} />
-        : <Ionicons name="locate-outline" size={14} color={color} />}
+        : <Ionicons name="locate-outline" size={16} color={color} />}
       <Text style={[styles.text, { color }]}>{t('common.useMyLocation')}</Text>
     </TouchableOpacity>
   );
@@ -22,5 +23,5 @@ export const UseCurrentLocationButton = ({ onPress, loading, color = '#B5501B' }
 
 const styles = StyleSheet.create({
   button: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingTop: 8, paddingBottom: 2 },
-  text: { fontSize: 12.5, fontWeight: '600' },
+  text: { fontSize: TEXT.small, fontWeight: '600' },
 });

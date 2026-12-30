@@ -7,6 +7,7 @@ jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: mockT, i18n: moc
 jest.mock("@tobeatraveller/shared", () => ({
   placeName: (place) => place?.name ?? "",
   ...jest.requireActual("@tobeatraveller/shared/src/utils/tripDays.js"),
+  ...jest.requireActual("@tobeatraveller/shared/src/utils/dayLeg.js"),
   ...jest.requireActual("@tobeatraveller/shared/src/utils/formatLocale.js"),
   ...jest.requireActual("@tobeatraveller/shared/src/utils/constants/packingTemplates.js"),
 }));

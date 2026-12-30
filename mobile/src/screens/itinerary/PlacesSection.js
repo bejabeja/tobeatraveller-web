@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import {
@@ -7,6 +7,8 @@ import {
   isPremiumRequiredError, ANALYTICS_EVENTS, TRIP_KINDS, userFacingError,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
+import AppButton from '../../components/AppButton';
+import { THEME } from '../../utils/styles';
 import { Card, PlaceCard, s } from './ItineraryFormShared';
 
 export const PlacesSection = ({
@@ -180,47 +182,38 @@ export const PlacesSection = ({
     }
   };
 
+  const chosenPace = aiPaceOptions.find(({ value }) => value === pace);
   const canGenerate = !!(destination?.name ?? destination);
   const showSyncHint = tripDays && tripDays > days.length;
 
   return (
     <Card title={t('itineraryForm.placesCount', { count: places.length })} badge={complete}>
-      {/* Pace selector */}
       <View style={s.paceRow}>
-        {aiPaceOptions.map(({ value, labelKey, descKey }) => (
+        {aiPaceOptions.map(({ value, labelKey }) => (
           <TouchableOpacity
             key={value}
-            style={[s.paceChip, pace === value && s.paceChipOn]}
+            style={[s.paceOption, pace === value && s.paceOptionOn]}
             onPress={() => setPace(value)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: pace === value }}
           >
-            <Text style={[s.paceChipText, pace === value && s.paceChipTextOn]}>
-              {t(`itineraryForm.${labelKey}`)}
-            </Text>
-            <Text style={[s.paceChipDesc, pace === value && s.paceChipTextOn]}>
-              {t(`itineraryForm.${descKey}`)}
-            </Text>
+            <Text style={[s.paceText, pace === value && s.paceTextOn]}>{t(`itineraryForm.${labelKey}`)}</Text>
           </TouchableOpacity>
         ))}
       </View>
+      {chosenPace && <Text style={s.hint}>{t(`itineraryForm.${chosenPace.descKey}`)}</Text>}
 
-      {/* AI generation button */}
-      <View style={s.aiRow}>
-        <TouchableOpacity
-          style={[s.aiBtn, (!canGenerate || generating) && s.aiBtnDisabled]}
-          onPress={handleGenerateAI}
-          disabled={!canGenerate || generating}
-        >
-          {generating
-            ? <ActivityIndicator size="small" color="#fff" />
-            : <Text style={s.aiBtnText}>{t('itineraryForm.generateWithAI')}</Text>
-          }
-        </TouchableOpacity>
-        {!canGenerate && (
-          <Text style={s.aiHint}>{t('itineraryForm.setDestinationFirst')}</Text>
-        )}
-      </View>
+      <AppButton
+        kind="outline"
+        icon="sparkles-outline"
+        style={s.aiBtn}
+        label={t(generating ? 'common.loading' : 'itineraryForm.generateWithAI')}
+        onPress={handleGenerateAI}
+        disabled={!canGenerate || generating}
+      />
+      {!canGenerate && <Text style={s.hint}>{t('itineraryForm.setDestinationFirst')}</Text>}
       {canGenerate && !generating && places.length === 0 && (
-        <Text style={s.aiHint}>{t('itineraryForm.generateWithAIHint')}</Text>
+        <Text style={s.hint}>{t('itineraryForm.generateWithAIHint')}</Text>
       )}
 
       {/* Days/dates sync nudge */}
@@ -229,16 +222,12 @@ export const PlacesSection = ({
           <Text style={s.syncHintText}>
             {t('itineraryForm.tripIsDays', { tripDays, count: days.length })}
           </Text>
-          <TouchableOpacity style={s.syncBtn} onPress={syncDays}>
-            <Text style={s.syncBtnText}>{t('itineraryForm.setToDays', { count: tripDays })}</Text>
-          </TouchableOpacity>
+          <AppButton kind="link" label={t('itineraryForm.setToDays', { count: tripDays })} onPress={syncDays} />
         </View>
       )}
 
       {daysWithPlaces.length > 1 && (
-        <TouchableOpacity style={s.foldAllBtn} onPress={toggleAllDays}>
-          <Text style={s.foldAllText}>{allFolded ? t('itineraryForm.unfoldAllDays') : t('itineraryForm.foldAllDays')}</Text>
-        </TouchableOpacity>
+        <AppButton kind="link" style={s.foldAllBtn} label={t(allFolded ? 'itineraryForm.unfoldAllDays' : 'itineraryForm.foldAllDays')} onPress={toggleAllDays} />
       )}
 
       {days.map(day => {
@@ -256,14 +245,14 @@ export const PlacesSection = ({
                 accessibilityState={dayPlaces.length > 0 ? { expanded: !isFolded } : undefined}
               >
                 {dayPlaces.length > 0 && (
-                  <Ionicons name={isFolded ? 'chevron-forward' : 'chevron-down'} size={16} color="#6b7280" />
+                  <Ionicons name={isFolded ? 'chevron-forward' : 'chevron-down'} size={16} color={THEME.secondary} />
                 )}
                 <Text style={s.dayTitle}>{t('itineraryForm.dayTitle', { day })}</Text>
                 <Text style={s.dayCount}>{t('itineraryForm.placesInDay', { count: dayPlaces.length })}</Text>
               </TouchableOpacity>
               {days.length > 1 && (
-                <TouchableOpacity onPress={() => removeDay(day)} style={s.removeDayBtn}>
-                  <Text style={s.removeDayText}>{t('itineraryForm.removeDay')}</Text>
+                <TouchableOpacity onPress={() => removeDay(day)} style={s.iconBtn} accessibilityRole="button" accessibilityLabel={`${t('itineraryForm.removeDay')}: ${day}`}>
+                  <Ionicons name="trash-outline" size={20} color={THEME.secondary} />
                 </TouchableOpacity>
               )}
             </View>
@@ -294,18 +283,14 @@ export const PlacesSection = ({
                     onRemove={() => removePlace(place._key)}
                   />
                 ))}
-                <TouchableOpacity style={s.addPlaceBtn} onPress={() => addPlace(day)}>
-                  <Text style={s.addPlaceBtnText}>{t('itineraryForm.addPlaceToDay', { day })}</Text>
-                </TouchableOpacity>
+                <AppButton kind="outline" style={s.addPlaceBtn} label={t('itineraryForm.addPlaceToDay', { day })} onPress={() => addPlace(day)} />
               </>
             )}
           </View>
         );
       })}
       {places.length > 0 && (
-        <TouchableOpacity style={s.addDayBtn} onPress={addDay}>
-          <Text style={s.addDayBtnText}>{t('itineraryForm.addDay', { day: Math.max(...days) + 1 })}</Text>
-        </TouchableOpacity>
+        <AppButton kind="link" label={t('itineraryForm.addDay', { day: Math.max(...days) + 1 })} onPress={addDay} />
       )}
     </Card>
   );

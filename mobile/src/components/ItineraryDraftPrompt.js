@@ -1,8 +1,10 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { formatDate, placeName } from '@tobeatraveller/shared';
-import { shadow } from '../utils/styles';
+import AppButton from './AppButton';
+import { PAGE_GUTTER, RADIUS, TEXT, THEME } from '../utils/styles';
 
 // Shown instead of a form that would start empty over a trip left unfinished:
 // the person decides before anything is saved.
@@ -14,35 +16,24 @@ export const ItineraryDraftPrompt = ({ draft, onContinue, onDiscard }) => {
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.card}>
-        <Text style={styles.emoji}>📝</Text>
+        <Ionicons name="document-text-outline" size={36} color={THEME.paragraph} />
         <Text style={styles.title}>{t('createItinerary.draftTitle')}</Text>
         <Text style={styles.desc}>
           {t('createItinerary.draftDesc', { title: name, date: formatDate(draft.savedAt, i18n.resolvedLanguage, { dateStyle: 'medium' }) })}
         </Text>
         <Text style={styles.note}>{t('createItinerary.draftNote')}</Text>
-        <TouchableOpacity style={styles.primary} onPress={onContinue} accessibilityRole="button">
-          <Text style={styles.primaryText}>{t('createItinerary.draftContinue')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.secondary} onPress={onDiscard} accessibilityRole="button">
-          <Text style={styles.secondaryText}>{t('createItinerary.draftDiscard')}</Text>
-        </TouchableOpacity>
+        <AppButton style={styles.button} label={t('createItinerary.draftContinue')} onPress={onContinue} />
+        <AppButton style={styles.button} kind="ghost" label={t('createItinerary.draftDiscard')} onPress={onDiscard} />
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#f8fafc', justifyContent: 'center', padding: 16 },
-  card: {
-    backgroundColor: '#fff', borderRadius: 16, padding: 24, alignItems: 'center',
-    ...shadow(2, 0.06, 8, 2),
-  },
-  emoji: { fontSize: 40, marginBottom: 12 },
-  title: { fontSize: 20, fontWeight: '800', color: '#111827', textAlign: 'center', marginBottom: 8 },
-  desc: { fontSize: 15, color: '#374151', textAlign: 'center', lineHeight: 22, marginBottom: 8 },
-  note: { fontSize: 13, color: '#6b7280', textAlign: 'center', lineHeight: 19, marginBottom: 20 },
-  primary: { backgroundColor: '#B5501B', borderRadius: 999, paddingVertical: 14, alignSelf: 'stretch', alignItems: 'center' },
-  primaryText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  secondary: { paddingVertical: 14, alignSelf: 'stretch', alignItems: 'center' },
-  secondaryText: { color: '#374151', fontWeight: '600', fontSize: 15 },
+  root: { flex: 1, backgroundColor: THEME.page, justifyContent: 'center', padding: PAGE_GUTTER },
+  card: { padding: 24, gap: 8, alignItems: 'center', borderRadius: RADIUS.card, backgroundColor: THEME.surface },
+  title: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text, textAlign: 'center' },
+  desc: { fontSize: TEXT.body, color: THEME.paragraph, textAlign: 'center', lineHeight: 23 },
+  note: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', lineHeight: 21, marginBottom: 8 },
+  button: { alignSelf: 'stretch' },
 });

@@ -17,6 +17,11 @@
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
+
+    // Still 44px to touch, without making its line taller than the icon's.
+    .btn--link {
+      margin-block: calc((1.45em - 44px) / 2);
+    }
   }
 
   &--error {

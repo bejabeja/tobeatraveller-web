@@ -4,6 +4,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
+import VehicleTypeIcon from '../../components/VehicleTypeIcon';
 import { Ionicons } from '@expo/vector-icons';
 import {
   MAINTENANCE_KIND_EMOJI, completeMaintenanceReminder, deleteMaintenanceReminder, describeMaintenanceDue, describeMaintenanceRepeat,
@@ -138,7 +139,7 @@ const VehicleScreen = ({ navigation }) => {
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}>
           <View style={styles.card}>
             <View style={styles.profileMain}>
-              <Ionicons name="car-outline" size={30} color="#B5501B" />
+              <VehicleTypeIcon type="camper_van" size={30} color="#B5501B" />
               <View style={{ flex: 1 }}>
                 <Text style={styles.profileName}>{vehicle?.name || v('profileTitle')}</Text>
                 <Text style={styles.profileDetail}>{summary || v('profileEmpty')}</Text>

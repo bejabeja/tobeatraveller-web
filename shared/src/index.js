@@ -94,6 +94,7 @@ export * from './utils/nextTrip.js';
 export * from './utils/unfinishedDraft.js';
 export * from './utils/greetingName.js';
 export * from './utils/tripDays.js';
+export * from './utils/dayLeg.js';
 export { stampsLine } from './utils/passportStampsLine.js';
 export * from './utils/contentReports.js';
 export * from './utils/feedback.js';

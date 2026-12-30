@@ -2,9 +2,8 @@ import { useState } from "react";
 import { IoMoonOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { formatBudgetAmount, formatNumber, tripDays, tripTotalKm, placeName } from "@tobeatraveller/shared";
+import { dayLeg, formatBudgetAmount, formatNumber, tripDays, tripTotalKm, placeName } from "@tobeatraveller/shared";
 import { useNearViewport } from "../../hooks/useNearViewport";
-import { dayLeg } from "../../utils/dayLeg";
 import TripMap from "../itineraries/map/TripMap";
 import { useDayFacts } from "./useDayFacts";
 

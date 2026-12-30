@@ -1,10 +1,9 @@
 import { IoMoonOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { tripDays, placeName } from "@tobeatraveller/shared";
+import { dayLeg, tripDays, placeName } from "@tobeatraveller/shared";
 import { useExampleRoute } from "../../hooks/useExampleRoute";
 import { useVanTrips } from "../../hooks/useVanTrips";
-import { dayLeg } from "../../utils/dayLeg";
 import { EXPLORE_PATH } from "../../utils/exploreUrlState";
 import LandingDay from "./LandingDay";
 import LandingRoutes from "./LandingRoutes";
