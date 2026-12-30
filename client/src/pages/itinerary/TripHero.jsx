@@ -21,7 +21,7 @@ const COVER_WIDTH = 1600;
 const PHONE_COVER_WIDTH = 900;
 
 // `onShare` is left out where the page offers to share it somewhere else.
-const TripHero = ({ itinerary, author, isMine, onShare, onReport, onDuplicate, onDelete }) => {
+const TripHero = ({ itinerary, author, isMine, saveRef, onShare, onReport, onDuplicate, onDelete }) => {
   const { t, i18n } = useTranslation();
   const isPhone = useIsPhone();
   const isTablet = useIsTablet();
@@ -124,7 +124,7 @@ const TripHero = ({ itinerary, author, isMine, onShare, onReport, onDuplicate, o
           </div>
           <div className="itinerary__hero-do">
             {/* On a tablet it goes beside the figures (Itinerary). */}
-            {!isMine && !isTablet && <SaveTrip itinerary={itinerary} author={author} />}
+            {!isMine && !isTablet && <SaveTrip itinerary={itinerary} author={author} ref={saveRef} />}
             {!isPhone && actions}
           </div>
         </div>

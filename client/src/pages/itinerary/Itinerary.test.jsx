@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 jest.mock("react-redux", () => ({ useDispatch: () => jest.fn(), useSelector: (selector) => selector() }));
@@ -466,6 +466,74 @@ it("announces a deleted trip without the success icon", async () => {
   await waitFor(() => expect(toast.success).toHaveBeenCalledWith("itinerary.deletedSuccess", { icon: null }));
   mockAuthenticated = false;
   mockAuthUser = null;
+});
+
+describe("the button to copy a route, once scrolled past", () => {
+  const originalObserver = window.IntersectionObserver;
+  const originalMatchMedia = window.matchMedia;
+  let observed;
+  beforeEach(() => {
+    mockAuthenticated = false;
+    localStorage.clear();
+    getItineraryById.mockResolvedValue(TRIP);
+    observed = [];
+    window.IntersectionObserver = class {
+      constructor(callback) { this.callback = callback; }
+      observe(element) { observed.push({ element, callback: this.callback }); }
+      disconnect() {}
+    };
+  });
+  afterEach(() => {
+    window.IntersectionObserver = originalObserver;
+    window.matchMedia = originalMatchMedia;
+    mockAuthenticated = false;
+  });
+
+  const scrollButtonTo = (top, isIntersecting) => act(() => observed
+    .filter(({ element }) => element.classList.contains("itinerary__main-action"))
+    .forEach(({ callback }) => callback([{ isIntersecting, boundingClientRect: { top } }])));
+  const bar = () => screen.queryByRole("region", { name: "Algarve" });
+
+  it("stays at the top, and goes when the first one is in sight again", async () => {
+    renderTrip();
+    await screen.findByRole("heading", { name: "Algarve" });
+    expect(bar()).not.toBeInTheDocument();
+
+    scrollButtonTo(-200, false);
+    expect(within(bar()).getByRole("button", { name: "tripDraft.copy" })).toBeInTheDocument();
+
+    scrollButtonTo(200, true);
+    expect(bar()).not.toBeInTheDocument();
+  });
+
+  it("does not show while the first one is still further down", async () => {
+    renderTrip();
+    await screen.findByRole("heading", { name: "Algarve" });
+
+    scrollButtonTo(window.innerHeight + 50, false);
+
+    expect(bar()).not.toBeInTheDocument();
+  });
+
+  it("is not repeated on a phone, where it is always at the bottom", async () => {
+    window.matchMedia = (query) => ({ matches: query.includes("max-width: 767px"), addEventListener() {}, removeEventListener() {} });
+    renderTrip();
+    await screen.findByRole("heading", { name: "Algarve" });
+
+    scrollButtonTo(-200, false);
+
+    expect(bar()).not.toBeInTheDocument();
+  });
+
+  it("is only for whoever has no account", async () => {
+    mockAuthenticated = true;
+    renderTrip();
+    await screen.findByRole("heading", { name: "Algarve" });
+
+    scrollButtonTo(-200, false);
+
+    expect(bar()).not.toBeInTheDocument();
+  });
 });
 
 describe("saving without an account", () => {

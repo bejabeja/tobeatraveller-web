@@ -1,17 +1,16 @@
 import { useTranslation } from "react-i18next";
-import { formatBudgetAmount, formatNumber, tripDays, tripTotalKm } from "@tobeatraveller/shared";
+import { tripBudget, tripDistance } from "../../utils/tripFigures";
 
 // The key figures of a trip in one strip.
 const TripSummary = ({ itinerary }) => {
   const { t, i18n } = useTranslation();
-  const hasBudget = itinerary.budget !== null && itinerary.budget !== undefined && itinerary.budget !== "";
-  const budget = parseFloat(itinerary.budget);
-  const totalKm = tripTotalKm(tripDays(itinerary.places));
+  const distance = tripDistance(itinerary, t, i18n.language);
+  const budget = tripBudget(itinerary, i18n.language);
 
   const figures = [
     { key: "summaryDays", value: itinerary.tripTotalDays },
-    totalKm && { key: "distance", value: t("itinerary.kmShort", { km: formatNumber(totalKm, i18n.language) }) },
-    hasBudget && { key: "summarySpending", value: isNaN(budget) ? itinerary.budget : formatBudgetAmount(budget, itinerary.currency, i18n.language) },
+    distance && { key: "distance", value: distance },
+    budget !== null && { key: "summarySpending", value: budget },
     { key: "travelers", value: itinerary.numberOfPeople },
   ].filter(Boolean);
 

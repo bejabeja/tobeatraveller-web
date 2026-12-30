@@ -168,7 +168,9 @@
     width: 100%;
     max-width: calc(var(--content-width) + 2 * var(--page-gutter));
     margin: 0 auto;
-    padding: 1.35rem var(--page-gutter);
+    height: var(--app-bar-height);
+    box-sizing: border-box;
+    padding: 0 var(--page-gutter);
     gap: 0.75rem;
   }
 

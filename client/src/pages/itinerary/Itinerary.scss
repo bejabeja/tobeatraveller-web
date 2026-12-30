@@ -594,3 +594,61 @@
     }
   }
 }
+
+.save-trip-bar {
+  position: fixed;
+  top: var(--app-bar-height);
+  left: 0;
+  right: 0;
+  // Over the cover.
+  z-index: 7;
+  height: 72px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--white-color);
+
+  &__content {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    box-sizing: border-box;
+    height: 100%;
+    max-width: calc(var(--content-width) + 2 * var(--page-gutter));
+    margin: 0 auto;
+    padding: 0 var(--page-gutter);
+  }
+
+  &__photo {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+  }
+
+  &__texts {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title,
+  &__facts {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__title {
+    font-size: var(--text-body);
+    font-weight: var(--weight-bold);
+  }
+
+  &__facts {
+    color: var(--text-secondary-color);
+    font-size: var(--text-small);
+  }
+
+  .btn {
+    white-space: nowrap;
+  }
+}

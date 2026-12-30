@@ -11,6 +11,7 @@ import TripLists from "../../components/itineraries/TripLists.jsx";
 import Modal from "../../components/modal/Modal.jsx";
 import ReportModal from "../../components/report/ReportModal.jsx";
 import JsonLd from "../../components/seo/JsonLd.jsx";
+import { useIsScrolledPast } from "../../hooks/useIsScrolledPast";
 import { useIsPhone, useIsTablet } from "../../hooks/useScreen";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import { useTripVisibility } from "../../hooks/useTripVisibility";
@@ -36,6 +37,7 @@ import TripDescription from "./TripDescription";
 import TripHero from "./TripHero";
 import TripSpending from "./TripSpending";
 import SaveTrip from "./SaveTrip";
+import SaveTripBar from "./SaveTripBar";
 import TripSummary from "./TripSummary";
 import "../../components/toolPage/ToolPage.scss";
 import "./Itinerary.scss";
@@ -52,6 +54,7 @@ const Itinerary = () => {
   const isTablet = useIsTablet();
   const isDesktop = !isPhone && !isTablet;
   const isGuest = !useSelector(selectIsAuthenticated);
+  const [saveRef, isPastSave] = useIsScrolledPast();
 
   const [itinerary, setItinerary] = useState(null);
   const [error, setError] = useState(null);
@@ -180,6 +183,8 @@ const Itinerary = () => {
   );
   const tripDaysList = <TripDays key={itinerary.id} places={itinerary.places ?? []} editPath={isMine ? addPlacesPath : null} />;
 
+  const hasSaveBar = isGuest && !isPhone && !isMine;
+
   return (
     <section className={`itinerary break-text ${isMine ? "itinerary--own" : "itinerary--with-bar"}`} data-readable={itinerary.isPublic !== false || undefined}>
       {itineraryJsonLd && <JsonLd data={itineraryJsonLd} />}
@@ -187,11 +192,15 @@ const Itinerary = () => {
         itinerary={itinerary}
         author={author}
         isMine={isMine}
+        saveRef={saveRef}
         onShare={isMine && !ownShareOnCover ? undefined : shareTrip}
         onReport={() => setIsReportOpen(true)}
         onDuplicate={duplicateTrip}
         onDelete={() => setIsConfirmingDelete(true)}
       />
+
+      {/* Only once the button of the page is out of sight: never both at once. */}
+      {hasSaveBar && isPastSave && <SaveTripBar itinerary={itinerary} author={author} />}
 
       <div className="section__container itinerary__content">
         {justPublished && (
@@ -217,7 +226,7 @@ const Itinerary = () => {
         {!isMine && (
           <div className="itinerary__figures">
             <TripSummary itinerary={itinerary} />
-            {isTablet && <SaveTrip itinerary={itinerary} author={author} />}
+            {isTablet && <SaveTrip itinerary={itinerary} author={author} ref={saveRef} />}
           </div>
         )}
 

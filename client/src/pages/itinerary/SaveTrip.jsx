@@ -9,7 +9,7 @@ import { copiedTripPath, draftOfTrip, readCopiedTrip, saveCopiedTrip } from "../
 
 // The one thing to do with someone else's route: keep it. Without an account it is copied to this
 // browser, to be changed there first.
-const SaveTrip = ({ itinerary, author }) => {
+const SaveTrip = ({ itinerary, author, withNote = true, ref }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const isAuthenticated = useSelector(selectIsAuthenticated);
@@ -24,7 +24,7 @@ const SaveTrip = ({ itinerary, author }) => {
 
   if (hasDraft) {
     return (
-      <div className="itinerary__main-action">
+      <div className="itinerary__main-action" ref={ref}>
         <Link to={copiedTripPath(itinerary.id)} className="btn btn--primary">
           <IoBookmark aria-hidden="true" /> {t("tripDraft.continue")}
         </Link>
@@ -34,7 +34,7 @@ const SaveTrip = ({ itinerary, author }) => {
 
   if (itinerary.savedTripId) {
     return (
-      <div className="itinerary__main-action">
+      <div className="itinerary__main-action" ref={ref}>
         <Link to={`/itinerary/${itinerary.savedTripId}`} className="btn btn--primary">
           <IoBookmark aria-hidden="true" /> {t("itinerary.openSavedTrip")}
         </Link>
@@ -44,17 +44,17 @@ const SaveTrip = ({ itinerary, author }) => {
 
   if (!isAuthenticated) {
     return (
-      <div className="itinerary__main-action">
+      <div className="itinerary__main-action" ref={ref}>
         <button type="button" className="btn btn--primary" onClick={copy}>
           <IoBookmarkOutline aria-hidden="true" /> {t("tripDraft.copy")}
         </button>
-        <p className="itinerary__save-note">{t("guest.saveNote")}</p>
+        {withNote && <p className="itinerary__save-note">{t("guest.saveNote")}</p>}
       </div>
     );
   }
 
   return (
-    <div className="itinerary__main-action">
+    <div className="itinerary__main-action" ref={ref}>
       <button type="button" className="btn btn--primary" onClick={save} disabled={isSaving}>
         <IoBookmarkOutline aria-hidden="true" /> {t(isSaving ? "common.saving" : "itinerary.saveToMyTrips")}
       </button>
