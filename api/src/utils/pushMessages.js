@@ -102,6 +102,52 @@ const PUSH_MESSAGES = {
         }),
         admin_notice: ({ message }) => ({ title: 'Aviso del equipo', body: message }),
     },
+    ca: {
+        comment: ({ actorUsername, itineraryTitle }) => ({
+            title: 'Comentari nou',
+            body: `${actorUsername} ha comentat a "${itineraryTitle}"`,
+        }),
+        comment_reply: ({ actorUsername, itineraryTitle }) => ({
+            title: 'Resposta nova',
+            body: `${actorUsername} t'ha respost a "${itineraryTitle}"`,
+        }),
+        like: ({ actorUsername, itineraryTitle }) => ({
+            title: "Nou m'agrada",
+            body: `A ${actorUsername} li ha agradat "${itineraryTitle}"`,
+        }),
+        follow: ({ actorUsername }) => ({
+            title: 'Seguidor nou',
+            body: `${actorUsername} ha començat a seguir-te`,
+        }),
+        referral_reward: ({ actorUsername }) => ({
+            title: 'Recompensa per convidar',
+            body: `Tu i ${actorUsername} heu guanyat 1 mes de Premium`,
+        }),
+        badge_earned: () => ({
+            title: 'Segell nou',
+            body: 'Tens un segell nou al teu passaport. Toca per veure\'l i compartir-lo.',
+        }),
+        trip_packing: ({ itineraryTitle, remainingCount }) => ({
+            title: `${itineraryTitle} comença d'aquí a ${TRIP_REMINDER_DAYS_BEFORE} dies`,
+            body: remainingCount === 1 ? 'Et queda 1 cosa per preparar.' : `Et queden ${remainingCount} coses per preparar.`,
+        }),
+        recap_ready: () => ({
+            title: 'El teu any en ruta ja està a punt',
+            body: 'Països, nits a la furgo, segells... Mira el teu any i comparteix-lo.',
+        }),
+        country_stamp: ({ countryCode }) => ({
+            title: 'Nou país al teu passaport',
+            body: `${countryFlag(countryCode)} ${countryNameIn('ca', countryCode)} ja és al teu passaport. Toca per compartir-lo.`,
+        }),
+        friend_stamp: ({ actorUsername, countryCode }) => (countryCode
+            ? { title: 'Nou país', body: `${actorUsername} ha afegit ${countryFlag(countryCode)} ${countryNameIn('ca', countryCode)} al seu passaport` }
+            : { title: 'Segell nou', body: `${actorUsername} ha aconseguit un segell nou al seu passaport` }),
+        maintenance_due: ({ remainingCount }) => ({
+            title: 'Manteniment de la furgo',
+            body: remainingCount === 1 ? 'Tens un manteniment de la furgo a punt de vèncer o vençut.' : `Tens ${remainingCount} manteniments de la furgo a punt de vèncer o vençuts.`,
+        }),
+        admin_notice: ({ message }) => ({ title: "Avís de l'equip", body: message }),
+    },
     fr: {
         comment: ({ actorUsername, itineraryTitle }) => ({
             title: 'Nouveau commentaire',

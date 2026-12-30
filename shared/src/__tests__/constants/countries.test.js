@@ -7,7 +7,7 @@ import {
 describe('country display helpers', () => {
     // The API may return any of its ISO codes; each needs a name in the apps.
     it('has a Spanish and an English name for every country code the API can return', () => {
-        const missing = ISO_COUNTRY_CODES.filter(code => ['en', 'es', 'fr', 'it', 'de'].some(language => !COUNTRY_NAMES[code]?.[language]));
+        const missing = ISO_COUNTRY_CODES.filter(code => ['en', 'es', 'ca', 'fr', 'it', 'de'].some(language => !COUNTRY_NAMES[code]?.[language]));
 
         expect(missing).toEqual([]);
     });

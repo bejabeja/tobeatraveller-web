@@ -24,6 +24,7 @@ const FALLBACK_LANGUAGE = 'en';
 const DEPARTURE_CHECKS = {
     en: ["Gas off", "Windows and roof vents closed", "Cupboards and drawers shut", "Loose things stowed", "Fridge door locked", "Water pump off", "Awning in", "Step in", "Levelling blocks picked up", "Hook-up cable unplugged", "Pop-up roof down", "Walk around the van"],
     es: ["Gas cerrado", "Ventanas y claraboyas cerradas", "Armarios y cajones cerrados", "Cosas sueltas guardadas", "Puerta de la nevera bloqueada", "Bomba de agua apagada", "Toldo recogido", "Escalón recogido", "Calzos recogidos", "Cable de corriente desconectado", "Techo elevable bajado", "Vuelta alrededor de la furgo"],
+    ca: ["Gas tancat", "Finestres i claraboies tancades", "Armaris i calaixos tancats", "Coses soltes guardades", "Porta de la nevera bloquejada", "Bomba d'aigua apagada", "Tendal recollit", "Graó recollit", "Falques recollides", "Cable del corrent desconnectat", "Sostre elevable abaixat", "Volta al voltant de la furgo"],
     fr: ["Gaz fermé", "Fenêtres et lanterneaux fermés", "Placards et tiroirs fermés", "Objets rangés", "Porte du frigo verrouillée", "Pompe à eau coupée", "Store rentré", "Marchepied rentré", "Cales ramassées", "Câble électrique débranché", "Toit relevable baissé", "Tour du fourgon"],
     it: ["Gas chiuso", "Finestre e oblò chiusi", "Pensili e cassetti chiusi", "Oggetti sparsi riposti", "Porta del frigo bloccata", "Pompa dell'acqua spenta", "Tendalino chiuso", "Gradino rientrato", "Cunei di livellamento raccolti", "Cavo della corrente staccato", "Tetto a soffietto abbassato", "Giro intorno al van"],
     de: ["Gas zu", "Fenster und Dachluken zu", "Schränke und Schubladen zu", "Lose Sachen verstaut", "Kühlschranktür verriegelt", "Wasserpumpe aus", "Markise eingefahren", "Trittstufe eingefahren", "Auffahrkeile eingesammelt", "Stromkabel abgesteckt", "Aufstelldach unten", "Einmal ums Fahrzeug gehen"],
@@ -32,6 +33,7 @@ const DEPARTURE_CHECKS = {
 const WINTER_CLOTHING = {
     en: ["Down jacket", "Thermal underwear", "Hat and gloves", "Warm boots"],
     es: ["Plumífero", "Ropa térmica", "Gorro y guantes", "Botas de abrigo"],
+    ca: ["Anorac de plomes", "Roba tèrmica", "Gorro i guants", "Botes d'abric"],
     fr: ["Doudoune", "Sous-vêtements thermiques", "Bonnet et gants", "Bottes chaudes"],
     it: ["Piumino", "Intimo termico", "Berretto e guanti", "Stivali caldi"],
     de: ["Daunenjacke", "Thermounterwäsche", "Mütze und Handschuhe", "Warme Stiefel"],
@@ -40,6 +42,7 @@ const WINTER_CLOTHING = {
 const WINTER_VAN = {
     en: ["Snow chains", "Antifreeze", "Heating checked", "Snow shovel"],
     es: ["Cadenas para la nieve", "Anticongelante", "Calefacción revisada", "Pala para la nieve"],
+    ca: ["Cadenes per a la neu", "Anticongelant", "Calefacció revisada", "Pala per a la neu"],
     fr: ["Chaînes à neige", "Antigel", "Chauffage vérifié", "Pelle à neige"],
     it: ["Catene da neve", "Antigelo", "Riscaldamento controllato", "Pala da neve"],
     de: ["Schneeketten", "Frostschutzmittel", "Heizung geprüft", "Schneeschaufel"],

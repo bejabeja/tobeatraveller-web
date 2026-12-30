@@ -1,4 +1,8 @@
 {
+  "pageMeta": {
+    "title": "ToBeATraveller : ta vie sur la route",
+    "description": "Pour la vie en fourgon ou en camping-car : note carburant et dépenses, gère tes provisions, planifie des routes avec l'IA et partage tes voyages."
+  },
   "common": {
     "undo": "Annuler",
     "selectOption": "Choisis une option",
@@ -709,6 +713,7 @@
     "auditFeedbackPurged": "Les avis de plus de {{months}} mois ont été supprimés ({{deletedCount}}, {{trigger}})"
   },
   "profile": {
+    "officialAccount": "Compte officiel de ToBeATraveller",
     "shareProfile": "Partager le profil",
     "shareProfileError": "Impossible de partager le profil.",
     "shareText": "Découvre @{{username}} sur ToBeATraveller",

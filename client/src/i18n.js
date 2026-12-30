@@ -9,6 +9,7 @@ import { DEFAULT_APP_LANGUAGE, SUPPORTED_APP_LANGUAGES, setApiErrorTranslator, s
 // the others are fetched only when someone uses them, so no visitor
 // downloads every language on the first page.
 const LAZY_LOCALES = {
+  ca: () => import('../../shared/src/locales/ca.json'),
   fr: () => import('../../shared/src/locales/fr.json'),
   it: () => import('../../shared/src/locales/it.json'),
   de: () => import('../../shared/src/locales/de.json'),

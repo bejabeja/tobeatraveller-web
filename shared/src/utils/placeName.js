@@ -11,6 +11,13 @@ const NAMES_BY_SAVED_NAME = new Map([
     ...TRAVEL_AREAS.map(({ name, names = {} }) => [name, names]),
 ]);
 
+// An official route read in Catalan comes with its Spanish translation, so its place is named in Spanish.
+const NAMES_BY_SPANISH_NAME = new Map([...NAMES_BY_SAVED_NAME]
+    .filter(([, names]) => names.es)
+    .map(([savedName, names]) => [names.es, { [SAVED_LANGUAGE]: savedName, ...names }]));
+
+const namesOf = (name) => NAMES_BY_SAVED_NAME.get(name) ?? NAMES_BY_SPANISH_NAME.get(name);
+
 const baseLanguage = (language) => language?.split("-")[0] ?? SAVED_LANGUAGE;
 
 // A country as it is saved, in English, in the reader's language.
@@ -23,7 +30,7 @@ export const placeName = (location, language = getContentLanguage()) => {
     const { name, label } = location ?? {};
     if (!name) return "";
     const shownLanguage = baseLanguage(language);
-    const names = NAMES_BY_SAVED_NAME.get(name);
+    const names = namesOf(name);
     if (names) return names[shownLanguage] ?? name;
     if (shownLanguage === SAVED_LANGUAGE || !label) return name;
     return label.split(",")[0].replace(LEADING_POSTCODE, "").trim() || name;

@@ -114,7 +114,7 @@ describe("EditExperience: the description", () => {
   it("loads every language before telling an automatic description from a written one", async () => {
     await renderPage({ ...TRIP, description: AUTOMATIC_IN_SPANISH });
 
-    expect(mockLoadLanguages).toHaveBeenCalledWith(["es", "en", "fr", "it", "de"]);
+    expect(mockLoadLanguages).toHaveBeenCalledWith(["es", "ca", "en", "fr", "it", "de"]);
   });
 
   it("still opens the trip when a language cannot be loaded", async () => {

@@ -3,7 +3,7 @@ import { consentLanguageFor, consentMessageFor } from '../../utils/subscriptionC
 
 // Stripe shows this next to the box the customer ticks before paying right away.
 describe('subscriptionConsent', () => {
-    const languages = ['en', 'es', 'fr', 'de', 'it'];
+    const languages = ['en', 'es', 'ca', 'fr', 'de', 'it'];
 
     it.each(languages)('has the request to start right away, the acknowledgment and the link to the terms in %s', (language) => {
         const message = consentMessageFor(language, 'https://app.test/terms');

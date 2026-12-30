@@ -1,4 +1,8 @@
 {
+  "pageMeta": {
+    "title": "ToBeATraveller: la tua vita in viaggio",
+    "description": "Per la vita in van o in camper: annota carburante e spese, tieni in ordine la dispensa, pianifica percorsi con l'IA e condividi i tuoi viaggi."
+  },
   "common": {
     "undo": "Annulla",
     "selectOption": "Scegli un'opzione",
@@ -709,6 +713,7 @@
     "auditFeedbackPurged": "Le opinioni più vecchie di {{months}} mesi sono state eliminate ({{deletedCount}}, {{trigger}})"
   },
   "profile": {
+    "officialAccount": "Account ufficiale di ToBeATraveller",
     "shareProfile": "Condividi profilo",
     "shareProfileError": "Impossibile condividere il profilo.",
     "shareText": "Dai un'occhiata a @{{username}} su ToBeATraveller",

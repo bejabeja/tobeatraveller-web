@@ -1,4 +1,8 @@
 {
+  "pageMeta": {
+    "title": "ToBeATraveller: dein Leben unterwegs",
+    "description": "Für das Leben im Van oder Wohnmobil: Sprit und Ausgaben notieren, Vorräte im Blick behalten, Routen mit KI planen und Reisen teilen."
+  },
   "common": {
     "undo": "Rückgängig",
     "selectOption": "Wähle eine Option",
@@ -697,6 +701,7 @@
     "auditFeedbackPurged": "Feedback, das älter als {{months}} Monate war, wurde gelöscht ({{deletedCount}}, {{trigger}})"
   },
   "profile": {
+    "officialAccount": "Offizielles Konto von ToBeATraveller",
     "shareProfile": "Profil teilen",
     "shareProfileError": "Das Profil konnte nicht geteilt werden.",
     "shareText": "Schau dir @{{username}} auf ToBeATraveller an",

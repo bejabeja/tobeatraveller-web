@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Permet que To Be a Traveller faci servir la teva ubicació per omplir els llocs propers.",
+    "NSPhotoLibraryUsageDescription": "Permet que To Be a Traveller obri les teves fotos per afegir les que triïs."
+  }
+}

@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import { keptExperienceDescription, ownCoverPhotoUrl, pickableTripCategory, splitStepNote, SUPPORTED_APP_LANGUAGES, tripSaveError, placeName } from "@tobeatraveller/shared";
 import AiGenerationUpsell from "../../components/aiGenerationUpsell/AiGenerationUpsell";
+import { usePageMeta } from "../../hooks/usePageMeta";
 import { getItineraryById, updateItinerary } from "../../services/itinerary";
 import { setUserInfo, setUserInfoItineraries } from "../../store/user/userInfoActions";
 import { selectAuthUser } from "../../store/auth/authSelectors";
@@ -34,6 +35,7 @@ const toStep = (place) => {
 
 const EditExperience = () => {
   const { t, i18n } = useTranslation();
+  usePageMeta({ title: t("itinerary.editItinerary") });
   const { id }     = useParams();
   const dispatch   = useDispatch();
   const navigate   = useNavigate();

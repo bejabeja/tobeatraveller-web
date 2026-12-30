@@ -45,6 +45,7 @@ describe('dayDistanceSentence', () => {
         ['es', 'Día 2: unos 80 km.'],
         ['es-ES', 'Día 2: unos 80 km.'],
         ['fr', 'Jour 2 : environ 80 km.'],
+        ['ca', 'Dia 2: uns 80 km.'],
         ['it', 'Giorno 2: circa 80 km.'],
         ['de', 'Tag 2: etwa 80 km.'],
         ['en', 'Day 2: about 80 km.'],

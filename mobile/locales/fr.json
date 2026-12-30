@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Autorise To Be a Traveller à utiliser ta position pour remplir les lieux proches.",
+    "NSPhotoLibraryUsageDescription": "Autorise To Be a Traveller à ouvrir tes photos pour ajouter celles que tu choisis."
+  }
+}

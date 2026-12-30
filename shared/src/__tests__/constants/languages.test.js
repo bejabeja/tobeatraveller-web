@@ -15,14 +15,14 @@ describe('toAppLanguage', () => {
     });
 
     it('offers every language that has a translation file', () => {
-        expect(SUPPORTED_APP_LANGUAGES).toEqual(['es', 'en', 'fr', 'it', 'de']);
+        expect(SUPPORTED_APP_LANGUAGES).toEqual(['es', 'ca', 'en', 'fr', 'it', 'de']);
     });
 });
 
 // The apps show categories as t(`tripCategories.${value}`), keys the static
 // check of locale keys can't see.
 describe('category names', () => {
-    const LOCALES = ['es', 'en', 'fr', 'it', 'de'].map(language => [language, JSON.parse(readFileSync(new URL(`../../locales/${language}.json`, import.meta.url)))]);
+    const LOCALES = ['es', 'ca', 'en', 'fr', 'it', 'de'].map(language => [language, JSON.parse(readFileSync(new URL(`../../locales/${language}.json`, import.meta.url)))]);
 
     it.each(LOCALES)('names every trip and place category in %s', (_, locale) => {
         const missing = [

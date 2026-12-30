@@ -5,7 +5,7 @@ import {
     isVehicleCheck, PACKING_TEMPLATES, packingTemplateItems, packingTemplateOptions, suggestedTemplateForTrip,
 } from '../../utils/constants/packingTemplates.js';
 
-const LANGUAGES = ['en', 'es', 'fr', 'it', 'de'];
+const LANGUAGES = ['en', 'es', 'ca', 'fr', 'it', 'de'];
 const apiCategories = () => {
     const source = readFileSync(new URL('../../../../api/src/utils/packingConstants.js', import.meta.url), 'utf8');
     return [...source.matchAll(/'([a-z_]+)'/g)].map(match => match[1]);

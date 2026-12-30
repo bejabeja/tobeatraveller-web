@@ -21,6 +21,7 @@ import LoadError from "../../components/loadError/LoadError";
 import LoadingButton from "../../components/LoadingButton.jsx";
 import SectionHeader from "../../components/sectionHeader/SectionHeader.jsx";
 import { useHomeStart } from "../../hooks/useHomeStart.js";
+import { useSiteMeta } from "../../hooks/usePageMeta.js";
 import { useVanTrips } from "../../hooks/useVanTrips.js";
 import { selectIsAuthenticated } from "../../store/auth/authSelectors.js";
 import { selectMe } from "../../store/user/userInfoSelectors.js";
@@ -164,6 +165,9 @@ const SignedInHome = () => {
   );
 };
 
-const Home = () => (useSelector(selectIsAuthenticated) ? <SignedInHome /> : <Landing />);
+const Home = () => {
+  useSiteMeta();
+  return useSelector(selectIsAuthenticated) ? <SignedInHome /> : <Landing />;
+};
 
 export default Home;

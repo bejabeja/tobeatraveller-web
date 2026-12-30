@@ -34,7 +34,7 @@ const normalizeCountryName = (name) => name
 // Geoapify answers in English, but a name typed by hand can be in any language of the app.
 // English goes first: where a name means another country in another language (in French
 // "Saint-Martin" also names Sint Maarten), the first meaning is kept.
-const COUNTRY_NAME_LANGUAGES = ['en', 'es', 'fr', 'it', 'de'];
+const COUNTRY_NAME_LANGUAGES = ['en', 'es', 'fr', 'it', 'de', 'ca'];
 
 const buildNameToCode = () => {
     const nameToCode = new Map();

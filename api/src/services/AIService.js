@@ -4,7 +4,7 @@ import { extractJsonObject } from '../utils/extractJson.js';
 import { PLACE_CATEGORIES, RETIRED_PLACE_CATEGORIES } from '../utils/schemasValidation.js';
 
 // The model writes in English unless told otherwise.
-const GENERATED_LANGUAGE_NAMES = { es: 'Spanish', fr: 'French', it: 'Italian', de: 'German' };
+const GENERATED_LANGUAGE_NAMES = { es: 'Spanish', ca: 'Catalan', fr: 'French', it: 'Italian', de: 'German' };
 const MAX_DRIVING_KM_PER_DAY = 200;
 // A weekend is spent around the destination, not driving away from it.
 const SHORT_TRIP_MAX_DAYS = 3;

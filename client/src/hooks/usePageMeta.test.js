@@ -1,5 +1,9 @@
 import { cleanup, renderHook } from "@testing-library/react";
-import { usePageMeta } from "./usePageMeta.js";
+import { usePageMeta, useSiteMeta } from "./usePageMeta.js";
+
+const mockTexts = { "pageMeta.title": "ToBeATraveller: la teva vida en ruta", "pageMeta.description": "Per a la vida en furgo" };
+const mockT = (key) => mockTexts[key];
+jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: mockT }) }));
 
 const getMeta = (key, attr = "name") =>
   document.querySelector(`meta[${attr}="${key}"]`)?.getAttribute("content");
@@ -63,10 +67,18 @@ describe("usePageMeta", () => {
 
     unmount();
 
-    expect(document.title).toBe("ToBeATraveller: your life on the road");
-    expect(getMeta("og:title", "property")).toBe("ToBeATraveller: your life on the road");
-    expect(getMeta("og:description", "property")).not.toBe("desc");
+    expect(document.title).toBe("ToBeATraveller: la teva vida en ruta");
+    expect(getMeta("og:title", "property")).toBe("ToBeATraveller: la teva vida en ruta");
+    expect(getMeta("og:description", "property")).toBe("Per a la vida en furgo");
     expect(getMeta("og:image", "property")).not.toBe("https://cdn/img.jpg");
     expect(getMeta("twitter:image")).not.toBe("https://cdn/img.jpg");
+  });
+
+  // Regression: the tab of the home page was in Spanish, and in English after leaving another page, whatever the language.
+  it("names the home page in the language of the reader", () => {
+    renderHook(() => useSiteMeta());
+
+    expect(document.title).toBe("ToBeATraveller: la teva vida en ruta");
+    expect(getMeta("description")).toBe("Per a la vida en furgo");
   });
 });

@@ -205,6 +205,16 @@ export const defaultPackingItems = {
     first_aid: ["Tiritas", "Gasas y vendas", "Alcohol / antiséptico", "Ibuprofeno / paracetamol", "Termómetro", "Pinzas", "Tijeras", "Repelente de insectos", "Protector solar", "Medicación personal"],
     cleaning: ["Jabón lavavajillas", "Estropajo / bayeta", "Bolsas de basura", "Escoba y recogedor pequeños", "Producto multiusos", "Guantes de goma", "Líquido para el váter químico"],
   },
+  ca: {
+    clothing: ["Jaqueta impermeable", "Folre polar / jaqueta d'abric", "Samarretes", "Pantalons llargs", "Pantalons curts", "Roba interior", "Mitjons", "Pijama", "Banyador", "Calçat de senderisme", "Xancletes", "Gorra o barret"],
+    accessories: ["Ulleres de sol", "Cinturó", "Motxilla petita", "Navalla multiús", "Llanterna frontal", "Paraigua"],
+    textiles: ["Llençols / funda nòrdica", "Coixins", "Mantes", "Tovalloles de bany", "Tovalloles de platja", "Sac de dormir"],
+    electronics: ["Mòbil i carregador", "Bateria externa (power bank)", "Carregador de cotxe / adaptador 12V", "Encaminador 4G / WiFi portàtil", "Panell solar portàtil", "Regleta / lladre elèctric", "Adaptadors d'endoll", "Càmera"],
+    documents: ["DNI / passaport", "Carnet de conduir", "Permís de circulació", "Assegurança del vehicle", "ITV", "Targeta sanitària / assegurança mèdica", "Efectiu", "Targetes bancàries"],
+    toiletries: ["Raspall i pasta de dents", "Xampú i gel", "Desodorant", "Paper higiènic", "Tovalloletes humides", "Maquineta d'afaitar", "Tallaungles", "Assecador de cabells"],
+    first_aid: ["Tiretes", "Gases i benes", "Alcohol / antisèptic", "Ibuprofèn / paracetamol", "Termòmetre", "Pinces", "Tisores", "Repel·lent d'insectes", "Protector solar", "Medicació personal"],
+    cleaning: ["Sabó per rentar plats", "Fregall / baieta", "Bosses d'escombraries", "Escombra i recollidor petits", "Producte multiusos", "Guants de goma", "Líquid per al vàter químic"],
+  },
   fr: {
     clothing: ["Veste imperméable", "Polaire / veste chaude", "T-shirts", "Pantalons longs", "Shorts", "Sous-vêtements", "Chaussettes", "Pyjama", "Maillot de bain", "Chaussures de randonnée", "Tongs", "Casquette ou chapeau"],
     accessories: ["Lunettes de soleil", "Ceinture", "Petit sac à dos", "Couteau multifonction", "Lampe frontale", "Parapluie"],

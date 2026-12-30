@@ -6,6 +6,7 @@ import { IoCameraOutline, IoChevronBackOutline, IoTrashOutline } from "react-ico
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { usePageMeta } from "../../hooks/usePageMeta";
 import { formatDate, profilePath, userFacingError } from "@tobeatraveller/shared";
 import { InputForm, TextAreaForm } from "../../components/form/InputForm";
 import UseCurrentLocationButton from "../../components/form/UseCurrentLocationButton";
@@ -35,6 +36,7 @@ const BACK = "back";
 
 const EditProfile = () => {
   const { t, i18n } = useTranslation();
+  usePageMeta({ title: t("editProfile.title") });
   const dispatch = useDispatch();
   const { id } = useParams();
   const userMe = useSelector(selectMe);

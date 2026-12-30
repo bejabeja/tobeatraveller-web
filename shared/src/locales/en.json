@@ -1,4 +1,8 @@
 {
+  "pageMeta": {
+    "title": "ToBeATraveller: your life on the road",
+    "description": "For life in a camper van or a motorhome: track fuel and costs, keep your pantry stocked, plan road trips with AI and share routes with other vanlifers."
+  },
   "common": {
     "undo": "Undo",
     "selectOption": "Choose an option",
@@ -697,6 +701,7 @@
     "auditFeedbackPurged": "Feedback older than {{months}} months was purged ({{deletedCount}}, {{trigger}})"
   },
   "profile": {
+    "officialAccount": "Official ToBeATraveller account",
     "shareProfile": "Share profile",
     "shareProfileError": "Couldn't share the profile.",
     "shareText": "Check out @{{username}} on ToBeATraveller",

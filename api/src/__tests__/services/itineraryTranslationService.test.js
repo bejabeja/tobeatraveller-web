@@ -98,6 +98,14 @@ describe('ItineraryTranslationService', () => {
             expect(translated.title).toBe('7 Days in Asturias, in English');
         });
 
+        it('shows a trip in Spanish, not in English, to who reads in Catalan', async () => {
+            repository.findByItineraryIds.mockResolvedValue([english, SPANISH_TRIP]);
+
+            const [translated] = await service.translateItineraries([trip()], 'ca', VISITOR);
+
+            expect(translated.title).toBe('7 días por Asturias en furgo');
+        });
+
         it('shows the trip as written when there is no English one either', async () => {
             repository.findByItineraryIds.mockResolvedValue([]);
             repository.findPlacesByItineraryId.mockResolvedValue([]);

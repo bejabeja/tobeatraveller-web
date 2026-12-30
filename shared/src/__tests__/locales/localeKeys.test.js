@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import en from '../../locales/en.json';
 import es from '../../locales/es.json';
+import ca from '../../locales/ca.json';
 import fr from '../../locales/fr.json';
 import it_ from '../../locales/it.json';
 import de from '../../locales/de.json';
@@ -44,7 +45,7 @@ const staticKeysInUse = () => {
   return usages;
 };
 
-const TRANSLATIONS = [['es', es], ['fr', fr], ['it', it_], ['de', de]];
+const TRANSLATIONS = [['es', es], ['ca', ca], ['fr', fr], ['it', it_], ['de', de]];
 
 // English's keys, plus a "_many" form of each plural where the language has
 // one (Spanish, French and Italian, for a million and up; not German): without it

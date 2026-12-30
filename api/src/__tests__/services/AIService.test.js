@@ -43,6 +43,7 @@ describe('AIService.generateTextPrompt', () => {
     it('writes in the language of the app, also when it comes with a region (es-ES)', async () => {
         expect(await capturePrompt({ language: 'es' })).toContain('in Spanish');
         expect(await capturePrompt({ language: 'es-ES' })).toContain('in Spanish');
+        expect(await capturePrompt({ language: 'ca' })).toContain('in Catalan');
     });
 
     // Regression: the route had no place to sleep, no km per day, and day 4 joined places more than 150 km apart.

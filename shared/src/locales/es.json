@@ -1,4 +1,8 @@
 {
+  "pageMeta": {
+    "title": "ToBeATraveller: tu vida en ruta",
+    "description": "Para la vida en furgo o autocaravana: apunta gasolina y gastos, ten la despensa al día, planea rutas con IA y comparte tus viajes con otros vanlifers."
+  },
   "common": {
     "undo": "Deshacer",
     "selectOption": "Elige una opción",
@@ -709,6 +713,7 @@
     "auditFeedbackPurged": "Se purgaron las opiniones de más de {{months}} meses ({{deletedCount}}, {{trigger}})"
   },
   "profile": {
+    "officialAccount": "Cuenta oficial de ToBeATraveller",
     "shareProfile": "Compartir perfil",
     "shareProfileError": "No se pudo compartir el perfil.",
     "shareText": "Mira el perfil de @{{username}} en ToBeATraveller",

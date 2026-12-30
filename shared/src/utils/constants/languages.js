@@ -3,6 +3,8 @@
 // shared/). Each one is named in itself, as language pickers show them.
 export const APP_LANGUAGES = Object.freeze([
     { code: 'es', flag: '🇪🇸', name: 'Español' },
+    // No emoji flag shows Catalonia's on every phone: its code goes in its place.
+    { code: 'ca', flag: 'CA', name: 'Català' },
     { code: 'en', flag: '🇬🇧', name: 'English' },
     { code: 'fr', flag: '🇫🇷', name: 'Français' },
     { code: 'it', flag: '🇮🇹', name: 'Italiano' },

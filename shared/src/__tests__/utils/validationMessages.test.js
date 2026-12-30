@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { loginSchema, resetPasswordSchema, signupSchema, supplyItemSchema } from '../../utils/schemasValidation.js';
 import { translateValidationMessage } from '../../utils/validationMessages.js';
 
-const LOCALES = ['es', 'en', 'fr', 'it', 'de'].map(language => [language, JSON.parse(readFileSync(new URL(`../../locales/${language}.json`, import.meta.url)))]);
+const LOCALES = ['es', 'ca', 'en', 'fr', 'it', 'de'].map(language => [language, JSON.parse(readFileSync(new URL(`../../locales/${language}.json`, import.meta.url)))]);
 const schemasSource = readFileSync(new URL('../../utils/schemasValidation.js', import.meta.url), 'utf8');
 const usedKeys = [...new Set(schemasSource.match(/validation\.[a-zA-Z]+/g))];
 

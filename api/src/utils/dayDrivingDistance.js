@@ -8,6 +8,7 @@ export const PLACE_TO_SLEEP_CATEGORY = 'camping';
 
 const DAY_DISTANCE_SENTENCES = {
     es: (day, km) => `Día ${day}: unos ${km} km.`,
+    ca: (day, km) => `Dia ${day}: uns ${km} km.`,
     fr: (day, km) => `Jour ${day} : environ ${km} km.`,
     it: (day, km) => `Giorno ${day}: circa ${km} km.`,
     de: (day, km) => `Tag ${day}: etwa ${km} km.`,

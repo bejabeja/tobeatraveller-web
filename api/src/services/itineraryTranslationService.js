@@ -2,8 +2,10 @@ import { logger } from '../utils/logger.js';
 
 // Asked in a language a trip has no translation in, it is shown in English if it has one, or as written.
 const FALLBACK_TRANSLATION_LANGUAGE = 'en';
+// Who reads Catalan reads Spanish too.
+const CLOSEST_LANGUAGE = { ca: 'es' };
 
-const languagesInOrder = (language) => [...new Set([language, FALLBACK_TRANSLATION_LANGUAGE])];
+const languagesInOrder = (language) => [...new Set([language, CLOSEST_LANGUAGE[language], FALLBACK_TRANSLATION_LANGUAGE])].filter(Boolean);
 
 // One language for the whole trip, the first one it has: never a stop in one language and the next in another.
 const firstLanguageIn = (translations, languages) =>

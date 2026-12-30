@@ -88,7 +88,7 @@ Todo flujo nuevo o modificado tiene que sentirse natural y amable, sin callejone
 - **Llevar al sitio exacto**: un enlace para completar algo abre esa parte (p. ej. `#edit-places`), no el principio de un formulario largo.
 - **Retomar lo que quería hacer**: cuando completa lo que faltaba, se le vuelve a ofrecer la acción original en un toque.
 - **Decir pronto lo que ya se sabe**: si ya se sabe que no puede (plan, permisos), se le dice al pulsar, no después de varios pasos.
-- **Mensajes que explican y orientan**: qué ha pasado y qué puede hacer, en su idioma, traducidos en los 5 locales. "Algo ha ido mal" solo cuando de verdad no se sabe la causa.
+- **Mensajes que explican y orientan**: qué ha pasado y qué puede hacer, en su idioma, traducidos en los 6 locales. "Algo ha ido mal" solo cuando de verdad no se sabe la causa.
 - **Un aspecto para cada tipo de error**: avisos con los toasts de `CustomToaster`, fallos al cargar una lista con `LoadError`, página que falla con `Error`. No inventar estilos nuevos por pantalla.
 - **Una sola llamada a la acción por cosa**: no repetir el mismo botón dos veces en la misma pantalla.
 - **La regla también en la API**: si el cliente impide algo, la API lo rechaza igual en todas sus entradas (crear, editar, atajos).

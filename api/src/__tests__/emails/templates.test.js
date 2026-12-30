@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { de } from '../../emails/locales/de.js';
 import { en } from '../../emails/locales/en.js';
 import { es } from '../../emails/locales/es.js';
+import { ca } from '../../emails/locales/ca.js';
 import { fr } from '../../emails/locales/fr.js';
 import { it as italian } from '../../emails/locales/it.js';
 import { accountDeletedTemplate } from '../../emails/templates/accountDeleted.js';
@@ -46,12 +47,12 @@ const keysOf = (value, prefix = '') => (
 );
 
 describe('user emails', () => {
-    it.each([['es', es], ['fr', fr], ['it', italian], ['de', de]])('have the same copy in %s as in English', (_, copy) => {
+    it.each([['es', es], ['ca', ca], ['fr', fr], ['it', italian], ['de', de]])('have the same copy in %s as in English', (_, copy) => {
         expect(keysOf(copy)).toEqual(keysOf(en));
     });
 
-    const LANGUAGES = [['es', es], ['fr', fr], ['it', italian], ['de', de]];
-    const copyOf = (language) => ({ en, es, fr, it: italian, de })[language];
+    const LANGUAGES = [['es', es], ['ca', ca], ['fr', fr], ['it', italian], ['de', de]];
+    const copyOf = (language) => ({ en, es, ca, fr, it: italian, de })[language];
     it.each(Object.keys(USER_EMAILS).flatMap(name => LANGUAGES.map(([language, copy]) => [name, language, copy])))(
         'writes the %s email in %s, as a page in that language',
         (name, language, copy) => {
@@ -86,7 +87,7 @@ describe('user emails', () => {
         expect(html).toContain('<html lang="en"');
     });
 
-    it.each(['en', 'es', 'fr', 'it', 'de'])('says in %s whether the card will be charged when the trial ends', (language) => {
+    it.each(['en', 'es', 'ca', 'fr', 'it', 'de'])('says in %s whether the card will be charged when the trial ends', (language) => {
         const withCard = trialEndingTemplate({ username: 'ana', endsAt: '2026-10-05T10:00:00Z', hasPaymentMethod: true, language }).html;
         const noCard = trialEndingTemplate({ username: 'ana', endsAt: '2026-10-05T10:00:00Z', hasPaymentMethod: false, language }).html;
 
@@ -95,27 +96,27 @@ describe('user emails', () => {
         expect(noCard).toContain(copyOf(language).trialEnding.ctaNoCard);
     });
 
-    it.each(['en', 'es', 'fr', 'it', 'de'])('tells, in %s, that the other sessions were ended and how to recover the account', (language) => {
+    it.each(['en', 'es', 'ca', 'fr', 'it', 'de'])('tells, in %s, that the other sessions were ended and how to recover the account', (language) => {
         const { html } = passwordChangedTemplate({ username: 'ana', language });
 
         expect(html).toContain(copyOf(language).passwordChanged.sessionsEnded);
         expect(html).toContain('/forgot-password');
     });
 
-    it.each(['en', 'es', 'fr', 'it', 'de'])('says the old password stopped working only when it did, in %s', (language) => {
+    it.each(['en', 'es', 'ca', 'fr', 'it', 'de'])('says the old password stopped working only when it did, in %s', (language) => {
         const { passwordRemoved } = copyOf(language).googleLinked;
 
         expect(googleLinkedTemplate({ username: 'ana', passwordRemoved: true, language }).html).toContain(passwordRemoved);
         expect(googleLinkedTemplate({ username: 'ana', passwordRemoved: false, language }).html).not.toContain(passwordRemoved);
     });
 
-    it.each(['en', 'es', 'fr', 'it', 'de'])('puts the confirmation link, for that token, in the email in %s', (language) => {
+    it.each(['en', 'es', 'ca', 'fr', 'it', 'de'])('puts the confirmation link, for that token, in the email in %s', (language) => {
         const { html } = verifyEmailTemplate({ username: 'ana', token: 'tok-1', language });
 
         expect(html).toContain('/verify-email?token=tok-1');
     });
 
-    it.each(['en', 'es', 'fr', 'it', 'de'])('asks to confirm the address in the welcome only when there is a link for it, in %s', (language) => {
+    it.each(['en', 'es', 'ca', 'fr', 'it', 'de'])('asks to confirm the address in the welcome only when there is a link for it, in %s', (language) => {
         const withLink = welcomeTemplate({ username: 'ana', verifyToken: 'tok-1', language }).html;
         const withoutLink = welcomeTemplate({ username: 'ana', language }).html;
 
@@ -129,7 +130,7 @@ describe('user emails', () => {
         expect(html).toContain('&lt;b&gt;ana&lt;/b&gt;@example.com');
     });
 
-    it.each(['en', 'es', 'fr', 'it', 'de'])('sends the welcome button to the account, not to the community, in %s', (language) => {
+    it.each(['en', 'es', 'ca', 'fr', 'it', 'de'])('sends the welcome button to the account, not to the community, in %s', (language) => {
         const { html } = USER_EMAILS.welcome(language);
 
         const cta = copyOf(language).welcome.cta;
@@ -172,7 +173,7 @@ describe('contact emails', () => {
         expect(contactTemplate({ ...hostile, reason: 'payment', subject: 'Pago & factura' }).subject).toBe('[Contact] [Payment] Pago & factura');
     });
 
-    it.each(['en', 'es', 'fr', 'it', 'de'])('does not let the sender name inject HTML into the confirmation in %s', (language) => {
+    it.each(['en', 'es', 'ca', 'fr', 'it', 'de'])('does not let the sender name inject HTML into the confirmation in %s', (language) => {
         const { html } = contactConfirmationTemplate({ name: hostile.name, language });
 
         expect(html).not.toContain('<img src=x');

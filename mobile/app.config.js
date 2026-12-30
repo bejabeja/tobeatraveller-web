@@ -17,10 +17,19 @@ module.exports = ({ config }) => ({
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
+  // The iPhone itself asks for these permissions, so the text can't come from the app's own translations.
+  locales: {
+    es: './locales/es.json',
+    ca: './locales/ca.json',
+    en: './locales/en.json',
+    fr: './locales/fr.json',
+    it: './locales/it.json',
+    de: './locales/de.json',
+  },
   ios: {
     supportsTablet: true,
     bundleIdentifier: 'com.mirabaix.tobeatraveller',
-    infoPlist: { ITSAppUsesNonExemptEncryption: false },
+    infoPlist: { ITSAppUsesNonExemptEncryption: false, CFBundleAllowMixedLocalizations: true },
   },
   android: {
     adaptiveIcon: {

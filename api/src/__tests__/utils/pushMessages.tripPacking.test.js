@@ -11,7 +11,7 @@ describe('trip reminder push', () => {
     });
 
     it('has the reminder in every language', () => {
-        for (const locale of ['en', 'es', 'fr', 'it', 'de']) {
+        for (const locale of ['en', 'es', 'ca', 'fr', 'it', 'de']) {
             expect(buildPushMessage('trip_packing', locale, { itineraryTitle: 'X', remainingCount: 2 })).not.toBeNull();
         }
     });

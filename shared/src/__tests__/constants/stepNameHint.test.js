@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { stepNameHintKey } from '../../utils/constants/constants.js';
+import ca from '../../locales/ca.json';
 import de from '../../locales/de.json';
 import en from '../../locales/en.json';
 import es from '../../locales/es.json';
 import fr from '../../locales/fr.json';
 import it_ from '../../locales/it.json';
 
-const LOCALES = { de, en, es, fr, it: it_ };
+const LOCALES = { ca, de, en, es, fr, it: it_ };
 const translate = (locale, key) => key.split('.').reduce((node, part) => node?.[part], locale);
 
 describe('stepNameHintKey', () => {

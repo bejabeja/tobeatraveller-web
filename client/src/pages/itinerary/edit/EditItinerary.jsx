@@ -4,6 +4,7 @@ import { useFieldArray, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { usePageMeta } from "../../../hooks/usePageMeta";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ownCoverPhotoUrl, pickableTripCategory, tripSaveError } from "@tobeatraveller/shared";
 import FormSkeleton from "../../../components/pageSkeleton/FormSkeleton";
@@ -31,6 +32,7 @@ import VisibilityForm from "../sectionsForm/VisibilityForm";
 
 const EditItinerary = () => {
   const { t } = useTranslation();
+  usePageMeta({ title: t("itinerary.editItinerary") });
   const dispatch = useDispatch();
   const navigate = useNavigate();
 

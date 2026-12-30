@@ -13,6 +13,13 @@ describe('placeName', () => {
         expect(placeName({ name: 'Switzerland' }, 'es')).toBe('Suiza');
     });
 
+    it('names in Catalan the place of an official route, which comes translated into Spanish', () => {
+        expect(placeName({ name: 'Andalucía', label: 'Andalucía, España' }, 'ca')).toBe('Andalusia');
+        expect(placeName({ name: 'Asturias', label: 'Asturias, España' }, 'ca')).toBe('Astúries');
+        expect(placeName({ name: 'Marruecos', label: 'Marruecos' }, 'ca')).toBe('Marroc');
+        expect(placeName({ name: 'Andalucía', label: 'Andalucía, España' }, 'es')).toBe('Andalucía');
+    });
+
     it('names any other place as its label does', () => {
         expect(placeName({ name: 'Munich', label: 'Múnich, BY, Alemania' }, 'es')).toBe('Múnich');
         expect(placeName({ name: 'Mazuecos', label: '19114 Mazuecos, España' }, 'es')).toBe('Mazuecos');
