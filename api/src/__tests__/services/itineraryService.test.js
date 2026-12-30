@@ -32,7 +32,7 @@ describe('ItineraryService', () => {
       expect(placesRepository.getPlacesByItineraryId).toHaveBeenCalledWith('itin-1');
       expect(itinerary.addPlace).toHaveBeenCalledWith(place);
       expect(itinerary.toDTO).toHaveBeenCalled();
-      expect(result).toEqual({ id: 'itin-1', title: 'My trip', places: [], savedTripId: null });
+      expect(result).toEqual({ id: 'itin-1', title: 'My trip', originalTitle: itinerary.title, places: [], savedTripId: null });
     });
 
     it('throws NotFoundError when itinerary does not exist', async () => {
@@ -73,6 +73,20 @@ describe('ItineraryService', () => {
 
       await expect(service.getItineraryById('itin-1', 'viewer-1')).resolves.toMatchObject({ savedTripId: 'copy-1' });
       expect(itinerariesRepository.findCopyId).toHaveBeenCalledWith('itin-1', 'viewer-1');
+    });
+
+    // Regression: the visits to a route were counted apart in each language it is read in.
+    it('says the title as it was written, next to the translated one', async () => {
+      const itinerary = makeItinerary({ userId: 'owner-1', isPublic: true, title: 'Asturias by Van' });
+      itinerary.toDTO = () => ({ title: itinerary.title });
+      itinerariesRepository.findById.mockResolvedValue(itinerary);
+      placesRepository.getPlacesByItineraryId.mockResolvedValue([]);
+      service.itineraryTranslationService = {
+        translateItinerary: async (trip) => { trip.title = 'Asturias en furgo'; },
+      };
+
+      await expect(service.getItineraryById('itin-1', 'viewer-1', 'es'))
+        .resolves.toMatchObject({ title: 'Asturias en furgo', originalTitle: 'Asturias by Van' });
     });
 
     it('attaches gallery images to the itinerary', async () => {

@@ -85,7 +85,7 @@ const Itinerary = () => {
           .then((userData) => {
             if (cancelled) return;
             setAuthor(userData);
-            if (isOfficialAccount(userData)) countOfficialRoute(itineraryData.title);
+            if (isOfficialAccount(userData)) countOfficialRoute(itineraryData.originalTitle);
           })
           .catch(() => {});
       } catch (err) {

@@ -9,13 +9,16 @@ const Polyline = Platform.OS !== 'web' ? require('react-native-maps').Polyline :
 
 const ROADS_CREDIT = 'Powered by Geoapify © OpenStreetMap';
 
+// A stop typed by hand is saved at 0,0, and the API sends the coordinates as text: "0.000000".
+export const isOnMap = ({ latitude, longitude }) => Boolean(Number(latitude) && Number(longitude));
+
 const toCoordinate = ([latitude, longitude]) => ({ latitude, longitude });
 
 // `roads` has the one that arrives at each place, in the same order.
 const ItineraryMap = ({ places, roads, t }) => {
   const mapRef = useRef(null);
   const knownRoads = (roads ?? []).filter(Boolean);
-  const validPlaces = places.filter(p => p.latitude && p.longitude);
+  const validPlaces = places.filter(isOnMap);
   // Numbered as the list below is: by day, or by stop in a trip of one day.
   const isOneDay = new Set(places.map(({ dayNumber }) => dayNumber ?? 1)).size === 1;
 

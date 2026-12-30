@@ -21,7 +21,7 @@ import toast from "react-hot-toast";
 import { cloneItinerary, createItinerary, getItineraryById, updateItinerary } from "../../../services/itinerary";
 import { draftOfTrip, readCopiedTrip, saveCopiedTrip } from "../../../utils/copiedTripStorage";
 import { clearAllItineraryDrafts } from "../../../utils/itineraryDraftStorage";
-import { rememberTripToSave } from "../../../utils/pendingTripSave";
+import { rememberToSave } from "../../../utils/pendingSave";
 import TripDraft from "./TripDraft";
 
 const ROUTE = {
@@ -139,7 +139,7 @@ describe("back with an account", () => {
 
   it("saves it by itself, with the changes, and leaves nothing here", async () => {
     saveChanged();
-    rememberTripToSave("r1");
+    rememberToSave("r1");
 
     renderDraft();
 

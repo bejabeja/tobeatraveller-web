@@ -681,5 +681,6 @@ export const createPackingListSchema = packingListSchema.extend({
     items: z.array(z.object({
         category: z.enum(PACKING_CATEGORIES, { error: "validation.chooseCategory" }),
         name: z.string().trim().min(1).max(255),
+        checked: z.boolean().optional(),
     })).max(PACKING_LIST_MAX_TEMPLATE_ITEMS, "Too many items").default([]),
 });

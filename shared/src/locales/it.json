@@ -1939,7 +1939,7 @@
     "enterDest": "Inserisci una destinazione per iniziare",
     "experienceName": "Nome del viaggio",
     "namePlaceholder": "Dai un nome al tuo viaggio…",
-    "estimatedBudget": "Budget stimato (€)",
+    "estimatedBudget": "Budget stimato",
     "estimatedBudgetHint": "L'IA lo calcola in base a carburante, campeggi, cibo e attività. Puoi modificarlo.",
     "moments": "momenti",
     "regenerate": "Fanne un altro",
@@ -2169,7 +2169,8 @@
       "Usiamo un solo cookie di sessione per mantenere l'accesso. Questo cookie è strettamente necessario al funzionamento del servizio e, secondo la normativa ePrivacy, non richiede consenso.",
       "Se accetti i cookie analitici nel banner dei cookie mostrato alla tua prima visita, carichiamo anche PostHog per raccogliere i dati analitici descritti nella sezione 4. PostHog non viene caricato finché non accetti, e puoi cambiare la tua scelta in qualsiasi momento da \"Preferenze cookie\" nel piè di pagina. Non usiamo cookie pubblicitari né pixel di tracciamento. Il conteggio delle visite di Vercel (sezioni 2 e 4) non usa cookie e non salva nulla sul tuo dispositivo, quindi funziona anche se rifiuti.",
       "Mentre crei un viaggio, o cambi un itinerario copiato senza account, una bozza viene conservata nel tuo browser (non sui nostri server) per non perderla se chiudi la pagina. Viene eliminata quando pubblichi il viaggio, quando la scarti, quando esci dall'account e, in ogni caso, dopo 30 giorni. Questo archivio è strettamente necessario per ciò che hai chiesto al servizio, quindi non richiede il consenso.",
-      "Le tue ultime ricerche vengono salvate nel tuo browser (non sui nostri server) perché tu possa ripeterle. Vengono eliminate quando le cancelli, quando esci e, in ogni caso, dopo 30 giorni. Questa memorizzazione serve solo a ciò che hai chiesto al servizio, quindi non richiede consenso."
+      "Le tue ultime ricerche vengono salvate nel tuo browser (non sui nostri server) perché tu possa ripeterle. Vengono eliminate quando le cancelli, quando esci e, in ogni caso, dopo 30 giorni. Questa memorizzazione serve solo a ciò che hai chiesto al servizio, quindi non richiede consenso.",
+      "Nella checklist che si usa senza account, quello che spunti viene conservato nel tuo browser (non sui nostri server) per ritrovarlo quando torni. Viene eliminato quando la salvi nel tuo account, quando la ricominci, quando esci dall'account e, in ogni caso, dopo 30 giorni. I numeri della calcolatrice del viaggio vengono conservati solo finché non chiudi la scheda. Questa memorizzazione serve solo per quello che hai chiesto al servizio, quindi non richiede il consenso."
     ],
     "s8Title": "8. Sicurezza dei dati",
     "s8Body": "Le password vengono sottoposte a hash con un algoritmo sicuro prima di essere conservate. Tutti i dati vengono trasmessi tramite HTTPS. Applichiamo misure tecniche e organizzative ragionevoli per proteggere i tuoi dati, anche se nessun sistema è completamente immune dai rischi.",
@@ -3085,7 +3086,60 @@
     "seeRoute": "Vedi percorso",
     "allTitle": "Vedi tutti i percorsi",
     "allText": "Percorsi in van della community, senza registrarti.",
-    "loadError": "Impossibile caricare i percorsi."
+    "loadError": "Impossibile caricare i percorsi.",
+    "tools": "Strumenti senza account"
+  },
+  "openTools": {
+    "checklist": {
+      "kicker": "Checklist · Senza account",
+      "title": "Prima di partire con il van",
+      "description": "Le 12 cose da controllare prima di spostare il van o il camper. Spuntale senza registrarti.",
+      "inside": "Dentro",
+      "outside": "Fuori",
+      "allDone": "Tutto controllato. Buon viaggio!",
+      "saveTitle": "La salvi per il prossimo viaggio?",
+      "saveText": "Nel tuo account la ricominci con un tocco ogni volta che parti.",
+      "save": "Salvala gratis",
+      "saveToLists": "Salva nelle mie liste",
+      "hereOnly": "Funziona anche senza account: quello che spunti resta in questo browser.",
+      "openLists": "Vedi le mie liste",
+      "toCalculator": "Quanto costa il viaggio? Calcolalo",
+      "joinTitle": "Crea il tuo account gratis per salvare la checklist",
+      "joinText": "La avrai su qualsiasi telefono o computer, potrai aggiungere le tue cose e ricominciarla a ogni viaggio.",
+      "joinNote": "Viene salvato anche quello che hai già spuntato."
+    },
+    "calculator": {
+      "kicker": "Calcolatrice · Senza account",
+      "title": "Quanto mi costa questo viaggio in van?",
+      "description": "Calcola il costo del tuo viaggio in van: carburante, notti e cibo. Gratis e senza registrarti.",
+      "fields": {
+        "kilometres": "Chilometri",
+        "consumption": "Consumo",
+        "fuelPrice": "Carburante",
+        "nights": "Notti",
+        "sleepPrice": "Dormire",
+        "foodPrice": "Cibo"
+      },
+      "units": {
+        "kilometres": "km",
+        "consumption": "L/100 km",
+        "fuelPrice": "€/L",
+        "sleepPrice": "€/notte",
+        "foodPrice": "€/giorno"
+      },
+      "result": "Il tuo viaggio costerà circa",
+      "aDay": "{{amount}} al giorno",
+      "fuel": "Carburante",
+      "sleep": "Dormire",
+      "food": "Cibo",
+      "save": "Salva come budget di un viaggio",
+      "saveNote": "Gratis · Poi confrontalo con le tue spese",
+      "saveNoteSignedIn": "Poi lo confronti con quello che spendi davvero",
+      "toChecklist": "Checklist prima di partire",
+      "joinTitle": "Crea il tuo account gratis per salvare il budget",
+      "joinText": "Inizierai un viaggio con un budget di {{amount}} e potrai confrontarlo con quello che spendi davvero.",
+      "joinNote": "I tuoi numeri ti aspettano al ritorno."
+    }
   },
   "webPush": {
     "askInspection": "Ti avvisiamo della revisione?",

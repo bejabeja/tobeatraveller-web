@@ -1,5 +1,5 @@
 // Kept in sync by hand with the public route list in client/src/App.jsx (publicRoutes).
-const STATIC_PATHS = ['/', '/explore', '/explore/people', '/privacy-policy', '/terms', '/contact', '/redes'];
+const STATIC_PATHS = ['/', '/explore', '/explore/people', '/privacy-policy', '/terms', '/contact', '/redes', '/checklist', '/calculadora'];
 
 export class SitemapService {
     constructor(itineraryRepository, userRepository) {

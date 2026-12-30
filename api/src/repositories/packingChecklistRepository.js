@@ -32,12 +32,12 @@ export class PackingChecklistRepository {
         const params = [];
         let i = 1;
         items.forEach((item, index) => {
-            values.push(`($${i++}, $${i++}, $${i++}, $${i++}, $${i++}, $${i++}, $${i++})`);
-            params.push(uuidv4(), userId, listId, item.category, item.name, item.quantity ?? null, index + 1);
+            values.push(`($${i++}, $${i++}, $${i++}, $${i++}, $${i++}, $${i++}, $${i++}, $${i++})`);
+            params.push(uuidv4(), userId, listId, item.category, item.name, item.quantity ?? null, item.checked ?? false, index + 1);
         });
 
         const query = `
-            INSERT INTO packing_list_items (id, user_id, list_id, category, name, quantity, position)
+            INSERT INTO packing_list_items (id, user_id, list_id, category, name, quantity, checked, position)
             VALUES ${values.join(', ')}
             RETURNING *;
         `;

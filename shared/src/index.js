@@ -64,13 +64,14 @@ export {
     isShoppingListCapReachedError, isInventoryCapReachedError, isPackingListCapReachedError, isNetworkError, isTimeoutError, isNotFoundError,
 } from './utils/parseError.js';
 export { normalizeSearchText } from './utils/normalizeSearchText.js';
-export { decimalPlaceholder, parseDecimalInput } from './utils/decimalInput.js';
+export { decimalPlaceholder, parseDecimalInput, parseGroupedInput } from './utils/decimalInput.js';
 export { coverPhotoCredit, ownCoverPhotoUrl } from './utils/coverPhoto.js';
 export { getPremiumView, isIndefinitePremium, isLiveSubscription } from './utils/subscriptionView.js';
 export { findSupplyByName, groupSuppliesByCategory, guessSupplyCategory, quickAddCategory, resolveQuickAddSupply, suggestSupplies } from './utils/supplies.js';
 export { initialVanLogTripId, vanLogEntryToFormValues, vanLogFormValuesToPayload } from './utils/vanLogEntryForm.js';
 export { groupVanLogEntriesByMonth, groupVanLogEntriesByTrip, getVanLogFuelPriceTrend, getTripBudgetProgress, getVanLogDateRangePresets, getVanLogSpendingByCurrency, getVanLogBreakdownByCurrency, getVanLogFuelEconomy, getVanLogCombinedTotal, getVanLogMainCurrency, getVanLogStatsFromEntries } from './utils/vanLogStats.js';
 export * from './utils/formatLocale.js';
+export * from './utils/tripCost.js';
 export { formatTimeAgo, timeAgo } from './utils/timeAgo.js';
 export { translateApiError, tripSaveError, userFacingError } from './utils/apiErrorMessages.js';
 export * from './utils/schemasValidation.js';

@@ -27,13 +27,13 @@ describe('PackingChecklistRepository', () => {
 
             const result = await repo.createMany('user-1', 'list-1', [
                 { category: 'clothing', name: 'Jacket' },
-                { category: 'clothing', name: 'Boots' },
+                { category: 'clothing', name: 'Boots', checked: true },
             ]);
 
             expect(client.query).toHaveBeenCalledTimes(1);
             const [queryText, params] = client.query.mock.calls[0];
-            expect(queryText).toMatch(/VALUES \(\$1, \$2, \$3, \$4, \$5, \$6, \$7\), \(\$8, \$9, \$10, \$11, \$12, \$13, \$14\)/);
-            expect(params).toEqual(['mock-uuid', 'user-1', 'list-1', 'clothing', 'Jacket', null, 1, 'mock-uuid', 'user-1', 'list-1', 'clothing', 'Boots', null, 2]);
+            expect(queryText).toMatch(/VALUES \(\$1, \$2, \$3, \$4, \$5, \$6, \$7, \$8\), \(\$9, \$10, \$11, \$12, \$13, \$14, \$15, \$16\)/);
+            expect(params).toEqual(['mock-uuid', 'user-1', 'list-1', 'clothing', 'Jacket', null, false, 1, 'mock-uuid', 'user-1', 'list-1', 'clothing', 'Boots', null, true, 2]);
             expect(result).toHaveLength(2);
         });
 
@@ -73,7 +73,7 @@ describe('PackingChecklistRepository', () => {
         await repo.createMany('user-1', 'list-1', [{ category: 'van', name: 'Gas' }, { category: 'van', name: 'Toldo' }, { category: 'van', name: 'Calzos' }]);
 
         const params = client.query.mock.calls[0][1];
-        expect([params[6], params[13], params[20]]).toEqual([1, 2, 3]);
+        expect([params[7], params[15], params[23]]).toEqual([1, 2, 3]);
     });
 
     it('puts a new item last in its list', async () => {

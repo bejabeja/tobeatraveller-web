@@ -146,6 +146,26 @@ describe('editing an AI trip: its description', () => {
   });
 });
 
+describe('editing an AI trip: its stops', () => {
+  // Regression: the API sends the coordinates as text, and a stop typed by hand, at "0.000000", showed as if it had a place.
+  it('shows no place for a stop that is not on the map', async () => {
+    await renderScreen({ ...TRIP, places: [{ ...TRIP.places[0], latitude: '0.000000', longitude: '0.000000' }] });
+
+    fireEvent.press(screen.getByLabelText('planTrip.changePlace:{"place":"Praia da Bordeira"}'));
+
+    expect(screen.getByLabelText('createExperience.locationLabel').props.value).toBe('');
+  });
+
+  // Regression: a trip of 3 days could be saved with stops on day 7.
+  it('saves a trip at least as long as its last day with a stop', async () => {
+    await renderScreen({ ...TRIP, places: [{ ...TRIP.places[0], dayNumber: 7 }] });
+
+    await save();
+
+    expect(savedBody().totalDays).toBe(7);
+  });
+});
+
 describe('leaving an AI trip being edited', () => {
   // Regression: leaving after editing, or after generating the route again, lost it all without asking.
   it('asks before throwing away a change', async () => {
@@ -169,7 +189,8 @@ describe('leaving an AI trip being edited', () => {
     expect(alertSpy).not.toHaveBeenCalled();
   });
 
-  it('opens the trip without asking once the change is saved', async () => {
+  // Regression: it opened the trip a second time, and going back from it returned to the form.
+  it('goes back to the trip without asking once the change is saved', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await renderScreen(TRIP);
     fireEvent.changeText(screen.getByTestId('vehicle-type'), 'car');
@@ -179,7 +200,8 @@ describe('leaving an AI trip being edited', () => {
 
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(alertSpy).not.toHaveBeenCalled();
-    expect(navigation.navigate).toHaveBeenCalledWith('Itinerary', { id: 't1' });
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+    expect(navigation.navigate).not.toHaveBeenCalled();
   });
 });
 

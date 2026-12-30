@@ -193,9 +193,10 @@ export class ItineraryService {
         for (const image of images) {
             itinerary.addImage(image);
         }
+        const originalTitle = itinerary.title;
         await this.itineraryTranslationService?.translateItinerary(itinerary, language, requestingUserId);
 
-        return { ...itinerary.toDTO(), savedTripId: await this._savedCopyId(itinerary, requestingUserId) };
+        return { ...itinerary.toDTO(), originalTitle, savedTripId: await this._savedCopyId(itinerary, requestingUserId) };
     }
 
     async _savedCopyId(itinerary, userId) {

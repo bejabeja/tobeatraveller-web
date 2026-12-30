@@ -1939,7 +1939,7 @@
     "enterDest": "Introduce un destino para empezar",
     "experienceName": "Nombre del viaje",
     "namePlaceholder": "Ponle un nombre a tu viaje…",
-    "estimatedBudget": "Presupuesto estimado (€)",
+    "estimatedBudget": "Presupuesto estimado",
     "estimatedBudgetHint": "Lo calcula la IA con el combustible, los campings, la comida y las actividades. Puedes cambiarlo.",
     "moments": "momentos",
     "regenerate": "Hacer otra",
@@ -2169,7 +2169,8 @@
       "Usamos una única cookie de sesión para mantener tu sesión iniciada. Esta cookie es estrictamente necesaria para el funcionamiento del servicio y no requiere consentimiento según las normas de ePrivacy.",
       "Si aceptas las cookies analíticas en el aviso que aparece en tu primera visita, también cargamos PostHog para recopilar los datos analíticos descritos en la sección 4. PostHog no se carga hasta que aceptas, y puedes cambiar tu elección en cualquier momento desde \"Preferencias de cookies\" en el pie de página. No usamos cookies publicitarias ni píxeles de seguimiento. El recuento de visitas de Vercel (secciones 2 y 4) no usa cookies ni guarda nada en tu dispositivo, por lo que funciona también si rechazas.",
       "Mientras creas un viaje o cambias una ruta que has copiado sin cuenta, se guarda un borrador en tu propio navegador (no en nuestros servidores) para que no lo pierdas si cierras la página. Se elimina cuando publicas el viaje, cuando lo descartas, cuando cierras sesión y, en cualquier caso, a los 30 días. Este almacenamiento es estrictamente necesario para lo que has pedido al servicio, por lo que no requiere consentimiento.",
-      "Tus últimas búsquedas se guardan en tu propio navegador (no en nuestros servidores) para que puedas repetirlas. Se eliminan cuando las borras, cuando cierras sesión y, en cualquier caso, a los 30 días. Este almacenamiento solo sirve para lo que has pedido al servicio, por lo que no requiere consentimiento."
+      "Tus últimas búsquedas se guardan en tu propio navegador (no en nuestros servidores) para que puedas repetirlas. Se eliminan cuando las borras, cuando cierras sesión y, en cualquier caso, a los 30 días. Este almacenamiento solo sirve para lo que has pedido al servicio, por lo que no requiere consentimiento.",
+      "En la checklist que se usa sin cuenta, lo que marcas se guarda en tu propio navegador (no en nuestros servidores) para que lo encuentres al volver. Se elimina cuando la guardas en tu cuenta, cuando la empiezas de nuevo, cuando cierras sesión y, en cualquier caso, a los 30 días. Los números de la calculadora del viaje se guardan solo hasta que cierras la pestaña. Este almacenamiento solo sirve para lo que has pedido al servicio, por lo que no requiere consentimiento."
     ],
     "s8Title": "8. Seguridad de los datos",
     "s8Body": "Las contraseñas se cifran con un algoritmo seguro antes de almacenarse. Todos los datos se transmiten mediante HTTPS. Aplicamos medidas técnicas y organizativas razonables para proteger tus datos, aunque ningún sistema está completamente exento de riesgo.",
@@ -3085,7 +3086,60 @@
     "seeRoute": "Ver ruta",
     "allTitle": "Ver todas las rutas",
     "allText": "Rutas en furgo de la comunidad, sin registrarte.",
-    "loadError": "No se han podido cargar las rutas."
+    "loadError": "No se han podido cargar las rutas.",
+    "tools": "Herramientas sin cuenta"
+  },
+  "openTools": {
+    "checklist": {
+      "kicker": "Checklist · Sin cuenta",
+      "title": "Antes de arrancar la furgo",
+      "description": "Las 12 cosas que revisar antes de mover la furgo o la autocaravana. Márcalas sin registrarte.",
+      "inside": "Dentro",
+      "outside": "Fuera",
+      "allDone": "Todo revisado. ¡Buen viaje!",
+      "saveTitle": "¿La guardas para el próximo viaje?",
+      "saveText": "En tu cuenta se reinicia en un toque cada vez que arrancas.",
+      "save": "Guardarla gratis",
+      "saveToLists": "Guardar en mis listas",
+      "hereOnly": "Sin cuenta también funciona: lo marcado se queda en este navegador.",
+      "openLists": "Ver mis listas",
+      "toCalculator": "¿Cuánto cuesta el viaje? Calcúlalo",
+      "joinTitle": "Crea tu cuenta gratis para guardar la checklist",
+      "joinText": "La tendrás en cualquier móvil u ordenador, podrás añadir lo tuyo y empezarla de nuevo en cada viaje.",
+      "joinNote": "Lo que ya has marcado se guarda también."
+    },
+    "calculator": {
+      "kicker": "Calculadora · Sin cuenta",
+      "title": "¿Cuánto me cuesta este viaje en furgo?",
+      "description": "Calcula el coste de tu viaje en furgo: combustible, dormir y comida. Gratis y sin registrarte.",
+      "fields": {
+        "kilometres": "Kilómetros",
+        "consumption": "Consumo",
+        "fuelPrice": "Combustible",
+        "nights": "Noches",
+        "sleepPrice": "Dormir",
+        "foodPrice": "Comida"
+      },
+      "units": {
+        "kilometres": "km",
+        "consumption": "L/100 km",
+        "fuelPrice": "€/L",
+        "sleepPrice": "€/noche",
+        "foodPrice": "€/día"
+      },
+      "result": "Tu viaje costará unos",
+      "aDay": "{{amount}} al día",
+      "fuel": "Combustible",
+      "sleep": "Dormir",
+      "food": "Comida",
+      "save": "Guardar como presupuesto de un viaje",
+      "saveNote": "Gratis · Luego compáralo con lo que gastas",
+      "saveNoteSignedIn": "Luego lo comparas con lo que gastas de verdad",
+      "toChecklist": "Checklist antes de arrancar",
+      "joinTitle": "Crea tu cuenta gratis para guardar el presupuesto",
+      "joinText": "Empezarás un viaje con {{amount}} de presupuesto y podrás compararlo con lo que gastas de verdad.",
+      "joinNote": "Tus números te esperan al volver."
+    }
   },
   "webPush": {
     "askInspection": "¿Te avisamos de la ITV?",

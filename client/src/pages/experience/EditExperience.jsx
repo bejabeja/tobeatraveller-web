@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { keptExperienceDescription, ownCoverPhotoUrl, pickableTripCategory, splitStepNote, SUPPORTED_APP_LANGUAGES, tripSaveError, placeName } from "@tobeatraveller/shared";
+import { DEFAULT_TRIP_CURRENCY, keptExperienceDescription, ownCoverPhotoUrl, pickableTripCategory, splitStepNote, SUPPORTED_APP_LANGUAGES, tripSaveError, placeName } from "@tobeatraveller/shared";
 import AiGenerationUpsell from "../../components/aiGenerationUpsell/AiGenerationUpsell";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { getItineraryById, updateItinerary } from "../../services/itinerary";
@@ -27,8 +27,8 @@ const toStep = (place) => {
     personalNote,
     category: place.category ?? "other",
     dayNumber: place.dayNumber ?? 1,
-    lat: place.latitude ?? 0,
-    lon: place.longitude ?? 0,
+    lat: Number(place.latitude) || 0,
+    lon: Number(place.longitude) || 0,
     mood: null,
   };
 };
@@ -68,6 +68,7 @@ const EditExperience = () => {
       form.setCategory(pickableTripCategory(data.category));
       form.setTravelers(data.numberOfPeople ?? MIN_TRAVELERS);
       form.setBudget(Number(data.budget) > 0 ? Number(data.budget) : null);
+      form.setCurrency(data.currency || DEFAULT_TRIP_CURRENCY);
       form.setKeptDescription(keptExperienceDescription(data.description, { days: data.tripTotalDays, location: data.location }, t));
       form.setIsPublic(data.isPublic ?? EXISTING_ITINERARY_VISIBILITY_FALLBACK);
       form.setVehicleType(data.vehicleType ?? null);

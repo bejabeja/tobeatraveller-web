@@ -262,6 +262,22 @@ it('says the destination is missing when asked for a route without one', async (
   expect(generateSmartItinerary).not.toHaveBeenCalled();
 });
 
+// Regression: from the questions there was no way back to the route already made, only to leave or make another over it.
+it('goes back from the questions to the route already made, and from the route out of the screen', async () => {
+  await storeDraft('user-1', AI_PLAN);
+  const navigation = await renderScreen();
+  fireEvent.press(screen.getByText('createItinerary.draftContinue'));
+
+  fireEvent.press(screen.getByText('planTrip.another'));
+  expect(screen.getByText('createExperience.heroInput')).toBeTruthy();
+  fireEvent.press(screen.getByLabelText('common.back'));
+
+  expect(screen.getByText('createExperience.heroReview')).toBeTruthy();
+  expect(navigation.goBack).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByLabelText('common.back'));
+  expect(navigation.goBack).toHaveBeenCalled();
+});
+
 describe('changing the stops of the route', () => {
   const openRoute = async () => {
     await storeDraft('user-1', AI_PLAN);

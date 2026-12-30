@@ -1,3 +1,4 @@
+import { clearDepartureTicks } from '../utils/departureTicksStorage';
 import { clearAllItineraryDrafts } from '../utils/itineraryDraftStorage';
 import { clearRecentSearches } from '../utils/recentSearches';
 import { getApiUrl } from "@tobeatraveller/shared";
@@ -58,6 +59,7 @@ export const logout = async () => {
     }
 
     clearAllItineraryDrafts();
+    clearDepartureTicks();
     clearRecentSearches();
 
     return response.json();

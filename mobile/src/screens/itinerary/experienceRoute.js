@@ -1,5 +1,5 @@
 import { Alert } from 'react-native';
-import { DEFAULT_AI_PACE, experienceDates, isCalendarDay, joinStepNote, NO_TRIP_CATEGORY } from '@tobeatraveller/shared';
+import { DEFAULT_AI_PACE, experienceDates, experienceDays, isCalendarDay, joinStepNote, NO_TRIP_CATEGORY } from '@tobeatraveller/shared';
 
 // What the AI is asked for.
 export const NEW_BRIEF = {
@@ -35,7 +35,7 @@ export const routeBody = ({ title, brief, stops, isPublic, vehicleType }) => {
       lat: destination.coordinates?.lat ?? 0,
       lon: destination.coordinates?.lon ?? 0,
     },
-    ...experienceDates(startDateText || null, days),
+    ...experienceDates(startDateText || null, experienceDays(days, stops)),
     numberOfPeople: travelers,
     category, isPublic, vehicleType,
     places: stops.filter(isNamed).map((stop, index) => ({

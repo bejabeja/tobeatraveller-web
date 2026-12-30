@@ -30,7 +30,7 @@ import {
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import { EDIT_FOCUS_PLACES } from './editFocus';
-import ItineraryMap from './ItineraryMap';
+import ItineraryMap, { isOnMap } from './ItineraryMap';
 import { styles } from './itineraryScreenStyles';
 import SaveTripBar from './SaveTripBar';
 import TripDays from './TripDays';
@@ -108,6 +108,8 @@ const ItineraryScreen = ({ route, navigation }) => {
   // Without them the map only shows the stops.
   const places = itinerary?.places;
   useEffect(() => {
+    // The ones of before an edit go to stops that may not be there.
+    setRoads(null);
     if (Platform.OS === 'web' || !places || places.length < 2) return undefined;
     let isCancelled = false;
     getItineraryRoads(id)
@@ -484,7 +486,7 @@ const ItineraryScreen = ({ route, navigation }) => {
         )}
 
         {/* Map: native only */}
-        {Platform.OS !== 'web' && itinerary.places?.some(p => p.latitude && p.longitude) && (
+        {Platform.OS !== 'web' && itinerary.places?.some(isOnMap) && (
           <ItineraryMap places={itinerary.places} roads={roads} t={t} />
         )}
 

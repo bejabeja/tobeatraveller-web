@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { DEFAULT_AI_PACE, experienceDates, NO_TRIP_CATEGORY, isPremiumRequiredError, joinStepNote, userFacingError, placeName } from "@tobeatraveller/shared";
+import { DEFAULT_AI_PACE, DEFAULT_TRIP_CURRENCY, experienceDates, experienceDays, NO_TRIP_CATEGORY, isPremiumRequiredError, joinStepNote, userFacingError, placeName } from "@tobeatraveller/shared";
 import { GENERATE_TIMEOUT_MESSAGE, generateSmartItinerary } from "../../services/itineraries";
 import { useGeocodeSearch } from "../../hooks/useGeocodeSearch";
 import { useCurrentLocation } from "../../hooks/useCurrentLocation";
@@ -41,6 +41,7 @@ export const useExperienceForm = ({
   const [category, setCategory]         = useState(NO_TRIP_CATEGORY);
   const [travelers, setTravelers]       = useState(MIN_TRAVELERS);
   const [budget, setBudget]             = useState(null);
+  const [currency, setCurrency]         = useState(DEFAULT_TRIP_CURRENCY);
   const [keptDescription, setKeptDescription] = useState(null);
   const [pace, setPace]                 = useState(DEFAULT_AI_PACE);
   const [intention, setIntention]       = useState("");
@@ -107,7 +108,7 @@ export const useExperienceForm = ({
     try {
       const data = await generateSmartItinerary({
         destination: destination.name, days, category,
-        numberOfTravellers: travelers, budget: null, currency: "EUR",
+        numberOfTravellers: travelers, budget: null, currency: DEFAULT_TRIP_CURRENCY,
         intention: intention.trim() || undefined,
         language: i18n.language,
         pace,
@@ -125,6 +126,7 @@ export const useExperienceForm = ({
       trackEvent(ANALYTICS_EVENTS.AI_ITINERARY_GENERATED, { kind: TRIP_KINDS.EXPERIENCE, pace, days });
       setSteps(generated);
       setBudget(data.estimatedBudget ?? null);
+      setCurrency(DEFAULT_TRIP_CURRENCY);
       setPhase("review");
     } catch (error) {
       if (isPremiumRequiredError(error)) onPremiumRequired();
@@ -191,19 +193,21 @@ export const useExperienceForm = ({
     openEdit(fresh);
   };
 
+  const tripLength = experienceDays(days, steps);
+
   // ─── Body for the API ────────────────────────────────────────────────────
   // A step loaded from a saved trip keeps its id, so the API updates it instead of making a new one.
   const buildItineraryBody = () => ({
     title: title.trim(),
-    description: keptDescription ?? ce("autoDescription", { count: days, destination: placeName(destination) }),
+    description: keptDescription ?? ce("autoDescription", { count: tripLength, destination: placeName(destination) }),
     location: {
       name: destination.name,
       label: destination.label ?? destination.name,
       lat: destination.coordinates?.lat ?? 0,
       lon: destination.coordinates?.lon ?? 0,
     },
-    ...experienceDates(startDate, days),
-    budget: budget ?? 0, currency: "EUR", numberOfPeople: travelers, category, isPublic, vehicleType,
+    ...experienceDates(startDate, tripLength),
+    budget: budget ?? 0, currency, numberOfPeople: travelers, category, isPublic, vehicleType,
     places: steps.filter(s => s.name.trim()).map((s, i) => ({
       id: s._id,
       description: joinStepNote(s.description, s.personalNote),
@@ -229,7 +233,7 @@ export const useExperienceForm = ({
     phase, setPhase,
     destQuery, setDestQuery, destination, setDestination, destResults, destSearching,
     handleDestInput, selectDest, fillDestFromCurrentLocation, locating,
-    days, setDays, startDate, setStartDate, category, setCategory, travelers, setTravelers, budget, setBudget, setKeptDescription,
+    days, setDays, tripLength, startDate, setStartDate, category, setCategory, travelers, setTravelers, budget, setBudget, currency, setCurrency, setKeptDescription,
     pace, setPace, intention, setIntention, isPublic, setIsPublic, vehicleType, setVehicleType,
     title, setTitle, steps, setSteps, chooseCoverPhoto, coverRemoved,
     generating, handleGenerate, runGenerate, showRegenConfirm, setShowRegenConfirm,

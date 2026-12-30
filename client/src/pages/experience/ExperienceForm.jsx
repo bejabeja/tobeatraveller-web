@@ -9,7 +9,7 @@ import {
   IoRefreshOutline,
 } from "react-icons/io5";
 import { PiVan } from "react-icons/pi";
-import { AI_INTENTION_MAX_LENGTH, aiPaceOptions, NO_TRIP_CATEGORY, itineraryCategories, TRIP_TITLE_MAX_LENGTH, placeName } from "@tobeatraveller/shared";
+import { AI_INTENTION_MAX_LENGTH, aiPaceOptions, getCurrencySymbol, NO_TRIP_CATEGORY, itineraryCategories, TRIP_TITLE_MAX_LENGTH, placeName } from "@tobeatraveller/shared";
 import DecimalInput from "../../components/form/DecimalInput";
 import UseCurrentLocationButton from "../../components/form/UseCurrentLocationButton";
 import VehicleTypePicker from "../../components/vehicleTypePicker/VehicleTypePicker";
@@ -33,13 +33,13 @@ const MAX_BUDGET_AMOUNT = 99999999;
 const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, generateNotice }) => {
   const { t } = useTranslation();
   const ce = (key, vars) => t(`createExperience.${key}`, vars);
-  const { phase, setPhase, destination, steps, days, travelers, title, intention } = form;
+  const { phase, setPhase, destination, steps, days, tripLength, travelers, title, intention } = form;
 
   const dayMap = {};
   steps.forEach(s => { const d = s.dayNumber ?? 1; if (!dayMap[d]) dayMap[d] = []; dayMap[d].push(s); });
   const dayNumbers = Object.keys(dayMap).map(Number).sort((a, b) => a - b);
   const isMultiDay = dayNumbers.length > 1;
-  const dayUnit = days === 1 ? ce("day") : ce("days");
+  const dayUnit = tripLength === 1 ? ce("day") : ce("days");
   // A public experience without moments would show empty in Explore, and the API turns it down.
   const needsMomentToPublish = form.isPublic && !steps.some((step) => step.name.trim());
 
@@ -53,7 +53,7 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
           <p>
             {phase === "input"
               ? ce("heroSubInput")
-              : `${steps.length} ${ce("moments")} · ${days} ${dayUnit} · ${placeName(destination)}`}
+              : `${steps.length} ${ce("moments")} · ${tripLength} ${dayUnit} · ${placeName(destination)}`}
           </p>
         </div>
         {phase === "review" && (
@@ -227,7 +227,7 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
           </div>
 
           <div className="cexp__card">
-            <label className="cexp__card-label" htmlFor="cexp-budget">{ce("estimatedBudget")}</label>
+            <label className="cexp__card-label" htmlFor="cexp-budget">{ce("estimatedBudget")} ({getCurrencySymbol(form.currency)})</label>
             <DecimalInput id="cexp-budget" className="cexp__budget-input" max={MAX_BUDGET_AMOUNT} value={form.budget} onChange={form.setBudget} />
             <p className="cexp__budget-hint">{ce("estimatedBudgetHint")}</p>
           </div>
@@ -238,7 +238,7 @@ const ExperienceForm = ({ form, imageUrl = "", canSave = true, saving, onSave, g
 
           <div className="cexp__card">
             <div className="cexp__timeline-top">
-              <span className="cexp__timeline-count">{steps.length} {ce("moments")} · {days} {dayUnit}</span>
+              <span className="cexp__timeline-count">{steps.length} {ce("moments")} · {tripLength} {dayUnit}</span>
               <button type="button" className="cexp__regen-btn" onClick={() => setPhase("input")}>
                 <IoRefreshOutline size={13} /> {ce("regenerate")}
               </button>

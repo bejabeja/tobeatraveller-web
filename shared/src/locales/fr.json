@@ -1939,7 +1939,7 @@
     "enterDest": "Saisis une destination pour commencer",
     "experienceName": "Nom du voyage",
     "namePlaceholder": "Donne un nom à ton voyage…",
-    "estimatedBudget": "Budget estimé (€)",
+    "estimatedBudget": "Budget estimé",
     "estimatedBudgetHint": "L'IA le calcule à partir du carburant, des campings, des repas et des activités. Tu peux le modifier.",
     "moments": "moments",
     "regenerate": "En faire un autre",
@@ -2169,7 +2169,8 @@
       "Nous utilisons un seul cookie de session pour maintenir ta session ouverte. Ce cookie est strictement nécessaire au fonctionnement du service et ne requiert pas de consentement au titre de la réglementation ePrivacy.",
       "Si tu acceptes les cookies d'analyse dans le bandeau cookies affiché lors de ta première visite, nous chargeons également PostHog pour collecter les données d'analyse décrites à la section 4. PostHog n'est pas chargé tant que tu n'as pas accepté, et tu peux modifier ton choix à tout moment depuis « Préférences cookies » en bas de page. Nous n'utilisons ni cookies publicitaires ni pixels de suivi. Le comptage des visites de Vercel (sections 2 et 4) n'utilise pas de cookies et n'enregistre rien sur ton appareil ; il fonctionne donc aussi si tu refuses.",
       "Pendant que tu crées un voyage, ou que tu changes un itinéraire copié sans compte, un brouillon est conservé dans ton propre navigateur (pas sur nos serveurs) afin que tu ne le perdes pas si tu fermes la page. Il est supprimé lorsque tu publies le voyage, lorsque tu l'abandonnes, lorsque tu te déconnectes et, dans tous les cas, au bout de 30 jours. Ce stockage est strictement nécessaire à ce que tu as demandé au service, il ne requiert donc pas de consentement.",
-      "Tes dernières recherches sont conservées dans ton propre navigateur (pas sur nos serveurs) pour que tu puisses les refaire. Elles sont supprimées quand tu les effaces, quand tu te déconnectes et, dans tous les cas, au bout de 30 jours. Ce stockage ne sert qu’à ce que tu as demandé au service et ne nécessite donc pas de consentement."
+      "Tes dernières recherches sont conservées dans ton propre navigateur (pas sur nos serveurs) pour que tu puisses les refaire. Elles sont supprimées quand tu les effaces, quand tu te déconnectes et, dans tous les cas, au bout de 30 jours. Ce stockage ne sert qu’à ce que tu as demandé au service et ne nécessite donc pas de consentement.",
+      "Dans la checklist utilisable sans compte, ce que tu coches est conservé dans ton propre navigateur (pas sur nos serveurs) afin que tu le retrouves en revenant. C'est supprimé lorsque tu l'enregistres dans ton compte, lorsque tu la recommences, lorsque tu te déconnectes et, dans tous les cas, après 30 jours. Les chiffres du calculateur de voyage ne sont conservés que jusqu'à la fermeture de l'onglet. Ce stockage sert uniquement à ce que tu as demandé au service et ne nécessite donc pas de consentement."
     ],
     "s8Title": "8. Sécurité des données",
     "s8Body": "Les mots de passe sont hachés à l'aide d'un algorithme sécurisé avant d'être stockés. Toutes les données sont transmises via HTTPS. Nous appliquons des mesures techniques et organisationnelles raisonnables pour protéger tes données, même si aucun système n'est totalement à l'abri des risques.",
@@ -3085,7 +3086,60 @@
     "seeRoute": "Voir la route",
     "allTitle": "Voir toutes les routes",
     "allText": "Des routes en van de la communauté, sans inscription.",
-    "loadError": "Impossible de charger les routes."
+    "loadError": "Impossible de charger les routes.",
+    "tools": "Outils sans compte"
+  },
+  "openTools": {
+    "checklist": {
+      "kicker": "Checklist · Sans compte",
+      "title": "Avant de démarrer le van",
+      "description": "Les 12 choses à vérifier avant de déplacer ton van ou ton camping-car. Coche-les sans t'inscrire.",
+      "inside": "À l'intérieur",
+      "outside": "À l'extérieur",
+      "allDone": "Tout est vérifié. Bon voyage !",
+      "saveTitle": "Tu la gardes pour le prochain voyage ?",
+      "saveText": "Dans ton compte, tu la recommences d'un geste à chaque départ.",
+      "save": "L'enregistrer gratuitement",
+      "saveToLists": "Enregistrer dans mes listes",
+      "hereOnly": "Elle marche aussi sans compte : ce que tu coches reste dans ce navigateur.",
+      "openLists": "Voir mes listes",
+      "toCalculator": "Combien coûte le voyage ? Calcule-le",
+      "joinTitle": "Crée ton compte gratuit pour enregistrer la checklist",
+      "joinText": "Tu l'auras sur n'importe quel téléphone ou ordinateur, et tu pourras y ajouter tes affaires et la recommencer à chaque voyage.",
+      "joinNote": "Ce que tu as déjà coché est enregistré aussi."
+    },
+    "calculator": {
+      "kicker": "Calculateur · Sans compte",
+      "title": "Combien me coûte ce voyage en van ?",
+      "description": "Calcule le coût de ton voyage en van : carburant, nuits et repas. Gratuit et sans inscription.",
+      "fields": {
+        "kilometres": "Kilomètres",
+        "consumption": "Consommation",
+        "fuelPrice": "Carburant",
+        "nights": "Nuits",
+        "sleepPrice": "Dormir",
+        "foodPrice": "Repas"
+      },
+      "units": {
+        "kilometres": "km",
+        "consumption": "L/100 km",
+        "fuelPrice": "€/L",
+        "sleepPrice": "€/nuit",
+        "foodPrice": "€/jour"
+      },
+      "result": "Ton voyage coûtera environ",
+      "aDay": "{{amount}} par jour",
+      "fuel": "Carburant",
+      "sleep": "Dormir",
+      "food": "Repas",
+      "save": "Enregistrer comme budget d'un voyage",
+      "saveNote": "Gratuit · Compare-le ensuite à tes dépenses",
+      "saveNoteSignedIn": "Ensuite, compare avec tes vraies dépenses",
+      "toChecklist": "Checklist avant de démarrer",
+      "joinTitle": "Crée ton compte gratuit pour enregistrer le budget",
+      "joinText": "Tu commenceras un voyage avec un budget de {{amount}} et tu pourras le comparer avec tes vraies dépenses.",
+      "joinNote": "Tes chiffres t'attendent à ton retour."
+    }
   },
   "webPush": {
     "askInspection": "On te rappelle le contrôle technique ?",

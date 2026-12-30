@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { experienceDates, isCalendarDay } from '../../utils/experienceDates.js';
+import { experienceDates, experienceDays, isCalendarDay } from '../../utils/experienceDates.js';
 
 describe('experienceDates', () => {
     it('ends an experience as many days after it starts as it lasts, counting both', () => {
@@ -12,6 +12,18 @@ describe('experienceDates', () => {
 
     it('keeps only how long it lasts when there is no date yet', () => {
         expect(experienceDates(null, 7)).toEqual({ startDate: null, endDate: null, totalDays: 7 });
+    });
+});
+
+// Regression: with fewer days chosen and no new route made, a trip of 3 days was saved with stops on day 7.
+describe('experienceDays', () => {
+    it('lasts until the last day with a stop', () => {
+        expect(experienceDays(3, [{ dayNumber: 1 }, { dayNumber: 7 }])).toBe(7);
+    });
+
+    it('keeps the days asked for when the stops end before, or there are none', () => {
+        expect(experienceDays(5, [{ dayNumber: 2 }, {}])).toBe(5);
+        expect(experienceDays(5, [])).toBe(5);
     });
 });
 

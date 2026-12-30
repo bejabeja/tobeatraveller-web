@@ -3,7 +3,7 @@ import { Alert, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  EXISTING_ITINERARY_VISIBILITY_FALLBACK, getItineraryById, keptExperienceDescription, pickableTripCategory, placeName,
+  EXISTING_ITINERARY_VISIBILITY_FALLBACK, experienceDays, getItineraryById, keptExperienceDescription, pickableTripCategory, placeName,
   selectAuthUser, selectMe, setUserInfo, setUserInfoItineraries, splitStepNote, updateItinerary,
 } from '@tobeatraveller/shared';
 import { FormSkeleton } from '../../components/Skeleton';
@@ -30,8 +30,8 @@ const asStop = (place) => ({
   name: place.name ?? '',
   category: place.category ?? 'other',
   dayNumber: place.dayNumber ?? 1,
-  lat: place.latitude ?? 0,
-  lon: place.longitude ?? 0,
+  lat: Number(place.latitude) || 0,
+  lon: Number(place.longitude) || 0,
 });
 
 const briefOf = (trip) => ({
@@ -71,6 +71,8 @@ const EditExperienceScreen = ({ navigation, route }) => {
   const [keptDescription, setKeptDescription] = useState(null);
   const [saving, setSaving] = useState(false);
   const { stops, setStops, openStop, setOpenStop, closeStop, addStop, saveStop, removeStop } = useRouteStops();
+
+  const days = experienceDays(brief.days, stops);
 
   const [loadedSnapshot, setLoadedSnapshot] = useState(null);
   const currentSnapshot = useMemo(
@@ -140,14 +142,14 @@ const EditExperienceScreen = ({ navigation, route }) => {
     try {
       const body = {
         ...routeBody({ title, brief, stops, isPublic, vehicleType }),
-        description: keptDescription ?? ce('autoDescription', { count: brief.days, destination: placeName(brief.destination) }),
+        description: keptDescription ?? ce('autoDescription', { count: days, destination: placeName(brief.destination) }),
         budget: budget.amount,
         currency: budget.currency,
       };
       await updateItinerary(id, routeFormData(body, photoUri));
       if (me?.id) { dispatch(setUserInfo(me.id)); dispatch(setUserInfoItineraries()); }
       leaveWithoutAsking();
-      navigation.navigate('Itinerary', { id });
+      navigation.goBack();
     } catch (err) {
       Alert.alert(t('errors.somethingWrong'), err?.message || ce('saveError'));
     } finally {
@@ -188,7 +190,7 @@ const EditExperienceScreen = ({ navigation, route }) => {
           onTitleChange={setTitle}
           photoUri={photoUri}
           onPhotoChange={setPhotoUri}
-          days={brief.days}
+          days={days}
           stops={stops}
           onOpenStop={setOpenStop}
           onAddStop={addStop}

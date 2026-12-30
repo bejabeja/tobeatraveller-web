@@ -1906,7 +1906,7 @@
     "enterDest": "Enter a destination to get started",
     "experienceName": "Trip name",
     "namePlaceholder": "Give your trip a name…",
-    "estimatedBudget": "Estimated budget (€)",
+    "estimatedBudget": "Estimated budget",
     "estimatedBudgetHint": "The AI works it out from fuel, campsites, food and activities. You can change it.",
     "moments": "moments",
     "regenerate": "Make another",
@@ -2136,7 +2136,8 @@
       "We use a single session cookie to keep you logged in. This cookie is strictly necessary for the service to function and does not require consent under ePrivacy rules.",
       "If you accept analytics cookies in the cookie banner shown on your first visit, we also load PostHog to collect the analytics data described in section 4. PostHog does not load until you accept, and you can change your choice at any time from \"Cookie preferences\" in the footer. We do not use advertising cookies or tracking pixels. Vercel's visit count (sections 2 and 4) uses no cookies and stores nothing on your device, so it also works if you decline.",
       "While you create a trip, or change a route you copied without an account, a draft of it is kept in your own browser (not on our servers) so you do not lose it if you close the page. It is removed when you publish the trip, when you discard it, when you sign out, and in any case after 30 days. This storage is strictly necessary for what you asked the service to do, so it does not require consent.",
-      "Your latest searches are kept in your own browser (not on our servers) so you can repeat them. They are deleted when you clear them, when you sign out and, in any case, after 30 days. This storage only serves what you asked of the service, so it does not require consent."
+      "Your latest searches are kept in your own browser (not on our servers) so you can repeat them. They are deleted when you clear them, when you sign out and, in any case, after 30 days. This storage only serves what you asked of the service, so it does not require consent.",
+      "In the checklist you can use without an account, what you tick is kept in your own browser (not on our servers) so you find it when you come back. It is removed when you save it to your account, when you start it again, when you sign out and, in any case, after 30 days. The numbers in the trip calculator are kept only until you close the tab. This storage only serves what you asked the service for, so it does not require consent."
     ],
     "s8Title": "8. Data security",
     "s8Body": "Passwords are hashed using a secure algorithm before being stored. All data is transmitted over HTTPS. We apply reasonable technical and organisational measures to protect your data, though no system is completely immune to risk.",
@@ -3003,7 +3004,60 @@
     "seeRoute": "See route",
     "allTitle": "See every route",
     "allText": "Van routes from the community, without signing up.",
-    "loadError": "The routes could not be loaded."
+    "loadError": "The routes could not be loaded.",
+    "tools": "Tools without an account"
+  },
+  "openTools": {
+    "checklist": {
+      "kicker": "Checklist · No account",
+      "title": "Before you drive the van off",
+      "description": "The 12 things to check before moving your van or motorhome. Tick them off without signing up.",
+      "inside": "Inside",
+      "outside": "Outside",
+      "allDone": "All checked. Have a good trip!",
+      "saveTitle": "Keep it for the next trip?",
+      "saveText": "In your account it starts again in one tap every time you drive off.",
+      "save": "Save it for free",
+      "saveToLists": "Save to my lists",
+      "hereOnly": "It works without an account too: what you tick stays in this browser.",
+      "openLists": "See my lists",
+      "toCalculator": "What does the trip cost? Work it out",
+      "joinTitle": "Create your free account to save the checklist",
+      "joinText": "You will have it on any phone or computer, and can add your own things and start it again on every trip.",
+      "joinNote": "What you have already ticked is saved too."
+    },
+    "calculator": {
+      "kicker": "Calculator · No account",
+      "title": "How much will this van trip cost me?",
+      "description": "Work out the cost of your van trip: fuel, sleeping and food. Free and without signing up.",
+      "fields": {
+        "kilometres": "Kilometres",
+        "consumption": "Consumption",
+        "fuelPrice": "Fuel",
+        "nights": "Nights",
+        "sleepPrice": "Sleeping",
+        "foodPrice": "Food"
+      },
+      "units": {
+        "kilometres": "km",
+        "consumption": "L/100 km",
+        "fuelPrice": "€/L",
+        "sleepPrice": "€/night",
+        "foodPrice": "€/day"
+      },
+      "result": "Your trip will cost about",
+      "aDay": "{{amount}} a day",
+      "fuel": "Fuel",
+      "sleep": "Sleeping",
+      "food": "Food",
+      "save": "Save as a trip budget",
+      "saveNote": "Free · Then compare it with what you spend",
+      "saveNoteSignedIn": "Then compare it with what you really spend",
+      "toChecklist": "Checklist before driving off",
+      "joinTitle": "Create your free account to save the budget",
+      "joinText": "You will start a trip with a budget of {{amount}} and can compare it with what you really spend.",
+      "joinNote": "Your numbers will be here when you come back."
+    }
   },
   "webPush": {
     "askInspection": "Shall we remind you of the MOT?",

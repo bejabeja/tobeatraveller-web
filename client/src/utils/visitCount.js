@@ -16,6 +16,8 @@ const withSocialNetwork = (pathname, source) => {
 // Vercel only counts events on its paid plans: a step is counted as a visit to a page of its own.
 const ACCOUNT_CREATED_PATH = "/steps/account-created";
 const COPIED_TRIP_SAVED_PATH = "/steps/copied-trip-saved";
+const CHECKLIST_SAVED_PATH = "/steps/checklist-saved";
+const CALCULATOR_SAVED_PATH = "/steps/calculator-saved";
 const OFFICIAL_ROUTE_PATH = "/official-route";
 
 // Told the path of a page, its script would count every later page as that one: it is told of a
@@ -28,6 +30,8 @@ const countStep = (path) => {
 
 export const countAccountCreated = () => countStep(ACCOUNT_CREATED_PATH);
 export const countCopiedTripSaved = () => countStep(COPIED_TRIP_SAVED_PATH);
+export const countChecklistSaved = () => countStep(CHECKLIST_SAVED_PATH);
+export const countCalculatorSaved = () => countStep(CALCULATOR_SAVED_PATH);
 
 // By its title, to read it in the list. Only our own routes: which trip of a person is visited stays out.
 export const countOfficialRoute = (title) => {

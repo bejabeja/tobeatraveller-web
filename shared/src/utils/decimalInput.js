@@ -7,6 +7,15 @@ export const parseDecimalInput = (text) => {
     return normalized === "" ? null : Number(normalized);
 };
 
+const GROUPED_THOUSANDS = /^\d{1,3}([.,]\d{3})+$/;
+
+// For what runs into the thousands and needs no decimals, such as kilometres: "1.200", "1,200" and
+// "1 200" are all 1200. Not for prices, where "1.555" is one and a half.
+export const parseGroupedInput = (text) => {
+    const compact = String(text ?? "").replace(/\s/g, "");
+    return parseDecimalInput(GROUPED_THOUSANDS.test(compact) ? compact.replace(/[.,]/g, "") : compact);
+};
+
 // "0,00" in Spanish and "0.00" in English: the hint of an amount field, written as it is typed.
 export const decimalPlaceholder = (language, digits) =>
     formatNumber(0, language, { minimumFractionDigits: digits, maximumFractionDigits: digits });

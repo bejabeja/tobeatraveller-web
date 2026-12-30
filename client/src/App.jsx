@@ -6,6 +6,7 @@ import CookieConsentBanner from "./components/cookieConsent/CookieConsentBanner"
 import Footer from "./components/footer/Footer";
 import Navbar from "./components/navbar/Navbar";
 import { useIsPhone } from "./hooks/useScreen";
+import { OPEN_CALCULATOR_PATH, OPEN_CHECKLIST_PATH, OPEN_TOOL_PATHS } from "./utils/openToolPaths";
 import { SOCIAL_ROUTES_PATH } from "./utils/socialRoutesPath";
 import EmailVerificationBanner from "./components/emailVerification/EmailVerificationBanner";
 import Topbar from "./components/topbar/Topbar";
@@ -67,6 +68,8 @@ const Contact = lazyWithReload(() => import("./pages/legal/Contact"));
 const VerifyEmail = lazyWithReload(() => import("./pages/auth/VerifyEmail"));
 const PrivacyPolicy = lazyWithReload(() => import("./pages/legal/PrivacyPolicy"));
 const Terms = lazyWithReload(() => import("./pages/legal/Terms"));
+const OpenChecklist = lazyWithReload(() => import("./pages/openTools/OpenChecklist"));
+const OpenCalculator = lazyWithReload(() => import("./pages/openTools/OpenCalculator"));
 const SocialRoutes = lazyWithReload(() => import("./pages/social/SocialRoutes"));
 const Profile = lazyWithReload(() => import("./pages/profile/Profile"));
 const ProfileByHandle = lazyWithReload(() => import("./pages/profile/ProfileByHandle"));
@@ -185,7 +188,7 @@ const App = () => {
   }, [dispatch, isAuthenticated, location.pathname]);
 
   const isPhone = useIsPhone();
-  const publicRoutes = ["/", "/explore", "/explore/people", "/search", "/subscription", "/privacy-policy", "/terms", "/contact", SOCIAL_ROUTES_PATH];
+  const publicRoutes = ["/", "/explore", "/explore/people", "/search", "/subscription", "/privacy-policy", "/terms", "/contact", SOCIAL_ROUTES_PATH, ...OPEN_TOOL_PATHS];
 
   const isAuthRoute = ["/login", "/register", "/register/google", "/google/signed-in", "/forgot-password", "/reset-password"].includes(location.pathname);
 
@@ -235,6 +238,8 @@ const App = () => {
                 <Route path="/subscription" element={<SubscriptionRoute />} />
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path={SOCIAL_ROUTES_PATH} element={<SocialRoutes />} />
+                <Route path={OPEN_CHECKLIST_PATH} element={<OpenChecklist />} />
+                <Route path={OPEN_CALCULATOR_PATH} element={<OpenCalculator />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/verify-email" element={<VerifyEmail />} />

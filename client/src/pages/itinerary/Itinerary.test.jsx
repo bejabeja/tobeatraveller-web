@@ -61,10 +61,12 @@ it("counts by its title the visit to an official route, and never which trip of 
   expect(countOfficialRoute).not.toHaveBeenCalled();
   unmount();
 
+  // Regression: by the title shown, a route was counted apart in each language.
+  getItineraryById.mockResolvedValue({ ...TRIP, originalTitle: "The Algarve by Van" });
   getUserById.mockResolvedValueOnce({ id: "u2", username: "tobeatraveller_espana", role: "official" });
   renderTrip();
   await screen.findByText("@tobeatraveller_espana");
-  expect(countOfficialRoute).toHaveBeenCalledWith("Algarve");
+  expect(countOfficialRoute).toHaveBeenCalledWith("The Algarve by Van");
 });
 
 it("leaves out the dates of an official route, which is an idea for any year", async () => {

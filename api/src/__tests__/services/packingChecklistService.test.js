@@ -136,11 +136,14 @@ describe('PackingChecklistService', () => {
         it('copies the things of the list into a new one, unticked', async () => {
             items.findByListId = async () => [makeItem({ checked: true }), makeItem({ id: 'item-2', name: 'Botas' })];
             let copied;
-            items.createMany = async (userId, listId, rows) => { copied = { listId, names: rows.map(row => row.name) }; return []; };
+            items.createMany = async (userId, listId, rows) => { copied = { listId, rows }; return []; };
 
             await service.duplicateList('list-1', 'Invierno (copia)', 'user-1');
 
-            expect(copied).toEqual({ listId: 'new-list', names: ['Chaqueta impermeable', 'Botas'] });
+            expect(copied).toMatchObject({
+                listId: 'new-list',
+                rows: [{ name: 'Chaqueta impermeable', checked: false }, { name: 'Botas', checked: false }],
+            });
         });
 
         it('refuses to copy someone else\'s list', async () => {

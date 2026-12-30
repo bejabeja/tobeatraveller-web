@@ -18,6 +18,10 @@ jest.mock('react-redux', () => ({ useDispatch: () => mockDispatch, useSelector: 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }) }));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('react-native-maps', () => ({ __esModule: true, default: () => null, Marker: () => null, Polyline: () => null }));
+const mockMap = jest.fn(() => null);
+jest.mock('../../screens/itinerary/ItineraryMap', () => ({
+  ...jest.requireActual('../../screens/itinerary/ItineraryMap'), __esModule: true, default: (props) => mockMap(props),
+}));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: ({ children }) => children }));
 jest.mock('../../utils/analytics', () => ({ trackEvent: jest.fn() }));
 jest.mock('../../components/TripListsSection', () => () => null);
@@ -51,7 +55,7 @@ import { Alert, Share } from 'react-native';
 import { trackEvent } from '../../utils/analytics';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { cloneItinerary, deleteItinerary, checkIsFavorite, getCommentsPage, getItineraryById, getUserById, removeFavorite, setItineraryVisibility } from '@tobeatraveller/shared';
+import { cloneItinerary, deleteItinerary, checkIsFavorite, getCommentsPage, getItineraryById, getItineraryRoads, getUserById, removeFavorite, setItineraryVisibility } from '@tobeatraveller/shared';
 import ItineraryScreen from '../../screens/itinerary/ItineraryScreen';
 
 const INITIAL_METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
@@ -322,6 +326,19 @@ describe('right after publishing a trip', () => {
 
     expect(navigation.setParams).toHaveBeenCalledWith({ justPublished: undefined });
   });
+});
+
+// Regression: with the stops of a trip taken off, its map still had the road to them.
+it('takes the roads off the map when the stops they went to are gone', async () => {
+  const stop = (name, latitude) => ({ id: name, name, dayNumber: 1, latitude, longitude: '-8.9' });
+  getItineraryRoads.mockResolvedValueOnce([null, [[37, -8.9], [37.1, -8.9]]]);
+  await renderTrip(undefined, { places: [stop('Sagres', '37.0'), stop('Lagos', '37.1')] });
+  expect(mockMap.mock.calls.at(-1)[0].roads).toHaveLength(2);
+
+  getItineraryById.mockResolvedValue({ ...TRIP, places: [stop('Sagres', '37.0')] });
+  await act(async () => { mockFocusAgain(); });
+
+  expect(mockMap.mock.calls.at(-1)[0].roads).toBeNull();
 });
 
 describe('a trip of yours without places', () => {

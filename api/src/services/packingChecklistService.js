@@ -57,7 +57,7 @@ export class PackingChecklistService {
         await this._assertCanCreateList(userId);
         const items = await this.packingChecklistRepository.findByListId(listId);
         const copy = await this.packingListRepository.create({ userId, name });
-        await this._fillList(userId, copy.id, withoutRepeats(items));
+        await this._fillList(userId, copy.id, withoutRepeats(items).map(item => ({ ...item, checked: false })));
         return this._listDTO(copy.id);
     }
 

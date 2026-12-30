@@ -30,6 +30,20 @@ const DEPARTURE_CHECKS = {
     de: ["Gas zu", "Fenster und Dachluken zu", "Schränke und Schubladen zu", "Lose Sachen verstaut", "Kühlschranktür verriegelt", "Wasserpumpe aus", "Markise eingefahren", "Trittstufe eingefahren", "Auffahrkeile eingesammelt", "Stromkabel abgesteckt", "Aufstelldach unten", "Einmal ums Fahrzeug gehen"],
 };
 
+// The checks go from the inside of the van to the outside.
+const OUTSIDE_CHECKS_FROM = 6;
+
+const departureChecksIn = (language) => DEPARTURE_CHECKS[language] ?? DEPARTURE_CHECKS[FALLBACK_LANGUAGE];
+
+// The checks as they are walked through; `position` tells each one apart in any language.
+export const departureCheckGroups = (language) => {
+    const checks = departureChecksIn(language).map((name, position) => ({ name, position }));
+    return [
+        { id: 'inside', checks: checks.slice(0, OUTSIDE_CHECKS_FROM) },
+        { id: 'outside', checks: checks.slice(OUTSIDE_CHECKS_FROM) },
+    ];
+};
+
 const WINTER_CLOTHING = {
     en: ["Down jacket", "Thermal underwear", "Hat and gloves", "Warm boots"],
     es: ["Plumífero", "Ropa térmica", "Gorro y guantes", "Botas de abrigo"],

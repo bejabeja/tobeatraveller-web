@@ -7,6 +7,7 @@ import { usePageMeta } from "../../hooks/usePageMeta";
 import { useVanTrips } from "../../hooks/useVanTrips";
 import { selectIsAuthenticated } from "../../store/auth/authSelectors";
 import { EXPLORE_PATH } from "../../utils/exploreUrlState";
+import { OPEN_CALCULATOR_PATH, OPEN_CHECKLIST_PATH } from "../../utils/openToolPaths";
 import { optimizedImageUrl } from "../../utils/imageUrl";
 import { tripPlace } from "../../utils/tripPlace";
 import "./SocialRoutes.scss";
@@ -70,6 +71,12 @@ const SocialRoutes = () => {
           </li>
         )}
       </ul>
+
+      <section className="social-routes__tools">
+        <h2>{t("social.tools")}</h2>
+        <Link to={OPEN_CHECKLIST_PATH}>{t("openTools.checklist.title")} <IoChevronForward aria-hidden="true" /></Link>
+        <Link to={OPEN_CALCULATOR_PATH}>{t("openTools.calculator.title")} <IoChevronForward aria-hidden="true" /></Link>
+      </section>
     </div>
   );
 };

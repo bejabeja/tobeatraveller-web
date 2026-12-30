@@ -3,7 +3,7 @@ import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  ANALYTICS_EVENTS, createItinerary, DEFAULT_TRIP_VEHICLE_TYPE, ITINERARY_DRAFT_KINDS, NEW_ITINERARY_DEFAULT_VISIBILITY,
+  ANALYTICS_EVENTS, createItinerary, DEFAULT_TRIP_VEHICLE_TYPE, experienceDays, ITINERARY_DRAFT_KINDS, NEW_ITINERARY_DEFAULT_VISIBILITY,
   pickableTripCategory, placeName, selectAuthUser, selectMe, setUserInfo, setUserInfoItineraries, TRIP_KINDS, tripCreatedProperties,
 } from '@tobeatraveller/shared';
 import { ItineraryDraftPrompt } from '../../components/ItineraryDraftPrompt';
@@ -50,6 +50,8 @@ const PlanExperienceScreen = ({ navigation }) => {
   // Once the person or a draft chooses, the profile's van no longer replaces the starting one.
   const vehicleTypeChosen = useRef(false);
   const chooseVehicleType = (type) => { vehicleTypeChosen.current = true; setVehicleType(type); };
+
+  const days = experienceDays(brief.days, stops);
 
   const { preparing, prepare, giveUp } = useAiRoute((route) => {
     setStops(route.stops);
@@ -134,14 +136,14 @@ const PlanExperienceScreen = ({ navigation }) => {
       const body = {
         ...routeBody({ title, brief, stops, isPublic, vehicleType }),
         userId: me?.id,
-        description: ce('autoDescription', { count: brief.days, destination: placeName(brief.destination) }),
+        description: ce('autoDescription', { count: days, destination: placeName(brief.destination) }),
         budget: estimatedBudget ?? 0,
         currency: 'EUR',
         source: 'experience',
       };
       const created = await createItinerary(routeFormData(body, photoUri));
       trackEvent(ANALYTICS_EVENTS.TRIP_CREATED, tripCreatedProperties({
-        kind: TRIP_KINDS.EXPERIENCE, isPublic, places: body.places.length, days: brief.days, hasDate: Boolean(body.startDate),
+        kind: TRIP_KINDS.EXPERIENCE, isPublic, places: body.places.length, days, hasDate: Boolean(body.startDate),
       }));
       finishDraft();
       if (me?.id) { dispatch(setUserInfo(me.id)); dispatch(setUserInfoItineraries()); }
@@ -163,7 +165,7 @@ const PlanExperienceScreen = ({ navigation }) => {
       <TripFormScreen
         key={PHASES.INPUT}
         title={ce('heroInput')}
-        onBack={() => navigation.goBack()}
+        onBack={() => (stops.length > 0 ? setPhase(PHASES.REVIEW) : navigation.goBack())}
         submitLabel={ce('buildExperience')}
         onSubmit={handlePrepare}
         scrollRef={scrollRef}
@@ -178,7 +180,7 @@ const PlanExperienceScreen = ({ navigation }) => {
       <TripFormScreen
         key={PHASES.REVIEW}
         title={ce('heroReview')}
-        onBack={() => setPhase(PHASES.INPUT)}
+        onBack={() => navigation.goBack()}
         submitLabel={ce(saving ? 'saving' : 'saveExperience')}
         onSubmit={handleSave}
         submitting={saving}
@@ -189,7 +191,7 @@ const PlanExperienceScreen = ({ navigation }) => {
           onTitleChange={setTitle}
           photoUri={photoUri}
           onPhotoChange={setPhotoUri}
-          days={brief.days}
+          days={days}
           stops={stops}
           onOpenStop={setOpenStop}
           onAddStop={addStop}

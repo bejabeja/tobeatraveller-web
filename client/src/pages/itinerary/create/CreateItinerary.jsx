@@ -83,6 +83,8 @@ const CreateItinerary = () => {
   const leave = useGoBack(myTripsPath);
 
   const today = localCalendarDay();
+  // The cost calculator brings the nights and the budget it worked out.
+  const startingDays = (arrival?.nights ?? (view === VIEWS.AI ? AI_PLAN_DEFAULT_DAYS - 1 : 0)) + 1;
   const { control, handleSubmit, setFocus, formState: { errors, isSubmitting }, watch, setValue, reset, getValues, trigger, getFieldState } = useForm({
     resolver: zodResolver(createItinerarySchema),
     defaultValues: {
@@ -91,9 +93,9 @@ const CreateItinerary = () => {
       destination: { name: "", label: "", coordinates: { lat: 0, lon: 0 } },
       description: "",
       startDate: today,
-      endDate: view === VIEWS.AI ? lastDayOf(today, AI_PLAN_DEFAULT_DAYS) : today,
+      endDate: lastDayOf(today, startingDays),
       places: [],
-      budget: "",
+      budget: arrival?.budget ? String(arrival.budget) : "",
       currency: DEFAULT_TRIP_CURRENCY,
       numberOfTravellers: "1",
       category: NO_TRIP_CATEGORY,
@@ -178,7 +180,10 @@ const CreateItinerary = () => {
 
   const restoreDraft = () => {
     keepVehicleType();
-    reset({ ...getValues(), ...pendingDraft.values, category: pickableTripCategory(pendingDraft.values.category) });
+    // One without a budget takes the calculator's, with the currency it was worked out in.
+    const { budget, currency } = getValues();
+    const calculated = budget && !pendingDraft.values.budget ? { budget, currency } : {};
+    reset({ ...getValues(), ...pendingDraft.values, ...calculated, category: pickableTripCategory(pendingDraft.values.category) });
     setDays(pendingDraft.days);
     if (pendingDraft.pace) setPace(pendingDraft.pace);
     if (pendingDraft.intention) setIntention(pendingDraft.intention);

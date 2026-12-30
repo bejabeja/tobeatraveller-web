@@ -93,10 +93,30 @@ describe("EditExperience: the budget", () => {
 
     expect(savedBody().budget).toBe(846);
   });
+
+  // Regression: a trip in pounds, such as a route copied and changed, was saved as so many euros.
+  it("keeps its currency, and says which one it is", async () => {
+    await renderPage({ ...TRIP, budget: "500.00", currency: "GBP" });
+    expect(screen.getByLabelText("createExperience.estimatedBudget (£)")).toBeInTheDocument();
+
+    await save();
+
+    expect(savedBody()).toMatchObject({ budget: 500, currency: "GBP" });
+  });
 });
 
 // The fake t writes the key and its values, so the automatic text is that, in Spanish here.
 const AUTOMATIC_IN_SPANISH = 'createExperience.autoDescription:{"count":3,"destination":"Lisboa","lng":"es"}';
+
+// Regression: a trip of 3 days could be saved with stops on day 7.
+it("EditExperience: saves a trip at least as long as its last day with a stop", async () => {
+  jest.clearAllMocks();
+  await renderPage({ ...TRIP, places: [{ ...TRIP.places[0], dayNumber: 7 }] });
+
+  await save();
+
+  expect(savedBody().totalDays).toBe(7);
+});
 
 describe("EditExperience: the description", () => {
   beforeEach(() => jest.clearAllMocks());

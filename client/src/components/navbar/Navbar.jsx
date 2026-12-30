@@ -21,6 +21,7 @@ import { selectMe, selectMyItineraries } from "../../store/user/userInfoSelector
 import { returnToState } from "../../utils/returnTo";
 import { useIsTablet } from "../../hooks/useScreen";
 import { SEARCH_PATH } from "../../utils/searchPath";
+import { OPEN_TOOL_PATHS } from "../../utils/openToolPaths";
 import { SOCIAL_ROUTES_PATH } from "../../utils/socialRoutesPath";
 import { INTERNAL_PANEL_PATH } from "../../utils/internalPanelPath";
 import { ROAD_TOOLS, TOOLS_PATH } from "../../utils/roadTools";
@@ -69,8 +70,8 @@ const Navbar = () => {
   // The landing has its own two ways on, and nothing else to move between.
   const isLanding = (isHomePage || location.pathname === SOCIAL_ROUTES_PATH) && !isAuthenticated;
 
-  // A copied route asks for the account itself, when saving it.
-  const asksForAccountItself = isLanding || COPIED_TRIP_PATH.test(location.pathname);
+  // A copied route and the tools without an account ask for it themselves, when saving.
+  const asksForAccountItself = isLanding || OPEN_TOOL_PATHS.includes(location.pathname) || COPIED_TRIP_PATH.test(location.pathname);
 
   // Signed out it stays: it is where the account is offered.
   const hidesPhoneBar = isAuthRoute || isSearchPage || (isAuthenticated && PATHS_WITH_THEIR_OWN_TOP.test(location.pathname));
@@ -112,7 +113,7 @@ const Navbar = () => {
                 <LanguageSwitcher />
               </div>
               {asksForAccountItself
-                ? <Link to="/login" className="mobile-header__login">{t("nav.login")}</Link>
+                ? <Link to="/login" state={returnToState(location)} className="mobile-header__login">{t("nav.login")}</Link>
                 : <Link to="/register" className="btn btn--primary mobile-header__register">{t(isBetaFree ? "nav.joinFree" : "nav.signUpShort")}</Link>}
             </div>
           )}

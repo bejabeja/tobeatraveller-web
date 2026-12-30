@@ -241,6 +241,30 @@ describe("CreateItinerary draft", () => {
     expect(storedDraftOf("user-1").values.destination.name).toBe("Portugal");
   });
 
+  it("starts with the budget and the nights of the cost calculator", () => {
+    renderPage({ pathname: "/create-itinerary", state: { withAI: false, budget: 503, nights: 7 } });
+    fireEvent.change(screen.getByLabelText("destination"), { target: { value: "Galicia" } });
+    fireEvent.click(screen.getByRole("button", { name: "planTrip.saveDraft" }));
+
+    expect(storedDraftOf("user-1").values).toMatchObject({ budget: "503", startDate: "2026-10-01", endDate: "2026-10-08" });
+  });
+
+  it("puts the calculator's budget on an unfinished trip that had none, and never over one it had", () => {
+    const fromCalculator = { pathname: "/create-itinerary", state: { withAI: false, budget: 503, nights: 7 } };
+    storeDraft("user-1", { currency: "USD" });
+    const { unmount } = renderPage(fromCalculator);
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+    fireEvent.click(screen.getByRole("button", { name: "planTrip.saveDraft" }));
+    expect(storedDraftOf("user-1").values).toMatchObject({ budget: "503", currency: "EUR" });
+    unmount();
+
+    storeDraft("user-1", { budget: "900" });
+    renderPage(fromCalculator);
+    fireEvent.click(screen.getByRole("button", { name: "createItinerary.draftContinue" }));
+    fireEvent.click(screen.getByRole("button", { name: "planTrip.saveDraft" }));
+    expect(storedDraftOf("user-1").values.budget).toBe("900");
+  });
+
   // Leaving is never losing: the trip is offered again the next time.
   it("keeps what is written and goes back where the person was when they save it for later", () => {
     render(

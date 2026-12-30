@@ -1939,7 +1939,7 @@
     "enterDest": "Escriu una destinació per començar",
     "experienceName": "Nom del viatge",
     "namePlaceholder": "Posa un nom al teu viatge…",
-    "estimatedBudget": "Pressupost estimat (€)",
+    "estimatedBudget": "Pressupost estimat",
     "estimatedBudgetHint": "El calcula la IA amb el combustible, els càmpings, el menjar i les activitats. El pots canviar.",
     "moments": "moments",
     "regenerate": "Fes-ne una altra",
@@ -2169,7 +2169,8 @@
       "Fem servir una única galeta de sessió per mantenir la teva sessió iniciada. Aquesta galeta és estrictament necessària per al funcionament del servei i no requereix consentiment segons les normes d'ePrivacy.",
       "Si acceptes les galetes analítiques a l'avís que apareix en la teva primera visita, també carreguem PostHog per recopilar les dades analítiques descrites a la secció 4. PostHog no es carrega fins que acceptes, i pots canviar la teva elecció en qualsevol moment des de \"Preferències de galetes\" al peu de pàgina. No fem servir galetes publicitàries ni píxels de seguiment. El recompte de visites de Vercel (seccions 2 i 4) no fa servir galetes ni desa res al teu dispositiu, de manera que també funciona si ho rebutges.",
       "Mentre crees un viatge o canvies una ruta que has copiat sense compte, es desa un esborrany al teu navegador (no als nostres servidors) perquè no el perdis si tanques la pàgina. S'elimina quan publiques el viatge, quan el descartes, quan tanques la sessió i, en qualsevol cas, al cap de 30 dies. Aquest emmagatzematge és estrictament necessari per al que has demanat al servei, de manera que no requereix consentiment.",
-      "Les teves últimes cerques es desen al teu navegador (no als nostres servidors) perquè les puguis repetir. S'eliminen quan les esborres, quan tanques la sessió i, en qualsevol cas, al cap de 30 dies. Aquest emmagatzematge només serveix per al que has demanat al servei, de manera que no requereix consentiment."
+      "Les teves últimes cerques es desen al teu navegador (no als nostres servidors) perquè les puguis repetir. S'eliminen quan les esborres, quan tanques la sessió i, en qualsevol cas, al cap de 30 dies. Aquest emmagatzematge només serveix per al que has demanat al servei, de manera que no requereix consentiment.",
+      "A la checklist que es fa servir sense compte, el que marques es desa al teu navegador (no als nostres servidors) perquè ho trobis quan tornis. S'elimina quan la deses al teu compte, quan la tornes a començar, quan tanques la sessió i, en qualsevol cas, al cap de 30 dies. Els números de la calculadora del viatge es desen només fins que tanques la pestanya. Aquest emmagatzematge només serveix per al que has demanat al servei, de manera que no requereix consentiment."
     ],
     "s8Title": "8. Seguretat de les dades",
     "s8Body": "Les contrasenyes es xifren amb un algorisme segur abans d'emmagatzemar-se. Totes les dades es transmeten mitjançant HTTPS. Apliquem mesures tècniques i organitzatives raonables per protegir les teves dades, tot i que cap sistema no està completament lliure de risc.",
@@ -3085,7 +3086,60 @@
     "seeRoute": "Mostra la ruta",
     "allTitle": "Mostra totes les rutes",
     "allText": "Rutes en furgo de la comunitat, sense registrar-te.",
-    "loadError": "No s'han pogut carregar les rutes."
+    "loadError": "No s'han pogut carregar les rutes.",
+    "tools": "Eines sense compte"
+  },
+  "openTools": {
+    "checklist": {
+      "kicker": "Checklist · Sense compte",
+      "title": "Abans d'arrencar la furgo",
+      "description": "Les 12 coses que cal revisar abans de moure la furgo o l'autocaravana. Marca-les sense registrar-te.",
+      "inside": "A dins",
+      "outside": "A fora",
+      "allDone": "Tot revisat. Bon viatge!",
+      "saveTitle": "La deses per al pròxim viatge?",
+      "saveText": "Al teu compte la tornes a començar amb un toc cada cop que arrenques.",
+      "save": "Desa-la gratis",
+      "saveToLists": "Desa a les meves llistes",
+      "hereOnly": "Sense compte també funciona: el que marques es queda en aquest navegador.",
+      "openLists": "Mostra les meves llistes",
+      "toCalculator": "Quant costa el viatge? Calcula-ho",
+      "joinTitle": "Crea el teu compte gratis per desar la checklist",
+      "joinText": "La tindràs a qualsevol mòbil o ordinador, hi podràs afegir coses teves i tornar-la a començar a cada viatge.",
+      "joinNote": "El que ja has marcat també es desa."
+    },
+    "calculator": {
+      "kicker": "Calculadora · Sense compte",
+      "title": "Quant em costa aquest viatge en furgo?",
+      "description": "Calcula el cost del teu viatge en furgo: combustible, dormir i menjar. Gratis i sense registrar-te.",
+      "fields": {
+        "kilometres": "Quilòmetres",
+        "consumption": "Consum",
+        "fuelPrice": "Combustible",
+        "nights": "Nits",
+        "sleepPrice": "Dormir",
+        "foodPrice": "Menjar"
+      },
+      "units": {
+        "kilometres": "km",
+        "consumption": "L/100 km",
+        "fuelPrice": "€/L",
+        "sleepPrice": "€/nit",
+        "foodPrice": "€/dia"
+      },
+      "result": "El teu viatge costarà uns",
+      "aDay": "{{amount}} al dia",
+      "fuel": "Combustible",
+      "sleep": "Dormir",
+      "food": "Menjar",
+      "save": "Desa com a pressupost d'un viatge",
+      "saveNote": "Gratis · Després compara-ho amb el que gastes",
+      "saveNoteSignedIn": "Després ho compares amb el que gastes de veritat",
+      "toChecklist": "Checklist abans d'arrencar",
+      "joinTitle": "Crea el teu compte gratis per desar el pressupost",
+      "joinText": "Començaràs un viatge amb {{amount}} de pressupost i el podràs comparar amb el que gastes de veritat.",
+      "joinNote": "Els teus números t'esperen quan tornis."
+    }
   },
   "webPush": {
     "askInspection": "T'avisem de la ITV?",

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { formatBudgetAmount, formatTripDates, parseDecimalInput, translateApiError } from "@tobeatraveller/shared";
+import JoinSheet from "../../../components/joinSheet/JoinSheet";
 import Modal from "../../../components/modal/Modal";
 import Notice from "../../../components/notice/Notice";
 import PageHeader from "../../../components/pageHeader/PageHeader";
@@ -15,12 +16,12 @@ import { useUploadCopiedTrip } from "../../../hooks/useUploadCopiedTrip";
 import { selectIsAuthenticated } from "../../../store/auth/authSelectors";
 import { clearCopiedTrip, readCopiedTrip, saveCopiedTrip } from "../../../utils/copiedTripStorage";
 import { lastDayOf } from "../../../utils/lastDayOf";
-import { forgetTripToSave, rememberTripToSave, takeTripToSave } from "../../../utils/pendingTripSave";
+import { forgetToSave, rememberToSave, takeToSave } from "../../../utils/pendingSave";
 import { copiedTripSchema } from "../../../utils/schemasValidation";
 import { firstErrorMessage } from "../create/firstErrorMessage";
 import StopsMap from "../create/plan/StopsMap";
-import JoinSheet from "../JoinSheet";
 import PlacesForm from "../sectionsForm/PlacesForm";
+import TripPreview from "../TripPreview";
 import { copiedTripBody } from "./copiedTripBody";
 import DraftDetailsSheet, { DRAFT_DETAILS } from "./DraftDetailsSheet";
 import "../create/CreateItinerary.scss";
@@ -95,19 +96,19 @@ const DraftEditor = ({ tripId, draft }) => {
   const save = handleSubmit(() => {
     if (isAuthenticated) return uploadDraft();
     keep.current();
-    rememberTripToSave(tripId);
+    rememberToSave(tripId);
     setIsJoining(true);
     return undefined;
   }, onError);
 
   // Back with the account they were asked for: what they wanted was to save it.
   useEffect(() => {
-    if (isAuthenticated && takeTripToSave(tripId)) save();
+    if (isAuthenticated && takeToSave(tripId)) save();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on arriving with an account: save is a new function on every render
   }, [isAuthenticated, tripId]);
 
   const stopJoining = () => {
-    forgetTripToSave();
+    forgetToSave();
     setIsJoining(false);
   };
   const closeDetail = async () => {
@@ -163,11 +164,13 @@ const DraftEditor = ({ tripId, draft }) => {
 
       {detail && <DraftDetailsSheet detail={detail} control={control} errors={errors} onDone={closeDetail} />}
       {isJoining && (
-        <JoinSheet
-          itinerary={{ title, hasPhoto: Boolean(copied.coverUrl), photoUrl: copied.coverUrl }}
-          detail={[t("itineraryForm.dayCount", { count: days.length }), budgetText].filter(Boolean).join(" · ")}
-          onClose={stopJoining}
-        />
+        <JoinSheet title={t("tripDraft.joinTitle")} text={t("tripDraft.joinText")} note={t("tripDraft.joinNote")} onClose={stopJoining}>
+          <TripPreview
+            itinerary={{ title, hasPhoto: Boolean(copied.coverUrl), photoUrl: copied.coverUrl }}
+            caption={t("tripDraft.joinYours")}
+            detail={[t("itineraryForm.dayCount", { count: days.length }), budgetText].filter(Boolean).join(" · ")}
+          />
+        </JoinSheet>
       )}
       <Modal
         isOpen={isDiscarding}
