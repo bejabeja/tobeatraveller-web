@@ -23,7 +23,7 @@ import {
   deleteItinerary, getCommentsPage, COMMENTS_PAGE_SIZE, nextCommentsOffset, withCommentsPage, withPostedComment,
   getItineraryById, getUserById, isNotFoundError, removeFavorite, setItineraryVisibility, toggleLike, userFacingError,
   selectAuthUser, selectIsAuthenticated, selectMe, MAX_COMMENT_LENGTH, updateCommentsCount, setUserInfo, setUserInfoItineraries,
-  COMMENT_HIGHLIGHT_DURATION_MS, formatBudgetAmount, formatTimeAgo, formatTripDates, tripCategoryLabelKey, ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES, VEHICLE_TYPE_EMOJI,
+  COMMENT_HIGHLIGHT_DURATION_MS, formatBudgetAmount, formatTimeAgo, formatTripDates, showsTripDates, tripCategoryLabelKey, ANALYTICS_EVENTS, TRIP_SHARE_METHODS, TRIP_SHARE_SOURCES, VEHICLE_TYPE_EMOJI,
   placeName,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
@@ -456,7 +456,7 @@ const ItineraryScreen = ({ route, navigation }) => {
               </View>
               {author?.username && <Text style={styles.authorName}>@{author.username}</Text>}
             </TouchableOpacity>
-            {!!itinerary.startDate && !!itinerary.endDate && (
+            {showsTripDates(itinerary, author, isMyItinerary) && (
               <Text style={styles.heroDate}>📅 {formatTripDates(itinerary.startDate, itinerary.endDate, i18n.language)}</Text>
             )}
           </View>

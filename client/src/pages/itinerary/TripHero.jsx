@@ -2,7 +2,7 @@ import { IoArrowBackOutline, IoCalendarOutline, IoCopyOutline, IoFlagOutline, Io
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { formatTripDates, ownCoverPhotoUrl } from "@tobeatraveller/shared";
+import { formatTripDates, ownCoverPhotoUrl, showsTripDates } from "@tobeatraveller/shared";
 import { getVehicleTypeIcon } from "../../assets/icons";
 import CoverCredit from "../../components/coverCredit/CoverCredit";
 import HeroCarousel from "../../components/itineraries/HeroCarousel";
@@ -115,7 +115,7 @@ const TripHero = ({ itinerary, author, isMine, onShare, onReport, onDuplicate, o
                 {!itinerary.location.countryCode && itinerary.location.label ? itinerary.location.label : tripPlace(itinerary.location, i18n.language)}
               </span>
             )}
-            {itinerary.startDate && itinerary.endDate && (
+            {showsTripDates(itinerary, author, isMine) && (
               <span className="itinerary__hero-date">
                 <IoCalendarOutline aria-hidden="true" />
                 {formatTripDates(itinerary.startDate, itinerary.endDate, i18n.language)}

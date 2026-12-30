@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAmount, formatBudgetAmount, formatCalendarDay, formatDate, formatNumber, formatTripDates } from '../../utils/formatLocale.js';
+import { formatAmount, formatBudgetAmount, formatCalendarDay, formatDate, formatNumber, formatTripDates, showsTripDates } from '../../utils/formatLocale.js';
 
 // Intl separates currency and number with a no-break space.
 const plain = (text) => text.replace(/[\u00a0\u202f\u2009]/g, ' ');
@@ -51,6 +51,27 @@ describe('formatBudgetAmount()', () => {
 });
 
 // Regression: the dates came from the API written in English for everyone.
+describe('showsTripDates', () => {
+    const trip = { startDate: '2026-02-14', endDate: '2026-02-18' };
+
+    it('shows when a person made their trip', () => {
+        expect(showsTripDates(trip, { role: 'user' }, false)).toBe(true);
+    });
+
+    it('leaves out the dates of an official route, but for its own account', () => {
+        expect(showsTripDates(trip, { role: 'official' }, false)).toBe(false);
+        expect(showsTripDates(trip, { role: 'official' }, true)).toBe(true);
+    });
+
+    it('waits to know whose trip it is, not to take the dates off once shown', () => {
+        expect(showsTripDates(trip, null, false)).toBe(false);
+    });
+
+    it('shows nothing for a trip without dates', () => {
+        expect(showsTripDates({ startDate: null, endDate: null }, { role: 'user' }, true)).toBe(false);
+    });
+});
+
 describe('formatTripDates', () => {
     it('writes a trip within one month in the viewer\'s language', () => {
         expect(plain(formatTripDates('2026-10-02', '2026-10-04', 'es'))).toBe('2–4 oct 2026');

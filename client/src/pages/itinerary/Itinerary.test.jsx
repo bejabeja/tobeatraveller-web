@@ -51,6 +51,21 @@ it("shows the trip with its dates in the app language", async () => {
   expect(screen.getByText(/2.4 oct 2026/)).toBeInTheDocument();
 });
 
+it("leaves out the dates of an official route, which is an idea for any year", async () => {
+  getUserById.mockResolvedValueOnce({ id: "u2", username: "tobeatraveller_espana", role: "official" });
+  getItineraryById.mockResolvedValue(TRIP);
+
+  render(
+    <MemoryRouter initialEntries={["/itinerary/t1"]}>
+      <Routes><Route path="/itinerary/:id" element={<Itinerary />} /></Routes>
+    </MemoryRouter>
+  );
+
+  expect(await screen.findByRole("heading", { name: "Algarve" })).toBeInTheDocument();
+  expect(await screen.findByText("@tobeatraveller_espana")).toBeInTheDocument();
+  expect(screen.queryByText(/oct 2026/)).not.toBeInTheDocument();
+});
+
 const renderTrip = () => render(
   <MemoryRouter initialEntries={["/itinerary/t1"]}>
     <Routes><Route path="/itinerary/:id" element={<Itinerary />} /></Routes>

@@ -39,6 +39,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   setUserInfo: (id) => ({ type: 'load-me', id }), setUserInfoItineraries: () => ({ type: 'load-my-trips' }),
   COMMENT_HIGHLIGHT_DURATION_MS: 1000, formatBudgetAmount: () => '500 €', formatTimeAgo: () => '',
   formatTripDates: jest.requireActual('../../../../shared/src/utils/formatLocale.js').formatTripDates,
+  showsTripDates: jest.requireActual('../../../../shared/src/utils/formatLocale.js').showsTripDates,
   tripCategoryLabelKey: () => 'tripCategories.other',
   ...jest.requireActual('../../../../shared/src/utils/analyticsEvents.js'),
   COLORS: jest.requireActual('../../../../shared/src/utils/constants/colors.js').COLORS,

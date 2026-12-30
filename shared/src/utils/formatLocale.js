@@ -46,6 +46,13 @@ export const formatTripDates = (startDay, endDay, language) => {
     return `${start.toLocaleDateString(language, startOptions)} – ${withYear.format(end)}`;
 };
 
+const OFFICIAL_ROLE = 'official';
+
+// The route of an official account is an idea for any year: a past date makes it look out of date.
+// Its own account still sees it. The author arrives after the trip, so until then no date is shown.
+export const showsTripDates = ({ startDate, endDate }, author, isMine) => Boolean(startDate && endDate)
+    && (isMine || Boolean(author && author.role !== OFFICIAL_ROLE));
+
 const NO_DECIMALS = { minimumFractionDigits: 0, maximumFractionDigits: 0 };
 
 // A trip's budget: "500 €" when round, "249,50 €" when not (never "249,5 €").
