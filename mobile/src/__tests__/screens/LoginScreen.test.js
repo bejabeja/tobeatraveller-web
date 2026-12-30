@@ -8,6 +8,7 @@ jest.mock('react-redux', () => ({
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   clearError: jest.fn(() => 'clear-error'),
   loginUser: jest.fn(),
   selectAuthError: () => mockAuthError,

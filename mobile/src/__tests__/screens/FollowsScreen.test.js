@@ -4,6 +4,7 @@ jest.mock('react-redux', () => ({ useSelector: (selector) => selector(), useDisp
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
 jest.mock('../../utils/analytics', () => ({ trackEvent: jest.fn() }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   ANALYTICS_EVENTS: { USER_FOLLOWED: 'user_followed' },
   followUser: jest.fn(),
   unfollowUser: jest.fn(),

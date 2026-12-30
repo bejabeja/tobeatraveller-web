@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { RADIUS, TEXT, THEME } from '../utils/styles';
 
 export const PendingSyncBadge = ({ item }) => {
   const { t } = useTranslation();
@@ -9,7 +10,7 @@ export const PendingSyncBadge = ({ item }) => {
   const failed = item._syncFailed;
   return (
     <View style={[styles.badge, failed && styles.badgeFailed]}>
-      <Ionicons name={failed ? 'alert-circle-outline' : 'cloud-upload-outline'} size={12} color={failed ? '#b91c1c' : '#92400e'} />
+      <Ionicons name={failed ? 'alert-circle-outline' : 'cloud-upload-outline'} size={12} color={failed ? THEME.error : THEME.warningText} />
       <Text style={[styles.text, failed && styles.textFailed]}>
         {failed ? t('offline.notSynced') : t('offline.pendingSync')}
       </Text>
@@ -26,10 +27,10 @@ const styles = StyleSheet.create({
     marginTop: 6,
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 999,
-    backgroundColor: '#fef3c7',
+    borderRadius: RADIUS.pill,
+    backgroundColor: THEME.warningLight,
   },
-  badgeFailed: { backgroundColor: '#fee2e2' },
-  text: { fontSize: 11, fontWeight: '600', color: '#92400e' },
-  textFailed: { color: '#b91c1c' },
+  badgeFailed: { backgroundColor: THEME.errorLight },
+  text: { fontSize: TEXT.label, fontWeight: '600', color: THEME.warningText },
+  textFailed: { color: THEME.error },
 });

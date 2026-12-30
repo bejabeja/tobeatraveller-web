@@ -4,6 +4,7 @@ jest.mock('react-i18next', () => {
 });
 
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   ...jest.requireActual('../../../../shared/src/utils/recap.js'),
   getMyRecap: jest.fn(),
   selectAuthUser: jest.fn(),

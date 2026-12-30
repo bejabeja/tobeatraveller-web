@@ -32,13 +32,14 @@ jest.mock('@tobeatraveller/shared', () => {
   const packingLists = jest.requireActual('../../../../shared/src/utils/packingLists.js');
   const nextTrip = jest.requireActual('../../../../shared/src/utils/nextTrip.js');
   const validationMessages = jest.requireActual('../../../../shared/src/utils/validationMessages.js');
-  return {
+  return { ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
     ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
     ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
     createOutbox: jest.requireActual('../../../../shared/src/offline/outbox.js').createOutbox,
     executeChange: jest.fn(),
     translateValidationMessage: validationMessages.translateValidationMessage,
     decimalPlaceholder: jest.requireActual('../../../../shared/src/utils/decimalInput.js').decimalPlaceholder,
+    vanLogEntryToFormValues: jest.requireActual('../../../../shared/src/utils/vanLogEntryForm.js').vanLogEntryToFormValues,
     vanLogCategories: constants.vanLogCategories,
     vanLogCategoryEmoji: constants.vanLogCategoryEmoji,
     vanLogCommonCurrencies: constants.vanLogCommonCurrencies,
@@ -107,7 +108,7 @@ describe('VanLogEntryFormScreen receipt photo', () => {
     ImagePicker.launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///tmp/ticket.png' }] });
     const navigation = renderForm({ ...existingEntry, receiptPhotoUrl: null });
 
-    fireEvent.press(screen.getByText('📷 vanLog.addReceiptPhoto'));
+    fireEvent.press(screen.getByText('vanLog.addReceiptPhoto'));
     await waitFor(() => expect(screen.getByLabelText('vanLog.removeReceiptPhoto')).toBeTruthy());
     fireEvent.press(screen.getByText('common.save'));
 
@@ -122,7 +123,7 @@ describe('VanLogEntryFormScreen receipt photo', () => {
     ImagePicker.launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///tmp/ticket.jpg' }] });
     const navigation = renderForm({ ...existingEntry, receiptPhotoUrl: null });
 
-    fireEvent.press(screen.getByText('📷 vanLog.addReceiptPhoto'));
+    fireEvent.press(screen.getByText('vanLog.addReceiptPhoto'));
     await waitFor(() => expect(screen.getByLabelText('vanLog.removeReceiptPhoto')).toBeTruthy());
     fireEvent.press(screen.getByText('common.save'));
 
@@ -140,6 +141,16 @@ describe('VanLogEntryFormScreen receipt photo', () => {
     expect(uploadVanLogReceiptPhoto).not.toHaveBeenCalled();
     expect(removeVanLogReceiptPhoto).not.toHaveBeenCalled();
   });
+});
+
+it('opens an expense with the decimal mark of the language, and saves the same amount', async () => {
+  const navigation = renderForm({ ...existingEntry, amount: 80.5 });
+
+  expect(screen.getByDisplayValue('80,50')).toBeTruthy();
+  fireEvent.press(screen.getByText('common.save'));
+
+  await waitFor(() => expect(navigation.goBack).toHaveBeenCalled());
+  expect(runOrQueue.mock.calls[0][0].payload.amount).toBe(80.5);
 });
 
 describe('VanLogEntryFormScreen trip', () => {

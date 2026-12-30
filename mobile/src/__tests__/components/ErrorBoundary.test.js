@@ -1,4 +1,5 @@
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
+jest.mock('@tobeatraveller/shared', () => jest.requireActual('../../../../shared/src/utils/constants/colors.js'));
 
 import { Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';

@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { useOutbox } from '../offline/useOutbox';
+import { COLORS, TEXT } from '../utils/styles';
 
 export const OfflineBanner = () => {
   const { t } = useTranslation();
@@ -29,12 +30,12 @@ const styles = StyleSheet.create({
     right: 0,
     zIndex: 1000,
     paddingBottom: 6,
-    backgroundColor: '#111827',
+    backgroundColor: COLORS.accentDark,
     alignItems: 'center',
   },
   text: {
     color: '#fff',
-    fontSize: 12,
+    fontSize: TEXT.label,
     fontWeight: '600',
   },
 });

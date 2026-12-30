@@ -7,7 +7,7 @@ import VehicleTypeIcon from './VehicleTypeIcon';
 import { useSelector } from 'react-redux';
 import { APP_LANGUAGES, selectBillingConfirmedOff, toAppLanguage } from '@tobeatraveller/shared';
 import i18n, { changeLanguage } from '../i18n';
-import { COLORS, shadow, THEME } from '../utils/styles';
+import { COLORS, shadow, TEXT, THEME } from '../utils/styles';
 
 const TOOLS = [
   { screen: 'VanLog', icon: 'book-outline', labelKey: 'nav.vanLog' },
@@ -38,7 +38,7 @@ const GUEST_INFO_ITEMS = [
 // Everything that is not a tab, reachable from the first two screens: the tools,
 // the plan and the settings, instead of living inside the profile.
 // Without a session only what needs no account is offered: signing in, the language and the legal pages.
-const AccountMenuButton = ({ navigation, color = '#374151', style, isGuest = false }) => {
+const AccountMenuButton = ({ navigation, color = THEME.paragraph, style, isGuest = false }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
@@ -57,7 +57,7 @@ const AccountMenuButton = ({ navigation, color = '#374151', style, isGuest = fal
     <TouchableOpacity key={screen} style={styles.item} onPress={() => go(screen)} accessibilityRole="button">
       {icon ? <Ionicons name={icon} size={22} color={THEME.paragraph} /> : <VehicleTypeIcon type="camper_van" size={22} color={THEME.paragraph} />}
       <Text style={styles.itemText}>{t(labelKey)}</Text>
-      <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
+      <Ionicons name="chevron-forward" size={18} color={THEME.secondary} />
     </TouchableOpacity>
   );
 
@@ -78,7 +78,7 @@ const AccountMenuButton = ({ navigation, color = '#374151', style, isGuest = fal
             <View style={styles.header}>
               <Text style={styles.title} accessibilityRole="header">{t('nav.menu')}</Text>
               <TouchableOpacity onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel={t('common.close')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Ionicons name="close" size={22} color="#6b7280" />
+                <Ionicons name="close" size={22} color={THEME.secondary} />
               </TouchableOpacity>
             </View>
             {isGuest ? (
@@ -90,7 +90,7 @@ const AccountMenuButton = ({ navigation, color = '#374151', style, isGuest = fal
                   <Ionicons name="language-outline" size={22} color={THEME.paragraph} />
                   <Text style={styles.itemText}>{t('settings.language')}</Text>
                   <Text style={styles.itemValue}>{currentLanguage?.flag} {currentLanguage?.name}</Text>
-                  <Ionicons name={languagesOpen ? 'chevron-up' : 'chevron-down'} size={18} color="#D1D5DB" />
+                  <Ionicons name={languagesOpen ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.secondary} />
                 </TouchableOpacity>
                 {languagesOpen && APP_LANGUAGES.map(({ code, flag, name }) => (
                   <TouchableOpacity
@@ -127,21 +127,21 @@ const styles = StyleSheet.create({
   button: { padding: 4 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20,
+    backgroundColor: THEME.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20,
     paddingHorizontal: 16, paddingTop: 16,
     ...shadow(8, 0.15, 16, 0),
   },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  title: { fontSize: 18, fontWeight: '800', color: '#111827' },
-  section: { fontSize: 12, fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 8, marginBottom: 4 },
+  title: { fontSize: TEXT.subsection, fontWeight: '700', color: THEME.text },
+  section: { fontSize: TEXT.label, fontWeight: '700', color: THEME.secondary, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 8, marginBottom: 4 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
-  itemText: { flex: 1, fontSize: 16, fontWeight: '600', color: '#111827' },
-  guestValue: { fontSize: 14, color: '#6b7280', lineHeight: 20, marginTop: 4, marginBottom: 6 },
-  itemValue: { fontSize: 14, color: '#6b7280' },
+  itemText: { flex: 1, fontSize: TEXT.body, fontWeight: '600', color: THEME.text },
+  guestValue: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 20, marginTop: 4, marginBottom: 6 },
+  itemValue: { fontSize: TEXT.small, color: THEME.secondary },
   languageOption: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, paddingLeft: 36 },
-  languageText: { fontSize: 15, color: '#374151' },
-  languageTextSelected: { fontWeight: '700', color: '#111827' },
-  divider: { height: 1, backgroundColor: '#f3f4f6', marginVertical: 6 },
+  languageText: { fontSize: TEXT.body, color: THEME.paragraph },
+  languageTextSelected: { fontWeight: '700', color: THEME.text },
+  divider: { height: 1, backgroundColor: THEME.surfaceMuted, marginVertical: 6 },
 });
 
 export default AccountMenuButton;

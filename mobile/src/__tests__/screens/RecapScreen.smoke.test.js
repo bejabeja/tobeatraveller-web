@@ -9,7 +9,7 @@ jest.mock('@tobeatraveller/shared', () => {
   const recap = jest.requireActual('../../../../shared/src/utils/recap.js');
   const badges = jest.requireActual('../../../../shared/src/utils/constants/badges.js');
   const countries = jest.requireActual('../../../../shared/src/utils/constants/countries.js');
-  return {
+  return { ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
     ...jest.requireActual('../../../../shared/src/utils/analyticsEvents.js'),
     ...recap, ...badges, ...countries,
     getMyRecap: jest.fn(),

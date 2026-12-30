@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
-  kmProblem, MAINTENANCE_DEFAULT_INTERVALS, MAINTENANCE_KIND_EMOJI, MAINTENANCE_KINDS,
+  kmProblem, MAINTENANCE_DEFAULT_INTERVALS, MAINTENANCE_KINDS,
   createMaintenanceReminder, isNetworkError, updateMaintenanceReminder, userFacingError,
 } from '@tobeatraveller/shared';
 import DateField from '../../components/DateField';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
+import SaveBar from '../../components/SaveBar';
 import { Field, FormHeader, formStyles as styles, textOf, wholeNumberOrNull } from './vehicleFormParts';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { MAINTENANCE_ICONS } from '../../utils/contentIcons';
+import { THEME } from '../../utils/styles';
 
 const DEFAULT_KIND = 'oil';
 
@@ -16,7 +19,6 @@ const DEFAULT_KIND = 'oil';
 const MaintenanceReminderFormScreen = ({ navigation, route }) => {
   const { t } = useTranslation();
   const v = (key) => t(`vehicle.${key}`);
-  const insets = useSafeAreaInsets();
   const reminder = route.params?.reminder ?? null;
   const startKind = reminder?.kind ?? DEFAULT_KIND;
   const startIntervals = reminder ?? MAINTENANCE_DEFAULT_INTERVALS[startKind];
@@ -81,9 +83,9 @@ const MaintenanceReminderFormScreen = ({ navigation, route }) => {
 
   return (
     <View style={styles.container}>
-      <FormHeader title={v(reminder ? 'reminderFormTitleEdit' : 'reminderFormTitleNew')} saving={saving} onBack={() => navigation.goBack()} onSave={save} />
+      <FormHeader title={v(reminder ? 'reminderFormTitleEdit' : 'reminderFormTitleNew')} onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.card}>
             <Field label={v('kindLabel')}>
               <View style={styles.chips}>
@@ -97,7 +99,8 @@ const MaintenanceReminderFormScreen = ({ navigation, route }) => {
                       accessibilityRole="radio"
                       accessibilityState={{ selected }}
                     >
-                      <Text style={[styles.chipLabel, selected && styles.chipLabelActive]}>{MAINTENANCE_KIND_EMOJI[kind]} {t(`vehicle.kind.${kind}`)}</Text>
+                      <MaterialCommunityIcons name={MAINTENANCE_ICONS[kind]} size={18} color={selected ? '#fff' : THEME.paragraph} />
+                      <Text style={[styles.chipLabel, selected && styles.chipLabelActive]}>{t(`vehicle.kind.${kind}`)}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -129,6 +132,7 @@ const MaintenanceReminderFormScreen = ({ navigation, route }) => {
           </View>
           {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
         </ScrollView>
+        <SaveBar onSave={save} saving={saving} />
       </KeyboardAvoidingView>
     </View>
   );

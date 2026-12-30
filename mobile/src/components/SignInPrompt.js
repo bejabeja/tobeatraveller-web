@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { shadow } from '../utils/styles';
+import { COLORS, RADIUS, shadow, TEXT, THEME, TOUCH_SIZE } from '../utils/styles';
 
 export const SIGN_IN_REASONS = Object.freeze({
   LIKE: 'like',
@@ -66,17 +66,17 @@ export const SignInPromptProvider = ({ navigate, children }) => {
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20,
+    backgroundColor: THEME.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20,
     paddingHorizontal: 20, paddingTop: 22,
     ...shadow(8, 0.15, 16, 0),
   },
-  title: { fontSize: 18, fontWeight: '800', color: '#111827', marginBottom: 6 },
-  message: { fontSize: 14, color: '#6b7280', lineHeight: 20, marginBottom: 18 },
-  button: { borderRadius: 999, paddingVertical: 13, alignItems: 'center', marginBottom: 10 },
-  primaryButton: { backgroundColor: '#B5501B' },
-  secondaryButton: { borderWidth: 1.5, borderColor: '#e5e7eb', backgroundColor: '#fff' },
-  primaryText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  secondaryText: { color: '#374151', fontWeight: '600', fontSize: 15 },
+  title: { fontSize: TEXT.subsection, fontWeight: '700', color: THEME.text, marginBottom: 6 },
+  message: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 20, marginBottom: 18 },
+  button: { borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
+  primaryButton: { backgroundColor: COLORS.primary },
+  secondaryButton: { borderWidth: 1.5, borderColor: THEME.control, backgroundColor: THEME.surface },
+  primaryText: { color: '#fff', fontWeight: '700', fontSize: TEXT.body },
+  secondaryText: { color: THEME.paragraph, fontWeight: '600', fontSize: TEXT.body },
   notNow: { alignItems: 'center', paddingVertical: 8 },
-  notNowText: { color: '#6b7280', fontWeight: '600', fontSize: 14 },
+  notNowText: { color: THEME.secondary, fontWeight: '600', fontSize: TEXT.small },
 });

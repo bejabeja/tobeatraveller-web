@@ -19,7 +19,7 @@ jest.mock('../../../../shared/src/services/supplies.js', () => jest.requireMock(
 jest.mock('@tobeatraveller/shared', () => {
   const parseError = jest.requireActual('../../../../shared/src/utils/parseError.js');
   const { normalizeSearchText } = jest.requireActual('../../../../shared/src/utils/normalizeSearchText.js');
-  return {
+  return { ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
     ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
     createOutbox: jest.requireActual('../../../../shared/src/offline/outbox.js').createOutbox,
     executeChange: (change) => jest.requireActual('../../../../shared/src/offline/changeExecutors.js').executeChange(change),

@@ -4,7 +4,7 @@ import {
   ActivityIndicator, Alert, Modal, RefreshControl, ScrollView, SectionList,
   StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -21,17 +21,15 @@ import {
 } from '@tobeatraveller/shared';
 import { useOutbox, useRefetchAfterSync } from '../../offline/useOutbox';
 import { cacheGet, cacheSet, suppliesCacheKey } from '../../utils/offlineCache';
-import { shadow } from '../../utils/styles';
+import { CHIP, CHIP_ON, CHIP_TEXT, CHIP_TEXT_ON, COLORS, FIELD_BOX, RADIUS, shadow, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { ListRowSkeleton } from '../../components/Skeleton';
+import { supplyIcon } from '../../utils/contentIcons';
 
 // Buying is not final for this long: the check shows at once and the purchase
 // is only sent when the window closes, so a slip in the shop can be undone.
 const UNDO_PURCHASE_WINDOW_MS = 5000;
 const SEARCH_FROM_ITEMS = 15;
 
-const CATEGORY_EMOJI = {
-  food: '🍎', water: '💧', gas: '🔥', hygiene: '🧴', health: '💊', cleaning: '🧽', home: '🏠', vehicle: '🚗', leisure: '⛺', other: '📦',
-};
 
 const SuppliesScreen = ({ navigation }) => {
   const { t, i18n } = useTranslation();
@@ -308,7 +306,7 @@ const SuppliesScreen = ({ navigation }) => {
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityLabel={t('common.back')}
           >
-            <Text style={styles.backText}>←</Text>
+            <Ionicons name="chevron-back" size={24} color={THEME.text} />
           </TouchableOpacity>
           <Text style={styles.title}>{s('title')}</Text>
           {loadError !== 'premium' && (
@@ -328,7 +326,7 @@ const SuppliesScreen = ({ navigation }) => {
             style={[styles.tabBtn, tab === 'shopping' && styles.tabBtnActive]}
             onPress={() => setTab('shopping')}
           >
-            <Ionicons name="cart-outline" size={15} color={tab === 'shopping' ? '#B5501B' : '#6b7280'} />
+            <Ionicons name="cart-outline" size={15} color={tab === 'shopping' ? COLORS.accent : THEME.secondary} />
             <Text style={[styles.tabText, tab === 'shopping' && styles.tabTextActive]}>{s('shoppingListTab')}</Text>
             {shoppingList.length > 0 && (
               <View style={styles.tabCount}><Text style={styles.tabCountText}>{shoppingList.length}</Text></View>
@@ -338,7 +336,7 @@ const SuppliesScreen = ({ navigation }) => {
             style={[styles.tabBtn, tab === 'inventory' && styles.tabBtnActive]}
             onPress={() => setTab('inventory')}
           >
-            <Ionicons name="file-tray-stacked-outline" size={15} color={tab === 'inventory' ? '#B5501B' : '#6b7280'} />
+            <Ionicons name="file-tray-stacked-outline" size={15} color={tab === 'inventory' ? COLORS.accent : THEME.secondary} />
             <Text style={[styles.tabText, tab === 'inventory' && styles.tabTextActive]}>{s('inventoryTab')}</Text>
             {inventory.length > 0 && (
               <View style={styles.tabCount}><Text style={styles.tabCountText}>{inventory.length}</Text></View>
@@ -348,18 +346,18 @@ const SuppliesScreen = ({ navigation }) => {
 
         {tabItems.length >= SEARCH_FROM_ITEMS && (
           <View style={styles.searchRow}>
-            <Text style={styles.searchIcon}>🔍</Text>
+            <Ionicons name="search" size={18} color={THEME.secondary} />
             <TextInput
               style={styles.searchInput}
               placeholder={s('searchPlaceholder')}
               value={search}
               onChangeText={setSearch}
-              placeholderTextColor="#6b7280"
+              placeholderTextColor={THEME.secondary}
               autoCorrect={false}
             />
             {search.length > 0 && (
               <TouchableOpacity onPress={() => setSearch('')}>
-                <Text style={styles.clearText}>✕</Text>
+                <Ionicons name="close" size={18} color={THEME.secondary} />
               </TouchableOpacity>
             )}
           </View>
@@ -369,7 +367,7 @@ const SuppliesScreen = ({ navigation }) => {
           <TextInput
             style={styles.addInput}
             placeholder={quickAddPlaceholder}
-            placeholderTextColor="#6b7280"
+            placeholderTextColor={THEME.secondary}
             value={newItemName}
             onChangeText={setNewItemName}
             onSubmitEditing={() => addQuickItem(newItemName)}
@@ -393,7 +391,7 @@ const SuppliesScreen = ({ navigation }) => {
                 <Text style={styles.suggestionMeta} numberOfLines={1}>
                   {categoryLabel(suggestion.category)} · {unitLabel(suggestion.unit, 1)}
                 </Text>
-                <Ionicons name="add" size={18} color="#B5501B" />
+                <Ionicons name="add" size={18} color={COLORS.accent} />
               </TouchableOpacity>
             ))}
           </View>
@@ -436,11 +434,12 @@ const SuppliesScreen = ({ navigation }) => {
         stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#B5501B" />
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={COLORS.primary} />
         }
         renderSectionHeader={({ section }) => section.category ? (
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionHeaderLabel}>{CATEGORY_EMOJI[section.category] ?? '📦'} {categoryLabel(section.category)}</Text>
+            <MaterialCommunityIcons name={supplyIcon(section.category)} size={18} color={THEME.paragraph} />
+            <Text style={styles.sectionHeaderLabel}>{categoryLabel(section.category)}</Text>
             <View style={styles.sectionCount}><Text style={styles.sectionCountText}>{section.data.length}</Text></View>
           </View>
         ) : null}
@@ -450,7 +449,7 @@ const SuppliesScreen = ({ navigation }) => {
               <FeatureLoadState status={loadError} onRetry={fetchData} />
             ) : (
               <View style={styles.empty}>
-                <Text style={styles.emptyEmoji}>{tab === 'shopping' ? '🛒' : '📦'}</Text>
+                <Ionicons name={tab === 'shopping' ? 'cart-outline' : 'file-tray-stacked-outline'} size={36} color={THEME.secondary} />
                 <Text style={styles.emptyTitle}>
                   {query ? s('noSearchResults', { query: search.trim() }) : s(tab === 'shopping' ? 'noShoppingItems' : 'noInventoryItems')}
                 </Text>
@@ -487,7 +486,7 @@ const SuppliesScreen = ({ navigation }) => {
                   accessibilityState={{ checked: isPending }}
                   accessibilityLabel={`${s('markPurchased')}: ${item.name}`}
                 >
-                  <Ionicons name={isPending ? 'checkbox' : 'square-outline'} size={22} color={isPending ? '#B5501B' : '#9ca3af'} />
+                  <Ionicons name={isPending ? 'checkbox' : 'square-outline'} size={22} color={isPending ? COLORS.accent : THEME.secondary} />
                   {text}
                 </TouchableOpacity>
               ) : (
@@ -509,7 +508,7 @@ const SuppliesScreen = ({ navigation }) => {
                   accessibilityLabel={t('common.moreOptions')}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
-                  <Ionicons name="ellipsis-horizontal" size={18} color="#6b7280" />
+                  <Ionicons name="ellipsis-horizontal" size={18} color={THEME.secondary} />
                 </TouchableOpacity>
               )}
             </View>
@@ -590,131 +589,118 @@ const SuppliesScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   cachedBanner: {
     paddingVertical: 6, paddingHorizontal: 16,
-    backgroundColor: '#fef3c7',
+    backgroundColor: THEME.warningLight,
   },
-  cachedBannerText: { fontSize: 12, color: '#92400e', fontWeight: '600' },
+  cachedBannerText: { fontSize: TEXT.label, color: THEME.warningText, fontWeight: '600' },
 
   header: {
-    backgroundColor: '#fff',
-    borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
+    backgroundColor: THEME.page,
     paddingBottom: 10,
-    ...shadow(2, 0.05, 6, 2),
   },
   titleRow: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10,
   },
-  backBtn: { marginRight: 10, padding: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  title: { flex: 1, fontSize: 20, fontWeight: '800', color: '#111827' },
-  purpose: { fontSize: 13, color: '#6b7280', paddingHorizontal: 16, paddingBottom: 12 },
+  backBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  title: { flexGrow: 1, maxWidth: '62%', fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
+  purpose: { fontSize: TEXT.small, color: THEME.secondary, paddingHorizontal: 16, paddingBottom: 12 },
   newBtn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 7, paddingHorizontal: 14,
+    flexShrink: 1, marginLeft: 8, backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 14,
   },
-  newBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  newBtnText: { flexShrink: 1, textAlign: 'center', color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 
   tabsRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 10 },
   tabBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingVertical: 8, paddingHorizontal: 14,
-    borderRadius: 999, borderWidth: 1.5, borderColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 14,
+    borderRadius: RADIUS.control, borderWidth: 1.5, borderColor: THEME.control,
+    backgroundColor: THEME.surface,
   },
-  tabBtnActive: { borderColor: '#B5501B', backgroundColor: '#FFF0E8' },
-  tabText: { fontSize: 13, color: '#6b7280', fontWeight: '600' },
-  tabTextActive: { color: '#B5501B' },
+  tabBtnActive: { borderColor: COLORS.accent, backgroundColor: THEME.accentLight },
+  tabText: { fontSize: TEXT.small, color: THEME.secondary, fontWeight: '600' },
+  tabTextActive: { color: COLORS.accent },
   tabCount: {
-    backgroundColor: '#B5501B', borderRadius: 999,
+    backgroundColor: COLORS.accent, borderRadius: RADIUS.pill,
     paddingVertical: 1, paddingHorizontal: 6, minWidth: 18, alignItems: 'center',
   },
-  tabCountText: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  tabCountText: { color: '#fff', fontSize: TEXT.label, fontWeight: '600' },
 
   searchRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    marginHorizontal: 16,
-    backgroundColor: '#f3f4f6', borderRadius: 12,
-    paddingHorizontal: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TOUCH_SIZE,
+    backgroundColor: THEME.surface, borderRadius: RADIUS.control, paddingHorizontal: 12,
+    borderWidth: 1.5, borderColor: THEME.control,
+    marginHorizontal: 16, marginBottom: 8,
   },
-  searchIcon: { fontSize: 14 },
-  searchInput: { flex: 1, paddingVertical: 10, fontSize: 14, color: '#111827' },
-  clearText: { color: '#6b7280', fontSize: 13, padding: 4 },
+  searchInput: { flex: 1, paddingVertical: 10, fontSize: TEXT.small, color: THEME.text },
 
   addRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 4 },
-  addInput: {
-    flex: 1, borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10,
-    backgroundColor: '#f7f9fc', paddingVertical: 10, paddingHorizontal: 12,
-    fontSize: 15, color: '#111827',
-  },
+  addInput: { ...FIELD_BOX, flex: 1, minWidth: 0 },
   addBtn: {
-    width: 42, height: 42, borderRadius: 10,
-    backgroundColor: '#B5501B', alignItems: 'center', justifyContent: 'center',
+    width: 48, height: 48, borderRadius: RADIUS.control,
+    backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center',
   },
   categoryChips: { gap: 6, paddingHorizontal: 16, paddingTop: 6 },
-  chip: {
-    paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999,
-    borderWidth: 1.5, borderColor: '#e5e7eb', backgroundColor: '#f9fafb',
-  },
-  chipSelected: { borderColor: '#B5501B', backgroundColor: '#fff5ef' },
-  chipText: { fontSize: 12, color: '#6b7280', fontWeight: '600' },
-  chipTextSelected: { color: '#B5501B' },
+  chip: CHIP,
+  chipSelected: CHIP_ON,
+  chipText: CHIP_TEXT,
+  chipTextSelected: CHIP_TEXT_ON,
 
   suggestions: {
     marginHorizontal: 16, marginTop: 6,
-    backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#e5e7eb',
+    backgroundColor: THEME.surface, borderRadius: RADIUS.control, borderWidth: 1, borderColor: THEME.line,
   },
-  suggestion: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 12 },
-  suggestionName: { fontSize: 14, fontWeight: '700', color: '#111827' },
-  suggestionMeta: { flex: 1, fontSize: 12, color: '#6b7280' },
+  suggestion: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TOUCH_SIZE, paddingHorizontal: 12 },
+  suggestionName: { fontSize: TEXT.small, fontWeight: '700', color: THEME.text },
+  suggestionMeta: { flex: 1, fontSize: TEXT.label, color: THEME.secondary },
 
-  list: { padding: 12 },
+  list: { padding: 16, paddingTop: 8 },
 
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4, paddingTop: 14, paddingBottom: 8 },
   sectionHeaderLabel: {
-    fontSize: 12, fontWeight: '700', color: '#6b7280',
+    fontSize: TEXT.label, fontWeight: '700', color: THEME.secondary,
     textTransform: 'uppercase', letterSpacing: 0.4,
   },
-  sectionCount: { backgroundColor: '#f1f5f9', borderRadius: 999, paddingVertical: 1, paddingHorizontal: 7 },
-  sectionCountText: { fontSize: 11, fontWeight: '600', color: '#6b7280' },
+  sectionCount: { backgroundColor: THEME.surfaceMuted, borderRadius: RADIUS.pill, paddingVertical: 1, paddingHorizontal: 7 },
+  sectionCountText: { fontSize: TEXT.label, fontWeight: '600', color: THEME.secondary },
 
   // Rows of one card per category, separated by hairlines, as in the expenses list.
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: '#fff', paddingVertical: 10, paddingHorizontal: 12,
-    borderTopWidth: 1, borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#e5e7eb',
+    backgroundColor: THEME.surface, paddingVertical: 4, paddingLeft: 12, paddingRight: 4,
+    borderTopWidth: 1, borderTopColor: THEME.line,
   },
-  rowFirst: { borderTopLeftRadius: 12, borderTopRightRadius: 12 },
-  rowLast: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12, borderBottomWidth: 1 },
-  rowMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rowFirst: { borderTopWidth: 0, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card },
+  rowLast: { borderBottomLeftRadius: RADIUS.card, borderBottomRightRadius: RADIUS.card },
+  rowMain: { flex: 1, minWidth: 0, minHeight: TOUCH_SIZE, flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowText: { flex: 1, minWidth: 0, gap: 1 },
-  rowName: { fontSize: 15, fontWeight: '600', color: '#111827' },
-  rowNotes: { fontSize: 12, color: '#6b7280' },
-  rowAmount: { fontSize: 13, color: '#6b7280' },
-  rowChecked: { color: '#6b7280', textDecorationLine: 'line-through' },
+  rowName: { fontSize: TEXT.body, fontWeight: '600', color: THEME.text },
+  rowNotes: { fontSize: TEXT.label, color: THEME.secondary },
+  rowAmount: { fontSize: TEXT.small, color: THEME.secondary },
+  rowChecked: { color: THEME.secondary, textDecorationLine: 'line-through' },
   useBtn: {
-    borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 999,
-    paddingVertical: 4, paddingHorizontal: 12,
+    borderWidth: 1, borderColor: THEME.control, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 12,
   },
-  useBtnText: { fontSize: 12, fontWeight: '600', color: '#B5501B' },
-  menuBtn: { padding: 2 },
+  useBtnText: { fontSize: TEXT.label, fontWeight: '600', color: COLORS.accent },
+  menuBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
 
   undoStack: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, gap: 8 },
   undoBanner: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: '#111827', borderRadius: 12,
+    backgroundColor: COLORS.accentDark, borderRadius: RADIUS.control,
     paddingVertical: 12, paddingHorizontal: 16,
     ...shadow(4, 0.2, 10, 6),
   },
-  undoText: { flex: 1, color: '#fff', fontSize: 13, marginRight: 12 },
-  undoBtnText: { color: '#B5501B', fontSize: 13, fontWeight: '700' },
+  undoText: { flex: 1, color: '#fff', fontSize: TEXT.small, marginRight: 12 },
+  undoBtnText: { color: '#fff', textDecorationLine: 'underline', fontSize: TEXT.small, fontWeight: '600' },
 
   empty: { alignItems: 'center', paddingTop: 56, paddingHorizontal: 32 },
-  emptyEmoji: { fontSize: 40, marginBottom: 12 },
-  emptyTitle: { fontSize: 15, color: '#6b7280', textAlign: 'center' },
+  emptyTitle: { fontSize: TEXT.body, color: THEME.secondary, textAlign: 'center' },
 
   promptBackdrop: {
     flex: 1, backgroundColor: 'rgba(0,0,0,0.45)',
@@ -722,27 +708,23 @@ const styles = StyleSheet.create({
   },
   promptPanel: {
     width: '100%', maxWidth: 360,
-    backgroundColor: '#fff', borderRadius: 16, padding: 20,
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, padding: 20,
     ...shadow(6, 0.15, 20, 8),
   },
-  promptTitle: { fontSize: 17, fontWeight: '800', color: '#111827', marginBottom: 6 },
-  promptHint: { fontSize: 13, color: '#6b7280', marginBottom: 14, lineHeight: 19 },
-  promptLabel: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 },
-  promptInput: {
-    borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10,
-    backgroundColor: '#f7f9fc', paddingVertical: 11, paddingHorizontal: 13,
-    fontSize: 16, color: '#111827', marginBottom: 18,
-  },
+  promptTitle: { fontSize: TEXT.card, fontWeight: '700', color: THEME.text, marginBottom: 6 },
+  promptHint: { fontSize: TEXT.small, color: THEME.secondary, marginBottom: 14, lineHeight: 19 },
+  promptLabel: { fontSize: TEXT.small, fontWeight: '600', color: THEME.paragraph, marginBottom: 6 },
+  promptInput: { ...FIELD_BOX, marginBottom: 18 },
   promptActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
   promptCancelBtn: { paddingVertical: 10, paddingHorizontal: 14 },
-  promptCancelText: { fontSize: 14, color: '#6b7280', fontWeight: '600' },
+  promptCancelText: { fontSize: TEXT.small, color: THEME.secondary, fontWeight: '600' },
   promptConfirmBtn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 10, paddingHorizontal: 20,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 20,
     minWidth: 84, alignItems: 'center',
   },
   promptConfirmBtnDisabled: { opacity: 0.6 },
-  promptConfirmText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  promptConfirmText: { color: '#fff', fontWeight: '700', fontSize: TEXT.small },
 });
 
 export default SuppliesScreen;

@@ -10,7 +10,7 @@ import { trackEvent } from '../utils/analytics';
 import TripPhoto from './TripPhoto';
 import VehicleTypeIcon from './VehicleTypeIcon';
 import { SIGN_IN_REASONS, useSignInPrompt } from './SignInPrompt';
-import { COLORS, shadow } from '../utils/styles';
+import { COLORS, RADIUS, TEXT, TOUCH_SIZE } from '../utils/styles';
 
 const ItineraryCard = ({ itinerary, onPress, compact = false }) => {
   const { t, i18n } = useTranslation();
@@ -146,44 +146,43 @@ const ItineraryCard = ({ itinerary, onPress, compact = false }) => {
 
 const styles = StyleSheet.create({
   card: {
-    height: 200, borderRadius: 14, overflow: 'hidden',
+    height: 200, borderRadius: RADIUS.card, overflow: 'hidden',
     backgroundColor: COLORS.accent,
-    ...shadow(4, 0.18, 10, 4),
   },
-  cardCompact: { height: 130, borderRadius: 12 },
+  cardCompact: { height: 130, borderRadius: RADIUS.control },
   likeBtn: {
     position: 'absolute', top: 10, right: 10,
     flexDirection: 'row', alignItems: 'center', gap: 3,
     backgroundColor: 'rgba(0,0,0,0.38)',
-    borderRadius: 999, paddingVertical: 4, paddingHorizontal: 8,
+    borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 8,
   },
   visibilityBadge: {
     position: 'absolute', top: 10, left: 10,
     flexDirection: 'row', alignItems: 'center', gap: 3,
     backgroundColor: 'rgba(0,0,0,0.38)',
-    borderRadius: 999, paddingVertical: 4, paddingHorizontal: 8,
+    borderRadius: RADIUS.pill, paddingVertical: 4, paddingHorizontal: 8,
   },
   badgeCompact: { top: 6, paddingVertical: 3, paddingHorizontal: 6 },
-  visibilityText: { fontSize: 11, color: '#fff', fontWeight: '600' },
-  likeCount: { fontSize: 11, color: '#fff', fontWeight: '600' },
-  likeCountCompact: { fontSize: 10 },
-  likeCountActive: { color: COLORS.primary },
+  visibilityText: { fontSize: TEXT.label, color: '#fff', fontWeight: '600' },
+  likeCount: { fontSize: TEXT.label, color: '#fff', fontWeight: '600' },
+  likeCountCompact: { fontSize: TEXT.label },
+  likeCountActive: { color: COLORS.accent },
   overlay: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     padding: 11, gap: 3,
   },
   overlayCompact: { padding: 8, gap: 1 },
   title: {
-    fontSize: 14, fontWeight: '700', color: '#fff', lineHeight: 19,
+    fontSize: TEXT.small, fontWeight: '700', color: '#fff', lineHeight: 19,
   },
-  titleCompact: { fontSize: 12, lineHeight: 15 },
+  titleCompact: { fontSize: TEXT.label, lineHeight: 15 },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  locationText: { fontSize: 11, color: 'rgba(255,255,255,0.85)', flex: 1 },
-  locationTextCompact: { fontSize: 10 },
+  locationText: { fontSize: TEXT.label, color: 'rgba(255,255,255,0.85)', flex: 1 },
+  locationTextCompact: { fontSize: TEXT.label },
   metaRow: { flexDirection: 'row', gap: 8, marginTop: 1, flexWrap: 'wrap' },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  metaText: { fontSize: 10, color: 'rgba(255,255,255,0.72)' },
-  metaTextCompact: { fontSize: 10, color: 'rgba(255,255,255,0.72)' },
+  metaText: { fontSize: TEXT.label, color: 'rgba(255,255,255,0.72)' },
+  metaTextCompact: { fontSize: TEXT.label, color: 'rgba(255,255,255,0.72)' },
 });
 
 export default ItineraryCard;

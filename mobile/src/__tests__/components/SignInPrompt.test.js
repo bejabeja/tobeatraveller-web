@@ -6,7 +6,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-jest.mock('../../utils/styles', () => ({ shadow: () => ({}) }));
+jest.mock('@tobeatraveller/shared', () => jest.requireActual('../../../../shared/src/utils/constants/colors.js'));
 
 import { Text, TouchableOpacity } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';

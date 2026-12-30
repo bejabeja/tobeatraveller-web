@@ -1,6 +1,5 @@
 jest.mock('react-redux', () => ({ useSelector: (selector) => selector() }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }) }));
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: ({ children }) => children ?? null }));
 jest.mock('../../utils/analytics', () => ({ trackEvent: jest.fn() }));
 jest.mock('@tobeatraveller/shared', () => ({

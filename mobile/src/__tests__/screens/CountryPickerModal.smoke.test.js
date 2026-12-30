@@ -5,7 +5,7 @@ jest.mock('react-i18next', () => {
 
 jest.mock('@tobeatraveller/shared', () => {
   const countries = jest.requireActual('../../../../shared/src/utils/constants/countries.js');
-  return { ...countries, updateMyDeclaredCountries: jest.fn() };
+  return { ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'), ...countries, updateMyDeclaredCountries: jest.fn() };
 });
 
 import { Alert } from 'react-native';

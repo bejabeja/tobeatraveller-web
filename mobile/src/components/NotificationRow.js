@@ -1,12 +1,18 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import {
-  BADGE_EMOJI, PASSPORT_SHARE_MOMENT, RECAP_SOURCES, countryFlag, countryName, formatTimeAgo,
+  PASSPORT_SHARE_MOMENT, RECAP_SOURCES, countryFlag, countryName, formatTimeAgo,
 } from '@tobeatraveller/shared';
+import { COLORS, TEXT, THEME } from '../utils/styles';
 
 const COMMENT_TYPES = ['comment', 'comment_reply'];
 
-const TYPE_ICON = { follow: '👤', like: '❤️', comment: '💬', comment_reply: '💬', referral_reward: '🎁', badge_earned: '🏅', country_stamp: '🛂', recap_ready: '🎉', friend_stamp: '🛂', trip_packing: '🎒', maintenance_due: '🔧' };
+const TYPE_ICON = {
+  follow: 'person-outline', like: 'heart-outline', comment: 'chatbubble-outline', comment_reply: 'chatbubble-outline',
+  referral_reward: 'gift-outline', badge_earned: 'ribbon-outline', country_stamp: 'earth-outline', recap_ready: 'calendar-outline',
+  friend_stamp: 'earth-outline', trip_packing: 'checkbox-outline', maintenance_due: 'build-outline',
+};
 
 // One notification as a row, shared by the notifications screen and the news
 // on the Home, so what each type says and where it leads stay in one place.
@@ -44,13 +50,13 @@ const NotificationRow = ({ notification: n, navigation }) => {
                   onError={() => {}}
                 />
                 <View style={styles.typeIcon}>
-                  <Text style={styles.typeIconText}>{TYPE_ICON[n.type] || '🔔'}</Text>
+                  <Ionicons name={TYPE_ICON[n.type] ?? 'notifications-outline'} size={14} color={COLORS.accent} />
                 </View>
               </View>
               <View style={styles.body}>
                 <Text style={styles.text} numberOfLines={2}>
                   {n.type === 'badge_earned' ? (
-                    <Text>{BADGE_EMOJI[n.badgeId]} {t('notifications.badgeEarned')}<Text style={styles.bold}>{t(`badges.${n.badgeId}.name`)}</Text></Text>
+                    <Text>{t('notifications.badgeEarned')}<Text style={styles.bold}>{t(`badges.${n.badgeId}.name`)}</Text></Text>
                   ) : n.type === 'recap_ready' ? (
                     <Text>{t('notifications.recapReady')}<Text style={styles.bold}>{t('notifications.recapReadyCta')}</Text></Text>
                   ) : n.type === 'maintenance_due' ? (
@@ -70,7 +76,7 @@ const NotificationRow = ({ notification: n, navigation }) => {
                       {n.type === 'referral_reward' && <Text> {t('notifications.referralRewardMiddle')} {t('notifications.referralRewardSuffix')}</Text>}
                       {n.type === 'friend_stamp' && (n.countryCode
                         ? <Text>{t(`notifications.friendAddedCountry${n.count > 1 ? 'Plural' : ''}`)}<Text style={styles.bold}>{countryFlag(n.countryCode)} {countryName(n.countryCode, i18n.language)}</Text></Text>
-                        : <Text>{t(`notifications.friendEarnedBadge${n.count > 1 ? 'Plural' : ''}`)}<Text style={styles.bold}>{BADGE_EMOJI[n.badgeId]} {t(`badges.${n.badgeId}.name`)}</Text></Text>)}
+                        : <Text>{t(`notifications.friendEarnedBadge${n.count > 1 ? 'Plural' : ''}`)}<Text style={styles.bold}>{t(`badges.${n.badgeId}.name`)}</Text></Text>)}
                     </>
                   )}
                 </Text>
@@ -85,28 +91,27 @@ const styles = StyleSheet.create({
   item: {
     flexDirection: 'row', alignItems: 'center',
     paddingVertical: 12, gap: 12,
-    borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
+    borderBottomWidth: 1, borderBottomColor: THEME.line,
   },
-  itemUnread: { backgroundColor: '#FFF0E8', marginHorizontal: -16, paddingHorizontal: 16 },
+  itemUnread: { backgroundColor: THEME.accentLight, marginHorizontal: -16, paddingHorizontal: 16 },
 
   avatarWrap: { position: 'relative', flexShrink: 0 },
-  avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#e5e7eb' },
+  avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: THEME.line },
   typeIcon: {
     position: 'absolute', bottom: -2, right: -2,
-    width: 20, height: 20, borderRadius: 10,
-    backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
+    width: 24, height: 24, borderRadius: 12,
+    backgroundColor: THEME.surface, alignItems: 'center', justifyContent: 'center',
   },
-  typeIconText: { fontSize: 11 },
 
   body: { flex: 1 },
-  text: { fontSize: 14, color: '#374151', lineHeight: 19 },
-  bold: { fontWeight: '700', color: '#111827' },
-  italic: { color: '#6b7280' },
-  time: { fontSize: 12, color: '#6b7280', marginTop: 2 },
+  text: { fontSize: TEXT.small, color: THEME.paragraph, lineHeight: 19 },
+  bold: { fontWeight: '700', color: THEME.text },
+  italic: { color: THEME.secondary },
+  time: { fontSize: TEXT.label, color: THEME.secondary, marginTop: 2 },
 
   dot: {
     width: 8, height: 8, borderRadius: 4,
-    backgroundColor: '#B5501B', flexShrink: 0,
+    backgroundColor: COLORS.accent, flexShrink: 0,
   },
 });
 

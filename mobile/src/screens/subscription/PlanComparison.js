@@ -1,13 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PLAN_COMPARISON } from '@tobeatraveller/shared';
-import { shadow } from '../../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME } from '../../utils/styles';
 
 // One cell of the free/Premium comparison: included, not included, a free
 // limit ("Up to 10") or unlimited.
 const PlanValue = ({ value, t }) => {
-  if (value === true) return <Ionicons name="checkmark" size={20} color="#16a34a" accessibilityLabel={t('subscription.compareIncluded')} />;
-  if (value === false) return <Ionicons name="remove" size={20} color="#9ca3af" accessibilityLabel={t('subscription.compareNotIncluded')} />;
+  if (value === true) return <Ionicons name="checkmark" size={20} color={COLORS.accent} accessibilityLabel={t('subscription.compareIncluded')} />;
+  if (value === false) return <Ionicons name="remove" size={20} color={THEME.secondary} accessibilityLabel={t('subscription.compareNotIncluded')} />;
   return (
     <Text style={styles.cell}>
       {value === 'unlimited' ? t('subscription.compareUnlimited') : t('subscription.compareUpTo', { count: value })}
@@ -41,20 +41,20 @@ const PlanComparison = ({ t }) => (
 
 const styles = StyleSheet.create({
   // Free against Premium: the Premium column tinted, as the highlighted plan.
-  compare: { backgroundColor: '#fff', borderRadius: 14, overflow: 'hidden', ...shadow(2, 0.05, 6, 2) },
+  compare: { backgroundColor: THEME.surface, borderRadius: RADIUS.card, overflow: 'hidden' },
   row: {
     flexDirection: 'row', alignItems: 'stretch',
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#e5e7eb',
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: THEME.line,
   },
   header: { borderTopWidth: 0 },
-  headerText: { fontSize: 11, fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.4 },
+  headerText: { fontSize: TEXT.label, fontWeight: '700', color: THEME.secondary, textTransform: 'uppercase', letterSpacing: 0.4 },
   name: { flex: 1, paddingVertical: 12, paddingHorizontal: 12, gap: 2 },
   value: { width: 76, alignItems: 'center', justifyContent: 'center', paddingVertical: 12, textAlign: 'center' },
-  premium: { backgroundColor: '#FFF0E8' },
-  premiumHeader: { color: '#B5501B' },
-  title: { fontSize: 14, fontWeight: '700', color: '#111827' },
-  desc: { fontSize: 12, color: '#6b7280', lineHeight: 16 },
-  cell: { fontSize: 13, fontWeight: '600', color: '#111827', textAlign: 'center' },
+  premium: { backgroundColor: THEME.accentLight },
+  premiumHeader: { color: COLORS.accent },
+  title: { fontSize: TEXT.small, fontWeight: '700', color: THEME.text },
+  desc: { fontSize: TEXT.label, color: THEME.secondary, lineHeight: 16 },
+  cell: { fontSize: TEXT.small, fontWeight: '600', color: THEME.text, textAlign: 'center' },
 });
 
 export default PlanComparison;

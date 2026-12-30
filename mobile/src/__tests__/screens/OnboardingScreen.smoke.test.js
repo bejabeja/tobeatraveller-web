@@ -2,6 +2,7 @@ const mockDispatch = jest.fn();
 jest.mock('react-redux', () => ({ useDispatch: () => mockDispatch, useSelector: (selector) => selector() }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key, vars) => (vars ? `${key}:${vars.count}` : key) }) }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   ...jest.requireActual('../../../../shared/src/utils/placeName.js'),
   followUser: jest.fn(),
   unfollowUser: jest.fn(),

@@ -4,7 +4,7 @@ import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { countMaintenanceDue, getVehicle, isNetworkError } from '@tobeatraveller/shared';
 import { cacheGet, cacheSet, vehicleCacheKey } from '../utils/offlineCache';
-import { COLORS, RADIUS, TEXT } from '../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME } from '../utils/styles';
 
 const loadVehicle = async (userId) => {
   try {
@@ -42,7 +42,7 @@ const MaintenanceDueNotice = ({ navigation, userId }) => {
 const styles = StyleSheet.create({
   notice: {
     flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingVertical: 10, paddingHorizontal: 14,
-    borderRadius: RADIUS.control, backgroundColor: COLORS.bgLight,
+    borderRadius: RADIUS.control, backgroundColor: THEME.accentLight,
   },
   text: { flex: 1, fontSize: TEXT.small, fontWeight: '600', color: COLORS.primaryDark },
 });

@@ -1,4 +1,5 @@
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   ...jest.requireActual('../../../../shared/src/utils/parseRichText.js'),
   ...jest.requireActual('../../../../shared/src/utils/constants/legal.js'),
 }));

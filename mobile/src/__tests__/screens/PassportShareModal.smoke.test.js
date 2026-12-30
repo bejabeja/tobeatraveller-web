@@ -17,7 +17,7 @@ jest.mock('@tobeatraveller/shared', () => {
   const countries = jest.requireActual('../../../../shared/src/utils/constants/countries.js');
   const analyticsEvents = jest.requireActual('../../../../shared/src/utils/analyticsEvents.js');
   const passportMap = jest.requireActual('../../../../shared/src/utils/passportMap.js');
-  return { ...analyticsEvents, ...badges, ...countries, ...passportMap, getUserPassport: jest.fn(), getMyReferralInfo: jest.fn(), ...jest.requireActual('../../../../shared/src/store/appConfig/appConfigSelectors.js') };
+  return { ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'), ...analyticsEvents, ...badges, ...countries, ...passportMap, getUserPassport: jest.fn(), getMyReferralInfo: jest.fn(), ...jest.requireActual('../../../../shared/src/store/appConfig/appConfigSelectors.js') };
 });
 
 jest.mock('../../utils/config', () => ({ WEB_URL: 'https://tobeatraveller.test' }));

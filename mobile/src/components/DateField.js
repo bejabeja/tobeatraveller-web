@@ -3,7 +3,7 @@ import { Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } 
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 import { formatCalendarDay, localCalendarDay } from '@tobeatraveller/shared';
-import { COLORS, FIELD_BOX, shadow } from '../utils/styles';
+import { COLORS, FIELD_BOX, RADIUS, shadow, TEXT, THEME } from '../utils/styles';
 
 // Short enough for two fields side by side (a trip's start and end).
 const SHORT_DAY = { day: 'numeric', month: 'short', year: 'numeric' };
@@ -27,7 +27,7 @@ const DateField = ({ value, onChange, style, minimumDate, accessibilityLabel }) 
         value={value}
         onChangeText={onChange}
         placeholder={t('common.datePlaceholder')}
-        placeholderTextColor="#6b7280"
+        placeholderTextColor={THEME.secondary}
         keyboardType="numbers-and-punctuation"
         accessibilityLabel={accessibilityLabel}
       />
@@ -81,18 +81,18 @@ const DateField = ({ value, onChange, style, minimumDate, accessibilityLabel }) 
 
 const styles = StyleSheet.create({
   text: { fontSize: FIELD_BOX.fontSize, color: FIELD_BOX.color },
-  placeholder: { color: '#6b7280' },
+  placeholder: { color: THEME.secondary },
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15,23,42,0.5)' },
   sheet: {
-    backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20,
+    backgroundColor: THEME.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20,
     paddingHorizontal: 12, paddingTop: 8, paddingBottom: 32,
     ...shadow(-4, 0.12, 16, 8),
   },
   done: {
-    marginTop: 8, marginHorizontal: 8, backgroundColor: COLORS.primary, borderRadius: 999,
+    marginTop: 8, marginHorizontal: 8, backgroundColor: COLORS.primary, borderRadius: RADIUS.pill,
     paddingVertical: 14, alignItems: 'center',
   },
-  doneText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  doneText: { color: '#fff', fontWeight: '700', fontSize: TEXT.body },
 });
 
 export default DateField;

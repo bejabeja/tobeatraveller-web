@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView,
@@ -8,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import {
   FEEDBACK_KINDS, FEEDBACK_MESSAGE_MAX_LENGTH, feedbackMessageError, sendFeedback, userFacingError,
 } from '@tobeatraveller/shared';
-import { COLORS, shadow } from '../../utils/styles';
+import { CHIP, CHIP_ON, CHIP_TEXT, CHIP_TEXT_ON, COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 
 // The screen a stack route shows, down through the navigators nested in it (the tabs).
@@ -56,7 +57,7 @@ const FeedbackScreen = ({ navigation }) => {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.backText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} accessibilityRole="header">{t('feedback.title')}</Text>
         <View style={styles.headerSpacer} />
@@ -96,7 +97,7 @@ const FeedbackScreen = ({ navigation }) => {
               onChangeText={setMessage}
               maxLength={FEEDBACK_MESSAGE_MAX_LENGTH}
               placeholder={t('feedback.messagePlaceholder')}
-              placeholderTextColor="#6b7280"
+              placeholderTextColor={THEME.secondary}
               multiline
               accessibilityLabel={t('feedback.messageLabel')}
             />
@@ -121,48 +122,41 @@ const FeedbackScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#f8fafc' },
+  root: { flex: 1, backgroundColor: THEME.page },
   flex: { flex: 1 },
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.page,
   },
-  back: { width: 40, padding: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '700', color: '#111827' },
+  back: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
   headerSpacer: { width: 40 },
   scroll: { padding: 16, gap: 14 },
-  intro: { fontSize: 14, color: '#6b7280', lineHeight: 20 },
+  intro: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 20 },
   card: {
-    backgroundColor: '#fff', borderRadius: 14, padding: 16,
-    ...shadow(2, 0.06, 8, 2),
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, padding: 16,
   },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 8 },
+  label: { fontSize: TEXT.small, fontWeight: '600', color: THEME.paragraph, marginBottom: 8 },
   messageLabel: { marginTop: 16 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 999,
-    backgroundColor: '#f7f9fc', paddingVertical: 8, paddingHorizontal: 14,
-  },
-  chipSelected: { borderColor: COLORS.primary, backgroundColor: COLORS.primary },
-  chipText: { fontSize: 14, fontWeight: '600', color: '#374151' },
-  chipTextSelected: { color: '#fff' },
+  chip: CHIP,
+  chipSelected: CHIP_ON,
+  chipText: CHIP_TEXT,
+  chipTextSelected: CHIP_TEXT_ON,
   input: {
-    minHeight: 120, borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10,
-    backgroundColor: '#f7f9fc', paddingVertical: 11, paddingHorizontal: 13,
-    fontSize: 15, color: '#111827', textAlignVertical: 'top',
+    minHeight: 120, borderWidth: 1.5, borderColor: THEME.control, borderRadius: RADIUS.control,
+    backgroundColor: THEME.surface, paddingVertical: 11, paddingHorizontal: 13,
+    fontSize: TEXT.body, color: THEME.text, textAlignVertical: 'top',
   },
-  hint: { fontSize: 12, color: '#6b7280', marginTop: 6 },
-  note: { fontSize: 12, color: '#6b7280', lineHeight: 18 },
+  hint: { fontSize: TEXT.label, color: THEME.secondary, marginTop: 6 },
+  note: { fontSize: TEXT.label, color: THEME.secondary, lineHeight: 18 },
   submit: {
-    backgroundColor: COLORS.primary, borderRadius: 999,
-    paddingVertical: 15, alignItems: 'center',
-    ...shadow(4, 0.2, 10, 4),
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center',
   },
   submitDisabled: { opacity: 0.5 },
-  submitText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  submitText: { color: '#fff', fontWeight: '700', fontSize: TEXT.body },
 });
 
 export default FeedbackScreen;

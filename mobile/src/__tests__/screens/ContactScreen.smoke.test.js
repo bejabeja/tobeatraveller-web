@@ -3,6 +3,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key) => `translated:${key}`, i18n: { resolvedLanguage: 'es' } }),
 }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   ...jest.requireActual('../../../../shared/src/utils/schemasValidation.js'),
   ...jest.requireActual('../../../../shared/src/utils/validationMessages.js'),
   selectMe: () => null,

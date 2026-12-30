@@ -3,7 +3,6 @@ jest.mock('@react-navigation/native', () => {
   return { useFocusEffect: (callback) => { useEffect(() => { callback(); }, []); } };
 });
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key, vars) => (vars ? `${key}:${Object.values(vars).join('/')}` : key) }) }));
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('react-redux', () => ({ useSelector: (selector) => selector() }));
 jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),

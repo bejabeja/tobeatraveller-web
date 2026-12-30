@@ -1,13 +1,15 @@
 import { Component } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../utils/styles';
+import { Ionicons } from '@expo/vector-icons';
 
 const ErrorFallback = ({ onRetry }) => {
   const { t } = useTranslation();
 
   return (
     <View style={styles.container}>
-      <Text style={styles.icon}>⚠️</Text>
+      <Ionicons name="alert-circle-outline" size={36} color={THEME.secondary} />
       <Text style={styles.title} accessibilityRole="header">{t('errors.title')}</Text>
       <Text style={styles.message}>{t('errors.somethingWrong')}</Text>
       <TouchableOpacity style={styles.btn} onPress={onRetry} accessibilityRole="button">
@@ -38,12 +40,11 @@ class ErrorBoundary extends Component {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: '#fff' },
-  icon: { fontSize: 44, marginBottom: 12 },
-  title: { fontSize: 20, fontWeight: '800', color: '#111827', marginBottom: 8, textAlign: 'center' },
-  message: { fontSize: 15, color: '#6b7280', textAlign: 'center', marginBottom: 24 },
-  btn: { backgroundColor: '#B5501B', borderRadius: 999, paddingVertical: 12, paddingHorizontal: 28 },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: THEME.page },
+  title: { marginTop: 12, fontSize: TEXT.page, fontWeight: '700', color: THEME.text, marginBottom: 8, textAlign: 'center' },
+  message: { fontSize: TEXT.body, color: THEME.secondary, textAlign: 'center', marginBottom: 24 },
+  btn: { backgroundColor: COLORS.primary, borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 28 },
+  btnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.body },
 });
 
 export default ErrorBoundary;

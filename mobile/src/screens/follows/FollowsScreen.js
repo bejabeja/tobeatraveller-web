@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import {
   FlatList, Image, StyleSheet,
@@ -14,7 +15,7 @@ import {
 import { cardInnerActions } from '../../utils/accessibility';
 import { trackEvent } from '../../utils/analytics';
 import { UserRowSkeleton } from '../../components/Skeleton';
-import { shadow } from '../../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 
 // type: 'followers' | 'following'
 const FollowsScreen = ({ route, navigation }) => {
@@ -72,7 +73,7 @@ const FollowsScreen = ({ route, navigation }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.close')}
         >
-          <Text style={styles.closeText}>✕</Text>
+          <Ionicons name="close" size={18} color={THEME.secondary} />
         </TouchableOpacity>
       </View>
 
@@ -95,7 +96,7 @@ const FollowsScreen = ({ route, navigation }) => {
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>{type === 'followers' ? '👥' : '🔭'}</Text>
+              <Ionicons name="people-outline" size={36} color={THEME.secondary} />
               <Text style={styles.emptyText}>
                 {type === 'followers' ? t('followers.noFollowers') : t('followers.notFollowingAnyone')}
               </Text>
@@ -186,57 +187,53 @@ const UserRow = ({ user, me, dispatch, onPress }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   handle: {
     width: 36, height: 4, borderRadius: 2,
-    backgroundColor: '#d1d5db',
+    backgroundColor: THEME.control,
     alignSelf: 'center', marginTop: 10, marginBottom: 4,
   },
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14,
-    backgroundColor: '#f8fafc',
-    borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
+    backgroundColor: THEME.page,
   },
   closeBtn: {
-    width: 32, height: 32, borderRadius: 16,
-    backgroundColor: '#f3f4f6',
+    width: TOUCH_SIZE, height: TOUCH_SIZE, marginRight: -10,
     alignItems: 'center', justifyContent: 'center',
   },
-  closeText: { fontSize: 13, color: '#6b7280', fontWeight: '600' },
-  title: { flex: 1, fontSize: 17, fontWeight: '800', color: '#111827' },
+  title: { flex: 1, fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
 
   list: { paddingHorizontal: 16, paddingTop: 8 },
 
   row: {
     flexDirection: 'row', alignItems: 'center',
     paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
+    borderBottomWidth: 1, borderBottomColor: THEME.line,
   },
   avatar: { width: 48, height: 48, borderRadius: 24, marginRight: 12 },
-  avatarFallback: { backgroundColor: '#B5501B', alignItems: 'center', justifyContent: 'center' },
-  avatarInitial: { color: '#fff', fontSize: 18, fontWeight: '700' },
+  avatarFallback: { backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center' },
+  avatarInitial: { color: '#fff', fontSize: TEXT.subsection, fontWeight: '700' },
 
   userInfo: { flex: 1 },
-  userName: { fontSize: 14, fontWeight: '700', color: '#111827' },
-  userHandle: { fontSize: 13, color: '#6b7280', marginTop: 1 },
-  userTrips: { fontSize: 12, color: '#6b7280', marginTop: 1 },
+  userName: { fontSize: TEXT.small, fontWeight: '700', color: THEME.text },
+  userHandle: { fontSize: TEXT.small, color: THEME.secondary, marginTop: 1 },
+  userTrips: { fontSize: TEXT.label, color: THEME.secondary, marginTop: 1 },
 
   followBtn: {
-    borderWidth: 1.5, borderColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 6, paddingHorizontal: 16,
+    borderWidth: 1.5, borderColor: COLORS.accent, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 16,
   },
-  followBtnActive: { backgroundColor: '#f3f4f6', borderColor: '#e5e7eb' },
+  followBtnActive: { backgroundColor: THEME.surface, borderColor: THEME.control },
   btnDisabled: { opacity: 0.5 },
-  followBtnText: { fontSize: 13, fontWeight: '600', color: '#B5501B' },
-  followBtnTextActive: { color: '#6b7280' },
+  followBtnText: { fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent },
+  followBtnTextActive: { color: THEME.secondary },
 
   empty: { alignItems: 'center', paddingTop: 60 },
-  emptyEmoji: { fontSize: 40, marginBottom: 12 },
-  emptyText: { fontSize: 15, color: '#6b7280' },
+  emptyText: { fontSize: TEXT.body, color: THEME.secondary },
   retryBtn: { marginTop: 12, paddingVertical: 10, paddingHorizontal: 24 },
-  retryBtnText: { color: '#B5501B', fontWeight: '700', fontSize: 14 },
+  retryBtnText: { color: COLORS.accent, fontWeight: '600', fontSize: TEXT.small },
 });
 
 export default FollowsScreen;

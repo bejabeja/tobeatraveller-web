@@ -10,8 +10,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { ANALYTICS_EVENTS, checkUsernameAvailable, clearError as clearAuthError, PASSWORD_MIN_LENGTH, registerUser, selectAuthError, translateApiError } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
-import { shadow, textShadow } from '../../utils/styles';
+import { COLORS, FIELD_BOX, RADIUS, shadow, TEXT, textShadow, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { RichText } from '../../components/RichText';
+import { Ionicons } from '@expo/vector-icons';
 
 const AUTH_BG = require('../../../assets/auth.webp');
 const { height: SCREEN_H } = Dimensions.get('window');
@@ -120,7 +121,6 @@ const RegisterScreen = ({ navigation }) => {
       >
         {/* Branding: flex:1 fills all space above the sheet */}
         <View style={[styles.branding, { paddingTop: insets.top + 20 }]}>
-          <Text style={styles.brandIcon}>🌍</Text>
           <Text style={styles.brandName}>ToBeATraveller</Text>
           <Text style={styles.tagline}>{t('auth.taglineRegister')}</Text>
         </View>
@@ -188,7 +188,7 @@ const RegisterScreen = ({ navigation }) => {
                     accessibilityRole="button"
                     accessibilityLabel={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   >
-                    <Text style={styles.eyeIcon}>{showPassword ? '🙈' : '👁'}</Text>
+                    <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={THEME.secondary} />
                   </TouchableOpacity>
                 }
               />
@@ -221,7 +221,7 @@ const RegisterScreen = ({ navigation }) => {
                   activeOpacity={0.8}
                 >
                   <View style={[styles.checkbox, ageConfirmed && styles.checkboxChecked, errors.ageConfirmed && styles.checkboxError]}>
-                    {ageConfirmed && <Text style={styles.checkmark}>✓</Text>}
+                    {ageConfirmed && <Ionicons name="checkmark" size={16} color="#fff" />}
                   </View>
                   <RichText
                     text={t('auth.ageConfirm')}
@@ -237,7 +237,7 @@ const RegisterScreen = ({ navigation }) => {
                   activeOpacity={0.8}
                 >
                   <View style={[styles.checkbox, termsAccepted && styles.checkboxChecked, errors.termsAccepted && styles.checkboxError]}>
-                    {termsAccepted && <Text style={styles.checkmark}>✓</Text>}
+                    {termsAccepted && <Ionicons name="checkmark" size={16} color="#fff" />}
                   </View>
                   <Text style={[styles.consentText, errors.termsAccepted && styles.consentTextError]}>
                     {termsPrefix}
@@ -298,7 +298,7 @@ const Field = ({ label, error, right, ...inputProps }) => (
   <View style={fieldStyles.wrapper}>
     <Text style={fieldStyles.label}>{label}</Text>
     <View style={[fieldStyles.row, error && fieldStyles.rowError]}>
-      <TextInput style={fieldStyles.input} placeholderTextColor="#6b7280" accessibilityLabel={label} {...inputProps} />
+      <TextInput style={fieldStyles.input} placeholderTextColor={THEME.secondary} accessibilityLabel={label} {...inputProps} />
       {right}
     </View>
     {error ? <Text style={fieldStyles.error}>{error}</Text> : null}
@@ -315,19 +315,18 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
     justifyContent: 'flex-end',
   },
-  brandIcon: { fontSize: 30, marginBottom: 8 },
   brandName: {
-    fontSize: 18, fontWeight: '800', color: '#fff', letterSpacing: -0.3, marginBottom: 14,
+    fontSize: TEXT.subsection, fontWeight: '700', color: '#fff', letterSpacing: -0.3, marginBottom: 14,
     ...textShadow(1, 0.3, 4),
   },
   tagline: {
-    fontSize: 28, fontWeight: '800', color: '#fff', lineHeight: 34, letterSpacing: -0.5,
+    fontSize: 28, fontWeight: '700', color: '#fff', lineHeight: 34, letterSpacing: -0.5,
     ...textShadow(1, 0.25, 4),
   },
 
   sheetOuter: {
     borderTopLeftRadius: 28, borderTopRightRadius: 28,
-    backgroundColor: '#fff',
+    backgroundColor: THEME.surface,
     ...shadow(-8, 0.15, 24, 20),
   },
   sheetInner: {
@@ -338,75 +337,67 @@ const styles = StyleSheet.create({
 
   handle: {
     width: 36, height: 4, borderRadius: 2,
-    backgroundColor: '#e5e7eb',
+    backgroundColor: THEME.line,
     alignSelf: 'center', marginTop: 12, marginBottom: 20,
   },
-  title: { fontSize: 24, fontWeight: '800', color: '#111827', letterSpacing: -0.3, marginBottom: 4 },
-  subtitle: { fontSize: 14, color: '#6b7280', marginBottom: 16 },
+  title: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text, letterSpacing: -0.3, marginBottom: 4 },
+  subtitle: { fontSize: TEXT.small, color: THEME.secondary, marginBottom: 16 },
 
-  consentBox: { gap: 8, marginBottom: 4 },
-  consentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  consentBox: { marginBottom: 4 },
+  consentRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: TOUCH_SIZE },
   checkbox: {
-    width: 18, height: 18, borderRadius: 4, borderWidth: 1.5, borderColor: '#9ca3af',
-    alignItems: 'center', justifyContent: 'center', marginTop: 1, flexShrink: 0,
+    width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: THEME.secondary,
+    alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  checkboxChecked: { backgroundColor: '#B5501B', borderColor: '#B5501B' },
-  checkboxError: { borderColor: '#dc2626', borderWidth: 2 },
-  consentTextError: { color: '#dc2626' },
-  checkmark: { color: '#fff', fontSize: 11, fontWeight: '700' },
-  consentText: { fontSize: 12, color: '#6b7280', lineHeight: 18, flex: 1 },
-  consentTextBold: { fontWeight: '700', color: '#111827' },
-  consentBold: { fontWeight: '600', color: '#374151' },
-  consentLink: { color: '#B5501B', fontWeight: '500' },
-  referralToggle: { alignSelf: 'flex-start', paddingVertical: 8, marginBottom: 8 },
-  referralToggleText: { color: '#B5501B', fontSize: 14, textDecorationLine: 'underline' },
-  required: { color: '#dc2626', fontWeight: '700' },
-  consentError: { fontSize: 11, color: '#dc2626', marginLeft: 28 },
-  authError: { color: '#dc2626', fontSize: 13, textAlign: 'center', marginBottom: 4 },
+  checkboxChecked: { backgroundColor: COLORS.accent, borderColor: COLORS.accent },
+  checkboxError: { borderColor: THEME.error, borderWidth: 2 },
+  consentTextError: { color: THEME.error },
+  consentText: { fontSize: TEXT.small, color: THEME.paragraph, lineHeight: 19, flex: 1 },
+  consentTextBold: { fontWeight: '700', color: THEME.text },
+  consentLink: { color: COLORS.accent, fontWeight: '500' },
+  referralToggle: { alignSelf: 'flex-start', minHeight: TOUCH_SIZE, justifyContent: 'center' },
+  referralToggleText: { color: COLORS.accent, fontSize: TEXT.small, fontWeight: '600' },
+  consentError: { fontSize: TEXT.label, color: THEME.error, marginLeft: 34 },
+  authError: { color: THEME.error, fontSize: TEXT.small, textAlign: 'center', marginBottom: 4 },
   authErrorLink: { fontWeight: '700', textDecorationLine: 'underline' },
 
   btn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 15, alignItems: 'center', marginTop: 8, marginBottom: 10,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center', marginTop: 8, marginBottom: 10,
   },
   btnDisabled: { opacity: 0.6 },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  btnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.body },
 
-  divider: { height: 1, backgroundColor: '#e5e7eb', marginVertical: 16 },
+  divider: { height: 1, backgroundColor: THEME.line, marginTop: 16, marginBottom: 4 },
 
-  link: { textAlign: 'center', color: '#6b7280', fontSize: 14, marginBottom: 10 },
-  linkAccent: { color: '#B5501B', fontWeight: '600' },
-  browse: { textAlign: 'center', color: '#6b7280', fontSize: 13 },
+  link: { textAlign: 'center', color: THEME.secondary, fontSize: TEXT.small, paddingVertical: 14 },
+  linkAccent: { color: COLORS.accent, fontWeight: '600' },
+  browse: { textAlign: 'center', color: COLORS.accent, fontWeight: '600', fontSize: TEXT.small, paddingVertical: 14 },
 
   usernamePill: {
-    borderRadius: 999,
+    borderRadius: RADIUS.pill,
     paddingVertical: 3, paddingHorizontal: 8,
     marginRight: 10, flexShrink: 0,
   },
-  pill_checking: { backgroundColor: '#f1f5f9' },
-  pill_available: { backgroundColor: '#f0fdf4' },
-  pill_taken: { backgroundColor: '#fef2f2' },
-  usernameText: { fontSize: 12, fontWeight: '600' },
-  pillText_checking: { color: '#6b7280' },
-  pillText_available: { color: '#15803d' },
-  pillText_taken: { color: '#dc2626' },
+  pill_checking: { backgroundColor: THEME.surfaceMuted },
+  pill_available: { backgroundColor: THEME.accentLight },
+  pill_taken: { backgroundColor: THEME.errorLight },
+  usernameText: { fontSize: TEXT.label, fontWeight: '600' },
+  pillText_checking: { color: THEME.secondary },
+  pillText_available: { color: COLORS.accent },
+  pillText_taken: { color: THEME.error },
 
-  eyeBtn: { paddingHorizontal: 12 },
-  eyeIcon: { fontSize: 16 },
+  eyeBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
 });
 
 const fieldStyles = StyleSheet.create({
-  wrapper: { marginBottom: 12 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 5 },
-  row: {
-    flexDirection: 'row', alignItems: 'center',
-    borderWidth: 1.5, borderColor: '#dde3ec',
-    borderRadius: 10, backgroundColor: '#f7f9fc',
-  },
-  rowError: { borderColor: '#dc2626' },
-  input: { flex: 1, paddingVertical: 13, paddingHorizontal: 14, fontSize: 15, color: '#111827' },
-  error: { fontSize: 12, color: '#dc2626', marginTop: 4 },
-  hint: { fontSize: 12, color: '#6b7280', marginBottom: 12 },
+  wrapper: { marginBottom: 14 },
+  label: { marginBottom: 6, fontSize: TEXT.small, fontWeight: '600', color: THEME.text },
+  row: { ...FIELD_BOX, flexDirection: 'row', alignItems: 'center', paddingVertical: 0, paddingRight: 4 },
+  rowError: { borderColor: THEME.error },
+  input: { flex: 1, minWidth: 0, minHeight: TOUCH_SIZE, fontSize: FIELD_BOX.fontSize, color: FIELD_BOX.color },
+  error: { marginTop: 4, fontSize: TEXT.small, color: THEME.error },
+  hint: { marginTop: -8, marginBottom: 12, fontSize: TEXT.small, color: THEME.secondary },
 });
 
 export default RegisterScreen;

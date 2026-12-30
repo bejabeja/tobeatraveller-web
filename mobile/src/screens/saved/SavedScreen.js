@@ -1,7 +1,7 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, RefreshControl,
+  FlatList, RefreshControl,
   StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,8 @@ import { getUserFavorites, selectIsAuthenticated } from '@tobeatraveller/shared'
 import ItineraryCard from '../../components/ItineraryCard';
 import { ItineraryCardSkeleton } from '../../components/Skeleton';
 import { buildSkeletonItems, FILLER_ITEM_ID, padForTwoColumns } from '../../utils/gridListHelpers';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
+import { Ionicons } from '@expo/vector-icons';
 
 const SavedScreen = ({ navigation }) => {
   const { t } = useTranslation();
@@ -57,7 +59,7 @@ const SavedScreen = ({ navigation }) => {
       <View style={[styles.container, { paddingTop: insets.top }]}>
         <Header t={t} />
         <View style={styles.unauthCenter}>
-          <Text style={styles.unauthEmoji}>🔖</Text>
+          <Ionicons name="bookmark-outline" size={36} color={THEME.secondary} />
           <Text style={styles.unauthTitle}>{t('favorites.saveTripsYouLove')}</Text>
           <Text style={styles.unauthSubtitle}>
             {t('favorites.signInToBookmark')}
@@ -89,7 +91,7 @@ const SavedScreen = ({ navigation }) => {
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#B5501B" />
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={COLORS.primary} />
         }
         ListEmptyComponent={loadFailed ? (
           <View style={styles.emptyState}>
@@ -100,7 +102,7 @@ const SavedScreen = ({ navigation }) => {
           </View>
         ) : (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>🔖</Text>
+            <Ionicons name="bookmark-outline" size={36} color={THEME.secondary} />
             <Text style={styles.emptyTitle}>{t('favorites.noSavedTrips')}</Text>
             <Text style={styles.emptySubtitle}>
               {t('favorites.noSavedTripsDesc')}
@@ -131,48 +133,45 @@ const Header = ({ count, t }) => (
 );
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    paddingHorizontal: 20, paddingTop: 16, paddingBottom: 14,
-    backgroundColor: '#f8fafc',
+    paddingHorizontal: 16, paddingTop: 14, paddingBottom: 14,
+    backgroundColor: THEME.page,
   },
-  headerTitle: { fontSize: 24, fontWeight: '800', color: '#111827' },
+  headerTitle: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
   headerCount: {
-    fontSize: 13, fontWeight: '600', color: '#B5501B',
-    backgroundColor: '#FFF0E8', borderRadius: 999,
+    fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent,
+    backgroundColor: THEME.accentLight, borderRadius: RADIUS.pill,
     paddingVertical: 2, paddingHorizontal: 8,
   },
 
   list: { paddingHorizontal: 12, paddingTop: 4 },
   row: { gap: 12, marginBottom: 12 },
   cardWrapper: { flex: 1 },
-  cardWrapperHalf: { flex: 0, width: '47.5%' },
 
   emptyState: {
     alignItems: 'center', paddingTop: 60, paddingHorizontal: 32,
   },
-  emptyEmoji: { fontSize: 48, marginBottom: 16 },
-  emptyAction: { marginTop: 20, backgroundColor: '#B5501B', borderRadius: 999, paddingVertical: 11, paddingHorizontal: 28 },
-  emptyActionText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: '#111827', marginBottom: 8 },
-  emptySubtitle: { fontSize: 14, color: '#6b7280', textAlign: 'center', lineHeight: 21 },
+  emptyAction: { marginTop: 20, backgroundColor: COLORS.accent, borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 28 },
+  emptyActionText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
+  emptyTitle: { fontSize: TEXT.subsection, fontWeight: '700', color: THEME.text, marginBottom: 8 },
+  emptySubtitle: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', lineHeight: 21 },
 
   unauthCenter: {
     flex: 1, alignItems: 'center', justifyContent: 'center',
     paddingHorizontal: 32, paddingBottom: 60,
   },
-  unauthEmoji: { fontSize: 52, marginBottom: 16 },
-  unauthTitle: { fontSize: 20, fontWeight: '800', color: '#111827', marginBottom: 8 },
-  unauthSubtitle: { fontSize: 14, color: '#6b7280', textAlign: 'center', lineHeight: 21, marginBottom: 28 },
+  unauthTitle: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text, marginBottom: 8 },
+  unauthSubtitle: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', lineHeight: 21, marginBottom: 28 },
   signInBtn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 13, paddingHorizontal: 40, marginBottom: 14,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 40, marginBottom: 14,
   },
-  signInBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  createLink: { fontSize: 14, color: '#6b7280' },
-  createLinkAccent: { color: '#B5501B', fontWeight: '600' },
+  signInBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.body },
+  createLink: { fontSize: TEXT.small, color: THEME.secondary },
+  createLinkAccent: { color: COLORS.accent, fontWeight: '600' },
 });
 
 export default SavedScreen;

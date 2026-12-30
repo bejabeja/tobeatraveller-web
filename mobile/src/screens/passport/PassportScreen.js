@@ -19,11 +19,7 @@ import { usePassportLeaderboard } from '../../hooks/usePassportLeaderboard';
 import { useUserPassport } from '../../hooks/useUserPassport';
 import { trackEvent } from '../../utils/analytics';
 import { SkeletonBox } from '../../components/Skeleton';
-
-const PASSPORT_NAVY = '#1b2a41';
-const PASSPORT_GOLD = '#d9a441';
-const PASSPORT_PAPER = '#fbf6ec';
-const PASSPORT_INK_MUTED = '#8a8172';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 
 // "2026-03-01" is a calendar date, not an instant: parsed as local so it
 // never shifts to the previous month in timezones west of UTC.
@@ -67,7 +63,9 @@ const AchievementStamp = ({ achievement, language, t }) => {
       )}
       {/* Only the owner sees it as earned: a private family, or one others see locked. */}
       {earned && (isPrivate || visibleToOthers === false) && (
-        <Ionicons name="lock-closed-outline" size={12} color={PASSPORT_INK_MUTED} style={styles.privateIcon} accessibilityLabel={t('badges.onlyYou')} />
+        <View style={styles.privateIcon} accessible accessibilityLabel={t('badges.onlyYou')}>
+          <Ionicons name="lock-closed-outline" size={14} color={THEME.secondary} />
+        </View>
       )}
     </View>
   );
@@ -85,7 +83,9 @@ const CountryStamp = ({ country, language, t }) => {
         {parseDate(country.firstVisitedOn).toLocaleDateString(language, { month: 'short', year: 'numeric' }).toUpperCase()}
       </Text>
       {country.isPrivate && (
-        <Ionicons name="lock-closed-outline" size={12} color={PASSPORT_INK_MUTED} style={styles.privateIcon} accessibilityLabel={t('badges.onlyYou')} />
+        <View style={styles.privateIcon} accessible accessibilityLabel={t('badges.onlyYou')}>
+          <Ionicons name="lock-closed-outline" size={14} color={THEME.secondary} />
+        </View>
       )}
     </View>
   );
@@ -159,7 +159,7 @@ const CountriesInCommon = ({ comparison, t }) => {
   return (
     <View style={styles.compare}>
       <Text style={styles.compareTitle}>
-        🤝 {inCommon.length > 0 ? t('passport.compareInCommon', { count: inCommon.length }) : t('passport.compareNone')}
+        {inCommon.length > 0 ? t('passport.compareInCommon', { count: inCommon.length }) : t('passport.compareNone')}
       </Text>
       {inCommon.length > 0 && (
         <Text style={styles.compareFlags}>
@@ -182,7 +182,7 @@ const PassportLeaderboard = ({ navigation, privateCountries, t }) => {
   if (loading) return null;
 
   return (
-    <View style={styles.section}>
+    <View>
       <Text style={styles.sectionTitle}>{t('passport.leaderboardTitle')}</Text>
       <Text style={styles.sectionHint}>{t('passport.leaderboardHint')}</Text>
       {error && (
@@ -313,7 +313,7 @@ const PassportScreen = ({ navigation, route }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.backText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{t('passport.title')}</Text>
         {isOwner && passport && (
@@ -324,7 +324,7 @@ const PassportScreen = ({ navigation, route }) => {
             accessibilityRole="button"
             accessibilityLabel={t('passport.share')}
           >
-            <Ionicons name="share-outline" size={22} color="#374151" />
+            <Ionicons name="share-outline" size={22} color={THEME.paragraph} />
           </TouchableOpacity>
         )}
       </View>
@@ -346,7 +346,6 @@ const PassportScreen = ({ navigation, route }) => {
           {isOwner && <RecapBanner onPress={() => navigation.navigate('Recap', { from: RECAP_SOURCES.PASSPORT })} />}
 
           <View style={styles.cover}>
-            <View style={styles.coverFrame} pointerEvents="none" />
             <Text style={styles.coverKicker}>{t('passport.title').toUpperCase()} · TOBEATRAVELLER</Text>
             <Text style={styles.coverTitle}>{title}</Text>
             <Text style={styles.coverStats}>
@@ -361,7 +360,7 @@ const PassportScreen = ({ navigation, route }) => {
           )}
           {passport.comparison && <CountriesInCommon comparison={passport.comparison} t={t} />}
 
-          <View style={styles.section}>
+          <View>
             <Text style={styles.sectionTitle}>{t('passport.countries')}</Text>
             {isOwner && <Text style={styles.sectionHint}>{t('passport.countriesHowTo')}</Text>}
             <PassportMap passport={passport} />
@@ -379,7 +378,7 @@ const PassportScreen = ({ navigation, route }) => {
           </View>
 
           {(isOwner || declaredCodes.length > 0) && (
-            <View style={styles.section}>
+            <View>
               <View style={styles.sectionHeader}>
                 <Text style={[styles.sectionTitle, styles.sectionHeaderTitle]}>
                   {isOwner ? t('passport.declaredTitleOwn') : t('passport.declaredTitleOther')}
@@ -407,11 +406,11 @@ const PassportScreen = ({ navigation, route }) => {
 
           {isOwner && <PassportLeaderboard navigation={navigation} privateCountries={passport.countries.filter((country) => country.isPrivate).length} t={t} />}
 
-          <View style={styles.section}>
+          <View>
             <Text style={styles.sectionTitle}>{t('passport.achievements')}</Text>
             {hasPrivateStamps && (
               <View style={styles.privateLegend}>
-                <Ionicons name="lock-closed-outline" size={12} color={PASSPORT_INK_MUTED} />
+                <Ionicons name="lock-closed-outline" size={12} color={THEME.secondary} />
                 <Text style={[styles.sectionHint, styles.privateLegendText]}>{t('passport.privateStampsLegend')}</Text>
               </View>
             )}
@@ -466,98 +465,81 @@ const PassportScreen = ({ navigation, route }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
+    backgroundColor: THEME.page,
   },
-  backBtn: { marginRight: 10, padding: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: '#111827' },
-  shareBtn: { marginLeft: 10, padding: 4 },
+  backBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, fontSize: TEXT.card, fontWeight: '700', color: THEME.text },
+  shareBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
   // As tall as the cover and the countries' map, so nothing moves when they arrive.
-  coverSkeleton: { height: 112, borderRadius: 18 },
-  sectionSkeleton: { height: 360, borderRadius: 18 },
-  errorText: { margin: 24, marginBottom: 12, textAlign: 'center', color: '#b91c1c' },
+  coverSkeleton: { height: 112, borderRadius: RADIUS.card },
+  sectionSkeleton: { height: 360, borderRadius: RADIUS.card },
+  errorText: { margin: 24, marginBottom: 12, textAlign: 'center', color: THEME.error },
   retryBtn: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 24 },
-  retryBtnText: { color: '#B5501B', fontWeight: '700', fontSize: 14 },
-  content: { padding: 16, gap: 16 },
+  retryBtnText: { color: COLORS.accent, fontWeight: '600', fontSize: TEXT.small },
+  content: { padding: 16, gap: 28 },
 
-  cover: {
-    padding: 24, borderRadius: 18, alignItems: 'center',
-    backgroundColor: PASSPORT_NAVY, overflow: 'hidden',
-  },
-  coverFrame: {
-    position: 'absolute', top: 8, left: 8, right: 8, bottom: 8,
-    borderWidth: 1, borderColor: 'rgba(217, 164, 65, 0.45)', borderRadius: 12,
-  },
-  coverKicker: { fontSize: 10, letterSpacing: 2.5, color: PASSPORT_GOLD, opacity: 0.85 },
-  coverTitle: { marginTop: 8, fontSize: 22, fontWeight: '800', color: PASSPORT_GOLD, textAlign: 'center' },
-  coverStats: { marginTop: 4, fontSize: 13, color: 'rgba(255, 255, 255, 0.85)', textAlign: 'center' },
+  cover: { gap: 4 },
+  coverKicker: { fontSize: TEXT.label, fontWeight: '700', letterSpacing: 1, color: COLORS.accent },
+  coverTitle: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
+  coverStats: { fontSize: TEXT.small, color: THEME.secondary },
 
-  start: {
-    gap: 10, padding: 16, borderRadius: 18,
-    backgroundColor: PASSPORT_PAPER, borderWidth: 2, borderStyle: 'dashed', borderColor: PASSPORT_GOLD,
-  },
-  startTitle: { fontSize: 17, fontWeight: '800', color: PASSPORT_NAVY },
-  startIntro: { fontSize: 13, lineHeight: 18, color: PASSPORT_INK_MUTED },
+  start: { gap: 8 },
+  startTitle: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text },
+  startIntro: { fontSize: TEXT.small, lineHeight: 18, color: THEME.secondary },
   startStep: {
-    flexDirection: 'row', gap: 12, padding: 12, borderRadius: 12,
-    backgroundColor: '#fff', borderWidth: 1, borderColor: 'rgba(217, 164, 65, 0.45)',
+    flexDirection: 'row', gap: 12, padding: 16, borderRadius: RADIUS.card, backgroundColor: THEME.surface,
   },
   // A View, not a Text: iOS doesn't round a Text's border reliably.
   startNumber: {
-    width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: PASSPORT_GOLD,
+    width: 28, height: 28, borderRadius: 14, backgroundColor: THEME.accentLight,
     alignItems: 'center', justifyContent: 'center',
   },
-  startNumberText: { fontSize: 12, fontWeight: '800', color: PASSPORT_GOLD },
+  startNumberText: { fontSize: TEXT.small, fontWeight: '700', color: COLORS.accent },
   startText: { flex: 1, gap: 2 },
-  startStepTitle: { fontSize: 15, fontWeight: '700', color: PASSPORT_NAVY },
-  startStepHint: { fontSize: 12, lineHeight: 17, color: PASSPORT_INK_MUTED },
+  startStepTitle: { fontSize: TEXT.body, fontWeight: '600', color: THEME.text },
+  startStepHint: { fontSize: TEXT.small, lineHeight: 19, color: THEME.secondary },
   startLinks: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
-  startLink: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: PASSPORT_NAVY },
-  startLinkText: { fontSize: 12, fontWeight: '700', color: '#fff' },
+  startLink: { minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 14, borderRadius: RADIUS.control, borderWidth: 1.5, borderColor: COLORS.accent },
+  startLinkText: { fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent },
 
-  section: {
-    padding: 16, borderRadius: 18,
-    backgroundColor: PASSPORT_PAPER, borderWidth: 1, borderColor: '#efe4cf',
-  },
-  sectionTitle: { fontSize: 17, fontWeight: '800', color: PASSPORT_NAVY },
+  sectionTitle: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  compare: {
-    alignItems: 'center', gap: 4, padding: 14, borderRadius: 18,
-    backgroundColor: PASSPORT_PAPER, borderWidth: 1, borderColor: '#efe4cf',
+  compare: { gap: 4, padding: 16, borderRadius: RADIUS.card, backgroundColor: THEME.accentLight },
+  compareTitle: { fontSize: TEXT.card, fontWeight: '600', color: THEME.text },
+  compareFlags: { fontSize: TEXT.section, lineHeight: 28 },
+  compareMissing: { fontSize: TEXT.small, color: THEME.paragraph },
+  leaderboardExplore: { color: COLORS.accent, fontWeight: '700' },
+  leaderboardRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, marginTop: 8,
+    paddingHorizontal: 16, borderRadius: RADIUS.card, backgroundColor: THEME.surface,
   },
-  compareTitle: { fontSize: 16, fontWeight: '800', color: PASSPORT_NAVY, textAlign: 'center' },
-  compareFlags: { fontSize: 20, lineHeight: 28, textAlign: 'center' },
-  compareMissing: { fontSize: 13, color: PASSPORT_INK_MUTED, textAlign: 'center' },
-  leaderboardExplore: { color: '#B5501B', fontWeight: '700' },
-  leaderboardRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 12 },
-  leaderboardRowMe: { backgroundColor: 'rgba(217, 164, 65, 0.18)' },
-  leaderboardRank: { width: 22, textAlign: 'center', fontSize: 15, fontWeight: '800', color: PASSPORT_GOLD },
-  leaderboardAvatar: { width: 34, height: 34, borderRadius: 17 },
-  leaderboardAvatarFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#B5501B' },
-  leaderboardAvatarInitial: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  leaderboardName: { flex: 1, fontSize: 14, color: PASSPORT_NAVY },
-  leaderboardNameMe: { fontWeight: '800' },
-  leaderboardCount: { fontSize: 12, color: PASSPORT_INK_MUTED },
+  leaderboardRowMe: { backgroundColor: THEME.accentLight },
+  leaderboardRank: { width: 22, textAlign: 'center', fontSize: TEXT.body, fontWeight: '700', color: THEME.text },
+  leaderboardAvatar: { width: 36, height: 36, borderRadius: 18 },
+  leaderboardAvatarFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.accent },
+  leaderboardAvatarInitial: { color: '#fff', fontWeight: '700', fontSize: TEXT.small },
+  leaderboardName: { flex: 1, fontSize: TEXT.body, color: THEME.text },
+  leaderboardNameMe: { fontWeight: '700' },
+  leaderboardCount: { fontSize: TEXT.small, color: THEME.paragraph },
   sectionHeaderTitle: { flex: 1 },
-  declaredEdit: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: '#d9a441' },
-  declaredEditText: { fontSize: 12, fontWeight: '700', color: '#b08a45' },
+  declaredEdit: { minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 8 },
+  declaredEditText: { fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent },
   // Marked by the user, not earned: dashed and faded, without date or tilt.
   declaredCountry: {
     width: '30%', minWidth: 96, alignItems: 'center', gap: 2,
-    paddingVertical: 10, paddingHorizontal: 6,
-    borderWidth: 2, borderStyle: 'dashed', borderColor: '#b8ae9c', borderRadius: 10,
-    backgroundColor: PASSPORT_PAPER, opacity: 0.85,
+    paddingVertical: 10, paddingHorizontal: 4,
+    borderWidth: 2, borderStyle: 'dashed', borderColor: THEME.control, borderRadius: RADIUS.control,
   },
-  declaredCountryName: { color: '#8a8172' },
-  leaderboardRetry: { marginTop: 6, fontSize: 13, fontWeight: '700', color: PASSPORT_INK_MUTED, textDecorationLine: 'underline' },
-  sectionHint: { marginTop: 4, fontSize: 12, color: PASSPORT_INK_MUTED },
+  declaredCountryName: { color: THEME.secondary },
+  leaderboardRetry: { paddingVertical: 12, fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent },
+  sectionHint: { marginTop: 4, fontSize: TEXT.small, lineHeight: 20, color: THEME.secondary },
   privateLegend: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   privateLegendText: { marginTop: 0 },
-  familyTitle: { marginTop: 16, marginBottom: 8, fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: PASSPORT_INK_MUTED },
+  familyTitle: { marginTop: 20, marginBottom: 4, fontSize: TEXT.label, fontWeight: '700', letterSpacing: 1, color: COLORS.accent },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 12 },
 
   stamp: { width: '30%', minWidth: 96, alignItems: 'center', gap: 4 },
@@ -565,44 +547,44 @@ const styles = StyleSheet.create({
   seal: {
     width: 76, height: 76, borderRadius: 38,
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 3, borderColor: '#B5501B', backgroundColor: '#fff',
+    borderWidth: 3, borderColor: COLORS.accent, backgroundColor: THEME.surface,
     transform: [{ rotate: '-6deg' }],
   },
   sealInnerRing: {
     position: 'absolute', top: 4, left: 4, right: 4, bottom: 4,
-    borderRadius: 34, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(181, 80, 27, 0.55)',
+    borderRadius: 34, borderWidth: 1.5, borderStyle: 'dashed', borderColor: THEME.control,
   },
   sealLocked: {
-    borderWidth: 2, borderStyle: 'dashed', borderColor: '#c9bfae',
-    backgroundColor: '#f3eee4', transform: [],
+    borderWidth: 2, borderStyle: 'dashed', borderColor: THEME.control,
+    backgroundColor: 'transparent', transform: [],
   },
   // Counter-rotated so the icon stays upright inside the tilted seal.
   sealEmoji: { fontSize: 32, textAlign: 'center', transform: [{ rotate: '6deg' }] },
-  sealEmojiLocked: { fontSize: 26, opacity: 0.3, transform: [] },
+  sealEmojiLocked: { fontSize: TEXT.page, opacity: 0.3, transform: [] },
   // Stamps in a row stretch to its height; with the name always taking two
   // lines and the progress bar at the bottom, every stamp's parts line up.
   stampName: {
-    minHeight: 32, lineHeight: 16, fontSize: 12, fontWeight: '700',
-    color: PASSPORT_NAVY, textAlign: 'center', textAlignVertical: 'center',
+    minHeight: 32, lineHeight: 16, fontSize: TEXT.label, fontWeight: '700',
+    color: THEME.text, textAlign: 'center', textAlignVertical: 'center',
   },
-  stampNameLocked: { color: PASSPORT_INK_MUTED },
-  stampDetail: { fontSize: 10, color: PASSPORT_INK_MUTED, textAlign: 'center' },
+  stampNameLocked: { color: THEME.secondary },
+  stampDetail: { fontSize: TEXT.label, color: THEME.secondary, textAlign: 'center' },
   progress: {
-    marginTop: 'auto', width: '100%', maxWidth: 96, height: 14, borderRadius: 999,
-    backgroundColor: '#ebe3d3', overflow: 'hidden', justifyContent: 'center',
+    marginTop: 'auto', width: '100%', maxWidth: 96, height: 16, borderRadius: RADIUS.pill,
+    backgroundColor: THEME.line, overflow: 'hidden', justifyContent: 'center',
   },
-  progressFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(181, 80, 27, 0.75)' },
-  progressLabel: { fontSize: 10, fontWeight: '700', color: PASSPORT_NAVY, textAlign: 'center' },
+  progressFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: COLORS.accent, opacity: 0.35 },
+  progressLabel: { fontSize: TEXT.label, fontWeight: '700', color: THEME.text, textAlign: 'center' },
   privateIcon: { position: 'absolute', top: 0, right: 4 },
 
   country: {
     width: '30%', minWidth: 96, alignItems: 'center', gap: 2,
-    paddingVertical: 10, paddingHorizontal: 6,
-    borderWidth: 2, borderRadius: 10, backgroundColor: PASSPORT_PAPER,
+    paddingVertical: 10, paddingHorizontal: 4,
+    borderWidth: 2, borderRadius: RADIUS.control, backgroundColor: THEME.surface,
   },
   countryFlag: { fontSize: 28 },
-  countryName: { fontSize: 11, fontWeight: '800', letterSpacing: 0.6, textAlign: 'center' },
-  countryDate: { fontSize: 10, fontWeight: '600', letterSpacing: 0.8, opacity: 0.85 },
+  countryName: { fontSize: TEXT.label, fontWeight: '700', textAlign: 'center' },
+  countryDate: { fontSize: TEXT.label, fontWeight: '600', letterSpacing: 0.8, opacity: 0.85 },
 });
 
 export default PassportScreen;

@@ -7,6 +7,7 @@ const mockUnsubscribeNet = jest.fn();
 
 jest.mock('react-redux', () => ({ useDispatch: () => mockDispatch, useSelector: (selector) => selector() }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   loadAppConfig: () => 'load-app-config',
   selectAppConfigFailed: () => mockFailed,
 }));

@@ -2,6 +2,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useAnalyticsConsent } from '../hooks/useAnalyticsConsent';
+import { COLORS, RADIUS, shadow, TEXT, THEME, TOUCH_SIZE } from '../utils/styles';
 
 // Asked once, like the web's cookie banner: nothing is measured until the
 // person says yes, and they can change it later in Settings.
@@ -33,19 +34,19 @@ const AnalyticsConsentBanner = ({ onLearnMore }) => {
 const styles = StyleSheet.create({
   banner: {
     position: 'absolute', left: 0, right: 0, bottom: 0,
-    paddingTop: 16, paddingHorizontal: 16, backgroundColor: '#1b2a41',
-    borderTopLeftRadius: 16, borderTopRightRadius: 16,
+    paddingTop: 16, paddingHorizontal: 16, backgroundColor: THEME.surface,
+    borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card, ...shadow(-2, 0.12, 12, 8),
   },
-  text: { fontSize: 13, lineHeight: 19, color: '#fff' },
-  link: { color: '#d9a441', fontWeight: '600', textDecorationLine: 'underline' },
+  text: { fontSize: TEXT.small, lineHeight: 19, color: THEME.paragraph },
+  link: { color: COLORS.accent, fontWeight: '600', textDecorationLine: 'underline' },
   actions: { flexDirection: 'row', gap: 10, marginTop: 12 },
   decline: {
-    flex: 1, paddingVertical: 11, borderRadius: 10, alignItems: 'center',
-    borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.35)',
+    flex: 1, minHeight: TOUCH_SIZE, justifyContent: 'center', borderRadius: RADIUS.control, alignItems: 'center',
+    borderWidth: 1.5, borderColor: COLORS.accent,
   },
-  declineText: { fontSize: 14, fontWeight: '600', color: '#fff' },
-  accept: { flex: 1, paddingVertical: 11, borderRadius: 10, alignItems: 'center', backgroundColor: '#B5501B' },
-  acceptText: { fontSize: 14, fontWeight: '700', color: '#fff' },
+  declineText: { fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent },
+  accept: { flex: 1, minHeight: TOUCH_SIZE, justifyContent: 'center', borderRadius: RADIUS.control, alignItems: 'center', backgroundColor: COLORS.accent },
+  acceptText: { fontSize: TEXT.small, fontWeight: '600', color: '#fff' },
 });
 
 export default AnalyticsConsentBanner;

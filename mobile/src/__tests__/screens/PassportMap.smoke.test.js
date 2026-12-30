@@ -2,11 +2,15 @@ jest.mock('react-i18next', () => {
   const t = (key, vars) => (vars ? `${key}:${JSON.stringify(vars)}` : key);
   return { useTranslation: () => ({ t }) };
 });
-jest.mock('@tobeatraveller/shared', () => jest.requireActual('../../../../shared/src/utils/passportMap.js'));
+jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
+  ...jest.requireActual('../../../../shared/src/utils/passportMap.js'),
+}));
 
 import { processColor } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import PassportMap from '../../components/PassportMap';
+import { COLORS } from '../../utils/styles';
 
 const passport = (overrides) => ({ countries: [], declaredCountries: [], ...overrides });
 // react-native-svg keeps colours as native numbers.
@@ -16,14 +20,14 @@ it('draws the world with the visited countries painted, as one image for screen 
   render(<PassportMap passport={passport({ countries: [{ code: 'ES', isPrivate: false }, { code: 'PT', isPrivate: false }] })} />);
 
   expect(screen.getByLabelText('passport.mapLabel:{"count":2}')).toBeTruthy();
-  expect(fillOf('ES')).toBe(processColor('#d9a441'));
-  expect(fillOf('IT')).not.toBe(processColor('#d9a441'));
+  expect(fillOf('ES')).toBe(processColor(COLORS.accent));
+  expect(fillOf('IT')).not.toBe(processColor(COLORS.accent));
 });
 
 it('tells apart the countries only the owner sees and the ones marked by hand, in the legend too', () => {
   render(<PassportMap passport={passport({ countries: [{ code: 'FR', isPrivate: true }], declaredCountries: [{ code: 'JP' }] })} />);
 
-  expect(fillOf('FR')).toBe(processColor('#ecd08f'));
+  expect(fillOf('FR')).toBe(processColor('#7FA3A6'));
   expect(screen.getByTestId('map-country-JP').props.strokeDasharray).toBeTruthy();
   expect(screen.getByText('passport.mapPrivate')).toBeTruthy();
   expect(screen.getByText('passport.mapDeclared')).toBeTruthy();

@@ -9,7 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { clearError as clearAuthError, loginUser, selectAuthError, translateApiError } from '@tobeatraveller/shared';
-import { shadow, textShadow } from '../../utils/styles';
+import { COLORS, FIELD_BOX, RADIUS, shadow, TEXT, textShadow, THEME, TOUCH_SIZE } from '../../utils/styles';
+import { Ionicons } from '@expo/vector-icons';
 
 const AUTH_BG = require('../../../assets/auth.webp');
 const { height: SCREEN_H } = Dimensions.get('window');
@@ -88,7 +89,6 @@ const LoginScreen = ({ navigation, route }) => {
       >
         {/* Branding: flex:1 fills all space above the sheet */}
         <View style={[styles.branding, { paddingTop: insets.top + 20 }]}>
-          <Text style={styles.brandIcon}>🌍</Text>
           <Text style={styles.brandName}>ToBeATraveller</Text>
           <Text style={styles.tagline}>{t('auth.taglineLogin')}</Text>
         </View>
@@ -134,7 +134,7 @@ const LoginScreen = ({ navigation, route }) => {
                     accessibilityRole="button"
                     accessibilityLabel={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   >
-                    <Text style={styles.eyeIcon}>{showPassword ? '🙈' : '👁'}</Text>
+                    <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={THEME.secondary} />
                   </TouchableOpacity>
                 }
               />
@@ -194,7 +194,7 @@ const Field = ({ label, error, right, ...inputProps }) => (
   <View style={fieldStyles.wrapper}>
     <Text style={fieldStyles.label}>{label}</Text>
     <View style={[fieldStyles.row, error && fieldStyles.rowError]}>
-      <TextInput style={fieldStyles.input} placeholderTextColor="#6b7280" accessibilityLabel={label} {...inputProps} />
+      <TextInput style={fieldStyles.input} placeholderTextColor={THEME.secondary} accessibilityLabel={label} {...inputProps} />
       {right}
     </View>
     {error ? <Text style={fieldStyles.error}>{error}</Text> : null}
@@ -211,19 +211,18 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
     justifyContent: 'flex-end',
   },
-  brandIcon: { fontSize: 30, marginBottom: 8 },
   brandName: {
-    fontSize: 18, fontWeight: '800', color: '#fff', letterSpacing: -0.3, marginBottom: 14,
+    fontSize: TEXT.subsection, fontWeight: '700', color: '#fff', letterSpacing: -0.3, marginBottom: 14,
     ...textShadow(1, 0.3, 4),
   },
   tagline: {
-    fontSize: 28, fontWeight: '800', color: '#fff', lineHeight: 34, letterSpacing: -0.5,
+    fontSize: 28, fontWeight: '700', color: '#fff', lineHeight: 34, letterSpacing: -0.5,
     ...textShadow(1, 0.25, 4),
   },
 
   sheetOuter: {
     borderTopLeftRadius: 28, borderTopRightRadius: 28,
-    backgroundColor: '#fff',
+    backgroundColor: THEME.surface,
     ...shadow(-8, 0.15, 24, 20),
   },
   sheetInner: {
@@ -234,50 +233,45 @@ const styles = StyleSheet.create({
 
   handle: {
     width: 36, height: 4, borderRadius: 2,
-    backgroundColor: '#e5e7eb',
+    backgroundColor: THEME.line,
     alignSelf: 'center', marginTop: 12, marginBottom: 20,
   },
-  title: { fontSize: 24, fontWeight: '800', color: '#111827', letterSpacing: -0.3, marginBottom: 4 },
-  subtitle: { fontSize: 14, color: '#6b7280', marginBottom: 16 },
+  title: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text, letterSpacing: -0.3, marginBottom: 4 },
+  subtitle: { fontSize: TEXT.small, color: THEME.secondary, marginBottom: 16 },
 
-  forgotBtn: { alignSelf: 'flex-end', paddingVertical: 4, marginTop: 2, marginBottom: 4 },
-  forgotText: { fontSize: 13, color: '#6b7280' },
-  authError: { color: '#dc2626', fontSize: 13, textAlign: 'center', marginBottom: 4 },
+  forgotBtn: { alignSelf: 'flex-end', minHeight: TOUCH_SIZE, justifyContent: 'center' },
+  forgotText: { fontSize: TEXT.small, color: THEME.secondary },
+  authError: { color: THEME.error, fontSize: TEXT.small, textAlign: 'center', marginBottom: 4 },
 
   btn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 15, alignItems: 'center', marginTop: 8, marginBottom: 10,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center', marginTop: 8, marginBottom: 10,
   },
   btnDisabled: { opacity: 0.6 },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  btnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.body },
 
   guestBtn: {
-    borderWidth: 1, borderStyle: 'dashed', borderColor: '#cbd5e1',
-    borderRadius: 10, paddingVertical: 11, alignItems: 'center', marginBottom: 4,
+    borderWidth: 1, borderStyle: 'dashed', borderColor: THEME.control,
+    borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center', marginBottom: 4,
   },
-  guestBtnText: { color: '#6b7280', fontSize: 14 },
+  guestBtnText: { color: THEME.secondary, fontSize: TEXT.small },
 
-  divider: { height: 1, backgroundColor: '#e5e7eb', marginVertical: 16 },
+  divider: { height: 1, backgroundColor: THEME.line, marginTop: 16, marginBottom: 4 },
 
-  link: { textAlign: 'center', color: '#6b7280', fontSize: 14, marginBottom: 10 },
-  linkAccent: { color: '#B5501B', fontWeight: '600' },
-  browse: { textAlign: 'center', color: '#6b7280', fontSize: 13 },
+  link: { textAlign: 'center', color: THEME.secondary, fontSize: TEXT.small, paddingVertical: 14 },
+  linkAccent: { color: COLORS.accent, fontWeight: '600' },
+  browse: { textAlign: 'center', color: COLORS.accent, fontWeight: '600', fontSize: TEXT.small, paddingVertical: 14 },
 
-  eyeBtn: { paddingHorizontal: 12 },
-  eyeIcon: { fontSize: 16 },
+  eyeBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
 });
 
 const fieldStyles = StyleSheet.create({
-  wrapper: { marginBottom: 12 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 5 },
-  row: {
-    flexDirection: 'row', alignItems: 'center',
-    borderWidth: 1.5, borderColor: '#dde3ec',
-    borderRadius: 10, backgroundColor: '#f7f9fc',
-  },
-  rowError: { borderColor: '#dc2626' },
-  input: { flex: 1, paddingVertical: 13, paddingHorizontal: 14, fontSize: 15, color: '#111827' },
-  error: { fontSize: 12, color: '#dc2626', marginTop: 4 },
+  wrapper: { marginBottom: 14 },
+  label: { marginBottom: 6, fontSize: TEXT.small, fontWeight: '600', color: THEME.text },
+  row: { ...FIELD_BOX, flexDirection: 'row', alignItems: 'center', paddingVertical: 0, paddingRight: 4 },
+  rowError: { borderColor: THEME.error },
+  input: { flex: 1, minWidth: 0, minHeight: TOUCH_SIZE, fontSize: FIELD_BOX.fontSize, color: FIELD_BOX.color },
+  error: { marginTop: 4, fontSize: TEXT.small, color: THEME.error },
 });
 
 export default LoginScreen;

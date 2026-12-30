@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Scroll
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { REPORT_DETAILS_MAX_LENGTH, REPORT_REASONS, reportDetailsError, submitReport, userFacingError } from '@tobeatraveller/shared';
-import { COLORS, shadow } from '../utils/styles';
+import { COLORS, RADIUS, shadow, TEXT, THEME, TOUCH_SIZE } from '../utils/styles';
 
 // Reports a comment, a trip or a profile. The team reads it; the reported
 // person is never told who sent it.
@@ -45,7 +45,7 @@ const ReportModal = ({ targetType, targetId, onClose, onSent }) => {
           <View style={styles.header}>
             <Text style={styles.title} accessibilityRole="header">{t(`report.title.${targetType}`)}</Text>
             <TouchableOpacity onPress={onClose} disabled={sending} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel={t('common.close')}>
-              <Ionicons name="close" size={22} color="#6b7280" />
+              <Ionicons name="close" size={22} color={THEME.secondary} />
             </TouchableOpacity>
           </View>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
@@ -61,7 +61,7 @@ const ReportModal = ({ targetType, targetId, onClose, onSent }) => {
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
                 >
-                  <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={20} color={selected ? COLORS.primary : '#9ca3af'} />
+                  <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={20} color={selected ? COLORS.accent : THEME.secondary} />
                   <Text style={styles.optionText}>{t(`report.reason.${value}`)}</Text>
                 </TouchableOpacity>
               );
@@ -75,7 +75,7 @@ const ReportModal = ({ targetType, targetId, onClose, onSent }) => {
                   onChangeText={setDetails}
                   maxLength={REPORT_DETAILS_MAX_LENGTH}
                   placeholder={t('report.detailsPlaceholder')}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                   multiline
                   accessibilityLabel={t(isIllegal ? 'report.detailsLabelIllegal' : 'report.detailsLabel')}
                 />
@@ -100,36 +100,35 @@ const ReportModal = ({ targetType, targetId, onClose, onSent }) => {
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15,23,42,0.5)' },
   sheet: {
-    maxHeight: '90%', backgroundColor: '#fff',
+    maxHeight: '90%', backgroundColor: THEME.surface,
     borderTopLeftRadius: 20, borderTopRightRadius: 20,
     ...shadow(-4, 0.12, 16, 8),
   },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingVertical: 16,
-    borderBottomWidth: 1, borderBottomColor: '#f1f5f9',
   },
-  title: { fontSize: 17, fontWeight: '700', color: '#111827' },
+  title: { fontSize: TEXT.card, fontWeight: '700', color: THEME.text },
   body: { padding: 16, gap: 8, paddingBottom: 32 },
-  intro: { fontSize: 14, color: '#6b7280', lineHeight: 20 },
-  label: { marginTop: 8, fontSize: 14, fontWeight: '700', color: '#111827' },
+  intro: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 20 },
+  label: { marginTop: 8, fontSize: TEXT.small, fontWeight: '700', color: THEME.text },
   option: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    padding: 14, borderRadius: 12, borderWidth: 1.5, borderColor: '#e5e7eb',
+    padding: 14, borderRadius: RADIUS.control, borderWidth: 1.5, borderColor: THEME.line,
   },
-  optionSelected: { borderColor: COLORS.primary, backgroundColor: '#fff5ef' },
-  optionText: { flex: 1, fontSize: 15, color: '#111827' },
+  optionSelected: { borderColor: COLORS.primary, backgroundColor: THEME.accentLight },
+  optionText: { flex: 1, fontSize: TEXT.body, color: THEME.text },
   input: {
-    minHeight: 90, padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: '#e5e7eb',
-    fontSize: 15, color: '#111827', textAlignVertical: 'top',
+    minHeight: 90, padding: 12, borderRadius: RADIUS.control, borderWidth: 1.5, borderColor: THEME.control,
+    fontSize: TEXT.body, color: THEME.text, textAlignVertical: 'top',
   },
-  hint: { fontSize: 13, color: '#6b7280' },
+  hint: { fontSize: TEXT.small, color: THEME.secondary },
   submit: {
-    marginTop: 8, backgroundColor: COLORS.primary, borderRadius: 999,
-    paddingVertical: 14, alignItems: 'center',
+    marginTop: 8, backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center',
   },
   submitDisabled: { opacity: 0.5 },
-  submitText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  submitText: { color: '#fff', fontWeight: '700', fontSize: TEXT.body },
 });
 
 export default ReportModal;

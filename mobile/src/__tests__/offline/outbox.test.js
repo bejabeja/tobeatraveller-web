@@ -4,6 +4,7 @@ jest.mock('expo-crypto', () => {
 });
 
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   ...jest.requireActual('../../../../shared/src/utils/parseError.js'),
   ...jest.requireActual('../../../../shared/src/utils/apiConfig.js'),
   ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),

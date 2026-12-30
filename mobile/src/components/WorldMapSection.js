@@ -128,12 +128,12 @@ const styles = StyleSheet.create({
   destChips: { gap: 8, paddingVertical: 4 },
   destChip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: '#fff', borderRadius: 12, padding: 10,
+    backgroundColor: THEME.surface, borderRadius: RADIUS.control, padding: 10,
   },
   destChipName: { fontSize: TEXT.small, fontWeight: '600', color: THEME.text },
   destChipCount: {
     fontSize: TEXT.label, fontWeight: '700', color: '#fff',
-    backgroundColor: COLORS.accent, borderRadius: 999,
+    backgroundColor: COLORS.accent, borderRadius: RADIUS.pill,
     paddingVertical: 1, paddingHorizontal: 6,
   },
 });

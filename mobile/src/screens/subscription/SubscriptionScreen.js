@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -10,10 +10,11 @@ import {
   selectAppConfigLoaded, selectAuthUser, selectBillingEnabled, selectIsAuthenticated, selectMe, setUserInfo, formatDate, getPremiumView, ANALYTICS_EVENTS, userFacingError,
 } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
-import { shadow } from '../../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { SkeletonBox } from '../../components/Skeleton';
 import BetaPlans from './BetaPlans';
 import PlanComparison from './PlanComparison';
+import { FEATURE_ICONS } from '../../utils/contentIcons';
 
 // Premium is granted by the webhook, which can land a while after the customer
 // is back from the browser: the screen asks again a few times, and gives up
@@ -52,9 +53,9 @@ const PremiumWelcome = ({ t, onOpen }) => (
   <View style={styles.welcome}>
     <Text style={styles.welcomeTitle}>{t('subscription.welcomeTitle')}</Text>
     <Text style={styles.welcomeSubtitle}>{t('subscription.welcomeSubtitle')}</Text>
-    {PREMIUM_WELCOME_FEATURES.map(({ id, titleKey, descriptionKey, emoji }) => (
+    {PREMIUM_WELCOME_FEATURES.map(({ id, titleKey, descriptionKey }) => (
       <TouchableOpacity key={id} style={styles.welcomeItem} accessibilityRole="button" onPress={() => onOpen(id)}>
-        <Text style={styles.welcomeEmoji}>{emoji}</Text>
+        <MaterialCommunityIcons name={FEATURE_ICONS[id]} size={24} color={COLORS.accent} />
         <View style={styles.welcomeText}>
           <Text style={styles.welcomeItemTitle}>{t(titleKey)}</Text>
           <Text style={styles.welcomeItemDesc}>{t(descriptionKey)}</Text>
@@ -75,7 +76,7 @@ const FaqItem = ({ questionKey, answerKey, t }) => {
         onPress={() => setOpen((current) => !current)}
       >
         <Text style={styles.faqQuestion}>{t(questionKey)}</Text>
-        <Ionicons name={open ? 'remove' : 'add'} size={20} color="#B5501B" />
+        <Ionicons name={open ? 'remove' : 'add'} size={20} color={COLORS.accent} />
       </TouchableOpacity>
       {open && <Text style={styles.faqAnswer}>{t(answerKey)}</Text>}
     </View>
@@ -257,7 +258,7 @@ const PurchaseScreen = ({ navigation }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.headerBackText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('nav.subscription')}</Text>
         <View style={styles.headerSpacer} />
@@ -269,12 +270,12 @@ const PurchaseScreen = ({ navigation }) => {
       >
         {showsPremiumState ? (
           <View style={styles.accountHeader}>
-            <Ionicons name="sparkles" size={26} color="#B5501B" />
+            <Ionicons name="sparkles" size={26} color={COLORS.accent} />
             <Text style={styles.accountTitle}>{t('subscription.yourPremiumTitle')}</Text>
           </View>
         ) : (
           <View style={styles.hero}>
-            <Ionicons name="sparkles" size={40} color="#B5501B" style={styles.heroIcon} />
+            <Ionicons name="sparkles" size={40} color={COLORS.accent} style={styles.heroIcon} />
             <Text style={styles.title}>{t('subscription.title')}</Text>
             <Text style={styles.subtitle}>{t('subscription.subtitle')}</Text>
 
@@ -292,13 +293,13 @@ const PurchaseScreen = ({ navigation }) => {
 
         {view.kind === 'activating' ? (
           <View style={styles.activating} accessibilityRole="alert">
-            <Ionicons name="hourglass-outline" size={36} color="#B5501B" style={styles.cardIcon} />
+            <Ionicons name="hourglass-outline" size={36} color={COLORS.accent} style={styles.cardIcon} />
             <Text style={styles.cardTitle}>{t('subscription.activatingTitle')}</Text>
             <Text style={styles.cardDesc}>{t('subscription.activatingDesc')}</Text>
           </View>
         ) : view.kind === 'activationDelayed' ? (
           <View style={styles.activating}>
-            <Ionicons name="hourglass-outline" size={36} color="#B5501B" style={styles.cardIcon} />
+            <Ionicons name="hourglass-outline" size={36} color={COLORS.accent} style={styles.cardIcon} />
             <Text style={styles.cardTitle}>{t('subscription.activationDelayedTitle')}</Text>
             <Text style={styles.cardDesc}>{t('subscription.activationDelayedDesc')}</Text>
             <TouchableOpacity style={[styles.manageBtn, styles.activationDelayedCta]} onPress={waitForActivation}>
@@ -314,7 +315,7 @@ const PurchaseScreen = ({ navigation }) => {
           <SkeletonBox style={styles.stateSkeleton} />
         ) : view.kind === 'trialCanceled' ? (
           <View style={styles.winBack}>
-            <Ionicons name="hourglass-outline" size={36} color="#B5501B" style={styles.winBackIcon} />
+            <Ionicons name="hourglass-outline" size={36} color={COLORS.accent} style={styles.winBackIcon} />
             <Text style={styles.winBackTitle}>{t('subscription.trialCanceledTitle')}</Text>
             <Text style={styles.winBackDesc}>
               {t('subscription.trialCanceledDesc', { date: formatDate(view.date, i18n.language) })}
@@ -333,7 +334,7 @@ const PurchaseScreen = ({ navigation }) => {
           </View>
         ) : view.kind === 'paymentFailed' ? (
           <View style={styles.paymentFailed}>
-            <Ionicons name="alert-circle-outline" size={36} color="#dc2626" style={styles.paymentFailedIcon} />
+            <Ionicons name="alert-circle-outline" size={36} color={THEME.error} style={styles.paymentFailedIcon} />
             <Text style={styles.paymentFailedTitle}>{t('subscription.paymentFailedTitle')}</Text>
             <Text style={styles.paymentFailedDesc}>{t('subscription.paymentFailedDesc')}</Text>
 
@@ -350,7 +351,7 @@ const PurchaseScreen = ({ navigation }) => {
         ) : view.kind === 'canceled' ? (
           // Not the green "you're set" card: it is ending, and the way back is the point.
           <View style={styles.canceled}>
-            <Ionicons name="hourglass-outline" size={36} color="#6b7280" style={styles.cardIcon} />
+            <Ionicons name="hourglass-outline" size={36} color={THEME.secondary} style={styles.cardIcon} />
             <Text style={styles.cardTitle}>{t('subscription.canceledTitle')}</Text>
             <Text style={styles.cardDesc}>{t('subscription.canceledDesc', { date: formatDate(view.date, i18n.language) })}</Text>
             <View style={styles.alreadyPremiumActions}>
@@ -372,7 +373,7 @@ const PurchaseScreen = ({ navigation }) => {
           // subscription (a gift, a referral reward), which has no billing to
           // manage: the portal would fail.
           <View style={styles.alreadyPremium}>
-            <Ionicons name="checkmark-circle" size={36} color="#16a34a" style={styles.alreadyPremiumIcon} />
+            <Ionicons name="checkmark-circle" size={36} color={COLORS.accent} style={styles.alreadyPremiumIcon} />
             <Text style={styles.alreadyPremiumTitle}>{t(view.indefinite ? 'subscription.guestTitle' : 'subscription.alreadyPremiumTitle')}</Text>
             <Text style={styles.alreadyPremiumDesc}>
               {view.kind === 'trial'
@@ -481,183 +482,179 @@ const PurchaseScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.page,
   },
-  headerBack: { padding: 8, marginRight: 4 },
-  headerBackText: { fontSize: 20, color: '#374151' },
+  headerBack: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
   headerTitle: {
-    flex: 1, fontSize: 17, fontWeight: '700',
-    color: '#111827', textAlign: 'center',
+    flex: 1, fontSize: TEXT.page, fontWeight: '700',
+    color: THEME.text,
   },
   headerSpacer: { width: 44 },
 
   scroll: { padding: 16, gap: 14 },
 
   accountHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingTop: 12, paddingBottom: 4 },
-  accountTitle: { fontSize: 22, fontWeight: '800', color: '#111827' },
+  accountTitle: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
 
   // Shared by the cards that are not the green one, the orange one or the red one.
   cardIcon: { marginBottom: 8 },
-  cardTitle: { fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 6, textAlign: 'center' },
-  cardDesc: { fontSize: 13, color: '#6b7280', textAlign: 'center', lineHeight: 19 },
-  manageHint: { fontSize: 12, color: '#6b7280', textAlign: 'center', lineHeight: 17, marginTop: 12, paddingHorizontal: 8 },
+  cardTitle: { fontSize: TEXT.card, fontWeight: '700', color: THEME.text, marginBottom: 6, textAlign: 'center' },
+  cardDesc: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', lineHeight: 19 },
+  manageHint: { fontSize: TEXT.label, color: THEME.secondary, textAlign: 'center', lineHeight: 17, marginTop: 12, paddingHorizontal: 8 },
   canceled: {
-    alignItems: 'center', backgroundColor: '#f1f5f9',
-    borderWidth: 1, borderColor: '#e5e7eb',
-    borderRadius: 16, padding: 28, marginTop: 8,
+    alignItems: 'center', backgroundColor: THEME.surfaceMuted,
+    borderWidth: 1, borderColor: THEME.line,
+    borderRadius: RADIUS.card, padding: 28, marginTop: 8,
   },
   activating: {
-    alignItems: 'center', backgroundColor: '#FFF0E8',
-    borderRadius: 16, padding: 28, marginTop: 8,
+    alignItems: 'center', backgroundColor: THEME.accentLight,
+    borderRadius: RADIUS.card, padding: 28, marginTop: 8,
   },
   activationDelayedCta: { marginTop: 16 },
-  activationDelayedBack: { fontSize: 13, color: '#6b7280', textDecorationLine: 'underline', marginTop: 14 },
+  activationDelayedBack: { fontSize: TEXT.small, color: THEME.secondary, textDecorationLine: 'underline', marginTop: 14 },
   // Same height as the cards it stands in for, so nothing jumps when it loads.
-  stateSkeleton: { height: 200, borderRadius: 16, marginTop: 8 },
+  stateSkeleton: { height: 200, borderRadius: RADIUS.card, marginTop: 8 },
 
   hero: { alignItems: 'center', paddingTop: 12, paddingBottom: 8 },
   heroIcon: { marginBottom: 12 },
   title: {
-    fontSize: 24, fontWeight: '800', color: '#111827',
+    fontSize: TEXT.page, fontWeight: '700', color: THEME.text,
     textAlign: 'center', marginBottom: 8,
   },
   subtitle: {
-    fontSize: 14, color: '#6b7280', textAlign: 'center',
+    fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center',
     lineHeight: 20, paddingHorizontal: 8,
   },
   trialBtn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 13, paddingHorizontal: 24,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 24,
     marginTop: 20,
   },
-  trialBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  trialBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 
   alreadyPremium: {
-    alignItems: 'center', backgroundColor: '#f0fdf4',
-    borderRadius: 16, padding: 28, marginTop: 8,
+    alignItems: 'center', backgroundColor: THEME.accentLight,
+    borderRadius: RADIUS.card, padding: 28, marginTop: 8,
   },
   alreadyPremiumIcon: { marginBottom: 8 },
-  alreadyPremiumTitle: { fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 6 },
-  alreadyPremiumDesc: { fontSize: 13, color: '#6b7280', textAlign: 'center', lineHeight: 19 },
+  alreadyPremiumTitle: { fontSize: TEXT.card, fontWeight: '700', color: THEME.text, marginBottom: 6 },
+  alreadyPremiumDesc: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', lineHeight: 19 },
   alreadyPremiumActions: {
     flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center',
     gap: 10, marginTop: 16,
   },
   manageBtn: {
-    borderRadius: 999, borderWidth: 1.5, borderColor: '#d1d5db',
-    paddingVertical: 11, paddingHorizontal: 22,
+    borderRadius: RADIUS.control, borderWidth: 1.5, borderColor: THEME.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 22,
   },
-  manageBtnText: { color: '#111827', fontWeight: '700', fontSize: 13.5 },
+  manageBtnText: { color: THEME.text, fontWeight: '600', fontSize: TEXT.small },
   resumeBtn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 11, paddingHorizontal: 22,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 22,
   },
-  resumeBtnText: { color: '#fff', fontWeight: '700', fontSize: 13.5 },
+  resumeBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 
   // Warmer/on-brand treatment (not the alreadyPremium green above) on
   // purpose: this is a retention moment, not a confirmation - the trial was
   // canceled but nothing has been charged yet, so the CTA is the whole point.
   winBack: {
-    alignItems: 'center', backgroundColor: '#FFF0E8',
-    borderWidth: 1.5, borderColor: '#B5501B',
-    borderRadius: 16, padding: 28, marginTop: 8,
+    alignItems: 'center', backgroundColor: THEME.accentLight,
+    borderWidth: 1.5, borderColor: COLORS.accent,
+    borderRadius: RADIUS.card, padding: 28, marginTop: 8,
   },
   winBackIcon: { marginBottom: 8 },
-  winBackTitle: { fontSize: 18, fontWeight: '800', color: '#111827', marginBottom: 8, textAlign: 'center' },
-  winBackDesc: { fontSize: 13, color: '#6b7280', textAlign: 'center', lineHeight: 19 },
-  winBackReminder: { fontSize: 13, color: '#111827', fontWeight: '600', textAlign: 'center', lineHeight: 19, marginTop: 10 },
+  winBackTitle: { fontSize: TEXT.subsection, fontWeight: '700', color: THEME.text, marginBottom: 8, textAlign: 'center' },
+  winBackDesc: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', lineHeight: 19 },
+  winBackReminder: { fontSize: TEXT.small, color: THEME.text, fontWeight: '600', textAlign: 'center', lineHeight: 19, marginTop: 10 },
   winBackCta: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 13, paddingHorizontal: 28, marginTop: 20,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 28, marginTop: 20,
   },
-  winBackCtaText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  winBackCtaText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 
   // A warning, distinct from the green "you're set" and orange "come back"
   // treatments above: the user's card actually failed.
   paymentFailed: {
-    alignItems: 'center', backgroundColor: '#FEF2F2',
-    borderWidth: 1.5, borderColor: '#dc2626',
-    borderRadius: 16, padding: 28, marginTop: 8,
+    alignItems: 'center', backgroundColor: THEME.errorLight,
+    borderWidth: 1.5, borderColor: THEME.error,
+    borderRadius: RADIUS.card, padding: 28, marginTop: 8,
   },
   paymentFailedIcon: { marginBottom: 8 },
-  paymentFailedTitle: { fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 6, textAlign: 'center' },
-  paymentFailedDesc: { fontSize: 13, color: '#6b7280', textAlign: 'center', lineHeight: 19 },
+  paymentFailedTitle: { fontSize: TEXT.card, fontWeight: '700', color: THEME.text, marginBottom: 6, textAlign: 'center' },
+  paymentFailedDesc: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', lineHeight: 19 },
 
   featuresTitle: {
-    fontSize: 15, fontWeight: '700', color: '#111827',
+    fontSize: TEXT.body, fontWeight: '700', color: THEME.text,
     textAlign: 'center', marginTop: 12,
   },
-  compareSubtitle: { fontSize: 13, color: '#6b7280', textAlign: 'center', marginTop: 4, marginBottom: 10, lineHeight: 18 },
+  compareSubtitle: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', marginTop: 4, marginBottom: 10, lineHeight: 18 },
 
   plans: { gap: 12, marginTop: 16 },
   plan: {
-    position: 'relative', backgroundColor: '#fff',
-    borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 16,
+    position: 'relative', backgroundColor: THEME.surface,
+    borderWidth: 1, borderColor: THEME.line, borderRadius: RADIUS.card,
     padding: 20, alignItems: 'center',
   },
   planHighlighted: {
-    borderWidth: 2, borderColor: '#B5501B',
-    ...shadow(4, 0.1, 10, 4),
+    borderWidth: 2, borderColor: COLORS.accent,
   },
   planBadge: {
     position: 'absolute', top: -11,
-    backgroundColor: '#B5501B', borderRadius: 999,
+    backgroundColor: COLORS.accent, borderRadius: RADIUS.pill,
     paddingVertical: 4, paddingHorizontal: 12,
   },
   planBadgeText: {
-    color: '#fff', fontSize: 10, fontWeight: '700',
+    color: '#fff', fontSize: TEXT.label, fontWeight: '700',
     textTransform: 'uppercase', letterSpacing: 0.4,
   },
   planName: {
-    fontSize: 12, fontWeight: '700', color: '#B5501B',
+    fontSize: TEXT.label, fontWeight: '700', color: COLORS.accent,
     textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6,
   },
   planPriceRow: { flexDirection: 'row', alignItems: 'baseline', marginBottom: 14 },
-  planPrice: { fontSize: 30, fontWeight: '800', color: '#111827' },
-  planPeriod: { fontSize: 13, color: '#6b7280', marginLeft: 6 },
-  payNow: { fontSize: 13, color: '#6b7280', textDecorationLine: 'underline', textAlign: 'center', marginTop: 12 },
-  planPerMonth: { fontSize: 13, fontWeight: '600', color: '#B5501B', marginTop: -10, marginBottom: 14 },
+  planPrice: { fontSize: 30, fontWeight: '700', color: THEME.text },
+  planPeriod: { fontSize: TEXT.small, color: THEME.secondary, marginLeft: 6 },
+  payNow: { fontSize: TEXT.small, color: THEME.secondary, textDecorationLine: 'underline', textAlign: 'center', marginTop: 12 },
+  planPerMonth: { fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent, marginTop: -10, marginBottom: 14 },
 
   welcome: { marginTop: 8, marginBottom: 16 },
-  welcomeTitle: { fontSize: 22, fontWeight: '800', color: '#111827', textAlign: 'center' },
-  welcomeSubtitle: { fontSize: 14, color: '#6b7280', textAlign: 'center', marginTop: 4, marginBottom: 14 },
+  welcomeTitle: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text, textAlign: 'center' },
+  welcomeSubtitle: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', marginTop: 4, marginBottom: 14 },
   welcomeItem: {
     flexDirection: 'row', alignItems: 'center', gap: 14,
-    backgroundColor: '#fff', borderWidth: 1, borderColor: '#e5e7eb',
-    borderRadius: 12, padding: 14, marginBottom: 10,
+    backgroundColor: THEME.surface, borderWidth: 1, borderColor: THEME.line,
+    borderRadius: RADIUS.control, padding: 14, marginBottom: 10,
   },
-  welcomeEmoji: { fontSize: 26 },
   welcomeText: { flex: 1 },
-  welcomeItemTitle: { fontSize: 15, fontWeight: '700', color: '#111827' },
-  welcomeItemDesc: { fontSize: 13, color: '#6b7280', lineHeight: 18, marginTop: 2 },
+  welcomeItemTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text },
+  welcomeItemDesc: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 18, marginTop: 2 },
 
-  faqItem: { borderBottomWidth: 1, borderBottomColor: '#e5e7eb' },
+  faqItem: { borderBottomWidth: 1, borderBottomColor: THEME.line },
   faqQuestionRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     gap: 12, paddingVertical: 14,
   },
-  faqQuestion: { flex: 1, fontSize: 15, fontWeight: '600', color: '#111827' },
+  faqQuestion: { flex: 1, fontSize: TEXT.body, fontWeight: '600', color: THEME.text },
   helpRow: { alignItems: 'center', paddingVertical: 24, paddingHorizontal: 16 },
-  helpText: { fontSize: 14, color: '#6b7280', textAlign: 'center' },
-  helpLink: { color: '#B5501B', fontWeight: '600' },
-  faqAnswer: { fontSize: 14, color: '#6b7280', lineHeight: 20, paddingBottom: 16 },
+  helpText: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center' },
+  helpLink: { color: COLORS.accent, fontWeight: '600' },
+  faqAnswer: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 20, paddingBottom: 16 },
   planCta: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 12, paddingHorizontal: 28, width: '100%', alignItems: 'center',
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 28, width: '100%', alignItems: 'center',
   },
-  planCtaText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  planCtaText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 
   trialNote: {
-    fontSize: 13, fontWeight: '600', color: '#6b7280', textAlign: 'center', marginTop: 10,
+    fontSize: TEXT.small, fontWeight: '600', color: THEME.secondary, textAlign: 'center', marginTop: 10,
   },
   disclaimer: {
-    fontSize: 12, color: '#6b7280', textAlign: 'center',
+    fontSize: TEXT.label, color: THEME.secondary, textAlign: 'center',
     marginTop: 6, lineHeight: 17,
   },
   waiting: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -672,7 +669,7 @@ const SubscriptionScreen = ({ navigation }) => {
   const appConfigLoaded = useSelector(selectAppConfigLoaded);
 
   if (!appConfigLoaded) {
-    return <View style={styles.waiting}><ActivityIndicator color="#B5501B" /></View>;
+    return <View style={styles.waiting}><ActivityIndicator color={COLORS.accent} /></View>;
   }
   return billingEnabled
     ? <PurchaseScreen navigation={navigation} />

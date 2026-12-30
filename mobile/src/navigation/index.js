@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   MOMENT_KINDS, momentFromShareRequest, PASSPORT_SHARE_MOMENT, refreshUnreadCount, selectAuthUser, selectIsAuthenticated, selectUnreadCount,
 } from '@tobeatraveller/shared';
-import { COLORS } from '../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME } from '../utils/styles';
 import { usePushNotificationNavigation } from '../hooks/usePushNotifications';
 import { useAchievementCelebrations } from '../hooks/useAchievementCelebrations';
 import AchievementCelebration from '../components/AchievementCelebration';
@@ -105,17 +105,17 @@ const TabNavigator = ({ navigation }) => {
       <Tab.Navigator
         screenOptions={({ route }) => ({
           headerShown: false,
-          tabBarActiveTintColor: '#B5501B',
-          tabBarInactiveTintColor: '#6b7280',
+          tabBarActiveTintColor: COLORS.primary,
+          tabBarInactiveTintColor: THEME.secondary,
           tabBarStyle: {
-            borderTopColor: '#e5e7eb',
+            borderTopColor: THEME.line,
             borderTopWidth: 1,
             height: TAB_BAR_HEIGHT + insets.bottom,
             paddingBottom: TAB_BAR_BOTTOM_PADDING + insets.bottom,
             paddingTop: 6,
-            backgroundColor: '#fff',
+            backgroundColor: THEME.surface,
           },
-          tabBarLabelStyle: { fontSize: 11, lineHeight: 15, fontWeight: '500' },
+          tabBarLabelStyle: { fontSize: TEXT.label, lineHeight: 15, fontWeight: '500' },
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons
               name={TAB_ICONS[route.name]
@@ -130,7 +130,7 @@ const TabNavigator = ({ navigation }) => {
         <Tab.Screen name="Home"      component={HomeScreen}      options={{
             tabBarLabel: t('nav.home'),
             tabBarBadge: isAuthenticated && unreadCount > 0 ? (unreadCount > MAX_TAB_BADGE ? `${MAX_TAB_BADGE}+` : unreadCount) : undefined,
-            tabBarBadgeStyle: { backgroundColor: COLORS.primary, fontSize: 10 },
+            tabBarBadgeStyle: { backgroundColor: COLORS.primary, fontSize: 11 },
             tabBarAccessibilityLabel: unreadCount > 0 ? t('notifications.newCount', { count: unreadCount }) : undefined,
           }}
         />
@@ -165,34 +165,36 @@ const TabNavigator = ({ navigation }) => {
 
             {/* Option 1: Itinerary */}
             <TouchableOpacity
-              style={[tb.option, { borderColor: COLORS.accent + '40' }]}
+              style={tb.option}
+              accessibilityRole="button"
               onPress={() => { setShowSheet(false); navigation.navigate('CreateItinerary'); }}
               activeOpacity={0.85}
             >
-              <View style={[tb.optionIcon, { backgroundColor: COLORS.accent + '18' }]}>
-                <Ionicons name="list-outline" size={28} color={COLORS.accent} />
+              <View style={tb.optionIcon}>
+                <Ionicons name="map-outline" size={24} color={COLORS.accent} />
               </View>
               <View style={tb.optionText}>
-                <Text style={[tb.optionTitle, { color: COLORS.accent }]}>{t('nav.createSheetItinerary')}</Text>
+                <Text style={tb.optionTitle}>{t('nav.createSheetItinerary')}</Text>
                 <Text style={tb.optionDesc}>{t('nav.createSheetItineraryDesc')}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.secondary} />
             </TouchableOpacity>
 
             {/* Option 2: Experience */}
             <TouchableOpacity
-              style={[tb.option, { borderColor: COLORS.primary + '40' }]}
+              style={tb.option}
+              accessibilityRole="button"
               onPress={() => { setShowSheet(false); navigation.navigate('PlanExperience'); }}
               activeOpacity={0.85}
             >
-              <View style={[tb.optionIcon, { backgroundColor: COLORS.primary + '18' }]}>
-                <Ionicons name="flash-outline" size={28} color={COLORS.primary} />
+              <View style={tb.optionIcon}>
+                <Ionicons name="flash-outline" size={24} color={COLORS.accent} />
               </View>
               <View style={tb.optionText}>
-                <Text style={[tb.optionTitle, { color: COLORS.primary }]}>{t('nav.createSheetExperience')}</Text>
+                <Text style={tb.optionTitle}>{t('nav.createSheetExperience')}</Text>
                 <Text style={tb.optionDesc}>{t('nav.createSheetExperienceDesc')}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
+              <Ionicons name="chevron-forward" size={18} color={THEME.secondary} />
             </TouchableOpacity>
 
             <TouchableOpacity style={tb.cancelBtn} onPress={() => setShowSheet(false)}>
@@ -214,23 +216,19 @@ const tb = StyleSheet.create({
   },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#fff',
+    backgroundColor: THEME.surface,
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
     padding: 20, paddingBottom: 36, gap: 12,
   },
-  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#E5E7EB', alignSelf: 'center', marginBottom: 8 },
-  sheetTitle: { fontSize: 16, fontWeight: '700', color: '#1C1C1E', marginBottom: 4 },
-  option: {
-    flexDirection: 'row', alignItems: 'center', gap: 14,
-    borderWidth: 1.5, borderRadius: 16, padding: 14,
-    backgroundColor: '#FAFAFA',
-  },
-  optionIcon: { width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: THEME.control, alignSelf: 'center', marginBottom: 8 },
+  sheetTitle: { fontSize: TEXT.card, fontWeight: '600', color: THEME.text, marginBottom: 4 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: THEME.line },
+  optionIcon: { width: 48, height: 48, borderRadius: RADIUS.control, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.accentLight },
   optionText: { flex: 1 },
-  optionTitle: { fontSize: 16, fontWeight: '800', marginBottom: 2 },
-  optionDesc: { fontSize: 13, color: '#6b7280', lineHeight: 17 },
-  cancelBtn: { alignItems: 'center', paddingVertical: 10 },
-  cancelText: { fontSize: 15, color: '#6b7280', fontWeight: '500' },
+  optionTitle: { fontSize: TEXT.body, fontWeight: '600', color: THEME.text, marginBottom: 2 },
+  optionDesc: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 19 },
+  cancelBtn: { alignItems: 'center', justifyContent: 'center', minHeight: 48 },
+  cancelText: { fontSize: TEXT.body, color: COLORS.accent, fontWeight: '600' },
   createCircle: {
     width: 54,
     height: 54,

@@ -1,5 +1,6 @@
 jest.mock('react-redux', () => ({ useSelector: () => ({ id: 'me-1' }) }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   ...jest.requireActual('../../../../shared/src/utils/vehicle.js'),
   getVehicle: jest.fn(),
   saveVehicleProfile: jest.fn(),

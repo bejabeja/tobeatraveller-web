@@ -13,13 +13,15 @@ import {
   localCalendarDay, userFacingError,
   placeName,
 } from '@tobeatraveller/shared';
-import { shadow } from '../../utils/styles';
+import { COLORS, FIELD_BOX, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { GEOAPIFY_KEY } from '../../utils/config';
 import { useCurrentLocation } from '../../hooks/useCurrentLocation';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import DateField from '../../components/DateField';
 import { UseCurrentLocationButton } from '../../components/UseCurrentLocationButton';
 import { newEntityId, runOrQueue } from '../../offline/outbox';
+import SaveBar from '../../components/SaveBar';
+import { Field } from '../itinerary/ItineraryFormShared';
 import { CHANGE_KINDS, COLLECTIONS } from '@tobeatraveller/shared';
 
 const MAX_GALLERY_IMAGES = 6;
@@ -236,21 +238,14 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.headerBackText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{isEditing ? d('editEntry') : d('addEntry')}</Text>
-        <TouchableOpacity
-          style={[styles.headerSave, saving && styles.headerSaveDisabled]}
-          onPress={handleSave}
-          disabled={saving}
-        >
-          <Text style={styles.headerSaveText}>{saving ? t('common.saving') : t('common.save')}</Text>
-        </TouchableOpacity>
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}
+          contentContainerStyle={styles.scroll}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -271,12 +266,12 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
                   value={locationQuery}
                   onChangeText={searchLocation}
                   placeholder={d('locationPlaceholder')}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                 />
-                {locationSearching && <ActivityIndicator size="small" color="#B5501B" style={styles.locationSpinner} />}
+                {locationSearching && <ActivityIndicator size="small" color={COLORS.accent} style={styles.locationSpinner} />}
                 {!locationSearching && locationQuery.length > 0 && (
                   <TouchableOpacity onPress={clearLocation} style={styles.locationClear}>
-                    <Text style={styles.locationClearText}>✕</Text>
+                    <Ionicons name="close" size={18} color={THEME.secondary} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -303,7 +298,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
                 value={bestMoment}
                 onChangeText={v => { setBestMoment(v); setErrors(e => ({ ...e, bestMoment: null })); setIsDirty(true); }}
                 placeholder={d('bestMomentPlaceholder')}
-                placeholderTextColor="#6b7280"
+                placeholderTextColor={THEME.secondary}
                 maxLength={500}
               />
             </Field>
@@ -314,7 +309,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
                 value={lessonLearned}
                 onChangeText={v => { setLessonLearned(v); setErrors(e => ({ ...e, lessonLearned: null })); setIsDirty(true); }}
                 placeholder={d('lessonLearnedPlaceholder')}
-                placeholderTextColor="#6b7280"
+                placeholderTextColor={THEME.secondary}
                 maxLength={500}
               />
             </Field>
@@ -339,7 +334,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
                 ))}
                 {totalPhotoCount < MAX_GALLERY_IMAGES && (
                   <TouchableOpacity style={styles.photoAdd} onPress={pickPhotos}>
-                    <Ionicons name="add" size={22} color="#9ca3af" />
+                    <Ionicons name="add" size={22} color={THEME.secondary} />
                     <Text style={styles.photoAddText}>{t('itineraryForm.addMorePhotos')}</Text>
                   </TouchableOpacity>
                 )}
@@ -352,7 +347,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
                 value={memories}
                 onChangeText={v => { setMemories(v); setErrors(e => ({ ...e, memories: null })); setIsDirty(true); }}
                 placeholder={d('memoriesPlaceholder')}
-                placeholderTextColor="#6b7280"
+                placeholderTextColor={THEME.secondary}
                 multiline
                 maxLength={3000}
               />
@@ -364,7 +359,7 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
                 value={peopleMet}
                 onChangeText={v => { setPeopleMet(v); setErrors(e => ({ ...e, peopleMet: null })); setIsDirty(true); }}
                 placeholder={d('peopleMetPlaceholder')}
-                placeholderTextColor="#6b7280"
+                placeholderTextColor={THEME.secondary}
                 maxLength={500}
               />
             </Field>
@@ -397,108 +392,75 @@ const LifeDiaryEntryFormScreen = ({ navigation, route }) => {
             </View>
           )}
         </ScrollView>
+        <SaveBar onSave={handleSave} saving={saving} />
       </KeyboardAvoidingView>
     </View>
   );
 };
 
-const Field = ({ label, error, hint, hintWarn, style, children }) => (
-  <View style={[fieldStyles.wrapper, style]}>
-    <View style={fieldStyles.labelRow}>
-      <Text style={fieldStyles.label}>{label}</Text>
-      {hint && <Text style={[fieldStyles.hint, hintWarn && fieldStyles.hintWarn]}>{hint}</Text>}
-    </View>
-    {children}
-    {error && <Text style={fieldStyles.error}>{error}</Text>}
-  </View>
-);
-
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.page,
   },
-  headerBack: { padding: 8, marginRight: 4 },
-  headerBackText: { fontSize: 20, color: '#374151' },
-  headerTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: '#111827', textAlign: 'center' },
-  headerSave: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 7, paddingHorizontal: 16,
-  },
-  headerSaveDisabled: { opacity: 0.5 },
-  headerSaveText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  headerBack: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
 
   scroll: { padding: 16, gap: 14 },
 
   card: {
-    backgroundColor: '#fff', borderRadius: 14, padding: 16,
-    ...shadow(2, 0.06, 8, 2),
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, padding: 16,
   },
 
-  input: {
-    borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10,
-    backgroundColor: '#f7f9fc', paddingVertical: 11, paddingHorizontal: 13,
-    fontSize: 15, color: '#111827',
-  },
-  inputConfirmed: { borderColor: '#86efac', backgroundColor: '#f0fdf4' },
-  textareaLarge: { minHeight: 120, textAlignVertical: 'top' },
+  input: FIELD_BOX,
+  inputConfirmed: { borderColor: COLORS.accent, backgroundColor: THEME.accentLight },
+  textareaLarge: { minHeight: 120, paddingVertical: 13, textAlignVertical: 'top' },
 
   locationInputRow: { flexDirection: 'row', alignItems: 'center' },
   locationSpinner: { position: 'absolute', right: 12 },
   locationClear: { position: 'absolute', right: 10, padding: 4 },
-  locationClearText: { color: '#6b7280', fontSize: 13 },
   locationResults: {
-    marginTop: 6, borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 10,
-    backgroundColor: '#fff', overflow: 'hidden',
+    marginTop: 6, borderWidth: 1, borderColor: THEME.line, borderRadius: RADIUS.control,
+    backgroundColor: THEME.surface, overflow: 'hidden',
   },
   locationResult: { paddingVertical: 10, paddingHorizontal: 12 },
-  locationResultBorder: { borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
-  locationResultName: { fontSize: 14, color: '#111827', fontWeight: '600' },
-  locationResultLabel: { fontSize: 12, color: '#6b7280', marginTop: 1 },
+  locationResultBorder: { borderBottomWidth: 1, borderBottomColor: THEME.line },
+  locationResultName: { fontSize: TEXT.small, color: THEME.text, fontWeight: '600' },
+  locationResultLabel: { fontSize: TEXT.label, color: THEME.secondary, marginTop: 1 },
 
   gallery: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  photoWrapper: { width: 76, height: 76, borderRadius: 10, overflow: 'visible' },
-  photo: { width: 76, height: 76, borderRadius: 10, backgroundColor: '#f3f4f6' },
+  photoWrapper: { width: 76, height: 76, borderRadius: RADIUS.control, overflow: 'visible' },
+  photo: { width: 76, height: 76, borderRadius: RADIUS.control, backgroundColor: THEME.surfaceMuted },
   photoRemove: {
     position: 'absolute', top: -6, right: -6,
-    width: 20, height: 20, borderRadius: 10,
-    backgroundColor: '#111827', alignItems: 'center', justifyContent: 'center',
+    width: 20, height: 20, borderRadius: RADIUS.control,
+    backgroundColor: COLORS.accentDark, alignItems: 'center', justifyContent: 'center',
   },
   photoAdd: {
-    width: 76, height: 76, borderRadius: 10,
-    borderWidth: 1.5, borderColor: '#dde3ec', borderStyle: 'dashed',
-    alignItems: 'center', justifyContent: 'center', backgroundColor: '#f7f9fc',
+    width: 76, height: 76, borderRadius: RADIUS.control,
+    borderWidth: 1.5, borderColor: THEME.control, borderStyle: 'dashed',
+    alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.surfaceMuted,
   },
-  photoAddText: { fontSize: 11, color: '#6b7280', marginTop: 2, textAlign: 'center' },
+  photoAddText: { fontSize: TEXT.label, color: THEME.secondary, marginTop: 2, textAlign: 'center' },
 
   wouldReturnRow: { flexDirection: 'row', gap: 8 },
   wouldReturnBtn: {
     flex: 1, alignItems: 'center',
-    borderWidth: 1.5, borderColor: '#e5e7eb', borderRadius: 10,
-    paddingVertical: 10, backgroundColor: '#f9fafb',
+    borderWidth: 1.5, borderColor: THEME.control, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', backgroundColor: THEME.surface,
   },
-  wouldReturnBtnActive: { borderColor: '#B5501B', backgroundColor: '#FFF0E8' },
-  wouldReturnText: { fontSize: 14, fontWeight: '600', color: '#6b7280' },
-  wouldReturnTextActive: { color: '#B5501B' },
+  wouldReturnBtnActive: { borderColor: COLORS.accent, backgroundColor: THEME.accentLight },
+  wouldReturnText: { fontSize: TEXT.small, fontWeight: '600', color: THEME.secondary },
+  wouldReturnTextActive: { color: COLORS.accent },
 
   errorBanner: {
-    backgroundColor: '#fef2f2', borderRadius: 10, padding: 12,
-    borderWidth: 1, borderColor: '#fecaca',
+    backgroundColor: THEME.errorLight, borderRadius: RADIUS.control, padding: 12,
+    borderWidth: 1, borderColor: THEME.error,
   },
-  errorBannerText: { color: '#dc2626', fontSize: 14 },
-});
-
-const fieldStyles = StyleSheet.create({
-  wrapper: { marginBottom: 14 },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151' },
-  hint: { fontSize: 12, color: '#6b7280' },
-  hintWarn: { color: '#f59e0b' },
-  error: { fontSize: 12, color: '#dc2626', marginTop: 4 },
+  errorBannerText: { color: THEME.error, fontSize: TEXT.small },
 });
 
 export default LifeDiaryEntryFormScreen;

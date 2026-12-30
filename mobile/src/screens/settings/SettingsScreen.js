@@ -14,7 +14,7 @@ import {
   logoutUser, PASSWORD_MIN_LENGTH, selectAuthUser, selectMe, setUserInfo, toAppLanguage, userFacingError,
   updateNotificationPreferences,
 } from '@tobeatraveller/shared';
-import { shadow } from '../../utils/styles';
+import { COLORS, FIELD_BOX, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import BlockedPeopleCard from '../../components/BlockedPeopleCard';
 import { RichText } from '../../components/RichText';
 import { registerForPushNotifications } from '../../utils/pushNotifications';
@@ -45,9 +45,9 @@ const SettingsRow = ({
   const trailing = children ?? (
     <View style={styles.rowTrailing}>
       {!!value && <Text style={styles.rowValue} numberOfLines={2}>{value}</Text>}
-      {option && selected && <Ionicons name="checkmark" size={18} color="#B5501B" />}
+      {option && selected && <Ionicons name="checkmark" size={18} color={COLORS.accent} />}
       {onPress && !option && (
-        <Ionicons name={expanded ? 'chevron-up' : expanded === false ? 'chevron-down' : 'chevron-forward'} size={16} color="#9ca3af" />
+        <Ionicons name={expanded ? 'chevron-up' : expanded === false ? 'chevron-down' : 'chevron-forward'} size={16} color={THEME.secondary} />
       )}
     </View>
   );
@@ -283,7 +283,7 @@ const SettingsScreen = ({ navigation }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.headerBackText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('settings.title')}</Text>
         <View style={styles.headerSpacer} />
@@ -316,7 +316,7 @@ const SettingsScreen = ({ navigation }) => {
                       value={newEmail}
                       onChangeText={setNewEmail}
                       placeholder={t('emailVerification.newEmailLabel')}
-                      placeholderTextColor="#6b7280"
+                      placeholderTextColor={THEME.secondary}
                       keyboardType="email-address"
                       autoCapitalize="none"
                       autoCorrect={false}
@@ -327,7 +327,7 @@ const SettingsScreen = ({ navigation }) => {
                       value={emailFormPassword}
                       onChangeText={setEmailFormPassword}
                       placeholder={t('emailVerification.passwordLabel')}
-                      placeholderTextColor="#6b7280"
+                      placeholderTextColor={THEME.secondary}
                       secureTextEntry
                     />
                     {!!emailError && <Text style={styles.errorText}>{emailError}</Text>}
@@ -377,7 +377,7 @@ const SettingsScreen = ({ navigation }) => {
                     value={currentPassword}
                     onChangeText={setCurrentPassword}
                     placeholder={t('editProfile.currentPasswordLabel')}
-                    placeholderTextColor="#6b7280"
+                    placeholderTextColor={THEME.secondary}
                     secureTextEntry
                   />
                   <TextInput
@@ -385,7 +385,7 @@ const SettingsScreen = ({ navigation }) => {
                     value={newPassword}
                     onChangeText={setNewPassword}
                     placeholder={t('editProfile.newPasswordLabel')}
-                    placeholderTextColor="#6b7280"
+                    placeholderTextColor={THEME.secondary}
                     secureTextEntry
                   />
                   <TextInput
@@ -393,7 +393,7 @@ const SettingsScreen = ({ navigation }) => {
                     value={confirmNewPassword}
                     onChangeText={setConfirmNewPassword}
                     placeholder={t('editProfile.confirmNewPasswordLabel')}
-                    placeholderTextColor="#6b7280"
+                    placeholderTextColor={THEME.secondary}
                     secureTextEntry
                   />
                   {!!passwordError && <Text style={styles.errorText}>{passwordError}</Text>}
@@ -438,7 +438,7 @@ const SettingsScreen = ({ navigation }) => {
                   onValueChange={() => handleTogglePreference(key)}
                   disabled={updatingPreferenceKey === key}
                   accessibilityLabel={t(labelKey)}
-                  trackColor={{ false: '#e5e7eb', true: '#B5501B' }}
+                  trackColor={{ false: THEME.control, true: COLORS.accent }}
                   thumbColor="#fff"
                 />
               </SettingsRow>
@@ -455,7 +455,7 @@ const SettingsScreen = ({ navigation }) => {
                 value={analyticsConsent === ANALYTICS_CONSENT.GRANTED}
                 onValueChange={answerAnalytics}
                 accessibilityLabel={t('analyticsConsent.setting')}
-                trackColor={{ false: '#e5e7eb', true: '#B5501B' }}
+                trackColor={{ false: THEME.control, true: COLORS.accent }}
                 thumbColor="#fff"
               />
             </SettingsRow>
@@ -474,7 +474,7 @@ const SettingsScreen = ({ navigation }) => {
                     onChangeText={setExportPassword}
                     placeholder={t('editProfile.currentPasswordLabel')}
                     accessibilityLabel={t('editProfile.currentPasswordLabel')}
-                    placeholderTextColor="#6b7280"
+                    placeholderTextColor={THEME.secondary}
                     secureTextEntry
                     autoComplete="current-password"
                   />
@@ -533,7 +533,7 @@ const SettingsScreen = ({ navigation }) => {
                     onChangeText={setDeleteInput}
                     placeholder={user?.username}
                     accessibilityLabel={t('editProfile.deleteAccountConfirmLabel')}
-                    placeholderTextColor="#6b7280"
+                    placeholderTextColor={THEME.secondary}
                     autoCapitalize="none"
                     autoCorrect={false}
                   />
@@ -543,7 +543,7 @@ const SettingsScreen = ({ navigation }) => {
                     onChangeText={setDeletePassword}
                     placeholder={t('editProfile.currentPasswordLabel')}
                     accessibilityLabel={t('editProfile.currentPasswordLabel')}
-                    placeholderTextColor="#6b7280"
+                    placeholderTextColor={THEME.secondary}
                     secureTextEntry
                     autoComplete="current-password"
                   />
@@ -580,30 +580,27 @@ const SettingsScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.page,
   },
-  headerBack: { padding: 8, marginRight: 4 },
-  headerBackText: { fontSize: 20, color: '#374151' },
+  headerBack: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
   headerTitle: {
-    flex: 1, fontSize: 17, fontWeight: '700',
-    color: '#111827', textAlign: 'center',
+    flex: 1, fontSize: TEXT.page, fontWeight: '700',
+    color: THEME.text,
   },
   headerSpacer: { width: 44 },
 
   scroll: { padding: 16, gap: 14 },
 
   card: {
-    backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4,
-    ...shadow(2, 0.06, 8, 2),
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4,
   },
   cardTitle: {
-    fontSize: 13, fontWeight: '700', color: '#6b7280',
+    fontSize: TEXT.small, fontWeight: '700', color: THEME.secondary,
     textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4,
   },
 
@@ -611,51 +608,47 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12,
     minHeight: 48, paddingVertical: 10,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#e5e7eb',
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: THEME.line,
   },
   rowFirst: { borderTopWidth: 0 },
   rowOption: { paddingLeft: 12 },
   rowText: { flex: 1, gap: 2 },
-  rowLabel: { fontSize: 15, color: '#111827' },
-  rowLabelDanger: { color: '#dc2626', fontWeight: '600' },
-  rowLabelSelected: { color: '#B5501B', fontWeight: '600' },
-  rowHint: { fontSize: 13, color: '#6b7280', lineHeight: 18 },
+  rowLabel: { fontSize: TEXT.body, color: THEME.text },
+  rowLabelDanger: { color: THEME.error, fontWeight: '600' },
+  rowLabelSelected: { color: COLORS.accent, fontWeight: '600' },
+  rowHint: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 18 },
   rowTrailing: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, maxWidth: '55%' },
   // Two lines, right-aligned: an email or "Ich lebe oder reise im Van" must not be cut short on a narrow screen.
-  rowValue: { fontSize: 14, color: '#6b7280', flexShrink: 1, textAlign: 'right' },
+  rowValue: { fontSize: TEXT.small, color: THEME.secondary, flexShrink: 1, textAlign: 'right' },
 
   passwordForm: { gap: 0, paddingBottom: 12 },
-  errorText: { fontSize: 13, color: '#dc2626', marginTop: 8 },
+  errorText: { fontSize: TEXT.small, color: THEME.error, marginTop: 8 },
   primaryBtn: {
-    backgroundColor: '#B5501B', borderRadius: 10,
-    paddingVertical: 11, alignItems: 'center',
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center',
   },
-  primaryBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  primaryBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 
-  input: {
-    borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10,
-    backgroundColor: '#f7f9fc', paddingVertical: 11, paddingHorizontal: 13,
-    fontSize: 15, color: '#111827',
-  },
+  input: FIELD_BOX,
 
-  dangerCard: { borderWidth: 1, borderColor: '#fecaca' },
-  dangerTitle: { color: '#dc2626' },
+  dangerCard: { borderWidth: 1, borderColor: THEME.error },
+  dangerTitle: { color: THEME.error },
   dangerBtn: {
-    backgroundColor: '#dc2626', borderRadius: 10,
-    paddingVertical: 11, alignItems: 'center',
+    backgroundColor: THEME.error, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center',
   },
-  dangerBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  dangerBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
   btnDisabled: { opacity: 0.4 },
 
   deleteConfirm: { gap: 8, paddingBottom: 12 },
-  deleteConfirmLabel: { fontSize: 13, color: '#374151' },
+  deleteConfirmLabel: { fontSize: TEXT.small, color: THEME.paragraph },
   deleteConfirmLabelBold: { fontWeight: '700' },
   deleteConfirmActions: { flexDirection: 'row', gap: 8, marginTop: 4 },
   cancelBtn: {
-    flex: 1, borderWidth: 1.5, borderColor: '#e5e7eb',
-    borderRadius: 10, paddingVertical: 11, alignItems: 'center',
+    flex: 1, borderWidth: 1.5, borderColor: THEME.control,
+    borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center',
   },
-  cancelBtnText: { color: '#374151', fontWeight: '600', fontSize: 14 },
+  cancelBtnText: { color: THEME.paragraph, fontWeight: '600', fontSize: TEXT.small },
 });
 
 export default SettingsScreen;

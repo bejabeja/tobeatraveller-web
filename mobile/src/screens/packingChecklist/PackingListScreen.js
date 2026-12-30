@@ -23,11 +23,10 @@ import { applyPendingChanges, applyPendingSupplyChanges, CHANGE_KINDS, COLLECTIO
 import { useOutbox, useRefetchAfterSync } from '../../offline/useOutbox';
 import { trackEvent } from '../../utils/analytics';
 import { cacheGet, cacheSet, packingListItemsCacheKey, suppliesCacheKey } from '../../utils/offlineCache';
-import { COLORS, shadow } from '../../utils/styles';
+import { CHIP, CHIP_ON, CHIP_TEXT, CHIP_TEXT_ON, COLORS, FIELD_BOX, RADIUS, shadow, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { TextLinesSkeleton } from '../../components/Skeleton';
 
 // The icons are small and sit next to each other: the touch area reaches halfway to the neighbour.
-const ACTION_HIT_SLOP = { top: 6, bottom: 6, left: 6, right: 6 };
 
 // No supply category maps cleanly onto every packing category, anything without
 // an obvious match falls back to "other" rather than guessing wrong.
@@ -392,7 +391,7 @@ const PackingListScreen = ({ navigation, route }) => {
             accessibilityRole="button"
             accessibilityLabel={p('allLists')}
           >
-            <Text style={styles.backText}>←</Text>
+            <Ionicons name="chevron-back" size={24} color={THEME.text} />
           </TouchableOpacity>
           <Text style={styles.title} numberOfLines={2}>{listName}</Text>
           {totalCount > 0 && (
@@ -409,7 +408,7 @@ const PackingListScreen = ({ navigation, route }) => {
             accessibilityRole="button"
             accessibilityLabel={t('common.moreOptions')}
           >
-            <Ionicons name="ellipsis-horizontal" size={20} color="#374151" />
+            <Ionicons name="ellipsis-horizontal" size={20} color={THEME.paragraph} />
           </TouchableOpacity>
         </View>
 
@@ -419,7 +418,7 @@ const PackingListScreen = ({ navigation, route }) => {
             onPress={() => navigation.navigate('Itinerary', { id: listTrip.id })}
             accessibilityRole="link"
           >
-            <Ionicons name="map-outline" size={14} color={COLORS.primary} />
+            <Ionicons name="map-outline" size={14} color={COLORS.accent} />
             <Text style={styles.tripLinkText} numberOfLines={1}>{p('forTrip', { title: listTrip.title })}</Text>
           </TouchableOpacity>
         )}
@@ -428,7 +427,7 @@ const PackingListScreen = ({ navigation, route }) => {
           <TextInput
             style={styles.addInput}
             placeholder={p('addItemPlaceholder')}
-            placeholderTextColor="#6b7280"
+            placeholderTextColor={THEME.secondary}
             value={newItemName}
             onChangeText={setNewItemName}
             onSubmitEditing={addItem}
@@ -460,19 +459,19 @@ const PackingListScreen = ({ navigation, route }) => {
           <View style={styles.toolbar}>
             {totalCount >= SEARCH_FROM_ITEMS && (
               <View style={styles.searchRow}>
-                <Ionicons name="search" size={15} color="#9ca3af" />
+                <Ionicons name="search" size={15} color={THEME.secondary} />
                 <TextInput
                   style={styles.searchInput}
                   placeholder={p('searchPlaceholder')}
                   value={search}
                   onChangeText={setSearch}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                   autoCorrect={false}
                   accessibilityLabel={p('searchPlaceholder')}
                 />
                 {search.length > 0 && (
                   <TouchableOpacity onPress={() => setSearch('')} accessibilityRole="button" accessibilityLabel={t('common.close')}>
-                    <Ionicons name="close" size={16} color="#9ca3af" />
+                    <Ionicons name="close" size={16} color={THEME.secondary} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -480,9 +479,9 @@ const PackingListScreen = ({ navigation, route }) => {
             {checkedCount > 0 && !reordering && (
               <TouchableOpacity style={styles.ghostBtn} onPress={restart} disabled={restarting} accessibilityRole="button">
                 {restarting
-                  ? <ActivityIndicator size="small" color="#6b7280" />
+                  ? <ActivityIndicator size="small" color={THEME.secondary} />
                   : <>
-                      <Ionicons name="repeat-outline" size={15} color="#6b7280" />
+                      <Ionicons name="repeat-outline" size={15} color={THEME.secondary} />
                       <Text style={styles.ghostBtnText}>{p('restart')}</Text>
                     </>
                 }
@@ -495,7 +494,7 @@ const PackingListScreen = ({ navigation, route }) => {
                 accessibilityRole="button"
                 accessibilityState={{ selected: reordering }}
               >
-                <Ionicons name="swap-vertical-outline" size={15} color={reordering ? '#fff' : '#6b7280'} />
+                <Ionicons name="swap-vertical-outline" size={15} color={reordering ? '#fff' : THEME.secondary} />
                 <Text style={[styles.ghostBtnText, reordering && styles.ghostBtnTextActive]}>{reordering ? p('reorderDone') : p('reorder')}</Text>
               </TouchableOpacity>
             )}
@@ -533,7 +532,7 @@ const PackingListScreen = ({ navigation, route }) => {
             <FeatureLoadState status={loadError} onRetry={fetchData} />
           ) : totalCount === 0 ? (
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>🎒</Text>
+              <Ionicons name="checkbox-outline" size={36} color={THEME.secondary} />
               <Text style={styles.emptyTitle}>{p('noItems')}</Text>
             </View>
           ) : visibleCategories.length === 0 ? (
@@ -560,14 +559,14 @@ const PackingListScreen = ({ navigation, route }) => {
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: item.checked }}
                     >
-                      <Ionicons name={item.checked ? 'checkbox' : 'square-outline'} size={20} color={item.checked ? COLORS.primary : '#9ca3af'} />
+                      <Ionicons name={item.checked ? 'checkbox' : 'square-outline'} size={20} color={item.checked ? COLORS.accent : THEME.secondary} />
                       <Text style={[styles.itemName, item.checked && styles.itemNameChecked]}>{item.name}</Text>
                       {item.quantity > 1 && <Text style={styles.itemQuantity}>{p('quantityBadge', { count: item.quantity })}</Text>}
                       {item._pending && (
                         <Ionicons
                           name={item._syncFailed ? 'alert-circle-outline' : 'cloud-upload-outline'}
                           size={14}
-                          color={item._syncFailed ? '#b91c1c' : '#92400e'}
+                          color={item._syncFailed ? THEME.error : THEME.warningText}
                           accessibilityLabel={item._syncFailed ? t('offline.notSynced') : t('offline.pendingSync')}
                         />
                       )}
@@ -581,7 +580,7 @@ const PackingListScreen = ({ navigation, route }) => {
                           accessibilityRole="button"
                           accessibilityLabel={p('moveUp', { name: item.name })}
                         >
-                          <Ionicons name="chevron-up" size={18} color="#374151" />
+                          <Ionicons name="chevron-up" size={18} color={THEME.paragraph} />
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={[styles.itemActionBtn, index === categoryItems.length - 1 && styles.itemActionBtnDisabled]}
@@ -590,14 +589,14 @@ const PackingListScreen = ({ navigation, route }) => {
                           accessibilityRole="button"
                           accessibilityLabel={p('moveDown', { name: item.name })}
                         >
-                          <Ionicons name="chevron-down" size={18} color="#374151" />
+                          <Ionicons name="chevron-down" size={18} color={THEME.paragraph} />
                         </TouchableOpacity>
                       </View>
                     ) : (
                       <View style={styles.itemActions}>
                         {!item.checked && !isVehicleCheck(item.name) && (isOnShoppingList(shoppingList, item.name) ? (
                           <View style={styles.itemActionBtn} accessible accessibilityLabel={p('onShoppingList')}>
-                            <Ionicons name="checkmark-circle" size={16} color="#16a34a" />
+                            <Ionicons name="checkmark-circle" size={16} color={COLORS.accent} />
                           </View>
                         ) : (
                           <TouchableOpacity
@@ -608,16 +607,16 @@ const PackingListScreen = ({ navigation, route }) => {
                             accessibilityLabel={p('addToShoppingList')}
                           >
                             {addingToShoppingList === item.id
-                              ? <ActivityIndicator size="small" color="#6b7280" />
-                              : <Ionicons name="cart-outline" size={16} color="#6b7280" />
+                              ? <ActivityIndicator size="small" color={THEME.secondary} />
+                              : <Ionicons name="cart-outline" size={16} color={THEME.secondary} />
                             }
                           </TouchableOpacity>
                         ))}
-                        <TouchableOpacity style={styles.itemActionBtn} hitSlop={ACTION_HIT_SLOP} onPress={() => setEditingItem(item)} accessibilityRole="button" accessibilityLabel={p('editItem')}>
-                          <Ionicons name="pencil-outline" size={16} color="#6b7280" />
+                        <TouchableOpacity style={styles.itemActionBtn} onPress={() => setEditingItem(item)} accessibilityRole="button" accessibilityLabel={p('editItem')}>
+                          <Ionicons name="pencil-outline" size={18} color={THEME.secondary} />
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.itemActionBtn} hitSlop={ACTION_HIT_SLOP} onPress={() => removeItem(item)} accessibilityRole="button" accessibilityLabel={t('common.delete')}>
-                          <Ionicons name="trash-outline" size={16} color="#dc2626" />
+                        <TouchableOpacity style={styles.itemActionBtn} onPress={() => removeItem(item)} accessibilityRole="button" accessibilityLabel={t('common.delete')}>
+                          <Ionicons name="trash-outline" size={18} color={THEME.secondary} />
                         </TouchableOpacity>
                       </View>
                     )}
@@ -648,7 +647,7 @@ const PackingListScreen = ({ navigation, route }) => {
           <View style={[styles.menuSheet, { paddingBottom: insets.bottom + 12 }]}>
             {menuOptions.map(({ key, icon, label, onPress, danger }) => (
               <TouchableOpacity key={key} style={styles.menuOption} onPress={onPress} accessibilityRole="button">
-                <Ionicons name={icon} size={20} color={danger ? '#dc2626' : '#374151'} />
+                <Ionicons name={icon} size={20} color={danger ? THEME.error : THEME.paragraph} />
                 <Text style={[styles.menuOptionText, danger && styles.menuOptionDanger]}>{label}</Text>
               </TouchableOpacity>
             ))}
@@ -697,115 +696,101 @@ const PackingListScreen = ({ navigation, route }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
-  cachedBanner: { paddingVertical: 6, paddingHorizontal: 16, backgroundColor: '#fef3c7' },
-  cachedBannerText: { fontSize: 12, color: '#92400e', fontWeight: '600' },
+  cachedBanner: { paddingVertical: 6, paddingHorizontal: 16, backgroundColor: THEME.warningLight },
+  cachedBannerText: { fontSize: TEXT.label, color: THEME.warningText, fontWeight: '600' },
 
   header: {
-    backgroundColor: '#fff',
-    borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
+    backgroundColor: THEME.page,
     paddingBottom: 10,
-    ...shadow(2, 0.05, 6, 2),
   },
   titleRow: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10,
   },
-  backBtn: { padding: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  title: { flex: 1, fontSize: 20, fontWeight: '800', color: '#111827' },
-  progressBadge: { backgroundColor: '#f3f4f6', borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10 },
-  progressBadgeComplete: { backgroundColor: '#dcfce7' },
-  progressText: { fontSize: 12, fontWeight: '700', color: '#6b7280' },
-  progressTextComplete: { color: '#15803d' },
-  menuBtn: { padding: 4 },
+  backBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  title: { flex: 1, fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
+  progressBadge: { backgroundColor: THEME.surfaceMuted, borderRadius: RADIUS.pill, paddingVertical: 4, paddingHorizontal: 10 },
+  progressBadgeComplete: { backgroundColor: THEME.accentLight },
+  progressText: { fontSize: TEXT.label, fontWeight: '700', color: THEME.secondary },
+  progressTextComplete: { color: COLORS.accent },
+  menuBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
   tripLink: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingBottom: 10, marginTop: -4 },
-  tripLinkText: { flexShrink: 1, fontSize: 13, fontWeight: '600', color: COLORS.primary },
+  tripLinkText: { flexShrink: 1, fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent },
 
   addRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16 },
-  addInput: {
-    flex: 1, borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10,
-    backgroundColor: '#f7f9fc', paddingVertical: 10, paddingHorizontal: 12,
-    fontSize: 15, color: '#111827',
-  },
+  addInput: { ...FIELD_BOX, flex: 1, minWidth: 0 },
   addBtn: {
-    width: 42, height: 42, borderRadius: 10,
-    backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center',
+    width: 48, height: 48, borderRadius: RADIUS.control,
+    backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center',
   },
   categoryChips: { gap: 6, paddingHorizontal: 16, paddingTop: 8 },
-  chip: {
-    paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999,
-    borderWidth: 1.5, borderColor: '#e5e7eb', backgroundColor: '#f9fafb',
-  },
-  chipSelected: { borderColor: COLORS.primary, backgroundColor: '#fff5ef' },
-  chipText: { fontSize: 12, color: '#6b7280', fontWeight: '600' },
-  chipTextSelected: { color: COLORS.primary },
+  chip: CHIP,
+  chipSelected: CHIP_ON,
+  chipText: CHIP_TEXT,
+  chipTextSelected: CHIP_TEXT_ON,
 
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingTop: 10 },
   searchRow: {
     flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#f3f4f6', borderRadius: 12, paddingHorizontal: 12,
+    backgroundColor: THEME.surface, borderRadius: RADIUS.control, paddingHorizontal: 12,
   },
-  searchInput: { flex: 1, paddingVertical: 9, fontSize: 14, color: '#111827' },
+  searchInput: { flex: 1, paddingVertical: 9, fontSize: TEXT.small, color: THEME.text },
   ghostBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    borderWidth: 1.5, borderColor: '#e5e7eb', borderRadius: 999,
-    paddingVertical: 7, paddingHorizontal: 12,
+    borderWidth: 1.5, borderColor: THEME.control, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 12,
   },
-  ghostBtnText: { fontSize: 12, color: '#6b7280', fontWeight: '600' },
+  ghostBtnText: { fontSize: TEXT.small, color: THEME.secondary, fontWeight: '600' },
   ghostBtnActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
   ghostBtnTextActive: { color: '#fff' },
 
-  scroll: { padding: 12, gap: 14 },
+  scroll: { padding: 16, paddingTop: 8, gap: 12 },
 
   empty: { alignItems: 'center', paddingTop: 56, paddingHorizontal: 32, gap: 16 },
-  emptyEmoji: { fontSize: 40, marginBottom: 12 },
-  emptyTitle: { fontSize: 15, color: '#6b7280', textAlign: 'center' },
+  emptyTitle: { fontSize: TEXT.body, color: THEME.secondary, textAlign: 'center' },
 
   category: {
-    backgroundColor: '#fff', borderRadius: 14,
-    borderWidth: 1, borderColor: '#e5e7eb',
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card,
     padding: 14,
-    ...shadow(2, 0.05, 6, 2),
   },
   categoryHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  categoryTitle: { fontSize: 15, fontWeight: '700', color: '#111827' },
-  categoryCount: { backgroundColor: '#f3f4f6', borderRadius: 999, paddingVertical: 2, paddingHorizontal: 8 },
-  categoryCountComplete: { backgroundColor: '#dcfce7' },
-  categoryCountText: { fontSize: 11, fontWeight: '700', color: '#6b7280' },
-  categoryCountTextComplete: { color: '#15803d' },
+  categoryTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text },
+  categoryCount: { backgroundColor: THEME.surfaceMuted, borderRadius: RADIUS.pill, paddingVertical: 2, paddingHorizontal: 8 },
+  categoryCountComplete: { backgroundColor: THEME.accentLight },
+  categoryCountText: { fontSize: TEXT.label, fontWeight: '700', color: THEME.secondary },
+  categoryCountTextComplete: { color: COLORS.accent },
 
   item: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingVertical: 8,
-    borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
+    borderTopWidth: 1, borderTopColor: THEME.line,
   },
-  itemLabel: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  itemName: { fontSize: 14, color: '#111827', flexShrink: 1 },
-  itemNameChecked: { color: '#6b7280', textDecorationLine: 'line-through' },
-  itemActions: { flexDirection: 'row', gap: 12, marginLeft: 8 },
-  itemActionBtn: { padding: 2 },
+  itemLabel: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  itemName: { fontSize: TEXT.small, color: THEME.text, flexShrink: 1 },
+  itemNameChecked: { color: THEME.secondary, textDecorationLine: 'line-through' },
+  itemActions: { flexDirection: 'row', marginRight: -10 },
+  itemActionBtn: { width: 40, height: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
   itemActionBtnDisabled: { opacity: 0.3 },
-  itemQuantity: { fontSize: 12, fontWeight: '700', color: COLORS.primary },
+  itemQuantity: { fontSize: TEXT.label, fontWeight: '700', color: COLORS.accent },
 
   undoStack: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, gap: 8 },
   undoBanner: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: '#111827', borderRadius: 12,
+    backgroundColor: COLORS.accentDark, borderRadius: RADIUS.control,
     paddingVertical: 12, paddingHorizontal: 16,
     ...shadow(4, 0.2, 10, 6),
   },
-  undoText: { flex: 1, color: '#fff', fontSize: 13, marginRight: 12 },
-  undoBtnText: { color: COLORS.primary, fontSize: 13, fontWeight: '700' },
+  undoText: { flex: 1, color: '#fff', fontSize: TEXT.small, marginRight: 12 },
+  undoBtnText: { color: COLORS.accent, fontSize: TEXT.small, fontWeight: '600' },
 
   menuBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15,23,42,0.45)' },
-  menuSheet: { backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 8 },
+  menuSheet: { backgroundColor: THEME.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 8 },
   menuOption: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 16, paddingHorizontal: 24 },
-  menuOptionText: { fontSize: 16, color: '#111827' },
-  menuOptionDanger: { color: '#dc2626' },
-  menuCancel: { alignItems: 'center', paddingVertical: 14, marginTop: 4, borderTopWidth: 1, borderTopColor: '#f1f5f9' },
-  menuCancelText: { fontSize: 15, color: '#6b7280', fontWeight: '600' },
+  menuOptionText: { fontSize: TEXT.body, color: THEME.text },
+  menuOptionDanger: { color: THEME.error },
+  menuCancel: { alignItems: 'center', paddingVertical: 14, marginTop: 4, borderTopWidth: 1, borderTopColor: THEME.line },
+  menuCancelText: { fontSize: TEXT.body, color: THEME.secondary, fontWeight: '600' },
 });
 
 export default PackingListScreen;

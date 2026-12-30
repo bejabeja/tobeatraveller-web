@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, FlatList, Image, RefreshControl, StyleSheet,
@@ -19,7 +20,7 @@ import { UserCardSkeleton } from '../../components/Skeleton';
 import TripPhoto from '../../components/TripPhoto';
 import { buildSkeletonItems, FILLER_ITEM_ID, padForTwoColumns } from '../../utils/gridListHelpers';
 import { SIGN_IN_REASONS, useSignInPrompt } from '../../components/SignInPrompt';
-import { COLORS, shadow } from '../../utils/styles';
+import { CHIP, CHIP_ON, CHIP_TEXT, CHIP_TEXT_ON, COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 
 const CommunityScreen = ({ navigation }) => {
   const { t } = useTranslation();
@@ -75,20 +76,20 @@ const CommunityScreen = ({ navigation }) => {
         {/* Search */}
         <View style={styles.searchRow}>
           <View style={styles.searchInput}>
-            <Text style={styles.searchIcon}>🔍</Text>
+            <Ionicons name="search" size={18} color={THEME.secondary} />
             <TextInput
               style={styles.searchField}
               value={search}
               onChangeText={setSearch}
               placeholder={t('community.searchPlaceholder')}
-              placeholderTextColor="#6b7280"
+              placeholderTextColor={THEME.secondary}
               autoCapitalize="none"
               autoCorrect={false}
               returnKeyType="search"
             />
             {search.length > 0 && (
               <TouchableOpacity onPress={() => setSearch('')} style={styles.clearBtn}>
-                <Text style={styles.clearBtnText}>✕</Text>
+                <Ionicons name="close" size={18} color={THEME.secondary} />
               </TouchableOpacity>
             )}
           </View>
@@ -138,7 +139,7 @@ const CommunityScreen = ({ navigation }) => {
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={loading && !loadingMore} onRefresh={handleRefresh} tintColor="#B5501B" />
+          <RefreshControl refreshing={loading && !loadingMore} onRefresh={handleRefresh} tintColor={COLORS.primary} />
         }
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.4}
@@ -153,7 +154,7 @@ const CommunityScreen = ({ navigation }) => {
             </View>
           ) : !loading ? (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyEmoji}>👥</Text>
+              <Ionicons name="people-outline" size={36} color={THEME.secondary} />
               {/* The search box already shows what was searched and clears it:
                   what's left to offer is inviting whoever isn't here yet. */}
               {search.length > 0 ? (
@@ -174,7 +175,7 @@ const CommunityScreen = ({ navigation }) => {
         }
         ListFooterComponent={
           loadingMore
-            ? <ActivityIndicator color="#B5501B" style={{ marginVertical: 16 }} />
+            ? <ActivityIndicator color={COLORS.accent} style={{ marginVertical: 16 }} />
             // The end of the list, however short: a way to bring more people in.
             : isAuthenticated && !hasMore && !loading && (users ?? []).length > 0
               ? search
@@ -278,12 +279,12 @@ const UserCard = ({ user, me, isAuthenticated, onPress }) => {
         <View style={styles.userCardNameRow}>
           <Text style={styles.userCardUsername} numberOfLines={1}>@{user.username}</Text>
           {user.role === 'official' && (
-            <View style={styles.officialBadge}><Text style={styles.officialText}>✓</Text></View>
+            <View style={styles.officialBadge}><Ionicons name="checkmark" size={11} color="#fff" /></View>
           )}
         </View>
 
         {!!user.location && (
-          <Text style={styles.userCardLocation} numberOfLines={1}>📍 {user.location}</Text>
+          <Text style={styles.userCardLocation} numberOfLines={1}>{user.location}</Text>
         )}
         <Text style={styles.userCardTagline} numberOfLines={2}>{tagline}</Text>
         <Text style={styles.userCardTrips}>{t('community.trips', { count: user.totalItineraries ?? 0 })}</Text>
@@ -305,120 +306,106 @@ const UserCard = ({ user, me, isAuthenticated, onPress }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   header: {
-    backgroundColor: '#f8fafc',
+    backgroundColor: THEME.page,
     paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12,
     gap: 10,
   },
   headerTop: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  backBtn: { padding: 4, marginRight: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  headerTitle: { fontSize: 24, fontWeight: '800', color: '#111827' },
-  subtitle: { fontSize: 13, color: '#6b7280', marginTop: -4 },
+  headerTitle: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
+  subtitle: { fontSize: TEXT.small, color: THEME.secondary, marginTop: -4 },
   memberCount: {
-    fontSize: 12, fontWeight: '600', color: '#B5501B',
-    backgroundColor: '#FFF0E8', borderRadius: 999,
+    fontSize: TEXT.label, fontWeight: '600', color: COLORS.accent,
+    backgroundColor: THEME.accentLight, borderRadius: RADIUS.pill,
     paddingVertical: 2, paddingHorizontal: 8,
   },
 
   searchRow: { gap: 8 },
   searchInput: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 12,
-    borderWidth: 1, borderColor: '#e5e7eb',
-    ...shadow(1, 0.04, 4, 1),
+    flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TOUCH_SIZE,
+    backgroundColor: THEME.surface, borderRadius: RADIUS.control, paddingHorizontal: 12,
+    borderWidth: 1.5, borderColor: THEME.control,
   },
-  searchIcon: { fontSize: 14 },
-  searchField: { flex: 1, paddingVertical: 10, fontSize: 14, color: '#111827' },
+  searchField: { flex: 1, paddingVertical: 10, fontSize: TEXT.small, color: THEME.text },
   clearBtn: { padding: 4 },
-  clearBtnText: { color: '#6b7280', fontSize: 13 },
 
   sortRow: { flexDirection: 'row', gap: 8 },
-  sortChip: {
-    paddingVertical: 5, paddingHorizontal: 14, borderRadius: 999,
-    borderWidth: 1, borderColor: '#e5e7eb', backgroundColor: '#fff',
-  },
-  sortChipSelected: { backgroundColor: '#B5501B', borderColor: '#B5501B' },
-  sortChipText: { fontSize: 13, color: '#6b7280', fontWeight: '500' },
-  sortChipTextSelected: { color: '#fff', fontWeight: '600' },
+  sortChip: CHIP,
+  sortChipSelected: CHIP_ON,
+  sortChipText: CHIP_TEXT,
+  sortChipTextSelected: CHIP_TEXT_ON,
 
-  list: { paddingHorizontal: 12, paddingTop: 8 },
+  list: { paddingHorizontal: 16, paddingTop: 8 },
   row: { gap: 12, marginBottom: 12 },
   cardWrapper: { flex: 1 },
-  cardWrapperHalf: { flex: 0, width: '47.5%' },
 
-  fullLoader: { position: 'absolute', top: 160, alignSelf: 'center' },
 
   emptyState: { alignItems: 'center', paddingTop: 48, paddingHorizontal: 32 },
-  emptyEmoji: { fontSize: 40, marginBottom: 12 },
-  emptyText: { fontSize: 15, color: '#6b7280', marginBottom: 8 },
-  emptyTitle: { fontSize: 16, fontWeight: '700', color: '#1f2937', textAlign: 'center', marginBottom: 6 },
-  emptyHint: { fontSize: 13, lineHeight: 19, color: '#6b7280', textAlign: 'center', marginBottom: 14 },
+  emptyText: { fontSize: TEXT.body, color: THEME.secondary, marginBottom: 8 },
+  emptyTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text, textAlign: 'center', marginBottom: 6 },
+  emptyHint: { fontSize: TEXT.small, lineHeight: 19, color: THEME.secondary, textAlign: 'center', marginBottom: 14 },
   searchInvite: { alignItems: 'center', marginTop: 12 },
-  searchInviteLink: { fontSize: 14, fontWeight: '700', color: '#B5501B', marginTop: -8 },
+  searchInviteLink: { fontSize: TEXT.small, fontWeight: '700', color: COLORS.accent, marginTop: -8 },
   invite: {
     alignItems: 'center', gap: 8, marginTop: 8, padding: 20,
-    borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#B5501B', borderRadius: 16,
-    backgroundColor: '#fff7f2',
+    borderRadius: RADIUS.card,
+    backgroundColor: THEME.accentLight,
   },
-  inviteTitle: { fontSize: 16, fontWeight: '700', color: '#1f2937', textAlign: 'center' },
-  inviteText: { fontSize: 13, lineHeight: 19, color: '#6b7280', textAlign: 'center' },
-  inviteButton: { marginTop: 4, paddingVertical: 10, paddingHorizontal: 20, borderRadius: 999, backgroundColor: '#B5501B' },
-  inviteButtonText: { fontSize: 14, fontWeight: '700', color: '#fff' },
-  retryButton: { marginTop: 4, paddingVertical: 10, paddingHorizontal: 20, borderRadius: 999, backgroundColor: '#B5501B' },
-  retryButtonText: { fontSize: 14, fontWeight: '700', color: '#fff' },
+  inviteTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text, textAlign: 'center' },
+  inviteText: { fontSize: TEXT.small, lineHeight: 19, color: THEME.secondary, textAlign: 'center' },
+  inviteButton: { marginTop: 4, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 20, borderRadius: RADIUS.control, backgroundColor: COLORS.primary },
+  inviteButtonText: { fontSize: TEXT.small, fontWeight: '700', color: '#fff' },
+  retryButton: { marginTop: 4, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 20, borderRadius: RADIUS.control, backgroundColor: COLORS.primary },
+  retryButtonText: { fontSize: TEXT.small, fontWeight: '600', color: '#fff' },
 
   // Guest CTA
   guestCta: {
     marginHorizontal: 16, marginBottom: 8, padding: 12,
-    backgroundColor: '#fff', borderRadius: 14, alignItems: 'center',
-    ...shadow(2, 0.06, 8, 2),
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, alignItems: 'center',
   },
-  guestCtaTitle: { fontSize: 15, fontWeight: '700', color: '#111827', marginBottom: 10 },
+  guestCtaTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text, marginBottom: 10 },
   guestCtaBtns: { flexDirection: 'row', gap: 10 },
-  primaryBtn: { backgroundColor: '#B5501B', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 20 },
-  primaryBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  secondaryBtn: { borderWidth: 1.5, borderColor: '#e5e7eb', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 20 },
-  secondaryBtnText: { color: '#374151', fontWeight: '600', fontSize: 14 },
+  primaryBtn: { backgroundColor: COLORS.primary, borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 20 },
+  primaryBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
+  secondaryBtn: { borderWidth: 1.5, borderColor: THEME.control, borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 20 },
+  secondaryBtnText: { color: THEME.paragraph, fontWeight: '600', fontSize: TEXT.small },
 
   // User card
   userCard: {
-    backgroundColor: '#fff', borderRadius: 16, overflow: 'hidden',
-    ...shadow(2, 0.06, 8, 2),
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, overflow: 'hidden',
   },
   userCardBanner: { height: 56 },
   userCardBannerImg: { width: '100%', height: '100%' },
   userCardAvatarWrapper: {
     alignSelf: 'center', marginTop: -28,
-    borderWidth: 3, borderColor: '#fff', borderRadius: 31,
+    borderWidth: 3, borderColor: THEME.surface, borderRadius: 31,
   },
   userCardAvatar: { width: 56, height: 56, borderRadius: 28 },
   userCardAvatarFallback: {
     width: 56, height: 56, borderRadius: 28,
-    backgroundColor: '#B5501B', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center',
   },
-  userCardAvatarInitial: { color: '#fff', fontWeight: '700', fontSize: 20 },
+  userCardAvatarInitial: { color: '#fff', fontWeight: '700', fontSize: TEXT.section },
   userCardBody: { flex: 1, alignItems: 'center', paddingTop: 6, paddingHorizontal: 10, paddingBottom: 10, gap: 3 },
   userCardNameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, maxWidth: '100%' },
-  userCardUsername: { fontSize: 13, fontWeight: '700', color: '#111827', flexShrink: 1 },
+  userCardUsername: { fontSize: TEXT.small, fontWeight: '700', color: THEME.text, flexShrink: 1 },
   officialBadge: {
     width: 16, height: 16, borderRadius: 8,
-    backgroundColor: '#B5501B', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center',
   },
-  officialText: { color: '#fff', fontSize: 10, fontWeight: '700' },
-  userCardLocation: { fontSize: 11, color: '#6b7280', maxWidth: '100%' },
-  userCardTagline: { fontSize: 12, lineHeight: 16, color: '#374151', textAlign: 'center' },
-  userCardTrips: { marginTop: 'auto', fontSize: 11, fontWeight: '600', color: '#6b7280' },
+  userCardLocation: { fontSize: TEXT.label, color: THEME.secondary, maxWidth: '100%' },
+  userCardTagline: { fontSize: TEXT.label, lineHeight: 16, color: THEME.paragraph, textAlign: 'center' },
+  userCardTrips: { marginTop: 'auto', fontSize: TEXT.label, fontWeight: '600', color: THEME.secondary },
   followBtn: {
-    alignSelf: 'stretch', marginTop: 6, paddingVertical: 8, alignItems: 'center',
-    borderRadius: 999, backgroundColor: COLORS.primary,
+    alignSelf: 'stretch', marginTop: 6, minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center',
+    borderRadius: RADIUS.control, borderWidth: 1.5, borderColor: COLORS.accent,
   },
-  followBtnFollowing: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#e5e7eb' },
+  followBtnFollowing: { borderColor: THEME.control },
   followBtnDisabled: { opacity: 0.5 },
-  followBtnText: { fontSize: 12, fontWeight: '700', color: '#fff' },
-  followBtnTextFollowing: { color: '#374151' },
+  followBtnText: { fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent },
+  followBtnTextFollowing: { color: THEME.paragraph },
 });
 
 export default CommunityScreen;

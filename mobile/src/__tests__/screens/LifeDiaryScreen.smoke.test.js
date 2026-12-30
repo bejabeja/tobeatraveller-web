@@ -6,7 +6,6 @@ jest.mock('react-redux', () => ({ useSelector: (selector) => selector() }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }),
 }));
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('../../utils/offlineCache', () => ({ cacheGet: jest.fn(), cacheSet: jest.fn() }));
 jest.mock('../../offline/outbox', () => ({ runOrQueue: jest.fn() }));
 jest.mock('../../offline/useOutbox', () => ({ useOutbox: () => ({ changes: [] }), useRefetchAfterSync: jest.fn() }));
@@ -14,6 +13,7 @@ jest.mock('../../components/PendingChangesNotice', () => ({ PendingChangesNotice
 jest.mock('../../components/PendingSyncBadge', () => ({ PendingSyncBadge: () => null }));
 jest.mock('../../components/FeatureLoadState', () => () => null);
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
   createOutbox: jest.requireActual('../../../../shared/src/offline/outbox.js').createOutbox,
   executeChange: jest.fn(),

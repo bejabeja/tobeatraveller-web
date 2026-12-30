@@ -6,7 +6,6 @@ jest.mock('react-redux', () => ({ useSelector: (selector) => selector() }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key, vars) => (vars ? `${key}:${Object.values(vars).join('/')}` : key), i18n: { language: 'es' } }),
 }));
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('../../utils/analytics', () => ({ trackEvent: jest.fn() }));
 jest.mock('../../utils/offlineCache', () => ({
   ...jest.requireActual('../../utils/offlineCache'), cacheGet: jest.fn(), cacheSet: jest.fn() }));

@@ -16,7 +16,6 @@ jest.mock('../../components/SignInPrompt', () => ({
 }));
 jest.mock('react-redux', () => ({ useDispatch: () => mockDispatch, useSelector: (selector) => selector() }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }) }));
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('react-native-maps', () => ({ __esModule: true, default: () => null, Marker: () => null, Polyline: () => null }));
 const mockMap = jest.fn(() => null);
 jest.mock('../../screens/itinerary/ItineraryMap', () => ({

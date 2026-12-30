@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView, Platform, ScrollView,
@@ -7,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { forgotPassword, userFacingError } from '@tobeatraveller/shared';
 import { RichText } from '../../components/RichText';
+import { COLORS, FIELD_BOX, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 
 const ForgotPasswordScreen = ({ navigation }) => {
   const { t } = useTranslation();
@@ -49,12 +51,12 @@ const ForgotPasswordScreen = ({ navigation }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.backText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
 
         {sent ? (
           <View style={styles.successBox}>
-            <Text style={styles.successIcon}>✉️</Text>
+            <Ionicons name="mail-outline" size={40} color={COLORS.accent} />
             <Text style={styles.title}>{t('auth.checkInbox')}</Text>
             <RichText
               text={t('auth.resetLinkSent', { email }) + '\n'}
@@ -114,42 +116,35 @@ const ForgotPasswordScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#fff' },
+  root: { flex: 1, backgroundColor: THEME.page },
   scroll: { flexGrow: 1, padding: 24 },
 
-  back: { marginBottom: 32, alignSelf: 'flex-start', padding: 4 },
-  backText: { fontSize: 22, color: '#374151' },
+  back: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, marginBottom: 16, alignItems: 'center', justifyContent: 'center' },
 
-  title: { fontSize: 24, fontWeight: '800', color: '#111827', marginBottom: 8, letterSpacing: -0.3 },
-  subtitle: { fontSize: 14, color: '#6b7280', lineHeight: 21, marginBottom: 28 },
-  subtitleBold: { fontWeight: '700', color: '#111827' },
+  title: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text, marginBottom: 8, letterSpacing: -0.3 },
+  subtitle: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 21, marginBottom: 28 },
+  subtitleBold: { fontWeight: '700', color: THEME.text },
   browserNote: {
-    fontSize: 13, color: '#6b7280', lineHeight: 19, textAlign: 'center',
-    backgroundColor: '#f7f9fc', borderRadius: 10, padding: 12, marginBottom: 20,
+    fontSize: TEXT.small, color: THEME.secondary, lineHeight: 19, textAlign: 'center',
+    backgroundColor: THEME.surfaceMuted, borderRadius: RADIUS.control, padding: 12, marginBottom: 20,
   },
 
   fieldWrapper: { marginBottom: 16 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 5 },
-  input: {
-    borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10,
-    backgroundColor: '#f7f9fc', paddingVertical: 13, paddingHorizontal: 14,
-    fontSize: 15, color: '#111827',
-  },
-  inputError: { borderColor: '#dc2626' },
-  errorText: { fontSize: 12, color: '#dc2626', marginTop: 4 },
+  label: { fontSize: TEXT.small, fontWeight: '600', color: THEME.paragraph, marginBottom: 5 },
+  input: FIELD_BOX,
+  inputError: { borderColor: THEME.error },
+  errorText: { fontSize: TEXT.label, color: THEME.error, marginTop: 4 },
 
   btn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 15, alignItems: 'center', marginBottom: 16,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center', marginBottom: 16,
   },
   btnDisabled: { opacity: 0.6 },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  btnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.body },
 
-  link: { textAlign: 'center', fontSize: 14, color: '#B5501B', fontWeight: '500' },
+  link: { textAlign: 'center', paddingVertical: 14, fontSize: TEXT.small, color: COLORS.accent, fontWeight: '500' },
 
   successBox: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 40 },
-  successIcon: { fontSize: 48, marginBottom: 16 },
-  emailHighlight: { fontWeight: '600', color: '#111827' },
 });
 
 export default ForgotPasswordScreen;

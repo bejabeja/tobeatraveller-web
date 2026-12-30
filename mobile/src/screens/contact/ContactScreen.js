@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert, KeyboardAvoidingView, Linking, Platform, ScrollView,
@@ -17,7 +18,7 @@ import {
   CONTACT_MESSAGE_MAX_LENGTH,
   CONTACT_REASONS,
 } from '@tobeatraveller/shared';
-import { shadow } from '../../utils/styles';
+import { CHIP, CHIP_ON, CHIP_TEXT, CHIP_TEXT_ON, COLORS, FIELD_BOX, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 
 const CONTACT_EMAIL = 'tobeatravellercompany@gmail.com';
@@ -114,7 +115,7 @@ const ContactScreen = ({ navigation }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.backText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('contact.headerTitle')}</Text>
         <View style={{ width: 40 }} />
@@ -123,7 +124,7 @@ const ContactScreen = ({ navigation }) => {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {sent ? (
           <View style={styles.successBox}>
-            <Text style={styles.successIcon}>✉️</Text>
+            <Ionicons name="mail-outline" size={40} color={COLORS.accent} />
             <Text style={styles.successTitle}>{t('contact.sent')}</Text>
             <Text style={styles.successSub}>
               {t('contact.sentDesc')}
@@ -171,7 +172,7 @@ const ContactScreen = ({ navigation }) => {
                   onChangeText={v => set('name', v)}
                   accessibilityLabel={t('contact.yourName')}
                   placeholder={t('contact.namePlaceholder')}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                   autoComplete="name"
                   maxLength={CONTACT_NAME_MAX_LENGTH}
                 />
@@ -184,7 +185,7 @@ const ContactScreen = ({ navigation }) => {
                   onChangeText={v => set('email', v)}
                   accessibilityLabel={t('contact.yourEmail')}
                   placeholder={t('contact.emailPlaceholder')}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -198,7 +199,7 @@ const ContactScreen = ({ navigation }) => {
                   onChangeText={v => set('subject', v)}
                   accessibilityLabel={t('contact.subject')}
                   placeholder={t('contact.subjectPlaceholder')}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                   maxLength={CONTACT_SUBJECT_MAX_LENGTH}
                 />
               </Field>
@@ -210,7 +211,7 @@ const ContactScreen = ({ navigation }) => {
                   onChangeText={v => set('message', v)}
                   accessibilityLabel={t('contact.message')}
                   placeholder={t('contact.messagePlaceholder')}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                   multiline
                   maxLength={CONTACT_MESSAGE_MAX_LENGTH}
                   textAlignVertical="top"
@@ -248,61 +249,49 @@ const Field = ({ label, error, children }) => (
 );
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#f8fafc' },
+  root: { flex: 1, backgroundColor: THEME.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.page,
   },
-  back: { width: 40, padding: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '700', color: '#111827' },
+  back: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
 
   scroll: { padding: 16, gap: 14 },
-  subtitle: { fontSize: 14, color: '#6b7280', lineHeight: 20, marginBottom: 4 },
+  subtitle: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 20, marginBottom: 4 },
 
   card: {
-    backgroundColor: '#fff', borderRadius: 14, padding: 16,
-    ...shadow(2, 0.06, 8, 2),
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, padding: 16,
   },
 
   field: { marginBottom: 14 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 5 },
-  input: {
-    borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10,
-    backgroundColor: '#f7f9fc', paddingVertical: 11, paddingHorizontal: 13,
-    fontSize: 15, color: '#111827',
-  },
-  textarea: { minHeight: 120 },
-  inputError: { borderColor: '#dc2626' },
+  label: { fontSize: TEXT.small, fontWeight: '600', color: THEME.paragraph, marginBottom: 5 },
+  input: FIELD_BOX,
+  textarea: { minHeight: 120, paddingVertical: 13 },
+  inputError: { borderColor: THEME.error },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 999,
-    backgroundColor: '#f7f9fc', paddingVertical: 8, paddingHorizontal: 14,
-  },
-  chipSelected: { borderColor: '#B5501B', backgroundColor: '#B5501B' },
-  chipText: { fontSize: 14, fontWeight: '600', color: '#374151' },
-  chipTextSelected: { color: '#fff' },
-  counter: { fontSize: 12, color: '#6b7280', textAlign: 'right', marginTop: 4 },
+  chip: CHIP,
+  chipSelected: CHIP_ON,
+  chipText: CHIP_TEXT,
+  chipTextSelected: CHIP_TEXT_ON,
+  counter: { fontSize: TEXT.label, color: THEME.secondary, textAlign: 'right', marginTop: 4 },
   direct: { alignItems: 'center', paddingVertical: 8 },
-  directText: { fontSize: 14, color: '#6b7280', textAlign: 'center' },
-  directLink: { color: '#B5501B', fontWeight: '600' },
-  errorText: { fontSize: 12, color: '#dc2626', marginTop: 4 },
+  directText: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center' },
+  directLink: { color: COLORS.accent, fontWeight: '600' },
+  errorText: { fontSize: TEXT.label, color: THEME.error, marginTop: 4 },
 
   btn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 15, paddingHorizontal: 32, alignItems: 'center',
-    ...shadow(4, 0.2, 10, 4),
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 32, alignItems: 'center',
   },
   btnDisabled: { opacity: 0.6 },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  btnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.body },
 
   successBox: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
-  successIcon: { fontSize: 52, marginBottom: 16 },
-  successTitle: { fontSize: 22, fontWeight: '800', color: '#111827', marginBottom: 8 },
-  successSub: { fontSize: 14, color: '#6b7280', textAlign: 'center', lineHeight: 21, marginBottom: 28 },
+  successTitle: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text, marginBottom: 8 },
+  successSub: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', lineHeight: 21, marginBottom: 28 },
 });
 
 export default ContactScreen;

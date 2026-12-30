@@ -2,7 +2,6 @@ const mockDispatch = jest.fn();
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('react-redux', () => ({ useDispatch: () => mockDispatch, useSelector: (selector) => selector() }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }) }));
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('../../components/ItineraryCard', () => () => null);
 jest.mock('../../components/WorldMapSection', () => {
   const { Text, TouchableOpacity } = require('react-native');
@@ -18,6 +17,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   VEHICLE_TYPE_EMOJI: {},
   loadMoreExploreItineraries: jest.fn(),
   selectExploreItineraries: () => [],
+  selectExploreItinerariesError: jest.fn(() => null),
   selectExploreItinerariesLoading: () => false,
   selectExploreItinerariesLoadingMore: () => false,
   selectExplorePage: () => 1,
@@ -28,7 +28,7 @@ jest.mock('@tobeatraveller/shared', () => ({
 }));
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { getDestinations } from '@tobeatraveller/shared';
+import { getDestinations, initExploreItineraries, selectExploreItinerariesError } from '@tobeatraveller/shared';
 import ExploreScreen from '../../screens/explore/ExploreScreen';
 
 const navigation = { navigate: jest.fn() };
@@ -166,4 +166,17 @@ describe('Explore: trips in a vehicle', () => {
     expect(screen.queryByText('world-map')).toBeNull();
     expect(screen.getByText('explore.clearFilters')).toBeTruthy();
   });
+});
+
+it('says the trips could not load and lets the person try again, instead of "nothing found"', async () => {
+  getDestinations.mockResolvedValue([]);
+  selectExploreItinerariesError.mockReturnValue('offline');
+
+  await renderExplore();
+  expect(screen.queryByText('explore.noResultsTitle')).toBeNull();
+  initExploreItineraries.mockClear();
+  fireEvent.press(screen.getByText('common.retry'));
+
+  expect(initExploreItineraries).toHaveBeenCalledTimes(1);
+  selectExploreItinerariesError.mockReturnValue(null);
 });

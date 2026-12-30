@@ -11,7 +11,7 @@ import {
 import DateField from '../../components/DateField';
 import AppButton from '../../components/AppButton';
 import VehicleTypeIcon from '../../components/VehicleTypeIcon';
-import { COLORS, FIELD_BOX, RADIUS, shadow, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
+import { CHIP, CHIP_ON, CHIP_TEXT, CHIP_TEXT_ON, COLORS, FIELD_BOX, RADIUS, shadow, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { getStepConfig } from '../../utils/stepConfig';
 import { TRIP_CATEGORY_ICONS } from '../../utils/tripCategoryIcons';
 
@@ -484,11 +484,6 @@ export const VehicleTypeSection = ({ value, onChange, fromProfile = false, onSav
 };
 
 // ─── Shared styles ───────────────────────────────────────────────────────────
-const CHIP = {
-  flexDirection: 'row', alignItems: 'center', gap: 6,
-  minHeight: TOUCH_SIZE, paddingHorizontal: 14,
-  borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: THEME.control, backgroundColor: THEME.surface,
-};
 const PHOTO_SIZE = 76;
 
 export const s = StyleSheet.create({
@@ -510,9 +505,9 @@ export const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start' },
 
   chip: CHIP,
-  chipSelected: { borderColor: COLORS.accent, backgroundColor: COLORS.accent },
-  chipLabel: { fontSize: TEXT.small, color: THEME.text },
-  chipLabelSelected: { color: '#fff', fontWeight: '600' },
+  chipSelected: CHIP_ON,
+  chipLabel: CHIP_TEXT,
+  chipLabelSelected: CHIP_TEXT_ON,
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
   saveToProfile: { marginTop: 4 },
 

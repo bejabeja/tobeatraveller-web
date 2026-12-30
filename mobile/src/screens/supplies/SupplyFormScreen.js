@@ -1,6 +1,7 @@
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
 import {
-  Alert, KeyboardAvoidingView, Platform,
+  KeyboardAvoidingView, Platform,
   ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,13 +10,13 @@ import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { decimalPlaceholder, supplyCategories, supplyItemSchema, supplyUnits, translateValidationMessage } from '@tobeatraveller/shared';
 import { newEntityId, runOrQueue } from '../../offline/outbox';
 import { CHANGE_KINDS, COLLECTIONS } from '@tobeatraveller/shared';
-import { shadow } from '../../utils/styles';
+import { CHIP, CHIP_ON, CHIP_TEXT, CHIP_TEXT_ON, COLORS, FIELD_BOX, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
+import SaveBar from '../../components/SaveBar';
+import { Field } from '../itinerary/ItineraryFormShared';
+import { supplyIcon } from '../../utils/contentIcons';
 
 const AMOUNT_DECIMALS = 2;
 
-const CATEGORY_EMOJI = {
-  food: '🍎', water: '💧', gas: '🔥', hygiene: '🧴', health: '💊', cleaning: '🧽', home: '🏠', vehicle: '🚗', leisure: '⛺', other: '📦',
-};
 const MAX_SUGGESTIONS = 5;
 
 const SupplyFormScreen = ({ navigation, route }) => {
@@ -109,21 +110,14 @@ const SupplyFormScreen = ({ navigation, route }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.headerBackText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{isEditing ? s('editItem') : s('addItem')}</Text>
-        <TouchableOpacity
-          style={[styles.headerSave, saving && styles.headerSaveDisabled]}
-          onPress={handleSave}
-          disabled={saving}
-        >
-          <Text style={styles.headerSaveText}>{saving ? t('common.saving') : t('common.save')}</Text>
-        </TouchableOpacity>
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}
+          contentContainerStyle={styles.scroll}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -135,7 +129,7 @@ const SupplyFormScreen = ({ navigation, route }) => {
                 onChangeText={handleNameChange}
                 onBlur={() => setTimeout(() => setSuggestions([]), 150)}
                 placeholder={s('namePlaceholder')}
-                placeholderTextColor="#6b7280"
+                placeholderTextColor={THEME.secondary}
                 maxLength={255}
               />
               {suggestions.length > 0 && (
@@ -161,7 +155,7 @@ const SupplyFormScreen = ({ navigation, route }) => {
                   value={amount}
                   onChangeText={v => { setAmount(v); setErrors(e => ({ ...e, amount: null })); setIsDirty(true); }}
                   placeholder={allowsDecimals ? decimalPlaceholder(i18n.language, AMOUNT_DECIMALS) : '0'}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                   keyboardType={allowsDecimals ? 'decimal-pad' : 'number-pad'}
                 />
               </Field>
@@ -191,7 +185,7 @@ const SupplyFormScreen = ({ navigation, route }) => {
                     style={[styles.chip, category === cat.value && styles.chipActive]}
                     onPress={() => { setCategory(cat.value); setErrors(e => ({ ...e, category: null })); setIsDirty(true); }}
                   >
-                    <Text style={styles.chipEmoji}>{CATEGORY_EMOJI[cat.value] ?? '📦'}</Text>
+                    <MaterialCommunityIcons name={supplyIcon(cat.value)} size={18} color={category === cat.value ? '#fff' : THEME.paragraph} />
                     <Text style={[styles.chipLabel, category === cat.value && styles.chipLabelActive]}>
                       {s(`category.${cat.value}`, cat.label)}
                     </Text>
@@ -223,95 +217,57 @@ const SupplyFormScreen = ({ navigation, route }) => {
             </View>
           )}
         </ScrollView>
+        <SaveBar onSave={handleSave} saving={saving} />
       </KeyboardAvoidingView>
     </View>
   );
 };
 
-const Field = ({ label, error, hint, hintWarn, style, children }) => (
-  <View style={[fieldStyles.wrapper, style]}>
-    <View style={fieldStyles.labelRow}>
-      <Text style={fieldStyles.label}>{label}</Text>
-      {hint && <Text style={[fieldStyles.hint, hintWarn && fieldStyles.hintWarn]}>{hint}</Text>}
-    </View>
-    {children}
-    {error && <Text style={fieldStyles.error}>{error}</Text>}
-  </View>
-);
-
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.page,
   },
-  headerBack: { padding: 8, marginRight: 4 },
-  headerBackText: { fontSize: 20, color: '#374151' },
-  headerTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: '#111827', textAlign: 'center' },
-  headerSave: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 7, paddingHorizontal: 16,
-  },
-  headerSaveDisabled: { opacity: 0.5 },
-  headerSaveText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  headerBack: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
 
   scroll: { padding: 16, gap: 14 },
 
   card: {
-    backgroundColor: '#fff', borderRadius: 14, padding: 16,
-    ...shadow(2, 0.06, 8, 2),
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, padding: 16,
   },
 
   row: { flexDirection: 'row' },
 
-  input: {
-    borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10,
-    backgroundColor: '#f7f9fc', paddingVertical: 11, paddingHorizontal: 13,
-    fontSize: 15, color: '#111827',
-  },
+  input: FIELD_BOX,
   textarea: { minHeight: 80, textAlignVertical: 'top' },
 
   suggestions: {
-    marginTop: 6, borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 10,
-    backgroundColor: '#fff', overflow: 'hidden',
+    marginTop: 6, borderWidth: 1, borderColor: THEME.line, borderRadius: RADIUS.control,
+    backgroundColor: THEME.surface, overflow: 'hidden',
   },
   suggestion: { flexDirection: 'row', alignItems: 'baseline', paddingVertical: 10, paddingHorizontal: 12 },
-  suggestionBorder: { borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
-  suggestionName: { fontSize: 14, color: '#111827', fontWeight: '600' },
-  suggestionUnit: { fontSize: 12, color: '#6b7280' },
+  suggestionBorder: { borderBottomWidth: 1, borderBottomColor: THEME.line },
+  suggestionName: { fontSize: TEXT.small, color: THEME.text, fontWeight: '600' },
+  suggestionUnit: { fontSize: TEXT.label, color: THEME.secondary },
 
   chips: { gap: 8, paddingVertical: 2 },
   categoryChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   notesToggle: { alignSelf: 'flex-start', paddingVertical: 4 },
-  notesToggleText: { fontSize: 14, fontWeight: '600', color: '#B5501B' },
-  chip: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingVertical: 6, paddingHorizontal: 12,
-    borderRadius: 999, borderWidth: 1.5, borderColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
-  },
-  chipActive: { borderColor: '#B5501B', backgroundColor: '#FFF0E8' },
-  chipEmoji: { fontSize: 13 },
-  chipLabel: { fontSize: 13, color: '#6b7280', fontWeight: '500' },
-  chipLabelActive: { color: '#B5501B', fontWeight: '600' },
+  notesToggleText: { fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent },
+  chip: CHIP,
+  chipActive: CHIP_ON,
+  chipLabel: CHIP_TEXT,
+  chipLabelActive: CHIP_TEXT_ON,
 
   errorBanner: {
-    backgroundColor: '#fef2f2', borderRadius: 10, padding: 12,
-    borderWidth: 1, borderColor: '#fecaca',
+    backgroundColor: THEME.errorLight, borderRadius: RADIUS.control, padding: 12,
+    borderWidth: 1, borderColor: THEME.error,
   },
-  errorBannerText: { color: '#dc2626', fontSize: 14 },
-});
-
-const fieldStyles = StyleSheet.create({
-  wrapper: { marginBottom: 14 },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151' },
-  hint: { fontSize: 12, color: '#6b7280' },
-  hintWarn: { color: '#f59e0b' },
-  error: { fontSize: 12, color: '#dc2626', marginTop: 4 },
+  errorBannerText: { color: THEME.error, fontSize: TEXT.small },
 });
 
 export default SupplyFormScreen;

@@ -1,7 +1,6 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import {
-  ActivityIndicator, Image, ImageBackground,
+  Image, ImageBackground,
   ScrollView, StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native';
 import { showAlert } from '../../utils/alert';
@@ -10,15 +9,16 @@ import { useTranslation } from 'react-i18next';
 import { followUser, getSuggestedUsers, selectAuthUser, setUserInfo, unfollowUser, ANALYTICS_EVENTS, placeName } from '@tobeatraveller/shared';
 import { trackEvent } from '../../utils/analytics';
 import { useDispatch, useSelector } from 'react-redux';
-import { shadow } from '../../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 const STEPS = { START: 'start', FOLLOW: 'follow' };
 
 // What the day on the road starts with, and where each first step leads in the app.
 const START_ACTIONS = {
-  startExpense: { emoji: '⛽', screen: 'VanLog' },
-  startSupplies: { emoji: '🛒', screen: 'Supplies' },
-  startChecklist: { emoji: '✅', screen: 'PackingChecklist' },
+  startExpense: { icon: 'book-open-outline', screen: 'VanLog' },
+  startSupplies: { icon: 'cart-outline', screen: 'Supplies' },
+  startChecklist: { icon: 'format-list-checks', screen: 'PackingChecklist' },
 };
 
 const OnboardingScreen = ({ navigation }) => {
@@ -94,15 +94,10 @@ const OnboardingScreen = ({ navigation }) => {
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       {/* Hero */}
-      <LinearGradient
-        colors={['#B5501B', '#1A535C']}
-        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
-        <Text style={styles.heroEmoji}>🌍</Text>
+      <View style={styles.hero}>
         <Text style={styles.title}>{t('onboarding.welcomeTitle')}</Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
-      </LinearGradient>
+      </View>
 
       {/* Scrollable content */}
       <ScrollView
@@ -113,13 +108,13 @@ const OnboardingScreen = ({ navigation }) => {
         {step === STEPS.START && (
           <View style={styles.start}>
             <Text style={styles.startTitle} accessibilityRole="header">{t('onboarding.startTitle')}</Text>
-            {Object.entries(START_ACTIONS).map(([key, { emoji, screen }]) => {
+            {Object.entries(START_ACTIONS).map(([key, { icon, screen }]) => {
               return (
                 <TouchableOpacity key={key} style={styles.startAction} onPress={() => {
                     trackEvent(ANALYTICS_EVENTS.ONBOARDING_START_STEP_CLICKED, { step: key });
                     startWith(screen);
                   }} accessibilityRole="button">
-                  <Text style={styles.startEmoji}>{emoji}</Text>
+                  <MaterialCommunityIcons name={icon} size={26} color={COLORS.accent} />
                   <View style={styles.startText}>
                     <Text style={styles.startActionTitle}>{t(`onboarding.${key}`)}</Text>
                     <Text style={styles.startActionHint}>{t(`onboarding.${key}Hint`)}</Text>
@@ -185,16 +180,16 @@ const UserCard = ({ user, isFollowing, onToggle, t }) => {
           <AvatarBadge user={user} avatarError={avatarError} setAvatarError={setAvatarError} initial={initial} />
         </ImageBackground>
       ) : (
-        <LinearGradient colors={['#B5501B', '#1A535C']} style={styles.cardPhoto}>
+        <View style={[styles.cardPhoto, styles.cardNoPhoto]}>
           <AvatarBadge user={user} avatarError={avatarError} setAvatarError={setAvatarError} initial={initial} />
-        </LinearGradient>
+        </View>
       )}
 
       {/* Body */}
       <View style={styles.cardBody}>
         <Text style={styles.username} numberOfLines={1}>@{user.username}</Text>
         {!!destination && (
-          <Text style={styles.destination} numberOfLines={1}>✈️ {destination}</Text>
+          <Text style={styles.destination} numberOfLines={1}>{destination}</Text>
         )}
         <Text style={styles.trips}>{t('community.trips', { count: user.totalItineraries ?? 0 })}</Text>
         <TouchableOpacity
@@ -229,21 +224,21 @@ const AvatarBadge = ({ user, avatarError, setAvatarError, initial }) => (
 );
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#f8fafc' },
+  root: { flex: 1, backgroundColor: THEME.page },
 
   hero: {
+    backgroundColor: COLORS.accent,
     paddingHorizontal: 24,
     paddingTop: 28,
     paddingBottom: 36,
     alignItems: 'center',
   },
-  heroEmoji: { fontSize: 40, marginBottom: 10 },
   title: {
-    fontSize: 22, fontWeight: '800', color: '#fff',
+    fontSize: TEXT.page, fontWeight: '700', color: '#fff',
     letterSpacing: -0.4, textAlign: 'center', marginBottom: 6,
   },
   subtitle: {
-    fontSize: 14, color: 'rgba(255,255,255,0.85)',
+    fontSize: TEXT.small, color: 'rgba(255,255,255,0.85)',
     textAlign: 'center', lineHeight: 20, maxWidth: 280,
   },
 
@@ -251,36 +246,29 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingTop: 20 },
 
   progress: { alignItems: 'center', gap: 8, marginBottom: 20 },
-  progressLabel: { fontSize: 13, color: '#6b7280', fontWeight: '500' },
+  progressLabel: { fontSize: TEXT.small, color: THEME.secondary, fontWeight: '500' },
 
-  loader: { marginTop: 40 },
 
   start: { gap: 10, paddingTop: 8 },
-  startTitle: { fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 2 },
+  startTitle: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text, marginBottom: 2 },
   startAction: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: '#fff', borderRadius: 14, padding: 14,
-    borderWidth: 1, borderColor: '#e5e7eb',
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, padding: 16,
   },
-  startEmoji: { fontSize: 26 },
   startText: { flex: 1, gap: 2 },
-  startActionTitle: { fontSize: 15, fontWeight: '700', color: '#111827' },
-  startActionHint: { fontSize: 13, color: '#6b7280', lineHeight: 18 },
+  startActionTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text },
+  startActionHint: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 18 },
 
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
 
   card: {
     width: '47.5%',
-    borderRadius: 16,
+    borderRadius: RADIUS.card,
     overflow: 'hidden',
-    backgroundColor: '#fff',
-    borderWidth: 1.5,
-    borderColor: '#e5e7eb',
-    ...shadow(2, 0.06, 8, 3),
+    backgroundColor: THEME.surface,
   },
   cardFollowing: {
-    borderColor: '#B5501B',
-    ...shadow(0, 0.12, 0, 4),
+    borderWidth: 1.5, borderColor: COLORS.accent,
   },
 
   cardPhoto: {
@@ -288,6 +276,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
+  cardNoPhoto: { backgroundColor: COLORS.accent },
   cardOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0,0,0,0.35)',
@@ -299,49 +288,48 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 26,
     borderWidth: 3,
-    borderColor: '#fff',
-    ...shadow(2, 0.1, 6, 2),
+    borderColor: THEME.surface,
   },
   avatar: { width: 44, height: 44, borderRadius: 22 },
   avatarFallback: {
     width: 44, height: 44, borderRadius: 22,
-    backgroundColor: '#B5501B', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center',
   },
-  avatarInitial: { color: '#fff', fontSize: 18, fontWeight: '700' },
+  avatarInitial: { color: '#fff', fontSize: TEXT.subsection, fontWeight: '700' },
 
   cardBody: {
     paddingTop: 28, paddingBottom: 12, paddingHorizontal: 10,
     alignItems: 'center', gap: 3,
   },
-  username: { fontSize: 13, fontWeight: '700', color: '#111827', maxWidth: '100%' },
-  destination: { fontSize: 11, color: '#6b7280', maxWidth: '100%' },
-  trips: { fontSize: 11, color: '#6b7280' },
+  username: { fontSize: TEXT.small, fontWeight: '700', color: THEME.text, maxWidth: '100%' },
+  destination: { fontSize: TEXT.label, color: THEME.secondary, maxWidth: '100%' },
+  trips: { fontSize: TEXT.label, color: THEME.secondary },
 
   followBtn: {
     marginTop: 6,
     width: '100%',
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1.5, borderColor: '#B5501B',
+    minHeight: TOUCH_SIZE, justifyContent: 'center',
+    borderRadius: RADIUS.control,
+    borderWidth: 1.5, borderColor: COLORS.accent,
     alignItems: 'center',
   },
-  followBtnActive: { backgroundColor: '#B5501B' },
-  followBtnText: { fontSize: 12, fontWeight: '700', color: '#B5501B' },
+  followBtnActive: { backgroundColor: COLORS.accent },
+  followBtnText: { fontSize: TEXT.label, fontWeight: '600', color: COLORS.accent },
   followBtnTextActive: { color: '#fff' },
 
   footer: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    backgroundColor: '#f8fafc',
-    borderTopWidth: 1, borderTopColor: '#e5e7eb',
+    backgroundColor: THEME.surface,
+    borderTopWidth: 1, borderTopColor: THEME.line,
     paddingHorizontal: 24, paddingTop: 14,
     alignItems: 'center', gap: 8,
   },
   ctaBtn: {
-    width: '100%', backgroundColor: '#B5501B',
-    borderRadius: 999, paddingVertical: 14, alignItems: 'center',
+    width: '100%', backgroundColor: COLORS.primary,
+    borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center',
   },
-  ctaBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  skip: { fontSize: 14, color: '#6b7280', paddingVertical: 8 },
+  ctaBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.body },
+  skip: { fontSize: TEXT.body, fontWeight: '600', color: COLORS.accent, paddingVertical: 12, paddingHorizontal: 24 },
   skipDisabled: { opacity: 0.5 },
 });
 

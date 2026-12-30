@@ -2,10 +2,11 @@ import { useState } from 'react';
 import {
   ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { FREE_PLAN_LIMITS, PACKING_LIST_NAME_MAX_LENGTH, PACKING_TEMPLATES, packingTemplateOptions } from '@tobeatraveller/shared';
-import { COLORS, shadow } from '../utils/styles';
+import { CHIP, CHIP_ON, CHIP_TEXT, CHIP_TEXT_ON, COLORS, RADIUS, shadow, TEXT, THEME, TOUCH_SIZE } from '../utils/styles';
+import { PACKING_TEMPLATE_ICONS } from '../utils/contentIcons';
 
 // Creating a packing list (a name, what it starts with and, if they like,
 // the trip it's for) or renaming one (only the name). Once the free plan's
@@ -53,13 +54,13 @@ const PackingListFormModal = ({
           <View style={styles.header}>
             <Text style={styles.title} accessibilityRole="header">{title}</Text>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel={t('common.close')}>
-              <Ionicons name="close" size={22} color="#6b7280" />
+              <Ionicons name="close" size={22} color={THEME.secondary} />
             </TouchableOpacity>
           </View>
 
           {capReached ? (
             <View style={styles.cap}>
-              <Ionicons name="lock-closed-outline" size={32} color={COLORS.primary} />
+              <Ionicons name="lock-closed-outline" size={32} color={COLORS.accent} />
               <Text style={styles.capTitle}>{p('listCapTitle', { limit: FREE_PLAN_LIMITS.packingLists })}</Text>
               <Text style={styles.capDesc}>{p('listCapDesc')}</Text>
               <TouchableOpacity style={styles.submit} onPress={onSeePlans} accessibilityRole="button">
@@ -71,7 +72,7 @@ const PackingListFormModal = ({
               {withTemplates && (
                 <>
                   <Text style={styles.label}>{p('startWith')}</Text>
-                  {packingTemplateOptions.map(({ id, emoji }) => {
+                  {packingTemplateOptions.map(({ id }) => {
                     const selected = template === id;
                     return (
                       <TouchableOpacity
@@ -81,7 +82,7 @@ const PackingListFormModal = ({
                         accessibilityRole="radio"
                         accessibilityState={{ selected }}
                       >
-                        <Text style={styles.templateEmoji}>{emoji}</Text>
+                        <MaterialCommunityIcons name={PACKING_TEMPLATE_ICONS[id]} size={24} color={selected ? COLORS.accent : THEME.paragraph} />
                         <View style={styles.templateText}>
                           <Text style={styles.templateName}>{templateName(id)}</Text>
                           <Text style={styles.templateDesc}>{p(`templates.${id}.desc`)}</Text>
@@ -141,50 +142,45 @@ const PackingListFormModal = ({
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15,23,42,0.5)' },
   sheet: {
-    maxHeight: '90%', backgroundColor: '#fff',
+    maxHeight: '90%', backgroundColor: THEME.surface,
     borderTopLeftRadius: 20, borderTopRightRadius: 20,
     ...shadow(-4, 0.12, 16, 8),
   },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingVertical: 16,
-    borderBottomWidth: 1, borderBottomColor: '#f1f5f9',
   },
-  title: { fontSize: 17, fontWeight: '700', color: '#111827' },
+  title: { fontSize: TEXT.card, fontWeight: '700', color: THEME.text },
   body: { padding: 20, gap: 10, paddingBottom: 32 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151', marginTop: 4 },
+  label: { fontSize: TEXT.small, fontWeight: '600', color: THEME.paragraph, marginTop: 4 },
   template: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: '#e5e7eb',
+    padding: 12, borderRadius: RADIUS.control, borderWidth: 1.5, borderColor: THEME.line,
   },
-  templateSelected: { borderColor: COLORS.primary, backgroundColor: '#fff5ef' },
-  templateEmoji: { fontSize: 22 },
+  templateSelected: { borderColor: COLORS.primary, backgroundColor: THEME.accentLight },
   templateText: { flex: 1 },
-  templateName: { fontSize: 15, fontWeight: '700', color: '#111827' },
-  templateDesc: { fontSize: 12, color: '#6b7280', marginTop: 2 },
+  templateName: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text },
+  templateDesc: { fontSize: TEXT.label, color: THEME.secondary, marginTop: 2 },
   tripChips: { gap: 6 },
-  tripChip: {
-    maxWidth: 220, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999,
-    borderWidth: 1.5, borderColor: '#e5e7eb', backgroundColor: '#f9fafb',
-  },
-  tripChipSelected: { borderColor: COLORS.primary, backgroundColor: '#fff5ef' },
-  tripChipText: { fontSize: 13, color: '#6b7280', fontWeight: '600' },
-  tripChipTextSelected: { color: COLORS.primary },
+  tripChip: { ...CHIP, maxWidth: 220 },
+  tripChipSelected: CHIP_ON,
+  tripChipText: CHIP_TEXT,
+  tripChipTextSelected: CHIP_TEXT_ON,
   input: {
-    borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10, backgroundColor: '#f7f9fc',
-    paddingVertical: 11, paddingHorizontal: 13, fontSize: 15, color: '#111827',
+    borderWidth: 1.5, borderColor: THEME.control, borderRadius: RADIUS.control, backgroundColor: THEME.surface,
+    paddingVertical: 11, paddingHorizontal: 13, fontSize: TEXT.body, color: THEME.text,
   },
-  inputError: { borderColor: '#dc2626' },
-  error: { fontSize: 12, color: '#dc2626' },
+  inputError: { borderColor: THEME.error },
+  error: { fontSize: TEXT.label, color: THEME.error },
   submit: {
-    marginTop: 8, backgroundColor: COLORS.primary, borderRadius: 999,
-    paddingVertical: 14, paddingHorizontal: 24, alignItems: 'center', alignSelf: 'stretch',
+    marginTop: 8, backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 24, alignItems: 'center', alignSelf: 'stretch',
   },
   submitDisabled: { opacity: 0.6 },
-  submitText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  submitText: { color: '#fff', fontWeight: '700', fontSize: TEXT.body },
   cap: { alignItems: 'center', gap: 8, padding: 28 },
-  capTitle: { fontSize: 16, fontWeight: '700', color: '#111827', textAlign: 'center' },
-  capDesc: { fontSize: 14, color: '#6b7280', textAlign: 'center' },
+  capTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text, textAlign: 'center' },
+  capDesc: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center' },
 });
 
 export default PackingListFormModal;

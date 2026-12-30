@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useRef, useState } from 'react';
 import {
   FlatList, ScrollView, StyleSheet, Text,
@@ -13,13 +14,9 @@ import {
 import ItineraryCard from '../../components/ItineraryCard';
 import { ItineraryCardSkeleton } from '../../components/Skeleton';
 import { buildSkeletonItems, FILLER_ITEM_ID, padForTwoColumns } from '../../utils/gridListHelpers';
-import { shadow } from '../../utils/styles';
+import { CHIP, CHIP_ON, CHIP_TEXT, CHIP_TEXT_ON, COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
+import { TRIP_CATEGORY_ICONS } from '../../utils/tripCategoryIcons';
 
-const CATEGORY_EMOJI = {
-  adventure:'🧗', relax:'🧘', culture:'🏛', romantic:'💕',
-  family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
-  gastronomic:'🍽', party:'🎉', sport:'⚽', other:'📍',
-};
 
 const MyItinerariesScreen = ({ navigation }) => {
   const { t } = useTranslation();
@@ -50,6 +47,9 @@ const MyItinerariesScreen = ({ navigation }) => {
 
   const hasFilters = !!(search || category || visibility !== 'all');
 
+  // The empty screen has the button itself: never the same one twice.
+  const showsEmptyAction = !loading && (loadError || (itineraries ?? []).length === 0);
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* Header */}
@@ -61,32 +61,34 @@ const MyItinerariesScreen = ({ navigation }) => {
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityLabel={t('common.back')}
           >
-            <Text style={styles.backText}>←</Text>
+            <Ionicons name="chevron-back" size={24} color={THEME.text} />
           </TouchableOpacity>
           <Text style={styles.title}>{t('myItineraries.title')}</Text>
-          <TouchableOpacity
-            style={styles.newBtn}
-            onPress={() => navigation.navigate('CreateItinerary')}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Text style={styles.newBtnText}>{t('myItineraries.newBtn')}</Text>
-          </TouchableOpacity>
+          {!showsEmptyAction && (
+            <TouchableOpacity
+              style={styles.newBtn}
+              onPress={() => navigation.navigate('CreateItinerary')}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Text style={styles.newBtnText}>{t('myItineraries.newBtn')}</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Search */}
         <View style={styles.searchRow}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Ionicons name="search" size={18} color={THEME.secondary} />
           <TextInput
             style={styles.searchInput}
             placeholder={t('myItineraries.searchPlaceholder')}
             value={search}
             onChangeText={handleSearch}
-            placeholderTextColor="#6b7280"
+            placeholderTextColor={THEME.secondary}
             autoCorrect={false}
           />
           {search.length > 0 && (
             <TouchableOpacity onPress={() => { setSearch(''); setDebouncedSearch(''); }}>
-              <Text style={styles.clearText}>✕</Text>
+              <Ionicons name="close" size={18} color={THEME.secondary} />
             </TouchableOpacity>
           )}
         </View>
@@ -95,14 +97,15 @@ const MyItinerariesScreen = ({ navigation }) => {
         <View style={styles.visibilityRow}>
           {[
             { val: 'all',     label: t('myItineraries.all') },
-            { val: 'public',  label: '🌍 ' + t('myItineraries.public') },
-            { val: 'private', label: '🔒 ' + t('myItineraries.private') },
+            { val: 'public',  icon: 'earth-outline', label: t('myItineraries.public') },
+            { val: 'private', icon: 'lock-closed-outline', label: t('myItineraries.private') },
           ].map(opt => (
             <TouchableOpacity
               key={opt.val}
               style={[styles.visibilityBtn, visibility === opt.val && styles.visibilityBtnActive]}
               onPress={() => setVisibility(opt.val)}
             >
+              {opt.icon && <Ionicons name={opt.icon} size={16} color={visibility === opt.val ? COLORS.accent : THEME.secondary} />}
               <Text style={[styles.visibilityBtnText, visibility === opt.val && styles.visibilityBtnTextActive]}>
                 {opt.label}
               </Text>
@@ -122,7 +125,7 @@ const MyItinerariesScreen = ({ navigation }) => {
               style={[styles.chip, category === cat.value && styles.chipActive]}
               onPress={() => setCategory(p => p === cat.value ? '' : cat.value)}
             >
-              <Text style={styles.chipEmoji}>{CATEGORY_EMOJI[cat.value] || '📍'}</Text>
+              <Ionicons name={TRIP_CATEGORY_ICONS[cat.value]} size={16} color={category === cat.value ? '#fff' : THEME.paragraph} />
               <Text style={[styles.chipLabel, category === cat.value && styles.chipLabelActive]}>
                 {t(`tripCategories.${cat.value}`)}
               </Text>
@@ -133,7 +136,7 @@ const MyItinerariesScreen = ({ navigation }) => {
         {/* Stats row */}
         <View style={styles.statsRow}>
           <Text style={styles.statsText}>
-            {loading ? t('myItineraries.loadingCount') : t('myItineraries.tripCount', { filtered: filtered.length, total: (itineraries ?? []).length })}
+            {loading ? t('myItineraries.loadingCount') : showsEmptyAction ? '' : t('myItineraries.tripCount', { filtered: filtered.length, total: (itineraries ?? []).length })}
           </Text>
           {hasFilters && (
             <TouchableOpacity onPress={() => { setSearch(''); setDebouncedSearch(''); setCategory(''); setVisibility('all'); }}>
@@ -167,7 +170,7 @@ const MyItinerariesScreen = ({ navigation }) => {
             <View style={styles.empty}>
               {hasFilters ? (
                 <>
-                  <Text style={styles.emptyEmoji}>🔍</Text>
+                  <Ionicons name="search" size={36} color={THEME.secondary} />
                   <Text style={styles.emptyTitle}>{t('myItineraries.noFiltersMatch')}</Text>
                   <TouchableOpacity onPress={() => { setSearch(''); setDebouncedSearch(''); setCategory(''); setVisibility('all'); }}>
                     <Text style={styles.emptyLink}>{t('myItineraries.clearFiltersLink')}</Text>
@@ -175,7 +178,7 @@ const MyItinerariesScreen = ({ navigation }) => {
                 </>
               ) : (
                 <>
-                  <Text style={styles.emptyEmoji}>✈️</Text>
+                  <Ionicons name="map-outline" size={36} color={THEME.secondary} />
                   <Text style={styles.emptyTitle}>{t('myItineraries.noTripsYet')}</Text>
                   <Text style={styles.emptySubtitle}>{t('myItineraries.noTripsSubtitle')}</Text>
                   <TouchableOpacity
@@ -203,84 +206,72 @@ const MyItinerariesScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   header: {
-    backgroundColor: '#fff',
-    borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
+    backgroundColor: THEME.page,
     paddingBottom: 8,
-    ...shadow(2, 0.05, 6, 2),
   },
   titleRow: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10,
   },
-  backBtn: { marginRight: 10, padding: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  title: { flex: 1, fontSize: 20, fontWeight: '800', color: '#111827' },
+  backBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  title: { flexGrow: 1, maxWidth: '62%', fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
   newBtn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 7, paddingHorizontal: 14,
+    flexShrink: 1, marginLeft: 8, backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 14,
   },
-  newBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  newBtnText: { flexShrink: 1, textAlign: 'center', color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 
   searchRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
+    flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TOUCH_SIZE,
+    backgroundColor: THEME.surface, borderRadius: RADIUS.control, paddingHorizontal: 12,
+    borderWidth: 1.5, borderColor: THEME.control,
     marginHorizontal: 16, marginBottom: 10,
-    backgroundColor: '#f3f4f6', borderRadius: 12,
-    paddingHorizontal: 12,
   },
-  searchIcon: { fontSize: 14 },
-  searchInput: { flex: 1, paddingVertical: 10, fontSize: 14, color: '#111827' },
-  clearText: { color: '#6b7280', fontSize: 13, padding: 4 },
+  searchInput: { flex: 1, paddingVertical: 10, fontSize: TEXT.small, color: THEME.text },
 
   visibilityRow: {
     flexDirection: 'row', gap: 8,
     paddingHorizontal: 16, paddingBottom: 10,
   },
   visibilityBtn: {
-    paddingVertical: 6, paddingHorizontal: 12,
-    borderRadius: 999, borderWidth: 1.5, borderColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 12,
+    borderRadius: RADIUS.control, borderWidth: 1.5, borderColor: THEME.control,
+    backgroundColor: THEME.surface,
   },
-  visibilityBtnActive: { borderColor: '#B5501B', backgroundColor: '#FFF0E8' },
-  visibilityBtnText: { fontSize: 12, color: '#6b7280', fontWeight: '600' },
-  visibilityBtnTextActive: { color: '#B5501B' },
+  visibilityBtnActive: { borderColor: COLORS.accent, backgroundColor: THEME.accentLight },
+  visibilityBtnText: { fontSize: TEXT.small, color: THEME.secondary, fontWeight: '600' },
+  visibilityBtnTextActive: { color: COLORS.accent },
 
   chips: { paddingHorizontal: 16, gap: 8, paddingBottom: 8 },
-  chip: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingVertical: 5, paddingHorizontal: 10,
-    borderRadius: 999, borderWidth: 1.5, borderColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
-  },
-  chipActive: { borderColor: '#B5501B', backgroundColor: '#FFF0E8' },
-  chipEmoji: { fontSize: 12 },
-  chipLabel: { fontSize: 12, color: '#6b7280', fontWeight: '500' },
-  chipLabelActive: { color: '#B5501B', fontWeight: '600' },
+  chip: CHIP,
+  chipActive: CHIP_ON,
+  chipLabel: CHIP_TEXT,
+  chipLabelActive: CHIP_TEXT_ON,
 
   statsRow: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 16, paddingTop: 4,
   },
-  statsText: { fontSize: 12, color: '#6b7280' },
-  clearFilters: { fontSize: 12, color: '#dc2626', fontWeight: '600' },
+  statsText: { fontSize: TEXT.label, color: THEME.secondary },
+  clearFilters: { fontSize: TEXT.small, color: COLORS.accent, fontWeight: '600' },
 
-  list: { padding: 12 },
+  list: { padding: 16, paddingTop: 8 },
   row: { gap: 12, marginBottom: 12 },
   gridItem: { flex: 1 },
-  gridItemHalf: { flex: 0, width: '47.5%' },
 
   empty: { alignItems: 'center', paddingTop: 56, paddingHorizontal: 32 },
-  emptyEmoji: { fontSize: 40, marginBottom: 12 },
-  emptyTitle: { fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 6 },
-  emptySubtitle: { fontSize: 14, color: '#6b7280', marginBottom: 20 },
-  emptyLink: { fontSize: 14, color: '#B5501B', fontWeight: '600' },
+  emptyTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text, marginBottom: 6 },
+  emptySubtitle: { fontSize: TEXT.small, color: THEME.secondary, marginBottom: 20 },
+  emptyLink: { fontSize: TEXT.small, color: COLORS.accent, fontWeight: '600' },
   emptyBtn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 11, paddingHorizontal: 32,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 32,
   },
-  emptyBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  emptyBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 });
 
 export default MyItinerariesScreen;

@@ -10,7 +10,8 @@ export const THEME = {
   text: '#1D2327', paragraph: '#3A4349', secondary: '#5E676D',
   line: '#EDE4D9', control: '#CFC4B6',
   accentLight: '#E6EFEE',
-  error: '#A33A2B',
+  sand: '#F1E6D6',
+  error: '#A33A2B', errorLight: '#FBEAE7',
   warningLight: '#FFF4E5', warning: '#8A5A12', warningText: '#5A3A10',
 };
 
@@ -26,6 +27,16 @@ export const FIELD_BOX = {
   borderWidth: 1.5, borderColor: THEME.control, borderRadius: RADIUS.control,
   backgroundColor: THEME.surface, fontSize: TEXT.body, color: THEME.text,
 };
+
+// Something to choose from a row of them, and the one chosen.
+export const CHIP = {
+  flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+  minHeight: TOUCH_SIZE, paddingHorizontal: 14, borderRadius: RADIUS.pill,
+  borderWidth: 1.5, borderColor: THEME.control, backgroundColor: THEME.surface,
+};
+export const CHIP_ON = { borderColor: COLORS.accent, backgroundColor: COLORS.accent };
+export const CHIP_TEXT = { fontSize: TEXT.small, color: THEME.text };
+export const CHIP_TEXT_ON = { color: '#fff', fontWeight: '600' };
 
 export const shadow = (offsetY, opacity, radius, elevation) =>
   Platform.select({

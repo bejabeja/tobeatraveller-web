@@ -12,7 +12,7 @@ jest.mock('expo-constants', () => ({
 
 jest.mock('@tobeatraveller/shared', () => {
   const { PASSPORT_SHARE_COUNTRIES, PASSPORT_SHARE_MOMENT, PASSPORT_SHARE_WITH_ACHIEVEMENTS } = jest.requireActual('../../../../shared/src/utils/constants/badges.js');
-  return {
+  return { ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
     ...jest.requireActual('../../../../shared/src/utils/analyticsEvents.js'),
     ...jest.requireActual('../../../../shared/src/utils/constants/languages.js'),
     PASSPORT_SHARE_COUNTRIES,

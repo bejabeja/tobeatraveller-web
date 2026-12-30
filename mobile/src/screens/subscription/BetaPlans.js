@@ -1,9 +1,10 @@
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { APP_TOUR_FEATURES } from '@tobeatraveller/shared';
-import { shadow } from '../../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
+import { FEATURE_ICONS } from '../../utils/contentIcons';
 
 // While billing is off everything is unlocked and only "free, all included" is
 // said: no prices or limits, which confused whoever came from the campaign. The
@@ -21,7 +22,7 @@ const BetaPlans = ({ navigation }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.headerBackText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('nav.subscriptionBeta')}</Text>
         <View style={styles.headerSpacer} />
@@ -32,16 +33,16 @@ const BetaPlans = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.hero}>
-          <Ionicons name="sparkles" size={40} color="#B5501B" style={styles.heroIcon} />
+          <Ionicons name="sparkles" size={40} color={COLORS.accent} style={styles.heroIcon} />
           <Text style={styles.title}>{t('subscription.betaTitle')}</Text>
           <Text style={styles.subtitle}>{t('subscription.betaSubtitle')}</Text>
           <Text style={styles.founderPerk}>{t('subscription.betaFounderPerk')}</Text>
         </View>
 
         <Text style={styles.tourTitle}>{t('home.showcaseTitle')}</Text>
-        {APP_TOUR_FEATURES.map(({ id, emoji, titleKey, descriptionKey }) => (
+        {APP_TOUR_FEATURES.map(({ id, titleKey, descriptionKey }) => (
           <View key={id} style={styles.feature}>
-            <Text style={styles.featureEmoji} accessibilityElementsHidden importantForAccessibility="no">{emoji}</Text>
+            <MaterialCommunityIcons name={FEATURE_ICONS[id]} size={24} color={COLORS.accent} />
             <View style={styles.featureText}>
               <Text style={styles.featureTitle}>{t(titleKey)}</Text>
               <Text style={styles.featureDesc}>{t(descriptionKey)}</Text>
@@ -54,19 +55,17 @@ const BetaPlans = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.page,
   },
-  headerBack: { padding: 8, marginRight: 4 },
-  headerBackText: { fontSize: 20, color: '#374151' },
+  headerBack: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
   headerTitle: {
-    flex: 1, fontSize: 17, fontWeight: '700',
-    color: '#111827', textAlign: 'center',
+    flex: 1, fontSize: TEXT.page, fontWeight: '700',
+    color: THEME.text,
   },
   headerSpacer: { width: 44 },
 
@@ -74,19 +73,18 @@ const styles = StyleSheet.create({
 
   hero: { alignItems: 'center', paddingTop: 12, paddingBottom: 8 },
   heroIcon: { marginBottom: 12 },
-  title: { fontSize: 24, fontWeight: '800', color: '#111827', textAlign: 'center', marginBottom: 8 },
-  subtitle: { fontSize: 14, color: '#6b7280', textAlign: 'center', lineHeight: 20, paddingHorizontal: 8 },
-  founderPerk: { fontSize: 14, fontWeight: '600', color: '#B5501B', textAlign: 'center', lineHeight: 20, paddingHorizontal: 8, marginTop: 10 },
+  title: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text, textAlign: 'center', marginBottom: 8 },
+  subtitle: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', lineHeight: 20, paddingHorizontal: 8 },
+  founderPerk: { fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent, textAlign: 'center', lineHeight: 20, paddingHorizontal: 8, marginTop: 10 },
 
-  tourTitle: { fontSize: 17, fontWeight: '700', color: '#111827', textAlign: 'center', marginTop: 8 },
+  tourTitle: { fontSize: TEXT.card, fontWeight: '700', color: THEME.text, textAlign: 'center', marginTop: 8 },
   feature: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 12,
-    backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e5e7eb', padding: 14,
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, padding: 16,
   },
-  featureEmoji: { fontSize: 24 },
   featureText: { flex: 1 },
-  featureTitle: { fontSize: 15, fontWeight: '700', color: '#111827', marginBottom: 2 },
-  featureDesc: { fontSize: 13, color: '#6b7280', lineHeight: 18 },
+  featureTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text, marginBottom: 2 },
+  featureDesc: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 18 },
 });
 
 export default BetaPlans;

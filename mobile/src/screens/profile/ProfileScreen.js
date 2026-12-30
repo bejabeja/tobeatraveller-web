@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert, Image, ScrollView,
@@ -9,7 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import {
-  BADGE_EMOJI, countryFlag, filterItineraries, stampsLine, summarizePassport,
+  countryFlag, filterItineraries, stampsLine, summarizePassport,
   blockUser, followUser, getBlockStatus, getItinerariesByUserId, getUserById, getUserFavorites, unblockUser,
   selectAuthUser, selectIsAuthenticated, selectMe, selectMyItineraries,
   PASSPORT_SHARE_SOURCES, RECAP_SOURCES, setUserInfo, unfollowUser, selectMyItinerariesLoaded,
@@ -19,7 +18,7 @@ import { cardInnerActions } from '../../utils/accessibility';
 import { trackEvent } from '../../utils/analytics';
 import ItineraryCard from '../../components/ItineraryCard';
 import { ItineraryCardSkeleton, ProfileSkeleton } from '../../components/Skeleton';
-import { shadow } from '../../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { WEB_URL } from '../../utils/config';
 import { useUserPassport } from '../../hooks/useUserPassport';
 import PassportShareModal from '../../components/PassportShareModal';
@@ -247,7 +246,7 @@ const ProfileScreen = ({ route, navigation }) => {
             accessibilityRole="button"
             accessibilityLabel={t('common.back')}
           >
-            <Text style={styles.errorBackBtnText}>←</Text>
+            <Ionicons name="chevron-back" size={24} color={THEME.text} />
           </TouchableOpacity>
         )}
         <Text style={styles.errorText}>{t(notFound ? 'errors.profileUnavailable' : 'errors.profileLoad')}</Text>
@@ -277,9 +276,7 @@ const ProfileScreen = ({ route, navigation }) => {
       contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
     >
       {/* Banner */}
-      <LinearGradient
-        colors={['#B5501B', '#93400F']}
-        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      <View
         style={[styles.banner, canGoBack && { paddingTop: insets.top + 8 }]}
       >
         {canGoBack && (
@@ -289,10 +286,10 @@ const ProfileScreen = ({ route, navigation }) => {
             hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
             accessibilityLabel={t('common.back')}
           >
-            <Text style={styles.backBtnText}>←</Text>
+            <Ionicons name="chevron-back" size={24} color={THEME.text} />
           </TouchableOpacity>
         )}
-      </LinearGradient>
+      </View>
 
       {/* Card: avatar + actions + info */}
       <View style={styles.card}>
@@ -321,7 +318,7 @@ const ProfileScreen = ({ route, navigation }) => {
               accessibilityRole="button"
               accessibilityLabel={t('profile.shareProfile')}
             >
-              <Ionicons name="share-outline" size={18} color="#374151" />
+              <Ionicons name="share-outline" size={18} color={THEME.paragraph} />
             </TouchableOpacity>
             {isOwnProfile ? (
               <>
@@ -329,7 +326,7 @@ const ProfileScreen = ({ route, navigation }) => {
                   style={styles.secondaryBtn}
                   onPress={() => navigation.navigate('EditProfile')}
                 >
-                  <Text style={styles.secondaryBtnText}>✏️  {t('profile.editProfile')}</Text>
+                  <Text style={styles.secondaryBtnText}>{t('profile.editProfile')}</Text>
                 </TouchableOpacity>
                 <AccountMenuButton navigation={navigation} style={styles.iconBtn} />
               </>
@@ -362,7 +359,7 @@ const ProfileScreen = ({ route, navigation }) => {
                     accessibilityRole="button"
                     accessibilityLabel={t('common.moreOptions')}
                   >
-                    <Ionicons name="ellipsis-horizontal" size={16} color="#374151" />
+                    <Ionicons name="ellipsis-horizontal" size={16} color={THEME.paragraph} />
                   </TouchableOpacity>
                 )}
               </>
@@ -376,7 +373,7 @@ const ProfileScreen = ({ route, navigation }) => {
           <View style={styles.usernameRow}>
             <Text style={styles.username}>@{user?.username}</Text>
             {user?.role === 'official' && (
-              <View style={styles.officialBadge}><Text style={styles.officialText}>✓</Text></View>
+              <View style={styles.officialBadge}><Ionicons name="checkmark" size={12} color="#fff" /></View>
             )}
             {followsYou && (
               <View style={styles.followsYouBadge}>
@@ -418,7 +415,7 @@ const ProfileScreen = ({ route, navigation }) => {
 
           {!!user?.location && (
             <View style={styles.meta}>
-              <Text style={styles.metaItem}>📍 {user.location}</Text>
+              <Text style={styles.metaItem}>{user.location}</Text>
             </View>
           )}
 
@@ -446,7 +443,7 @@ const ProfileScreen = ({ route, navigation }) => {
             </View>
             <TouchableOpacity style={styles.completenessNext} onPress={() => navigation.navigate('EditProfile')} accessibilityRole="button">
               <Text style={styles.completenessTip}>+ {t(nextMissingField.tipKey)}</Text>
-              <Ionicons name="chevron-forward" size={14} color="#B5501B" />
+              <Ionicons name="chevron-forward" size={14} color={COLORS.accent} />
             </TouchableOpacity>
           </View>
         )}
@@ -460,7 +457,7 @@ const ProfileScreen = ({ route, navigation }) => {
             accessibilityLabel={t('passport.view')}
             {...cardInnerActions([isOwnProfile && { name: 'share', label: t('passport.share'), onPress: () => setIsPassportShareOpen(true) }])}
           >
-            <Text style={styles.passportCardIcon}>🛂</Text>
+            <Ionicons name="ribbon-outline" size={26} color={COLORS.accent} />
             <View style={styles.passportCardBody}>
               <Text style={styles.passportCardTitle}>{t('passport.title')}</Text>
               <Text style={styles.passportCardMeta}>
@@ -472,7 +469,6 @@ const ProfileScreen = ({ route, navigation }) => {
               </Text>
               {passportSummary.nextGoal && (
                 <Text style={styles.passportCardGoal}>
-                  {BADGE_EMOJI[passportSummary.nextGoal.badgeId]}{' '}
                   {t(`badges.nextTip.${passportSummary.nextGoal.family}`, {
                     count: passportSummary.nextGoal.remaining,
                     next: t(`badges.${passportSummary.nextGoal.badgeId}.name`),
@@ -488,10 +484,10 @@ const ProfileScreen = ({ route, navigation }) => {
                 accessibilityRole="button"
                 accessibilityLabel={t('passport.share')}
               >
-                <Ionicons name="share-outline" size={20} color="#b08a45" />
+                <Ionicons name="share-outline" size={20} color={THEME.secondary} />
               </TouchableOpacity>
             )}
-            <Ionicons name="chevron-forward" size={16} color="#b08a45" />
+            <Ionicons name="chevron-forward" size={16} color={THEME.secondary} />
           </TouchableOpacity>
         )}
 
@@ -519,9 +515,9 @@ const ProfileScreen = ({ route, navigation }) => {
         {isOwnProfile && (
           <View style={styles.visibilityToggle}>
             {[
-              { val: 'all',     label: t('myItineraries.all') },
-              { val: 'public',  label: '🌍 ' + t('myItineraries.public') },
-              { val: 'private', label: '🔒 ' + t('myItineraries.private') },
+              { val: 'all', label: t('myItineraries.all') },
+              { val: 'public', label: t('myItineraries.public') },
+              { val: 'private', label: t('myItineraries.private') },
             ].map(opt => (
               <TouchableOpacity
                 key={opt.val}
@@ -594,32 +590,29 @@ const ProfileScreen = ({ route, navigation }) => {
 
 const UnauthView = ({ navigation, insets, t }) => {
   const BENEFITS = [
-    { emoji: '✈️', titleKey: 'profile.benefit1Title', descKey: 'profile.benefit1Desc' },
-    { emoji: '🔖', titleKey: 'profile.benefit2Title', descKey: 'profile.benefit2Desc' },
-    { emoji: '👥', titleKey: 'profile.benefit3Title', descKey: 'profile.benefit3Desc' },
+    { icon: 'map-outline', titleKey: 'profile.benefit1Title', descKey: 'profile.benefit1Desc' },
+    { icon: 'bookmark-outline', titleKey: 'profile.benefit2Title', descKey: 'profile.benefit2Desc' },
+    { icon: 'people-outline', titleKey: 'profile.benefit3Title', descKey: 'profile.benefit3Desc' },
   ];
 
   return (
     <View style={styles.unauthRoot}>
       {/* Hero */}
-      <LinearGradient
-        colors={['#B5501B', '#93400F']}
-        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      <View
         style={[styles.unauthHero, { paddingTop: insets.top + 24 }]}
       >
-        <Text style={styles.unauthHeroEmoji}>🌍</Text>
         <Text style={styles.unauthHeroTitle}>ToBeATraveller</Text>
         <Text style={styles.unauthHeroTagline}>
           {t('auth.taglineLogin')}
         </Text>
-      </LinearGradient>
+      </View>
 
       {/* Benefits */}
       <View style={styles.unauthBody}>
         <Text style={styles.unauthBodyTitle}>{t('profile.joinCommunityTitle')}</Text>
         {BENEFITS.map((b, i) => (
           <View key={i} style={styles.unauthBenefit}>
-            <Text style={styles.unauthBenefitEmoji}>{b.emoji}</Text>
+            <Ionicons name={b.icon} size={24} color={COLORS.accent} />
             <View style={styles.unauthBenefitText}>
               <Text style={styles.unauthBenefitTitle}>{t(b.titleKey)}</Text>
               <Text style={styles.unauthBenefitDesc}>{t(b.descKey)}</Text>
@@ -663,26 +656,22 @@ const UnauthView = ({ navigation, insets, t }) => {
 };
 
 const styles = StyleSheet.create({
-  errorScreen: { flex: 1, alignItems: 'center', paddingHorizontal: 24, backgroundColor: '#fff' },
-  errorBackBtn: { position: 'absolute', left: 16, width: 40, padding: 4 },
-  errorBackBtnText: { fontSize: 20, color: '#374151' },
-  errorText: { textAlign: 'center', marginTop: 80, color: '#6b7280', fontSize: 15 },
-  errorRetryBtn: { marginTop: 16, paddingVertical: 10, paddingHorizontal: 24, borderRadius: 999, backgroundColor: '#B5501B' },
-  errorRetryBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  errorScreen: { flex: 1, alignItems: 'center', paddingHorizontal: 24, backgroundColor: THEME.page },
+  errorBackBtn: { position: 'absolute', left: 6, width: TOUCH_SIZE, height: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
+  errorText: { textAlign: 'center', marginTop: 80, color: THEME.secondary, fontSize: TEXT.body },
+  errorRetryBtn: { marginTop: 16, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 24, borderRadius: RADIUS.control, backgroundColor: COLORS.primary },
+  errorRetryBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
+  container: { flex: 1, backgroundColor: THEME.page },
 
-  banner: { height: 110 },
+  banner: { height: 110, backgroundColor: THEME.accentLight },
   backBtn: {
-    position: 'absolute', top: 8, left: 16,
-    backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 18,
-    width: 36, height: 36, alignItems: 'center', justifyContent: 'center',
+    position: 'absolute', top: 8, left: 6,
+    width: TOUCH_SIZE, height: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center',
   },
-  backBtnText: { color: '#fff', fontSize: 18 },
 
   card: {
-    backgroundColor: '#fff', marginHorizontal: 16,
-    borderRadius: 16, marginTop: -24, paddingBottom: 16,
-    ...shadow(4, 0.08, 12, 4),
+    backgroundColor: THEME.surface, marginHorizontal: 16,
+    borderRadius: RADIUS.card, marginTop: -24, paddingBottom: 16,
   },
   cardTop: {
     flexDirection: 'row', justifyContent: 'space-between',
@@ -690,108 +679,97 @@ const styles = StyleSheet.create({
   },
   avatarWrapper: {
     marginTop: -36,
-    borderWidth: 4, borderColor: '#fff', borderRadius: 44,
-    ...shadow(2, 0.1, 8, 3),
+    borderWidth: 4, borderColor: THEME.surface, borderRadius: 44,
   },
   avatar: { width: 80, height: 80, borderRadius: 40 },
   avatarFallback: {
     width: 80, height: 80, borderRadius: 40,
-    backgroundColor: '#B5501B', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center',
   },
   avatarInitial: { color: '#fff', fontSize: 32, fontWeight: '700' },
 
   // Wraps instead of running off the screen: "Profil bearbeiten" next to two icons does not fit on 360 px.
   cardActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', flexShrink: 1, gap: 8, alignItems: 'center' },
   iconBtn: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: '#e5e7eb',
+    width: TOUCH_SIZE, height: TOUCH_SIZE, borderRadius: RADIUS.control,
+    borderWidth: 1.5, borderColor: THEME.control,
     alignItems: 'center', justifyContent: 'center',
   },
   primaryBtn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 9, paddingHorizontal: 20,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 20,
   },
-  primaryBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  primaryBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
   secondaryBtn: {
-    borderWidth: 1.5, borderColor: '#e5e7eb', borderRadius: 999,
-    paddingVertical: 9, paddingHorizontal: 20,
-    backgroundColor: '#fff',
+    borderWidth: 1.5, borderColor: THEME.control, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 20,
+    backgroundColor: THEME.surface,
   },
-  secondaryBtnText: { color: '#374151', fontWeight: '600', fontSize: 14 },
+  secondaryBtnText: { color: THEME.paragraph, fontWeight: '600', fontSize: TEXT.small },
   btnDisabled: { opacity: 0.5 },
 
   userInfo: { paddingHorizontal: 16, paddingTop: 12 },
-  displayName: { fontSize: 20, fontWeight: '800', color: '#111827' },
+  displayName: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text },
   usernameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  username: { fontSize: 14, color: '#6b7280' },
+  username: { fontSize: TEXT.small, color: THEME.secondary },
   followsYouBadge: {
-    backgroundColor: '#f3f4f6', borderRadius: 999,
+    backgroundColor: THEME.surfaceMuted, borderRadius: RADIUS.pill,
     paddingVertical: 2, paddingHorizontal: 8,
-    borderWidth: 1, borderColor: '#e5e7eb',
+    borderWidth: 1, borderColor: THEME.line,
   },
-  followsYouText: { fontSize: 11, color: '#6b7280', fontWeight: '500' },
+  followsYouText: { fontSize: TEXT.label, color: THEME.secondary, fontWeight: '500' },
   officialBadge: {
-    width: 18, height: 18, borderRadius: 9,
-    backgroundColor: '#B5501B', alignItems: 'center', justifyContent: 'center',
+    width: 18, height: 18, borderRadius: RADIUS.control,
+    backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center',
   },
-  officialText: { color: '#fff', fontSize: 10, fontWeight: '700' },
-  bio: { fontSize: 14, color: '#374151', marginTop: 8, lineHeight: 20 },
+  bio: { fontSize: TEXT.small, color: THEME.paragraph, marginTop: 8, lineHeight: 20 },
 
   passportCard: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     marginHorizontal: 16, marginTop: 14, paddingVertical: 10, paddingHorizontal: 12,
-    borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: '#d9a441',
-    backgroundColor: '#fdf6e9',
+    borderRadius: RADIUS.card, backgroundColor: THEME.surface,
   },
-  passportCardIcon: { fontSize: 24 },
   passportCardBody: { flex: 1, gap: 2 },
-  passportCardTitle: { fontSize: 14, fontWeight: '800', color: '#1b2a41' },
-  passportCardMeta: { fontSize: 12, color: '#6b5d45' },
-  passportCardGoal: { fontSize: 12, fontWeight: '600', color: '#B5501B' },
-  passportCardShare: { padding: 4 },
+  passportCardTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text },
+  passportCardMeta: { fontSize: TEXT.label, color: THEME.secondary },
+  passportCardGoal: { fontSize: TEXT.label, fontWeight: '600', color: COLORS.accent },
+  passportCardShare: { width: TOUCH_SIZE, height: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
 
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 10 },
-  metaItem: { fontSize: 13, color: '#6b7280' },
+  metaItem: { fontSize: TEXT.small, color: THEME.secondary },
 
   // A band under the name, set off from the bio and details below it.
   stats: {
     flexDirection: 'row', alignItems: 'center',
     marginTop: 12, paddingVertical: 10,
-    borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#f3f4f6',
+    borderTopWidth: 1, borderBottomWidth: 1, borderColor: THEME.line,
   },
-  stat: { flex: 1, alignItems: 'center' },
-  statDivider: { width: 1, height: 28, backgroundColor: '#f3f4f6' },
-  statNumber: { fontSize: 18, fontWeight: '800', color: '#111827' },
-  statLabel: { fontSize: 12, color: '#6b7280', marginTop: 1 },
+  stat: { flex: 1, minHeight: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
+  statDivider: { width: 1, height: 28, backgroundColor: THEME.line },
+  statNumber: { fontSize: TEXT.subsection, fontWeight: '700', color: THEME.text },
+  statLabel: { fontSize: TEXT.label, color: THEME.secondary, marginTop: 1 },
 
   completeness: {
-    marginHorizontal: 16, marginTop: 14,
-    padding: 12, backgroundColor: '#f8fafc',
-    borderRadius: 10, borderWidth: 1, borderColor: '#e5e7eb',
+    marginHorizontal: 16, marginTop: 14, paddingTop: 14,
+    borderTopWidth: 1, borderTopColor: THEME.line,
   },
   completenessHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  completenessLabel: { fontSize: 13, color: '#374151', fontWeight: '600' },
-  completenessPct: { fontSize: 13, color: '#B5501B', fontWeight: '700' },
+  completenessLabel: { fontSize: TEXT.small, color: THEME.paragraph, fontWeight: '600' },
+  completenessPct: { fontSize: TEXT.small, color: COLORS.accent, fontWeight: '700' },
   completenessTrack: {
-    height: 6, backgroundColor: '#e5e7eb', borderRadius: 3, overflow: 'hidden',
+    height: 6, backgroundColor: THEME.line, borderRadius: 3, overflow: 'hidden',
   },
-  completenessFill: { height: '100%', backgroundColor: '#B5501B', borderRadius: 3 },
-  completenessNext: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
-  completenessTip: { fontSize: 13, color: '#B5501B', fontWeight: '600' },
+  completenessFill: { height: '100%', backgroundColor: COLORS.accent, borderRadius: 3 },
+  completenessNext: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: TOUCH_SIZE },
+  completenessTip: { fontSize: TEXT.small, color: COLORS.accent, fontWeight: '600' },
 
-  createBtn: {
-    marginHorizontal: 16, marginTop: 14,
-    backgroundColor: '#B5501B', borderRadius: 10,
-    paddingVertical: 11, alignItems: 'center',
-  },
-  createBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
 
-  section: { marginHorizontal: 16, marginTop: 16 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#111827' },
-  seeAll: { fontSize: 13, color: '#B5501B', fontWeight: '600' },
-  aboutText: { fontSize: 14, color: '#374151', lineHeight: 22 },
-  emptyTrips: { color: '#6b7280', fontSize: 14 },
+  section: { marginHorizontal: 16, marginTop: 24 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  sectionTitle: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text },
+  seeAll: { fontSize: TEXT.small, color: COLORS.accent, fontWeight: '600', paddingVertical: 13 },
+  aboutText: { marginTop: 4, fontSize: TEXT.body, color: THEME.paragraph, lineHeight: 22 },
+  emptyTrips: { color: THEME.secondary, fontSize: TEXT.small },
 
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   gridItem: { width: '47.5%' },
@@ -800,54 +778,53 @@ const styles = StyleSheet.create({
 
   visibilityToggle: { flexDirection: 'row', gap: 6, marginBottom: 12 },
   visBtn: {
-    borderWidth: 1.5, borderColor: '#e5e7eb', borderRadius: 999,
-    paddingVertical: 5, paddingHorizontal: 14,
+    borderWidth: 1.5, borderColor: THEME.control, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 14,
   },
-  visBtnActive: { borderColor: '#B5501B', backgroundColor: '#FFF0E8' },
-  visBtnText: { fontSize: 13, fontWeight: '500', color: '#6b7280' },
-  visBtnTextActive: { color: '#B5501B', fontWeight: '600' },
+  visBtnActive: { borderColor: COLORS.accent, backgroundColor: THEME.accentLight },
+  visBtnText: { fontSize: TEXT.small, fontWeight: '500', color: THEME.secondary },
+  visBtnTextActive: { color: COLORS.accent, fontWeight: '600' },
 
   // Unauth
-  unauthRoot: { flex: 1, backgroundColor: '#fff' },
+  unauthRoot: { flex: 1, backgroundColor: THEME.page },
   unauthHero: {
+    backgroundColor: COLORS.accent,
     paddingHorizontal: 28, paddingBottom: 32,
     alignItems: 'flex-start',
   },
-  unauthHeroEmoji: { fontSize: 36, marginBottom: 10 },
   unauthHeroTitle: {
-    fontSize: 20, fontWeight: '800', color: '#fff',
+    fontSize: TEXT.section, fontWeight: '700', color: '#fff',
     letterSpacing: -0.3, marginBottom: 10,
   },
   unauthHeroTagline: {
-    fontSize: 28, fontWeight: '800', color: '#fff',
+    fontSize: 28, fontWeight: '700', color: '#fff',
     lineHeight: 34, letterSpacing: -0.5,
   },
   unauthBody: {
     flex: 1, paddingHorizontal: 24, paddingTop: 28,
   },
   unauthBodyTitle: {
-    fontSize: 18, fontWeight: '800', color: '#111827',
+    fontSize: TEXT.subsection, fontWeight: '700', color: THEME.text,
     marginBottom: 20,
   },
   unauthBenefit: {
     flexDirection: 'row', gap: 14,
     marginBottom: 20, alignItems: 'flex-start',
   },
-  unauthBenefitEmoji: { fontSize: 26, marginTop: 1 },
   unauthBenefitText: { flex: 1 },
-  unauthBenefitTitle: { fontSize: 15, fontWeight: '700', color: '#111827', marginBottom: 2 },
-  unauthBenefitDesc: { fontSize: 13, color: '#6b7280', lineHeight: 19 },
+  unauthBenefitTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text, marginBottom: 2 },
+  unauthBenefitDesc: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 19 },
   unauthPrimaryBtn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 15, alignItems: 'center',
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center',
     marginTop: 12,
   },
-  unauthPrimaryBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  unauthPrimaryBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.body },
   unauthSecondaryBtn: { paddingVertical: 14, alignItems: 'center' },
-  unauthSecondaryBtnText: { fontSize: 14, color: '#6b7280' },
+  unauthSecondaryBtnText: { fontSize: TEXT.small, color: THEME.secondary },
   unauthLinks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 16, marginTop: 20 },
-  unauthLinkText: { fontSize: 12, color: '#6b7280', textDecorationLine: 'underline' },
-  unauthSignInAccent: { color: '#B5501B', fontWeight: '600' },
+  unauthLinkText: { fontSize: TEXT.label, color: THEME.secondary, textDecorationLine: 'underline' },
+  unauthSignInAccent: { color: COLORS.accent, fontWeight: '600' },
 });
 
 export default ProfileScreen;

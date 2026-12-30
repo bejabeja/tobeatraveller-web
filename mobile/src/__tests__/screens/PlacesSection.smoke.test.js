@@ -1,4 +1,3 @@
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/dayPlaces.js'),
   aiPaceOptions: [],

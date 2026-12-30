@@ -1,9 +1,11 @@
+import { Ionicons } from '@expo/vector-icons';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { legalLastUpdated, selectIsAuthenticated } from '@tobeatraveller/shared';
 import { RichText } from '../../components/RichText';
+import { COLORS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 
 const onInternalLink = (navigation, isAuthenticated) => (href) => {
   if (href === '/terms') navigation.navigate('Terms');
@@ -25,7 +27,7 @@ const PrivacyPolicyScreen = ({ navigation }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.backText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{lp('documentTitle')}</Text>
         <View style={{ width: 40 }} />
@@ -117,31 +119,29 @@ const Bullet = ({ children }) => (
 );
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#fff' },
+  root: { flex: 1, backgroundColor: THEME.page },
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingTop: 14, paddingBottom: 14,
-    borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
   },
-  back: { width: 40, padding: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 16, fontWeight: '800', color: '#111827' },
+  back: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
 
   body: { padding: 20 },
-  meta: { fontSize: 12, color: '#6b7280', marginBottom: 20 },
+  meta: { fontSize: TEXT.label, color: THEME.secondary, marginBottom: 20 },
 
   section: { marginBottom: 22 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#111827', marginBottom: 8 },
-  p: { fontSize: 13.5, color: '#374151', lineHeight: 20, marginBottom: 8 },
-  bold: { fontWeight: '700', color: '#111827' },
-  link: { color: '#B5501B', fontWeight: '600' },
+  sectionTitle: { fontSize: TEXT.card, fontWeight: '700', color: THEME.text, marginBottom: 8 },
+  p: { fontSize: TEXT.body, color: THEME.paragraph, lineHeight: 22, marginBottom: 8 },
+  bold: { fontWeight: '700', color: THEME.text },
+  link: { color: COLORS.accent, fontWeight: '600' },
 
   bulletRow: { flexDirection: 'row', gap: 8, marginBottom: 6 },
-  bulletDot: { fontSize: 13.5, color: '#6b7280' },
-  bulletText: { fontSize: 13.5, color: '#374151', lineHeight: 20 },
+  bulletDot: { fontSize: TEXT.small, color: THEME.secondary },
+  bulletText: { fontSize: TEXT.small, color: THEME.paragraph, lineHeight: 20 },
 
   footerLink: { alignItems: 'center', marginTop: 12, paddingVertical: 10 },
-  footerLinkText: { color: '#B5501B', fontWeight: '600', fontSize: 14 },
+  footerLinkText: { color: COLORS.accent, fontWeight: '600', fontSize: TEXT.small },
 });
 
 export default PrivacyPolicyScreen;

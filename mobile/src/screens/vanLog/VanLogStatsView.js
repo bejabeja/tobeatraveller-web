@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import {
   formatAmount, formatBudgetAmount, formatCalendarDay, formatNumber, getTripBudgetProgress, getVanLogBreakdownByCurrency,
   getVanLogCombinedTotal, getVanLogFuelEconomy, getVanLogFuelPriceTrend, getVanLogSpendingByCurrency,
-  vanLogCategoryEmoji as CATEGORY_EMOJI,
 } from '@tobeatraveller/shared';
 import { useExchangeRates } from '../../hooks/useExchangeRates';
+import { COLORS, RADIUS, TEXT, THEME } from '../../utils/styles';
 
 const SHORT_DAY = { month: 'short', day: 'numeric' };
 const DAY_NUMBER = { day: 'numeric' };
@@ -197,7 +197,7 @@ const VanLogStatsView = ({ entries, stats, filters, myItineraries, language, cat
                 {categories.map((row) => (
                   <RankedRow
                     key={row.category}
-                    label={`${CATEGORY_EMOJI[row.category] ?? '📍'} ${categoryLabel(row.category)}`}
+                    label={categoryLabel(row.category)}
                     amountLabel={formatAmount(row.total, currency, language)}
                     share={row.share}
                     language={language}
@@ -260,54 +260,54 @@ const VanLogStatsView = ({ entries, stats, filters, myItineraries, language, cat
 const styles = StyleSheet.create({
   container: { gap: 20 },
   section: { gap: 12 },
-  currencyHeading: { fontSize: 13, fontWeight: '700', color: '#6b7280', letterSpacing: 0.4 },
+  currencyHeading: { fontSize: TEXT.small, fontWeight: '700', color: THEME.secondary, letterSpacing: 0.4 },
 
   kpis: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   kpi: {
     flexGrow: 1, flexBasis: '45%', gap: 2, padding: 12,
-    backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e5e7eb',
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, borderWidth: 1, borderColor: THEME.line,
   },
   kpiWide: { flexBasis: '100%' },
-  kpiLabel: { fontSize: 11, fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.4 },
-  kpiValue: { fontSize: 20, fontWeight: '800', color: '#111827' },
+  kpiLabel: { fontSize: TEXT.label, fontWeight: '700', color: THEME.secondary, textTransform: 'uppercase', letterSpacing: 0.4 },
+  kpiValue: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text },
 
   block: {
     gap: 12, padding: 14,
-    backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e5e7eb',
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, borderWidth: 1, borderColor: THEME.line,
   },
-  blockTitle: { fontSize: 11, fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.4 },
+  blockTitle: { fontSize: TEXT.label, fontWeight: '700', color: THEME.secondary, textTransform: 'uppercase', letterSpacing: 0.4 },
   rows: { gap: 14 },
 
   chart: { flexDirection: 'row', justifyContent: 'center', gap: 3, height: CHART_HEIGHT + CHART_VALUE_ROOM + 16 },
   chartCol: { flex: 1, maxWidth: 56, alignItems: 'center', gap: 6 },
   chartTrack: { flex: 1, width: '100%', justifyContent: 'flex-end', gap: 3, paddingTop: CHART_VALUE_ROOM },
-  chartValue: { fontSize: 10, fontWeight: '700', color: '#111827', textAlign: 'center' },
-  chartBar: { width: '100%', minHeight: 3, backgroundColor: '#B5501B', borderTopLeftRadius: 3, borderTopRightRadius: 3 },
+  chartValue: { fontSize: TEXT.label, fontWeight: '700', color: THEME.text, textAlign: 'center' },
+  chartBar: { width: '100%', minHeight: 3, backgroundColor: COLORS.accent, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
   // Wider than the bar so a label like "Aug 31" is not squeezed into it.
-  chartLabel: { width: 44, marginHorizontal: -22, fontSize: 10, color: '#6b7280', textAlign: 'center' },
+  chartLabel: { width: 44, marginHorizontal: -22, fontSize: TEXT.label, color: THEME.secondary, textAlign: 'center' },
 
   row: { gap: 6 },
   rowLine: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  rowLabel: { flex: 1, fontSize: 14, fontWeight: '600', color: '#111827' },
-  rowShare: { fontSize: 12, color: '#6b7280' },
-  rowAmount: { minWidth: 72, fontSize: 14, fontWeight: '700', color: '#111827', textAlign: 'right' },
-  rowTrack: { height: 6, borderRadius: 3, backgroundColor: '#e5e7eb', overflow: 'hidden' },
-  rowFill: { height: '100%', minWidth: 3, borderRadius: 3, backgroundColor: '#B5501B' },
-  rowFillOver: { backgroundColor: '#dc2626' },
-  rowNote: { fontSize: 12, fontWeight: '600', color: '#6b7280' },
-  rowNoteOver: { color: '#dc2626' },
+  rowLabel: { flex: 1, fontSize: TEXT.small, fontWeight: '600', color: THEME.text },
+  rowShare: { fontSize: TEXT.label, color: THEME.secondary },
+  rowAmount: { minWidth: 72, fontSize: TEXT.small, fontWeight: '700', color: THEME.text, textAlign: 'right' },
+  rowTrack: { height: 6, borderRadius: 3, backgroundColor: THEME.line, overflow: 'hidden' },
+  rowFill: { height: '100%', minWidth: 3, borderRadius: 3, backgroundColor: COLORS.accent },
+  rowFillOver: { backgroundColor: THEME.error },
+  rowNote: { fontSize: TEXT.label, fontWeight: '600', color: THEME.secondary },
+  rowNoteOver: { color: THEME.error },
 
-  fuelSummary: { fontSize: 13, color: '#6b7280' },
-  fuelSummaryStrong: { fontWeight: '700', color: '#111827' },
+  fuelSummary: { fontSize: TEXT.small, color: THEME.secondary },
+  fuelSummaryStrong: { fontWeight: '700', color: THEME.text },
   fuelChart: { flexDirection: 'row', alignItems: 'flex-end', gap: 14 },
   fuelCol: { alignItems: 'center', gap: 4 },
-  fuelValue: { fontSize: 11, fontWeight: '700', color: '#111827' },
+  fuelValue: { fontSize: TEXT.label, fontWeight: '700', color: THEME.text },
   fuelTrack: { width: 20, height: 64, justifyContent: 'flex-end' },
-  fuelBar: { width: '100%', minHeight: 4, borderRadius: 4, backgroundColor: '#B5501B' },
-  fuelDate: { fontSize: 10, color: '#6b7280' },
+  fuelBar: { width: '100%', minHeight: 4, borderRadius: 4, backgroundColor: COLORS.accent },
+  fuelDate: { fontSize: TEXT.label, color: THEME.secondary },
 
   empty: { alignItems: 'center', paddingTop: 40, paddingHorizontal: 32 },
-  emptyText: { fontSize: 15, color: '#6b7280', textAlign: 'center' },
+  emptyText: { fontSize: TEXT.body, color: THEME.secondary, textAlign: 'center' },
 });
 
 export default VanLogStatsView;

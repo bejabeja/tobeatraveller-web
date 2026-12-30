@@ -5,19 +5,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import VehicleTypeIcon from '../../components/VehicleTypeIcon';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import {
-  MAINTENANCE_KIND_EMOJI, completeMaintenanceReminder, deleteMaintenanceReminder, describeMaintenanceDue, describeMaintenanceRepeat,
+  completeMaintenanceReminder, deleteMaintenanceReminder, describeMaintenanceDue, describeMaintenanceRepeat,
   formatNumber, getVehicle, isNetworkError, maintenanceTitle, selectAuthUser, userFacingError,
 } from '@tobeatraveller/shared';
 import { showAlert } from '../../utils/alert';
 import { cacheGet, cacheSet, vehicleCacheKey } from '../../utils/offlineCache';
-import { shadow } from '../../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
+import { MAINTENANCE_ICONS } from '../../utils/contentIcons';
 
 const STATUS_COLORS = {
-  overdue: { border: '#b42318', background: '#fee4e2', text: '#912018' },
-  soon: { border: '#b54708', background: '#fef0c7', text: '#93370d' },
-  ok: { border: '#067647', background: '#dcfae6', text: '#05603a' },
+  overdue: { background: THEME.errorLight, text: THEME.error },
+  soon: { background: THEME.warningLight, text: THEME.warningText },
+  ok: { background: THEME.accentLight, text: COLORS.accent },
 };
 
 // The van's details and what it needs done, most urgent first. Without a connection the last
@@ -109,10 +110,10 @@ const VehicleScreen = ({ navigation }) => {
       <View style={styles.header}>
         <View style={styles.titleRow}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={t('common.back')}>
-            <Text style={styles.backText}>←</Text>
+            <Ionicons name="chevron-back" size={24} color={THEME.text} />
           </TouchableOpacity>
           <Text style={styles.title}>{v('title')}</Text>
-          {data && (
+          {reminders.length > 0 && (
             <TouchableOpacity style={styles.newBtn} onPress={() => navigation.navigate('MaintenanceReminderForm')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Text style={styles.newBtnText}>+ {v('addReminder')}</Text>
             </TouchableOpacity>
@@ -134,12 +135,12 @@ const VehicleScreen = ({ navigation }) => {
           </TouchableOpacity>
         </View>
       ) : !data ? (
-        <View style={styles.center}><ActivityIndicator color="#B5501B" /></View>
+        <View style={styles.center}><ActivityIndicator color={COLORS.accent} /></View>
       ) : (
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}>
           <View style={styles.card}>
             <View style={styles.profileMain}>
-              <VehicleTypeIcon type="camper_van" size={30} color="#B5501B" />
+              <VehicleTypeIcon type="camper_van" size={30} color={COLORS.accent} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.profileName}>{vehicle?.name || v('profileTitle')}</Text>
                 <Text style={styles.profileDetail}>{summary || v('profileEmpty')}</Text>
@@ -158,7 +159,7 @@ const VehicleScreen = ({ navigation }) => {
               )}
             </View>
             <TouchableOpacity style={styles.editBtn} onPress={() => navigation.navigate('VehicleProfileForm', { vehicle })} accessibilityRole="button">
-              <Ionicons name="pencil-outline" size={16} color="#B5501B" />
+              <Ionicons name="pencil-outline" size={16} color={COLORS.accent} />
               <Text style={styles.editBtnText}>{vehicle ? v('editProfile') : v('addProfile')}</Text>
             </TouchableOpacity>
           </View>
@@ -176,7 +177,7 @@ const VehicleScreen = ({ navigation }) => {
             const title = maintenanceTitle(reminder, t);
             const repeat = describeMaintenanceRepeat(reminder, t, i18n.language);
             return (
-              <View key={reminder.id} style={[styles.reminder, { borderLeftColor: colors.border }]}>
+              <View key={reminder.id} style={styles.reminder}>
                 <TouchableOpacity
                   style={styles.reminderMain}
                   onPress={() => navigation.navigate('MaintenanceReminderForm', { reminder })}
@@ -184,7 +185,7 @@ const VehicleScreen = ({ navigation }) => {
                   accessibilityRole="button"
                   accessibilityHint={t('common.edit')}
                 >
-                  <Text style={styles.reminderEmoji}>{MAINTENANCE_KIND_EMOJI[reminder.kind]}</Text>
+                  <MaterialCommunityIcons name={MAINTENANCE_ICONS[reminder.kind]} size={24} color={THEME.paragraph} />
                   <View style={{ flex: 1 }}>
                     <View style={styles.reminderTitleRow}>
                       <Text style={styles.reminderTitle}>{title}</Text>
@@ -196,11 +197,11 @@ const VehicleScreen = ({ navigation }) => {
                 </TouchableOpacity>
                 <View style={styles.reminderActions}>
                   <TouchableOpacity style={styles.doneBtn} onPress={() => complete(reminder)} accessibilityRole="button" accessibilityLabel={`${v('markDone')}: ${title}`}>
-                    <Ionicons name="checkmark" size={16} color="#B5501B" />
+                    <Ionicons name="checkmark" size={16} color={COLORS.accent} />
                     <Text style={styles.doneBtnText}>{v('markDone')}</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => confirmDelete(reminder)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel={`${t('common.delete')}: ${title}`}>
-                    <Ionicons name="trash-outline" size={18} color="#6b7280" />
+                  <TouchableOpacity style={styles.deleteBtn} onPress={() => confirmDelete(reminder)} accessibilityRole="button" accessibilityLabel={`${t('common.delete')}: ${title}`}>
+                    <Ionicons name="trash-outline" size={18} color={THEME.secondary} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -213,49 +214,48 @@ const VehicleScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
-  header: { backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb', ...shadow(2, 0.05, 6, 2) },
+  container: { flex: 1, backgroundColor: THEME.page },
+  header: { backgroundColor: THEME.page },
   titleRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
-  backBtn: { marginRight: 10, padding: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  title: { flex: 1, fontSize: 20, fontWeight: '800', color: '#111827' },
-  purpose: { fontSize: 13, color: '#6b7280', paddingHorizontal: 16, paddingBottom: 12 },
-  newBtn: { backgroundColor: '#B5501B', borderRadius: 999, paddingVertical: 7, paddingHorizontal: 14 },
-  newBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  copyBanner: { paddingVertical: 6, paddingHorizontal: 16, backgroundColor: '#fef3c7' },
-  copyBannerText: { fontSize: 12, color: '#92400e', fontWeight: '600' },
+  backBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  title: { flexGrow: 1, maxWidth: '62%', fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
+  purpose: { fontSize: TEXT.small, color: THEME.secondary, paddingHorizontal: 16, paddingBottom: 12 },
+  newBtn: { flexShrink: 1, marginLeft: 8, backgroundColor: COLORS.primary, borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 14 },
+  newBtnText: { flexShrink: 1, textAlign: 'center', color: '#fff', fontWeight: '600', fontSize: TEXT.small },
+  copyBanner: { paddingVertical: 6, paddingHorizontal: 16, backgroundColor: THEME.warningLight },
+  copyBannerText: { fontSize: TEXT.label, color: THEME.warningText, fontWeight: '600' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24 },
-  errorText: { fontSize: 15, color: '#374151', textAlign: 'center' },
-  link: { color: '#B5501B', fontWeight: '700', textDecorationLine: 'underline' },
+  errorText: { fontSize: TEXT.body, color: THEME.paragraph, textAlign: 'center' },
+  link: { color: COLORS.accent, fontWeight: '700', textDecorationLine: 'underline' },
   scroll: { padding: 16, gap: 12 },
-  card: { backgroundColor: '#fff', borderRadius: 14, padding: 16, gap: 12, ...shadow(2, 0.06, 8, 2) },
+  card: { backgroundColor: THEME.surface, borderRadius: RADIUS.card, padding: 16, gap: 12 },
   profileMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  profileName: { fontSize: 17, fontWeight: '700', color: '#111827' },
-  profileDetail: { fontSize: 13, color: '#6b7280', marginTop: 2 },
+  profileName: { fontSize: TEXT.card, fontWeight: '700', color: THEME.text },
+  profileDetail: { fontSize: TEXT.small, color: THEME.secondary, marginTop: 2 },
   facts: { flexDirection: 'row', gap: 24 },
-  factLabel: { fontSize: 12, color: '#6b7280' },
-  factValue: { fontSize: 15, fontWeight: '700', color: '#111827', marginTop: 2 },
-  editBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6 },
-  editBtnText: { color: '#B5501B', fontWeight: '700', fontSize: 14 },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: '#111827', marginTop: 8 },
+  factLabel: { fontSize: TEXT.label, color: THEME.secondary },
+  factValue: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text, marginTop: 2 },
+  editBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: TOUCH_SIZE },
+  editBtnText: { color: COLORS.accent, fontWeight: '600', fontSize: TEXT.small },
+  sectionTitle: { fontSize: TEXT.section, fontWeight: '700', color: THEME.text, marginTop: 8 },
   empty: { alignItems: 'center' },
-  emptyText: { fontSize: 14, color: '#374151', textAlign: 'center' },
+  emptyText: { fontSize: TEXT.small, color: THEME.paragraph, textAlign: 'center' },
   reminder: {
-    backgroundColor: '#fff', borderRadius: 12, borderLeftWidth: 4, padding: 14, gap: 10, ...shadow(2, 0.06, 8, 2),
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, padding: 16, gap: 10,
   },
   reminderMain: { flexDirection: 'row', gap: 12 },
-  reminderEmoji: { fontSize: 24 },
   reminderTitleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  reminderTitle: { fontSize: 15, fontWeight: '700', color: '#111827' },
-  status: { fontSize: 11, fontWeight: '700', paddingVertical: 2, paddingHorizontal: 8, borderRadius: 999, overflow: 'hidden' },
-  reminderDue: { fontSize: 14, color: '#111827', marginTop: 3 },
-  reminderMeta: { fontSize: 12, color: '#6b7280', marginTop: 2 },
+  reminderTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text },
+  status: { fontSize: TEXT.label, fontWeight: '700', paddingVertical: 2, paddingHorizontal: 8, borderRadius: RADIUS.pill, overflow: 'hidden' },
+  reminderDue: { fontSize: TEXT.small, color: THEME.text, marginTop: 3 },
+  reminderMeta: { fontSize: TEXT.label, color: THEME.secondary, marginTop: 2 },
   reminderActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 36 },
+  deleteBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
   doneBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1.5, borderColor: '#B5501B',
-    borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1.5, borderColor: COLORS.accent,
+    borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 12,
   },
-  doneBtnText: { color: '#B5501B', fontWeight: '700', fontSize: 13 },
+  doneBtnText: { color: COLORS.accent, fontWeight: '600', fontSize: TEXT.small },
 });
 
 export default VehicleScreen;

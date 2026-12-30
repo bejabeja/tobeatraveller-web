@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { countryFlag, countryName, searchCountryCodes, updateMyDeclaredCountries } from '@tobeatraveller/shared';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../utils/styles';
 
 // The owner picks the countries they have been to without a trip or entry
 // behind them. `lockedCodes` are already earned through activity: shown as
@@ -66,7 +67,7 @@ const CountryPickerModal = ({ visible, onClose, onSaved, initialSelected = [], l
         <Text style={styles.name} numberOfLines={1}>{countryName(code, i18n.language)}</Text>
         {isLocked
           ? <Text style={styles.earned}>{t('passport.pickerEarned')}</Text>
-          : <Ionicons name={isChecked ? 'checkbox' : 'square-outline'} size={22} color={isChecked ? '#B5501B' : '#9ca3af'} />}
+          : <Ionicons name={isChecked ? 'checkbox' : 'square-outline'} size={22} color={isChecked ? COLORS.accent : THEME.secondary} />}
       </TouchableOpacity>
     );
   };
@@ -80,7 +81,7 @@ const CountryPickerModal = ({ visible, onClose, onSaved, initialSelected = [], l
       >
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={t('common.cancel')}>
-            <Ionicons name="close" size={24} color="#374151" />
+            <Ionicons name="close" size={24} color={THEME.paragraph} />
           </TouchableOpacity>
           <Text style={styles.title} numberOfLines={1}>{t('passport.pickerTitle')}</Text>
         </View>
@@ -116,33 +117,33 @@ const CountryPickerModal = ({ visible, onClose, onSaved, initialSelected = [], l
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
   header: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingHorizontal: 16, paddingVertical: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
+    backgroundColor: THEME.page,
   },
-  title: { flex: 1, fontSize: 17, fontWeight: '700', color: '#111827' },
+  title: { flex: 1, fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
   search: {
     margin: 16, marginBottom: 6, paddingHorizontal: 12, paddingVertical: 10,
-    borderRadius: 10, borderWidth: 1, borderColor: '#e5e7eb', backgroundColor: '#fff', fontSize: 15,
+    borderRadius: RADIUS.control, borderWidth: 1, borderColor: THEME.control, backgroundColor: THEME.surface, fontSize: TEXT.body,
   },
-  count: { marginHorizontal: 16, marginBottom: 6, fontSize: 12, fontWeight: '600', color: '#6b7280' },
+  count: { marginHorizontal: 16, marginBottom: 6, fontSize: TEXT.label, fontWeight: '600', color: THEME.secondary },
   list: { paddingHorizontal: 16, paddingBottom: 16, gap: 6 },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingVertical: 10, paddingHorizontal: 12,
-    borderRadius: 10, borderWidth: 1, borderColor: '#e5e7eb', backgroundColor: '#fff',
+    borderRadius: RADIUS.control, borderWidth: 1, borderColor: THEME.line, backgroundColor: THEME.surface,
   },
-  rowChecked: { borderColor: '#d9a441', backgroundColor: '#fdf6e9' },
-  flag: { fontSize: 22 },
-  name: { flex: 1, fontSize: 15, color: '#111827' },
-  earned: { fontSize: 11, color: '#6b7280' },
-  empty: { marginTop: 24, textAlign: 'center', color: '#6b7280' },
-  footer: { padding: 16, borderTopWidth: 1, borderTopColor: '#e5e7eb', backgroundColor: '#fff' },
-  saveBtn: { paddingVertical: 14, borderRadius: 12, alignItems: 'center', backgroundColor: '#B5501B' },
+  rowChecked: { borderColor: COLORS.accent, backgroundColor: THEME.accentLight },
+  flag: { fontSize: TEXT.page },
+  name: { flex: 1, fontSize: TEXT.body, color: THEME.text },
+  earned: { fontSize: TEXT.label, color: THEME.secondary },
+  empty: { marginTop: 24, textAlign: 'center', color: THEME.secondary },
+  footer: { padding: 16, borderTopWidth: 1, borderTopColor: THEME.line, backgroundColor: THEME.surface },
+  saveBtn: { minHeight: TOUCH_SIZE, justifyContent: 'center', borderRadius: RADIUS.control, alignItems: 'center', backgroundColor: COLORS.primary },
   saveBtnDisabled: { opacity: 0.6 },
-  saveText: { fontSize: 16, fontWeight: '700', color: '#fff' },
+  saveText: { fontSize: TEXT.body, fontWeight: '700', color: '#fff' },
 });
 
 export default CountryPickerModal;

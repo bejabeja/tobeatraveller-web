@@ -10,6 +10,7 @@ jest.mock('../../utils/config', () => ({ GEOAPIFY_KEY: 'test', WEB_URL: 'https:/
 jest.mock('../../hooks/useCurrentLocation', () => ({ useCurrentLocation: () => ({ getCurrentLocation: jest.fn(), loading: false }) }));
 jest.mock('../../components/UseCurrentLocationButton', () => ({ UseCurrentLocationButton: () => null }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
   ...jest.requireActual('../../../../shared/src/utils/profileLinks.js'),
   checkUsernameAvailable: jest.fn().mockResolvedValue(true),

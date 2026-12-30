@@ -20,11 +20,10 @@ import { runOrQueue } from '../../offline/outbox';
 import { applyPendingChanges, CHANGE_KINDS, COLLECTIONS, sortByEntryDateDesc } from '@tobeatraveller/shared';
 import { useOutbox, useRefetchAfterSync } from '../../offline/useOutbox';
 import { cacheGet, cacheSet } from '../../utils/offlineCache';
-import { shadow } from '../../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { TextLinesSkeleton } from '../../components/Skeleton';
 
 // The icons are small and sit next to each other: the touch area reaches halfway to the neighbour.
-const ACTION_HIT_SLOP = { top: 6, bottom: 6, left: 6, right: 6 };
 
 const ENTRY_DATE_FORMAT = { day: 'numeric', month: 'short', year: 'numeric' };
 
@@ -147,6 +146,9 @@ const LifeDiaryScreen = ({ navigation }) => {
     );
   };
 
+  // The empty screen has the button itself: never the same one twice.
+  const showsEmptyAction = !loading && !loadError && entries.length === 0;
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
@@ -156,10 +158,10 @@ const LifeDiaryScreen = ({ navigation }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.backText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.title}>{d('title')}</Text>
-        {loadError !== 'premium' && (
+        {loadError !== 'premium' && !showsEmptyAction && (
           <TouchableOpacity
             style={styles.newBtn}
             onPress={() => navigation.navigate('LifeDiaryEntryForm')}
@@ -186,11 +188,11 @@ const LifeDiaryScreen = ({ navigation }) => {
         keyExtractor={item => item.id}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
-        ListFooterComponent={loadingMore ? <ActivityIndicator color="#B5501B" style={styles.loadingMore} /> : null}
+        ListFooterComponent={loadingMore ? <ActivityIndicator color={COLORS.accent} style={styles.loadingMore} /> : null}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#B5501B" />
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={COLORS.primary} />
         }
         ListEmptyComponent={
           !loading ? (
@@ -198,7 +200,7 @@ const LifeDiaryScreen = ({ navigation }) => {
               <FeatureLoadState status={loadError} onRetry={fetchEntries} />
             ) : (
               <View style={styles.empty}>
-                <Text style={styles.emptyEmoji}>📔</Text>
+                <Ionicons name="book-outline" size={36} color={THEME.secondary} />
                 <Text style={styles.emptyTitle}>{d('noEntries')}</Text>
                 <TouchableOpacity style={styles.emptyBtn} onPress={() => navigation.navigate('LifeDiaryEntryForm')} accessibilityRole="button">
                   <Text style={styles.emptyBtnText}>{d('addEntry')}</Text>
@@ -219,7 +221,7 @@ const LifeDiaryScreen = ({ navigation }) => {
                 <View style={styles.entryPlace}>
                   {!!item.location?.name && (
                     <View style={styles.entryLocationRow}>
-                      <Ionicons name="location-outline" size={13} color="#6b7280" />
+                      <Ionicons name="location-outline" size={13} color={THEME.secondary} />
                       <Text style={styles.entryLocation}>
                         {locationLine(item.location)}
                       </Text>
@@ -230,15 +232,14 @@ const LifeDiaryScreen = ({ navigation }) => {
                 <View style={styles.entryActions}>
                   <TouchableOpacity
                     style={styles.entryActionBtn}
-                    hitSlop={ACTION_HIT_SLOP}
                     onPress={() => navigation.navigate('LifeDiaryEntryForm', { entry: item })}
                     accessibilityRole="button"
                     accessibilityLabel={t('common.edit')}
                   >
-                    <Ionicons name="pencil-outline" size={16} color="#6b7280" />
+                    <Ionicons name="pencil-outline" size={18} color={THEME.secondary} />
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.entryActionBtn} hitSlop={ACTION_HIT_SLOP} onPress={() => handleDelete(item)} accessibilityRole="button" accessibilityLabel={t('common.delete')}>
-                    <Ionicons name="trash-outline" size={16} color="#dc2626" />
+                  <TouchableOpacity style={styles.entryActionBtn} onPress={() => handleDelete(item)} accessibilityRole="button" accessibilityLabel={t('common.delete')}>
+                    <Ionicons name="trash-outline" size={18} color={THEME.secondary} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -255,7 +256,7 @@ const LifeDiaryScreen = ({ navigation }) => {
 
               <PendingSyncBadge item={item} />
 
-              {item.wouldReturn !== null && (
+              {item.wouldReturn != null && (
                 <View style={[styles.badge, item.wouldReturn ? styles.badgeYes : styles.badgeNo]}>
                   <Text style={[styles.badgeText, item.wouldReturn ? styles.badgeTextYes : styles.badgeTextNo]}>
                     {item.wouldReturn ? d('wouldReturnBadge') : d('wouldNotReturnBadge')}
@@ -293,74 +294,69 @@ const LifeDiaryScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   loadingMore: { marginVertical: 16 },
   cachedBanner: {
     paddingVertical: 6, paddingHorizontal: 16,
-    backgroundColor: '#fef3c7',
+    backgroundColor: THEME.warningLight,
   },
-  cachedBannerText: { fontSize: 12, color: '#92400e', fontWeight: '600' },
+  cachedBannerText: { fontSize: TEXT.label, color: THEME.warningText, fontWeight: '600' },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.page,
   },
-  backBtn: { marginRight: 10, padding: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  title: { flex: 1, fontSize: 20, fontWeight: '800', color: '#111827' },
-  purpose: { fontSize: 13, color: '#6b7280', paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#fff' },
+  backBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  title: { flexGrow: 1, maxWidth: '62%', fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
+  purpose: { fontSize: TEXT.small, color: THEME.secondary, paddingHorizontal: 16, paddingBottom: 12 },
   newBtn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 7, paddingHorizontal: 14,
+    flexShrink: 1, marginLeft: 8, backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 14,
   },
-  newBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  newBtnText: { flexShrink: 1, textAlign: 'center', color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 
-  list: { padding: 12, gap: 10 },
+  list: { padding: 16, paddingTop: 8, gap: 12 },
 
   entry: {
-    backgroundColor: '#fff', borderRadius: 14,
-    borderWidth: 1, borderColor: '#e5e7eb',
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card,
     padding: 14,
-    ...shadow(2, 0.05, 6, 2),
   },
   entryTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   entryPlace: { flex: 1 },
   entryLocationRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  entryLocation: { fontSize: 13, color: '#374151', fontWeight: '600' },
-  entryDate: { fontSize: 12, color: '#6b7280', marginTop: 2 },
-  entryActions: { flexDirection: 'row', gap: 12 },
-  entryActionBtn: { padding: 2 },
+  entryLocation: { fontSize: TEXT.body, color: THEME.text, fontWeight: '600' },
+  entryDate: { fontSize: TEXT.small, color: COLORS.accent, marginTop: 2 },
+  entryActions: { flexDirection: 'row', marginTop: -10, marginRight: -10 },
+  entryActionBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
 
   photos: { gap: 8, marginTop: 10 },
-  photo: { width: 72, height: 72, borderRadius: 10, backgroundColor: '#f3f4f6' },
+  photo: { width: 72, height: 72, borderRadius: RADIUS.control, backgroundColor: THEME.surfaceMuted },
 
-  excerpt: { fontSize: 14, color: '#374151', fontStyle: 'italic', marginTop: 10, lineHeight: 20 },
+  excerpt: { fontSize: TEXT.small, color: THEME.paragraph, fontStyle: 'italic', marginTop: 10, lineHeight: 20 },
 
   badge: {
-    alignSelf: 'flex-start', borderRadius: 999, marginTop: 8,
+    alignSelf: 'flex-start', borderRadius: RADIUS.pill, marginTop: 8,
     paddingVertical: 3, paddingHorizontal: 10,
   },
-  badgeYes: { backgroundColor: '#dcfce7' },
-  badgeNo: { backgroundColor: '#fef2f2' },
-  badgeText: { fontSize: 11, fontWeight: '700' },
-  badgeTextYes: { color: '#15803d' },
-  badgeTextNo: { color: '#dc2626' },
+  badgeYes: { backgroundColor: THEME.accentLight },
+  badgeNo: { backgroundColor: THEME.surfaceMuted },
+  badgeText: { fontSize: TEXT.label, fontWeight: '700' },
+  badgeTextYes: { color: COLORS.accent },
+  badgeTextNo: { color: THEME.paragraph },
 
   details: { marginTop: 10, gap: 6 },
-  detailText: { fontSize: 13, color: '#374151', lineHeight: 19 },
-  detailLabel: { fontWeight: '700', color: '#111827' },
-  memories: { fontSize: 13, color: '#374151', lineHeight: 20 },
+  detailText: { fontSize: TEXT.small, color: THEME.paragraph, lineHeight: 19 },
+  detailLabel: { fontWeight: '700', color: THEME.text },
+  memories: { fontSize: TEXT.small, color: THEME.paragraph, lineHeight: 20 },
 
-  readMore: { fontSize: 13, color: '#B5501B', fontWeight: '600', marginTop: 10 },
+  readMore: { fontSize: TEXT.small, color: COLORS.accent, fontWeight: '600', paddingTop: 14, paddingBottom: 10 },
 
   empty: { alignItems: 'center', paddingTop: 56, paddingHorizontal: 32 },
-  emptyEmoji: { fontSize: 40, marginBottom: 12 },
-  emptyTitle: { fontSize: 15, color: '#6b7280', textAlign: 'center' },
-  emptyBtn: { backgroundColor: '#B5501B', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 20, marginTop: 16 },
-  emptyBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  emptyTitle: { fontSize: TEXT.body, color: THEME.secondary, textAlign: 'center' },
+  emptyBtn: { backgroundColor: COLORS.primary, borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 20, marginTop: 16 },
+  emptyBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 });
 
 export default LifeDiaryScreen;

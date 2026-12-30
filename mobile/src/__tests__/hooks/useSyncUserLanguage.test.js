@@ -1,4 +1,5 @@
-jest.mock('@tobeatraveller/shared', () => ({ updateMyLanguage: jest.fn() }));
+jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'), updateMyLanguage: jest.fn() }));
 
 import { renderHook, waitFor } from '@testing-library/react-native';
 import { updateMyLanguage } from '@tobeatraveller/shared';

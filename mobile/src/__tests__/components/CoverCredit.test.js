@@ -1,5 +1,8 @@
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key, vars) => `${key}: ${vars?.credit}` }) }));
-jest.mock('@tobeatraveller/shared', () => jest.requireActual('../../../../shared/src/utils/coverPhoto.js'));
+jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
+  ...jest.requireActual('../../../../shared/src/utils/coverPhoto.js'),
+}));
 
 import { Linking } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';

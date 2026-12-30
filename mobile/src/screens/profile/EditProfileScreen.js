@@ -14,10 +14,11 @@ import {
   selectMe, selectAuthUser,
   setUserInfo, updateUser, formatDate, profilePath,
 } from '@tobeatraveller/shared';
-import { shadow } from '../../utils/styles';
+import { COLORS, FIELD_BOX, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { GEOAPIFY_KEY, WEB_URL } from '../../utils/config';
 import { useCurrentLocation } from '../../hooks/useCurrentLocation';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
+import SaveBar from '../../components/SaveBar';
 import { UseCurrentLocationButton } from '../../components/UseCurrentLocationButton';
 
 // The API's answer when the name changed less than 30 days ago (e.g. on
@@ -204,7 +205,7 @@ const EditProfileScreen = ({ navigation }) => {
   if (!user) {
     return (
       <View style={[styles.container, { alignItems: 'center', justifyContent: 'center' }]}>
-        <Text style={{ color: '#6b7280' }}>{t('common.loading')}</Text>
+        <Text style={{ color: THEME.secondary }}>{t('common.loading')}</Text>
       </View>
     );
   }
@@ -219,16 +220,9 @@ const EditProfileScreen = ({ navigation }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.headerBackText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('editProfile.title')}</Text>
-        <TouchableOpacity
-          style={[styles.headerSave, (saving || usernameStatus === 'taken' || usernameStatus === 'checking') && styles.headerSaveDisabled]}
-          onPress={handleSave}
-          disabled={saving || usernameStatus === 'taken' || usernameStatus === 'checking'}
-        >
-          <Text style={styles.headerSaveText}>{saving ? t('common.saving') : t('common.save')}</Text>
-        </TouchableOpacity>
       </View>
 
       <KeyboardAvoidingView
@@ -236,7 +230,7 @@ const EditProfileScreen = ({ navigation }) => {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}
+          contentContainerStyle={styles.scroll}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -291,7 +285,7 @@ const EditProfileScreen = ({ navigation }) => {
                 value={fields.name}
                 onChangeText={v => setField('name', v)}
                 placeholder={t('editProfile.namePlaceholder')}
-                placeholderTextColor="#6b7280"
+                placeholderTextColor={THEME.secondary}
                 maxLength={50}
               />
             </Field>
@@ -303,7 +297,7 @@ const EditProfileScreen = ({ navigation }) => {
                 value={fields.username}
                 onChangeText={v => setField('username', v)}
                 placeholder={t('editProfile.usernamePlaceholder')}
-                placeholderTextColor="#6b7280"
+                placeholderTextColor={THEME.secondary}
                 autoCapitalize="none"
                 autoCorrect={false}
                 maxLength={50}
@@ -326,7 +320,7 @@ const EditProfileScreen = ({ navigation }) => {
                 value={fields.location}
                 onChangeText={v => setField('location', v)}
                 placeholder={t('editProfile.locationPlaceholder')}
-                placeholderTextColor="#6b7280"
+                placeholderTextColor={THEME.secondary}
                 maxLength={50}
               />
               <UseCurrentLocationButton onPress={handleUseCurrentLocation} loading={locating} />
@@ -342,7 +336,7 @@ const EditProfileScreen = ({ navigation }) => {
                 value={fields.bio}
                 onChangeText={v => setField('bio', v)}
                 placeholder={t('editProfile.bioPlaceholder')}
-                placeholderTextColor="#6b7280"
+                placeholderTextColor={THEME.secondary}
                 multiline
                 maxLength={160}
               />
@@ -355,7 +349,7 @@ const EditProfileScreen = ({ navigation }) => {
                 value={fields.about}
                 onChangeText={v => setField('about', v)}
                 placeholder={t('editProfile.aboutPlaceholder')}
-                placeholderTextColor="#6b7280"
+                placeholderTextColor={THEME.secondary}
                 multiline
                 maxLength={1000}
               />
@@ -368,6 +362,7 @@ const EditProfileScreen = ({ navigation }) => {
             </View>
           )}
         </ScrollView>
+        <SaveBar onSave={handleSave} saving={saving} disabled={usernameStatus === 'taken' || usernameStatus === 'checking'} />
       </KeyboardAvoidingView>
     </View>
   );
@@ -391,23 +386,15 @@ const Field = ({ label, error, hint, notes = [], children }) => (
 );
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.page,
   },
-  headerBack: { padding: 8, marginRight: 4 },
-  headerBackText: { fontSize: 20, color: '#374151' },
-  headerTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: '#111827', textAlign: 'center' },
-  headerSave: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 7, paddingHorizontal: 16,
-  },
-  headerSaveDisabled: { opacity: 0.5 },
-  headerSaveText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  headerBack: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
 
   scroll: { padding: 16, gap: 14 },
 
@@ -417,67 +404,62 @@ const styles = StyleSheet.create({
   avatar: { width: '100%', height: '100%', borderRadius: 44 },
   avatarFallback: {
     width: '100%', height: '100%', borderRadius: 44,
-    backgroundColor: '#B5501B', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center',
   },
   avatarInitial: { color: '#fff', fontSize: 36, fontWeight: '700' },
   // Always visible, not only on press: it says the photo can change.
   avatarBadge: {
     position: 'absolute', right: -2, bottom: -2,
-    width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: '#fff',
-    backgroundColor: '#B5501B', alignItems: 'center', justifyContent: 'center',
+    width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: THEME.surface,
+    backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center',
   },
-  avatarBadgeRemove: { backgroundColor: '#dc2626' },
+  avatarBadgeRemove: { backgroundColor: THEME.error },
   avatarActions: { alignItems: 'flex-start', gap: 8 },
   avatarButton: {
-    paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999,
-    borderWidth: 1.5, borderColor: '#e5e7eb', backgroundColor: '#fff',
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 14, borderRadius: RADIUS.control,
+    borderWidth: 1.5, borderColor: THEME.control, backgroundColor: THEME.surface,
   },
-  avatarButtonText: { fontSize: 13, fontWeight: '700', color: '#374151' },
-  avatarRemoveText: { fontSize: 13, fontWeight: '600', color: '#dc2626' },
+  avatarButtonText: { fontSize: TEXT.small, fontWeight: '700', color: THEME.paragraph },
+  avatarRemoveText: { fontSize: TEXT.small, fontWeight: '600', color: THEME.error },
 
   card: {
-    backgroundColor: '#fff', borderRadius: 14, padding: 16,
-    ...shadow(2, 0.06, 8, 2),
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, padding: 16,
   },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 14 },
+  cardTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text, marginBottom: 14 },
 
-  input: {
-    borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10,
-    backgroundColor: '#f7f9fc', paddingVertical: 11, paddingHorizontal: 13,
-    fontSize: 15, color: '#111827',
-  },
+  input: FIELD_BOX,
   inputLocked: { opacity: 0.55 },
-  textarea: { minHeight: 72, textAlignVertical: 'top' },
-  textareaLarge: { minHeight: 120, textAlignVertical: 'top' },
+  textarea: { minHeight: 72, paddingVertical: 13, textAlignVertical: 'top' },
+  textareaLarge: { minHeight: 120, paddingVertical: 13, textAlignVertical: 'top' },
 
   usernamePill: {
-    alignSelf: 'flex-end', borderRadius: 999, marginTop: 4,
+    alignSelf: 'flex-end', borderRadius: RADIUS.pill, marginTop: 4,
     paddingVertical: 3, paddingHorizontal: 10,
   },
-  pill_checking:  { backgroundColor: '#f1f5f9' },
-  pill_available: { backgroundColor: '#f0fdf4' },
-  pill_taken:     { backgroundColor: '#fef2f2' },
-  usernameText: { fontSize: 12, fontWeight: '600' },
-  pillText_checking:  { color: '#6b7280' },
-  pillText_available: { color: '#15803d' },
-  pillText_taken:     { color: '#dc2626' },
+  pill_checking:  { backgroundColor: THEME.surfaceMuted },
+  pill_available: { backgroundColor: THEME.accentLight },
+  pill_taken:     { backgroundColor: THEME.errorLight },
+  usernameText: { fontSize: TEXT.label, fontWeight: '600' },
+  pillText_checking:  { color: THEME.secondary },
+  pillText_available: { color: COLORS.accent },
+  pillText_taken:     { color: THEME.error },
 
   errorBanner: {
-    backgroundColor: '#fef2f2', borderRadius: 10, padding: 12,
-    borderWidth: 1, borderColor: '#fecaca',
+    backgroundColor: THEME.errorLight, borderRadius: RADIUS.control, padding: 12,
+    borderWidth: 1, borderColor: THEME.error,
   },
-  errorBannerText: { color: '#dc2626', fontSize: 14 },
+  errorBannerText: { color: THEME.error, fontSize: TEXT.small },
 
 });
 
 const fieldStyles = StyleSheet.create({
   wrapper: { marginBottom: 14 },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151' },
-  hint: { fontSize: 12, color: '#6b7280' },
-  hintWarn: { color: '#f59e0b' },
-  error: { fontSize: 12, color: '#dc2626', marginTop: 4 },
-  note: { fontSize: 12, lineHeight: 17, color: '#6b7280', marginTop: 5 },
+  label: { fontSize: TEXT.small, fontWeight: '600', color: THEME.paragraph },
+  hint: { fontSize: TEXT.label, color: THEME.secondary },
+  hintWarn: { color: THEME.warning },
+  error: { fontSize: TEXT.label, color: THEME.error, marginTop: 4 },
+  note: { fontSize: TEXT.label, lineHeight: 17, color: THEME.secondary, marginTop: 5 },
 });
 
 export default EditProfileScreen;

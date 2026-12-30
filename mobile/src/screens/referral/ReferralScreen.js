@@ -2,14 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Image, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { getMyReferralInfo, getReferralBalance, selectAppConfigLoaded, selectBillingConfirmedOff } from '@tobeatraveller/shared';
 import { WEB_URL } from '../../utils/config';
-import { COLORS, shadow } from '../../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 
 const INVITE_STATUS_LABEL_KEYS = {
   rewarded: 'referral.inviteStatusRewarded',
@@ -97,7 +96,7 @@ const ReferralScreen = ({ navigation }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.headerBackText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('referral.accountCardTitle')}</Text>
         <View style={styles.headerSpacer} />
@@ -108,7 +107,7 @@ const ReferralScreen = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
       >
         {/* The reward leads: a month for each of you is what makes it worth sharing. */}
-        <LinearGradient colors={[COLORS.accent, COLORS.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+        <View style={styles.hero}>
           <Ionicons name="gift-outline" size={40} color="#fff" style={styles.heroIcon} />
           <Text style={styles.title}>{t('referral.title')}</Text>
           <Text style={styles.subtitle}>{t(betaWording ? 'referral.betaSubtitle' : 'referral.subtitle')}</Text>
@@ -120,7 +119,7 @@ const ReferralScreen = ({ navigation }) => {
               </View>
             ))}
           </View>
-        </LinearGradient>
+        </View>
 
         <View style={styles.card}>
           <TouchableOpacity style={styles.shareBtn} onPress={handleShare} disabled={loading || !appConfigLoaded || !inviteLink} accessibilityRole="button">
@@ -148,7 +147,7 @@ const ReferralScreen = ({ navigation }) => {
               accessibilityRole="button"
               accessibilityLabel={t('referral.copyButton')}
             >
-              <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={16} color={copied ? '#16a34a' : '#374151'} />
+              <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={16} color={copied ? COLORS.accent : THEME.paragraph} />
               <Text style={styles.copyBtnText}>{t('referral.copyButton')}</Text>
             </TouchableOpacity>
           </View>
@@ -205,7 +204,7 @@ const ReferralScreen = ({ navigation }) => {
           {STEPS.map(({ key, betaKey, icon }) => (
             <View key={key} style={styles.step}>
               <View style={styles.stepIcon}>
-                <Ionicons name={icon} size={20} color={COLORS.primary} />
+                <Ionicons name={icon} size={20} color={COLORS.accent} />
               </View>
               <Text style={styles.stepText}>{t(`referral.${betaWording ? betaKey ?? key : key}`)}</Text>
             </View>
@@ -221,103 +220,98 @@ const ReferralScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.page,
   },
-  headerBack: { padding: 8, marginRight: 4 },
-  headerBackText: { fontSize: 20, color: '#374151' },
+  headerBack: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
   headerTitle: {
-    flex: 1, fontSize: 17, fontWeight: '700',
-    color: '#111827', textAlign: 'center',
+    flex: 1, fontSize: TEXT.page, fontWeight: '700',
+    color: THEME.text,
   },
   headerSpacer: { width: 44 },
 
   scroll: { padding: 16, gap: 14 },
 
   hero: {
-    alignItems: 'center', gap: 8, padding: 24, borderRadius: 20,
-    ...shadow(8, 0.18, 16, 4),
+    alignItems: 'center', gap: 8, padding: 24, borderRadius: RADIUS.card, backgroundColor: COLORS.accent,
   },
   heroIcon: { marginBottom: 4 },
-  title: { fontSize: 24, fontWeight: '800', color: '#fff', textAlign: 'center' },
-  subtitle: { fontSize: 14, color: 'rgba(255,255,255,0.9)', textAlign: 'center', lineHeight: 20 },
+  title: { fontSize: TEXT.page, fontWeight: '700', color: '#fff', textAlign: 'center' },
+  subtitle: { fontSize: TEXT.small, color: 'rgba(255,255,255,0.9)', textAlign: 'center', lineHeight: 20 },
   rewards: { flexDirection: 'row', gap: 10, marginTop: 8, alignSelf: 'stretch' },
   // A ticket: dashed edge, like something to tear off and hand over.
   reward: {
     flex: 1, alignItems: 'center', gap: 2, paddingVertical: 10, paddingHorizontal: 8,
-    borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.7)', borderRadius: 12,
+    borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.7)', borderRadius: RADIUS.control,
     backgroundColor: 'rgba(255,255,255,0.14)',
   },
-  rewardAmount: { fontSize: 15, fontWeight: '800', color: '#fff', textAlign: 'center' },
-  rewardFor: { fontSize: 12, color: 'rgba(255,255,255,0.9)' },
+  rewardAmount: { fontSize: TEXT.body, fontWeight: '700', color: '#fff', textAlign: 'center' },
+  rewardFor: { fontSize: TEXT.label, color: 'rgba(255,255,255,0.9)' },
 
   card: {
-    gap: 10, backgroundColor: '#fff', borderRadius: 16, padding: 18,
-    ...shadow(2, 0.05, 6, 2),
+    gap: 10, backgroundColor: THEME.surface, borderRadius: RADIUS.card, padding: 18,
   },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#111827' },
-  limitNote: { fontSize: 12, color: '#6b7280', lineHeight: 17, marginTop: 4 },
+  sectionTitle: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text },
+  limitNote: { fontSize: TEXT.label, color: THEME.secondary, lineHeight: 17, marginTop: 4 },
   loadError: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
-  loadErrorText: { flex: 1, fontSize: 13, color: '#b91c1c' },
-  loadErrorRetry: { fontSize: 13, fontWeight: '700', color: '#B5501B' },
+  loadErrorText: { flex: 1, fontSize: TEXT.small, color: THEME.error },
+  loadErrorRetry: { fontSize: TEXT.small, fontWeight: '700', color: COLORS.accent },
 
   shareBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: COLORS.primary, borderRadius: 999, paddingVertical: 14,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control, minHeight: TOUCH_SIZE,
   },
-  shareBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  linkLabel: { fontSize: 12, fontWeight: '700', color: '#6b7280', marginTop: 4 },
+  shareBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.body },
+  linkLabel: { fontSize: TEXT.label, fontWeight: '600', color: THEME.secondary, marginTop: 4 },
   // One pill: the link and its copy button, not two boxes side by side.
   linkRow: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#f7f9fc', borderRadius: 999, borderWidth: 1, borderColor: '#e5e7eb',
+    backgroundColor: THEME.surfaceMuted, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: THEME.line,
     paddingVertical: 4, paddingLeft: 14, paddingRight: 4,
   },
-  linkText: { flex: 1, fontSize: 14, color: '#111827' },
+  linkText: { flex: 1, fontSize: TEXT.small, color: THEME.text },
   copyBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#fff',
-    ...shadow(1, 0.1, 3, 1),
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 12, borderRadius: RADIUS.control, backgroundColor: THEME.surface,
   },
-  copyBtnText: { fontSize: 13, fontWeight: '700', color: '#374151' },
-  codeHint: { fontSize: 13, color: '#6b7280', lineHeight: 18 },
-  codeHintCode: { fontWeight: '700', color: '#111827' },
+  copyBtnText: { fontSize: TEXT.small, fontWeight: '600', color: THEME.paragraph },
+  codeHint: { fontSize: TEXT.small, color: THEME.secondary, lineHeight: 18 },
+  codeHintCode: { fontWeight: '700', color: THEME.text },
 
   how: { gap: 10 },
   step: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: COLORS.bgLight, borderRadius: 14, padding: 14,
+    backgroundColor: THEME.accentLight, borderRadius: RADIUS.card, padding: 14,
   },
   stepIcon: {
     width: 40, height: 40, borderRadius: 20, flexShrink: 0,
-    backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: THEME.surface, alignItems: 'center', justifyContent: 'center',
   },
-  stepText: { flex: 1, fontSize: 14, color: '#374151', lineHeight: 20 },
+  stepText: { flex: 1, fontSize: TEXT.small, color: THEME.paragraph, lineHeight: 20 },
 
   stats: { flexDirection: 'row', gap: 10 },
-  stat: { flex: 1, alignItems: 'center', gap: 2, backgroundColor: '#f7f9fc', borderRadius: 12, padding: 14 },
-  statNumber: { fontSize: 24, fontWeight: '800', color: '#111827' },
-  statLabel: { fontSize: 12, color: '#6b7280', textAlign: 'center' },
+  stat: { flex: 1, alignItems: 'center', gap: 2, backgroundColor: THEME.surfaceMuted, borderRadius: RADIUS.control, padding: 14 },
+  statNumber: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
+  statLabel: { fontSize: TEXT.label, color: THEME.secondary, textAlign: 'center' },
 
   invite: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 12, padding: 10,
+    borderTopWidth: 1, borderTopColor: THEME.line, paddingTop: 10,
   },
-  inviteAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#e5e7eb' },
-  inviteUsername: { flex: 1, fontSize: 14, fontWeight: '600', color: '#111827' },
-  inviteStatus: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: '#e5e7eb' },
-  inviteStatusRewarded: { backgroundColor: '#dcfce7' },
-  inviteStatusText: { fontSize: 11, fontWeight: '700', color: '#6b7280' },
-  inviteStatusTextRewarded: { color: '#15803d' },
+  inviteAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: THEME.line },
+  inviteUsername: { flex: 1, fontSize: TEXT.small, fontWeight: '600', color: THEME.text },
+  inviteStatus: { flexShrink: 1, maxWidth: '55%', paddingVertical: 4, paddingHorizontal: 10, borderRadius: RADIUS.control, backgroundColor: THEME.line },
+  inviteStatusRewarded: { backgroundColor: THEME.accentLight },
+  inviteStatusText: { fontSize: TEXT.label, fontWeight: '700', color: THEME.secondary },
+  inviteStatusTextRewarded: { color: COLORS.accent },
 
   firstHint: {
-    marginTop: 12, padding: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: COLORS.primary, borderRadius: 12,
-    fontSize: 14, fontWeight: '600', color: '#111827', textAlign: 'center',
+    marginTop: 12, padding: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: COLORS.primary, borderRadius: RADIUS.control,
+    fontSize: TEXT.small, fontWeight: '600', color: THEME.text, textAlign: 'center',
   },
 });
 

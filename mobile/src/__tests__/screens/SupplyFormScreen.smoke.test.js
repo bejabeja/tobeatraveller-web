@@ -4,7 +4,7 @@ jest.mock('react-i18next', () => ({
 
 jest.mock('@tobeatraveller/shared', () => {
   const constants = jest.requireActual('../../../../shared/src/utils/constants/constants.js');
-  return {
+  return { ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
     ...jest.requireActual('../../../../shared/src/offline/pendingChanges.js'),
     createOutbox: jest.requireActual('../../../../shared/src/offline/outbox.js').createOutbox,
     executeChange: jest.fn(),

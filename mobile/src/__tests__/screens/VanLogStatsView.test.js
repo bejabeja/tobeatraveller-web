@@ -1,6 +1,7 @@
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key, vars) => (vars?.currency ? `${key}:${vars.currency}` : key) }) }));
 // The real barrel drags in the shared Redux store (ESM-only immer): only what the view uses.
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
   ...jest.requireActual('../../../../shared/src/utils/vanLogStats.js'),
   vanLogCategoryEmoji: jest.requireActual('../../../../shared/src/utils/constants/constants.js').vanLogCategoryEmoji,

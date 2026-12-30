@@ -7,9 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  getDestinations, initExploreItineraries, exploreTripCategories, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES,
+  getDestinations, initExploreItineraries, exploreTripCategories, VEHICLE_TYPES,
   loadMoreExploreItineraries, selectExploreItineraries,
-  selectExploreItinerariesLoading, selectExploreItinerariesLoadingMore,
+  selectExploreItinerariesError, selectExploreItinerariesLoading, selectExploreItinerariesLoadingMore,
   selectExplorePage, selectExploreTotalItems, selectExploreTotalPages,
 } from '@tobeatraveller/shared';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,13 +17,10 @@ import ItineraryCard from '../../components/ItineraryCard';
 import WorldMapSection from '../../components/WorldMapSection';
 import { ItineraryCardSkeleton } from '../../components/Skeleton';
 import { buildSkeletonItems, FILLER_ITEM_ID, padForTwoColumns } from '../../utils/gridListHelpers';
-import { COLORS, shadow } from '../../utils/styles';
+import { CHIP, CHIP_ON, CHIP_TEXT, CHIP_TEXT_ON, COLORS, RADIUS, shadow, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
+import VehicleTypeIcon from '../../components/VehicleTypeIcon';
+import { TRIP_CATEGORY_ICONS } from '../../utils/tripCategoryIcons';
 
-const CATEGORY_EMOJI = {
-  adventure:'🧗', relax:'🧘', culture:'🏛',
-  family:'👨‍👩‍👧', backpacking:'🎒', wellness:'🌿',
-  gastronomic:'🍽', sport:'⚽', other:'📍',
-};
 const DEFAULT_SORT = 'featured';
 
 const ExploreScreen = ({ navigation, route }) => {
@@ -48,6 +45,7 @@ const ExploreScreen = ({ navigation, route }) => {
 
   const itineraries  = useSelector(selectExploreItineraries);
   const loading      = useSelector(selectExploreItinerariesLoading);
+  const loadError    = useSelector(selectExploreItinerariesError);
   const loadingMore  = useSelector(selectExploreItinerariesLoadingMore);
   const totalItems   = useSelector(selectExploreTotalItems);
   const totalPages   = useSelector(selectExploreTotalPages);
@@ -147,7 +145,7 @@ const ExploreScreen = ({ navigation, route }) => {
         <View style={styles.titleRow}>
           <Text style={styles.title}>{t('explore.title')}</Text>
           <TouchableOpacity onPress={openFilters} style={styles.filterBtn}>
-            <Ionicons name="filter-outline" size={14} color="#374151" />
+            <Ionicons name="filter-outline" size={14} color={THEME.paragraph} />
             <Text style={styles.filterBtnText}>{t('explore.filters')}</Text>
             {advancedCount > 0 && (
               <View style={styles.filterBadge}>
@@ -165,31 +163,31 @@ const ExploreScreen = ({ navigation, route }) => {
         {/* Search */}
         <View style={styles.searchLine}>
           <View style={styles.searchRow}>
-            <Ionicons name="search-outline" size={16} color="#9ca3af" />
+            <Ionicons name="search-outline" size={16} color={THEME.secondary} />
             <TextInput
               style={styles.searchInput}
               placeholder={t('explore.searchByDestination')}
               value={search}
               onChangeText={setSearch}
-              placeholderTextColor="#6b7280"
+              placeholderTextColor={THEME.secondary}
               autoCorrect={false}
               returnKeyType="search"
             />
             {search.length > 0 && (
               <TouchableOpacity onPress={() => setSearch('')} style={styles.clearSearch}>
-                <Text style={styles.clearSearchText}>✕</Text>
+                <Ionicons name="close" size={18} color={THEME.secondary} />
               </TouchableOpacity>
             )}
           </View>
           <TouchableOpacity
-            style={[styles.catChip, styles.vanChip, withVehicle && styles.catChipSelected]}
+            style={[styles.catChip, withVehicle && styles.catChipSelected]}
             onPress={() => setWithVehicle(prev => !prev)}
             onLongPress={() => Alert.alert(t('explore.withVehicle'), t('explore.withVehicleHint'))}
             accessibilityRole="button"
             accessibilityState={{ selected: withVehicle }}
             accessibilityHint={t('explore.withVehicleHint')}
           >
-            <Text style={styles.catEmoji}>🚐</Text>
+            <VehicleTypeIcon type="camper_van" color={withVehicle ? '#fff' : THEME.paragraph} />
             <Text style={[styles.catLabel, withVehicle && styles.catLabelSelected]}>{t('explore.withVehicle')}</Text>
           </TouchableOpacity>
         </View>
@@ -207,7 +205,7 @@ const ExploreScreen = ({ navigation, route }) => {
               onPress={() => setCategory(prev => prev === cat.value ? '' : cat.value)}
               onLongPress={() => Alert.alert(t(`tripCategories.${cat.value}`), t(`createExperience.catDetails.${cat.value}`))}
             >
-              <Text style={styles.catEmoji}>{CATEGORY_EMOJI[cat.value]}</Text>
+              <Ionicons name={TRIP_CATEGORY_ICONS[cat.value]} size={16} color={category === cat.value ? '#fff' : THEME.paragraph} />
               <Text style={[styles.catLabel, category === cat.value && styles.catLabelSelected]}>
                 {t(`tripCategories.${cat.value}`)}
               </Text>
@@ -231,6 +229,7 @@ const ExploreScreen = ({ navigation, route }) => {
           {SORT_OPTIONS.map(opt => (
             <TouchableOpacity
               key={opt.value}
+              style={styles.sortOption}
               onPress={() => setSortBy(opt.value)}
               accessibilityRole="button"
               accessibilityState={{ selected: sortBy === opt.value }}
@@ -267,21 +266,29 @@ const ExploreScreen = ({ navigation, route }) => {
           <WorldMapSection destinations={destinations} onSelectDestination={setSearch} style={styles.mapInList} showHeader={false} />
         ) : null}
         ListEmptyComponent={
-          !loading ? (
+          loading ? null : loadError ? (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyEmoji}>🗺️</Text>
+              <Ionicons name="alert-circle-outline" size={36} color={THEME.secondary} />
+              <Text style={styles.emptyTitle}>{t('explore.errorMsg')}</Text>
+              <TouchableOpacity style={styles.emptyLinkBox} onPress={handleRefresh} accessibilityRole="button">
+                <Text style={styles.emptyLink}>{t('common.retry')}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.emptyState}>
+              <Ionicons name="map-outline" size={36} color={THEME.secondary} />
               <Text style={styles.emptyTitle}>{t('explore.noResultsTitle')}</Text>
               {activeFilters && (
-                <TouchableOpacity onPress={clearFilters}>
+                <TouchableOpacity style={styles.emptyLinkBox} onPress={clearFilters} accessibilityRole="button">
                   <Text style={styles.emptyLink}>{t('explore.clearFiltersLink')}</Text>
                 </TouchableOpacity>
               )}
             </View>
-          ) : null
+          )
         }
         ListFooterComponent={
           loadingMore
-            ? <ActivityIndicator color={COLORS.primary} style={{ marginVertical: 16 }} />
+            ? <ActivityIndicator color={COLORS.accent} style={{ marginVertical: 16 }} />
             : hasMore
               ? (
                 <TouchableOpacity style={styles.loadMoreBtn} onPress={handleLoadMore}>
@@ -326,7 +333,7 @@ const ExploreScreen = ({ navigation, route }) => {
                   value={draft.budgetMin ?? ''}
                   onChangeText={v => setDraft(d => ({ ...d, budgetMin: v }))}
                   placeholder={t('common.min')}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                   keyboardType="decimal-pad"
                 />
                 <Text style={styles.rangeSep}>–</Text>
@@ -335,7 +342,7 @@ const ExploreScreen = ({ navigation, route }) => {
                   value={draft.budgetMax ?? ''}
                   onChangeText={v => setDraft(d => ({ ...d, budgetMax: v }))}
                   placeholder={t('common.max')}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                   keyboardType="decimal-pad"
                 />
               </View>
@@ -348,7 +355,7 @@ const ExploreScreen = ({ navigation, route }) => {
                   value={draft.durationMin ?? ''}
                   onChangeText={v => setDraft(d => ({ ...d, durationMin: v }))}
                   placeholder={t('common.min')}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                   keyboardType="number-pad"
                 />
                 <Text style={styles.rangeSep}>–</Text>
@@ -357,7 +364,7 @@ const ExploreScreen = ({ navigation, route }) => {
                   value={draft.durationMax ?? ''}
                   onChangeText={v => setDraft(d => ({ ...d, durationMax: v }))}
                   placeholder={t('common.max')}
-                  placeholderTextColor="#6b7280"
+                  placeholderTextColor={THEME.secondary}
                   keyboardType="number-pad"
                 />
               </View>
@@ -388,8 +395,9 @@ const ExploreScreen = ({ navigation, route }) => {
                     accessibilityRole="button"
                     accessibilityState={{ selected: draft.vehicleType === type }}
                   >
+                    <VehicleTypeIcon type={type} color={draft.vehicleType === type ? '#fff' : THEME.paragraph} />
                     <Text style={[styles.travelerChipText, draft.vehicleType === type && styles.travelerChipTextActive]}>
-                      {VEHICLE_TYPE_EMOJI[type]} {t(`vehicle.types.${type}`)}
+                      {t(`vehicle.types.${type}`)}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -407,136 +415,122 @@ const ExploreScreen = ({ navigation, route }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   header: {
-    backgroundColor: '#fff',
-    borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
+    backgroundColor: THEME.page,
     paddingBottom: 10,
-    ...shadow(2, 0.05, 6, 2),
   },
   titleRow: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10,
   },
-  title: { fontSize: 22, fontWeight: '800', color: '#111827' },
-  count: { flex: 1, fontSize: 12, fontWeight: '600', color: '#6b7280' },
+  title: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
+  count: { flex: 1, fontSize: TEXT.label, fontWeight: '600', color: THEME.secondary },
   filterBtn: {
     marginLeft: 'auto',
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingVertical: 5, paddingHorizontal: 10,
-    borderRadius: 999, borderWidth: 1, borderColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 10,
+    borderRadius: RADIUS.control, borderWidth: 1, borderColor: THEME.control,
+    backgroundColor: THEME.surface,
   },
-  filterBtnText: { fontSize: 13, color: '#374151', fontWeight: '500' },
+  filterBtnText: { fontSize: TEXT.small, color: THEME.paragraph, fontWeight: '500' },
   filterBadge: {
-    backgroundColor: COLORS.primary, borderRadius: 999,
+    backgroundColor: COLORS.accent, borderRadius: RADIUS.pill,
     width: 18, height: 18, alignItems: 'center', justifyContent: 'center',
   },
-  filterBadgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },
+  filterBadgeText: { color: '#fff', fontSize: TEXT.label, fontWeight: '700' },
 
   // Modal
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
   modalSheet: {
-    backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    backgroundColor: THEME.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24,
     padding: 20, maxHeight: '80%',
     ...shadow(-4, 0.15, 20, 16),
   },
-  modalHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#e5e7eb', alignSelf: 'center', marginBottom: 16 },
+  modalHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: THEME.line, alignSelf: 'center', marginBottom: 16 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#111827' },
-  modalClearText: { fontSize: 14, color: '#dc2626', fontWeight: '600' },
-  filterLabel: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 8, marginTop: 12 },
+  modalTitle: { fontSize: TEXT.subsection, fontWeight: '700', color: THEME.text },
+  modalClearText: { fontSize: TEXT.small, color: COLORS.accent, fontWeight: '600' },
+  filterLabel: { fontSize: TEXT.small, fontWeight: '600', color: THEME.paragraph, marginBottom: 8, marginTop: 12 },
   rangeRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   // minWidth 0: on the web an input never shrinks below its own default width and pushed "Max" out of the sheet.
   rangeInput: {
     minWidth: 0,
-    borderWidth: 1.5, borderColor: '#dde3ec', borderRadius: 10,
-    backgroundColor: '#f7f9fc', paddingVertical: 10, paddingHorizontal: 12,
-    fontSize: 14, color: '#111827',
+    borderWidth: 1.5, borderColor: THEME.control, borderRadius: RADIUS.control,
+    backgroundColor: THEME.surface, paddingVertical: 10, paddingHorizontal: 12,
+    fontSize: TEXT.small, color: THEME.text,
   },
-  rangeSep: { fontSize: 16, color: '#6b7280' },
+  rangeSep: { fontSize: TEXT.body, color: THEME.secondary },
   travelersRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  travelerChip: {
-    paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999,
-    borderWidth: 1.5, borderColor: '#e5e7eb', backgroundColor: '#f9fafb',
-  },
-  travelerChipActive: { borderColor: COLORS.primary, backgroundColor: COLORS.bgLight },
-  travelerChipText: { fontSize: 13, color: '#6b7280', fontWeight: '500' },
-  travelerChipTextActive: { color: COLORS.primary, fontWeight: '600' },
+  travelerChip: CHIP,
+  travelerChipActive: CHIP_ON,
+  travelerChipText: CHIP_TEXT,
+  travelerChipTextActive: CHIP_TEXT_ON,
   applyBtn: {
-    backgroundColor: COLORS.primary, borderRadius: 999,
-    paddingVertical: 14, alignItems: 'center', marginTop: 20,
+    backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center', marginTop: 20,
   },
-  applyBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  applyBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.body },
 
   clearBtn: {
-    paddingVertical: 4, paddingHorizontal: 10,
-    backgroundColor: '#fef2f2', borderRadius: 999,
-    borderWidth: 1, borderColor: '#fecaca',
-  },
-  clearBtnText: { fontSize: 12, color: '#dc2626', fontWeight: '600' },
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 10,
+      },
+  clearBtnText: { fontSize: TEXT.small, color: COLORS.accent, fontWeight: '600' },
 
   searchLine: {
     flexDirection: 'row', alignItems: 'stretch', gap: 8,
     marginHorizontal: 16, marginBottom: 10,
   },
   searchRow: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#f3f4f6', borderRadius: 12,
-    paddingHorizontal: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TOUCH_SIZE,
+    backgroundColor: THEME.surface, borderRadius: RADIUS.control, paddingHorizontal: 12,
+    borderWidth: 1.5, borderColor: THEME.control,
+    flex: 1, minWidth: 0,
   },
   searchInput: {
     flex: 1, paddingVertical: 10,
-    fontSize: 14, color: '#111827',
+    fontSize: TEXT.small, color: THEME.text,
   },
   clearSearch: { padding: 4 },
-  clearSearchText: { color: '#6b7280', fontSize: 13 },
 
   categoriesRow: { paddingHorizontal: 16, gap: 8, paddingBottom: 8 },
-  catChip: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingVertical: 6, paddingHorizontal: 11,
-    borderRadius: 999, borderWidth: 1.5, borderColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
-  },
-  catChipSelected: { borderColor: COLORS.primary, backgroundColor: COLORS.bgLight },
-  vanChip: { paddingVertical: 0, paddingHorizontal: 12 },
-  catEmoji: { fontSize: 13 },
-  catLabel: { fontSize: 12, color: '#6b7280', fontWeight: '500' },
-  catLabelSelected: { color: COLORS.primary, fontWeight: '600' },
+  catChip: CHIP,
+  catChipSelected: CHIP_ON,
+  catLabel: CHIP_TEXT,
+  catLabelSelected: CHIP_TEXT_ON,
 
   resultsRow: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    paddingHorizontal: 16, paddingTop: 10,
+    paddingHorizontal: 16,
   },
   sortScroll: { flexGrow: 0, flexShrink: 1 },
   sortRow: { gap: 14 },
+  sortOption: { minHeight: TOUCH_SIZE, justifyContent: 'center' },
   sortLabel: {
-    fontSize: 12, color: '#6b7280', fontWeight: '500',
-    paddingVertical: 3, borderBottomWidth: 2, borderBottomColor: 'transparent',
+    fontSize: TEXT.small, color: THEME.secondary, fontWeight: '500',
+    paddingVertical: 4, borderBottomWidth: 2, borderBottomColor: 'transparent',
   },
-  sortLabelSelected: { color: '#111827', fontWeight: '700', borderBottomColor: COLORS.primary },
+  sortLabelSelected: { color: THEME.text, fontWeight: '700', borderBottomColor: COLORS.accent },
 
-  list: { padding: 12 },
+  list: { padding: 16, paddingTop: 8 },
   // The list already has its own margin: the map lines up with the cards.
   mapInList: { paddingHorizontal: 0, paddingTop: 0, marginBottom: 12 },
   row: { gap: 12, marginBottom: 12 },
   gridItem: { flex: 1 },
-  gridItemHalf: { flex: 0, width: '47.5%' },
 
   emptyState: { alignItems: 'center', paddingTop: 48, paddingHorizontal: 32 },
-  emptyEmoji: { fontSize: 40, marginBottom: 12 },
-  emptyTitle: { fontSize: 15, color: '#6b7280', marginBottom: 8 },
-  emptyLink: { fontSize: 14, color: COLORS.primary, fontWeight: '600' },
+  emptyTitle: { fontSize: TEXT.body, color: THEME.secondary, textAlign: 'center', marginTop: 8 },
+  emptyLinkBox: { minHeight: TOUCH_SIZE, justifyContent: 'center' },
+  emptyLink: { fontSize: TEXT.small, color: COLORS.accent, fontWeight: '600' },
 
   loadMoreBtn: {
     marginHorizontal: 16, marginVertical: 8,
-    borderWidth: 1.5, borderColor: COLORS.primary,
-    borderRadius: 10, paddingVertical: 11, alignItems: 'center',
-    backgroundColor: COLORS.bgLight,
+    borderWidth: 1.5, borderColor: COLORS.accent,
+    borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', alignItems: 'center',
+    backgroundColor: THEME.accentLight,
   },
-  loadMoreText: { color: COLORS.primary, fontWeight: '600', fontSize: 14 },
+  loadMoreText: { color: COLORS.accent, fontWeight: '600', fontSize: TEXT.small },
 });
 
 export default ExploreScreen;

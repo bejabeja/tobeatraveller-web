@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key }) }));
-jest.mock('@tobeatraveller/shared', () => ({ getBlockedUsers: jest.fn(), unblockUser: jest.fn() }));
+jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'), getBlockedUsers: jest.fn(), unblockUser: jest.fn() }));
 
 import { getBlockedUsers, unblockUser } from '@tobeatraveller/shared';
 import BlockedPeopleCard from '../../components/BlockedPeopleCard';

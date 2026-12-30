@@ -2,7 +2,10 @@ jest.mock('react-i18next', () => {
   const t = (key) => key;
   return { useTranslation: () => ({ t }) };
 });
-jest.mock('@tobeatraveller/shared', () => jest.requireActual('../../../../shared/src/utils/analyticsEvents.js'));
+jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
+  ...jest.requireActual('../../../../shared/src/utils/analyticsEvents.js'),
+}));
 jest.mock('../../utils/config', () => ({ POSTHOG_KEY: '', POSTHOG_HOST: '' }));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';

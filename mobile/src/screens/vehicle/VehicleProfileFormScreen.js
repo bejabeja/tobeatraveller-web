@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { kmProblem, VEHICLE_FUEL_TYPES, VEHICLE_TYPE_EMOJI, VEHICLE_TYPES, VEHICLE_YEAR_RANGE, isNetworkError, saveVehicleProfile, userFacingError } from '@tobeatraveller/shared';
+import { kmProblem, VEHICLE_FUEL_TYPES, VEHICLE_TYPES, VEHICLE_YEAR_RANGE, isNetworkError, saveVehicleProfile, userFacingError } from '@tobeatraveller/shared';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
+import VehicleTypeIcon from '../../components/VehicleTypeIcon';
+import SaveBar from '../../components/SaveBar';
 import { Field, FormHeader, formStyles as styles, textOf, wholeNumberOrNull } from './vehicleFormParts';
+import { THEME } from '../../utils/styles';
 
 const VehicleProfileFormScreen = ({ navigation, route }) => {
   const { t } = useTranslation();
   const v = (key) => t(`vehicle.${key}`);
-  const insets = useSafeAreaInsets();
   const vehicle = route.params?.vehicle ?? null;
   const [fields, setFields] = useState({
     name: textOf(vehicle?.name), vehicleType: vehicle?.vehicleType ?? null, make: textOf(vehicle?.make), model: textOf(vehicle?.model),
@@ -55,7 +56,7 @@ const VehicleProfileFormScreen = ({ navigation, route }) => {
       onChangeText={set(key)}
       keyboardType={keyboardType}
       placeholder={placeholder}
-      placeholderTextColor="#6b7280"
+      placeholderTextColor={THEME.secondary}
       accessibilityLabel={v(key === 'odometerKm' ? 'odometer' : key)}
     />
     {invalid?.key === key && <Text style={styles.error} accessibilityRole="alert">{invalid.message}</Text>}
@@ -64,9 +65,9 @@ const VehicleProfileFormScreen = ({ navigation, route }) => {
 
   return (
     <View style={styles.container}>
-      <FormHeader title={v('profileTitle')} saving={saving} onBack={() => navigation.goBack()} onSave={save} />
+      <FormHeader title={v('profileTitle')} onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.card}>
             <Field label={v('name')}>{input('name', { placeholder: v('namePlaceholder') })}</Field>
             <Field label={v('typeLabel')}>
@@ -81,7 +82,8 @@ const VehicleProfileFormScreen = ({ navigation, route }) => {
                       accessibilityRole="radio"
                       accessibilityState={{ selected }}
                     >
-                      <Text style={[styles.chipLabel, selected && styles.chipLabelActive]}>{VEHICLE_TYPE_EMOJI[type]} {t(`vehicle.types.${type}`)}</Text>
+                      <VehicleTypeIcon type={type} color={selected ? '#fff' : THEME.paragraph} />
+                      <Text style={[styles.chipLabel, selected && styles.chipLabelActive]}>{t(`vehicle.types.${type}`)}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -114,6 +116,7 @@ const VehicleProfileFormScreen = ({ navigation, route }) => {
             {submitError && <Text style={styles.error} accessibilityRole="alert">{submitError}</Text>}
           </View>
         </ScrollView>
+        <SaveBar onSave={save} saving={saving} />
       </KeyboardAvoidingView>
     </View>
   );

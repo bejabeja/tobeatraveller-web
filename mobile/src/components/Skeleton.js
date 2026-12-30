@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
+import { RADIUS, THEME } from '../utils/styles';
 
 // ─── Base hook ────────────────────────────────────────────────────────────────
 export const usePulse = () => {
@@ -197,7 +198,7 @@ export const FormSkeleton = () => {
 
 // ─── Shared styles ────────────────────────────────────────────────────────────
 // One grey for every skeleton, so they all read as the same thing.
-const SKELETON_COLOR = '#e5e7eb';
+const SKELETON_COLOR = THEME.line;
 
 const sk = StyleSheet.create({
   box:      { backgroundColor: SKELETON_COLOR, borderRadius: 6 },
@@ -205,28 +206,27 @@ const sk = StyleSheet.create({
   metaRow:  { flexDirection: 'row', gap: 10 },
 
   // Itinerary card (full-bleed)
-  itinCard: { height: 200, borderRadius: 14, backgroundColor: SKELETON_COLOR },
+  itinCard: { height: 200, borderRadius: RADIUS.card, backgroundColor: SKELETON_COLOR },
 
   // User card (Community grid)
   card: {
-    backgroundColor: '#fff', borderRadius: 12, overflow: 'hidden',
-    borderWidth: 1, borderColor: '#f3f4f6',
+    backgroundColor: THEME.surface, borderRadius: RADIUS.control, overflow: 'hidden',
+    borderWidth: 1, borderColor: THEME.line,
   },
-  cardImage: { width: '100%', height: 140, backgroundColor: SKELETON_COLOR },
   cardBody:  { padding: 12, gap: 0 },
 
   // User card
   // Same shape as the person card: thin banner, centred avatar over it.
   userBanner:      { height: 56, backgroundColor: SKELETON_COLOR },
   userAvatarWrapper: { alignSelf: 'center', marginTop: -28 },
-  userAvatar:      { width: 62, height: 62, borderRadius: 31, backgroundColor: SKELETON_COLOR, borderWidth: 3, borderColor: '#fff' },
-  followBtnSk:     { height: 32, backgroundColor: SKELETON_COLOR, borderRadius: 999 },
-  followBtnSkSmall:{ width: 72, height: 30, backgroundColor: SKELETON_COLOR, borderRadius: 999 },
+  userAvatar:      { width: 62, height: 62, borderRadius: 31, backgroundColor: SKELETON_COLOR, borderWidth: 3, borderColor: THEME.surface },
+  followBtnSk:     { height: 32, backgroundColor: SKELETON_COLOR, borderRadius: RADIUS.control },
+  followBtnSkSmall:{ width: 72, height: 30, backgroundColor: SKELETON_COLOR, borderRadius: RADIUS.control },
 
   // User row (follows)
   userRow: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
+    paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: THEME.line,
   },
   rowAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: SKELETON_COLOR },
 
@@ -237,9 +237,8 @@ const sk = StyleSheet.create({
   // Profile
   profileBanner: { height: 110, backgroundColor: SKELETON_COLOR },
   profileCard: {
-    backgroundColor: '#fff', marginHorizontal: 16, borderRadius: 16,
+    backgroundColor: THEME.surface, marginHorizontal: 16, borderRadius: RADIUS.card,
     marginTop: -24, paddingBottom: 16,
-    borderWidth: 1, borderColor: '#f3f4f6',
   },
   profileCardTop: {
     flexDirection: 'row', justifyContent: 'space-between',
@@ -248,10 +247,10 @@ const sk = StyleSheet.create({
   profileAvatar: {
     width: 80, height: 80, borderRadius: 40,
     backgroundColor: SKELETON_COLOR, marginTop: -36,
-    borderWidth: 4, borderColor: '#fff',
+    borderWidth: 4, borderColor: THEME.surface,
   },
-  profileBtnSk:  { width: 100, height: 34, backgroundColor: SKELETON_COLOR, borderRadius: 999 },
-  profileStats:  { flexDirection: 'row', marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#f3f4f6' },
+  profileBtnSk:  { width: 100, height: 34, backgroundColor: SKELETON_COLOR, borderRadius: RADIUS.control },
+  profileStats:  { flexDirection: 'row', marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: THEME.line },
   profileStat:   { flex: 1, alignItems: 'center' },
 
   // Itinerary detail
@@ -259,15 +258,15 @@ const sk = StyleSheet.create({
   detailBody:     { padding: 20 },
   detailStatsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 24 },
   detailStatCard: {
-    flex: 1, minWidth: '44%', backgroundColor: '#f8fafc',
-    borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#e5e7eb',
+    flex: 1, minWidth: '44%', backgroundColor: THEME.surfaceMuted,
+    borderRadius: RADIUS.control, padding: 14, borderWidth: 1, borderColor: THEME.line,
   },
   detailPlaceRow: {
     flexDirection: 'row', gap: 12, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
+    borderBottomWidth: 1, borderBottomColor: THEME.line,
   },
   detailPlaceNum: {
-    width: 28, height: 28, borderRadius: 14, backgroundColor: SKELETON_COLOR, flexShrink: 0,
+    width: 28, height: 28, borderRadius: RADIUS.card, backgroundColor: SKELETON_COLOR, flexShrink: 0,
   },
 
   // List row (van log, supplies), inside the list's own row
@@ -283,5 +282,5 @@ const sk = StyleSheet.create({
   // Form
   form:      { padding: 20, gap: 18 },
   formField: { gap: 8 },
-  formInput: { height: 44, borderRadius: 10, backgroundColor: SKELETON_COLOR },
+  formInput: { height: 44, borderRadius: RADIUS.control, backgroundColor: SKELETON_COLOR },
 });

@@ -7,6 +7,7 @@ jest.mock('react-redux', () => ({
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: 'es' } }) }));
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   BADGE_EMOJI: {},
   PASSPORT_SHARE_MOMENT: 'moment',
   RECAP_SOURCES: {},

@@ -4,7 +4,7 @@ import {
   Alert, Linking, RefreshControl, ScrollView, SectionList,
   StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +12,7 @@ import {
   getTripBudgetProgress, getVanLogDateRangePresets, getVanLogEntries, getVanLogStats,
   formatAmount, formatBudgetAmount, formatCalendarDay, formatNumber, groupVanLogEntriesByMonth, groupVanLogEntriesByTrip, isNetworkError,
   isPremiumRequiredError, selectAuthUser, selectMyItineraries,
-  vanLogCategories, vanLogCategoryEmoji as CATEGORY_EMOJI,
+  vanLogCategories,
   locationLine,
 } from '@tobeatraveller/shared';
 import FeatureLoadState from '../../components/FeatureLoadState';
@@ -24,9 +24,10 @@ import {
 } from '@tobeatraveller/shared';
 import { useOutbox, useRefetchAfterSync } from '../../offline/useOutbox';
 import { cacheGet, cacheSet } from '../../utils/offlineCache';
-import { shadow } from '../../utils/styles';
+import { CHIP, CHIP_ON, CHIP_TEXT, CHIP_TEXT_ON, COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import VanLogStatsView from './VanLogStatsView';
 import { ListRowSkeleton } from '../../components/Skeleton';
+import { expenseIcon } from '../../utils/contentIcons';
 
 const EMPTY_FILTERS = { category: '', country: '', currency: '', dateFrom: '', dateTo: '', itineraryId: '' };
 
@@ -59,13 +60,13 @@ const ChipRow = ({ label, allLabel, options, selected, onSelect }) => (
           <Text style={[styles.chipLabel, selected === '' && styles.chipLabelActive]}>{allLabel}</Text>
         </TouchableOpacity>
       ) : null}
-      {options.map(({ value, label: optionLabel, emoji }) => (
+      {options.map(({ value, label: optionLabel, icon }) => (
         <TouchableOpacity
           key={value}
           style={[styles.chip, selected === value && styles.chipActive]}
           onPress={() => onSelect(selected === value ? '' : value)}
         >
-          {emoji ? <Text style={styles.chipEmoji}>{emoji}</Text> : null}
+          {icon ? <MaterialCommunityIcons name={icon} size={18} color={selected === value ? '#fff' : THEME.paragraph} /> : null}
           <Text style={[styles.chipLabel, selected === value && styles.chipLabelActive]} numberOfLines={1}>
             {optionLabel}
           </Text>
@@ -261,7 +262,7 @@ const VanLogScreen = ({ navigation }) => {
   const panelFilterCount = [
     filters.category, filters.country, filters.currency, filters.dateFrom || filters.dateTo,
   ].filter(Boolean).length;
-  const categoryOptions = vanLogCategories.map(({ value }) => ({ value, label: categoryLabel(value), emoji: CATEGORY_EMOJI[value] ?? '📍' }));
+  const categoryOptions = vanLogCategories.map(({ value }) => ({ value, label: categoryLabel(value), icon: expenseIcon(value) }));
   const currencyOptions = currencyChipOptions.map((currency) => ({ value: currency, label: currency }));
   const countryOptions = countryChipOptions.map((country) => ({ value: country, label: country }));
   const tripOptions = tripChipOptions.map(({ id, title }) => ({ value: id, label: title }));
@@ -339,7 +340,7 @@ const VanLogScreen = ({ navigation }) => {
           onPress={() => setFiltersOpen(prev => !prev)}
           accessibilityState={{ expanded: filtersOpen }}
         >
-          <Ionicons name="funnel-outline" size={14} color={panelFilterCount > 0 ? '#B5501B' : '#374151'} />
+          <Ionicons name="funnel-outline" size={14} color={panelFilterCount > 0 ? COLORS.accent : THEME.paragraph} />
           <Text style={[styles.toolbarBtnLabel, panelFilterCount > 0 && styles.toolbarBtnLabelActive]}>
             {t('vanLog.filters')}
           </Text>
@@ -392,7 +393,7 @@ const VanLogScreen = ({ navigation }) => {
               value={filters.dateFrom}
               onChangeText={v => updateFilter('dateFrom', v)}
               placeholder={t('vanLog.dateFromLabel')}
-              placeholderTextColor="#6b7280"
+              placeholderTextColor={THEME.secondary}
               keyboardType="numbers-and-punctuation"
             />
             <TextInput
@@ -400,7 +401,7 @@ const VanLogScreen = ({ navigation }) => {
               value={filters.dateTo}
               onChangeText={v => updateFilter('dateTo', v)}
               placeholder={t('vanLog.dateToLabel')}
-              placeholderTextColor="#6b7280"
+              placeholderTextColor={THEME.secondary}
               keyboardType="numbers-and-punctuation"
             />
           </View>
@@ -451,6 +452,9 @@ const VanLogScreen = ({ navigation }) => {
     </View>
   );
 
+  // The empty screen has the button itself: never the same one twice.
+  const showsEmptyAction = !loading && !loadError && activeTab === 'entries' && entries.length === 0 && !hasActiveFilters;
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
@@ -461,10 +465,10 @@ const VanLogScreen = ({ navigation }) => {
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityLabel={t('common.back')}
           >
-            <Text style={styles.backText}>←</Text>
+            <Ionicons name="chevron-back" size={24} color={THEME.text} />
           </TouchableOpacity>
           <Text style={styles.title}>{t('vanLog.title')}</Text>
-          {loadError !== 'premium' && (
+          {loadError !== 'premium' && !showsEmptyAction && (
             <TouchableOpacity
               style={styles.newBtn}
               onPress={() => navigation.navigate('VanLogEntryForm')}
@@ -495,12 +499,12 @@ const VanLogScreen = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
         stickySectionHeadersEnabled={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#B5501B" />
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={COLORS.primary} />
         }
         renderSectionHeader={({ section }) => section.title ? (
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionHeaderLabel}>{section.title}</Text>
-            {section.total != null && (
+            {section.total != null && section.currency && (
               <Text style={styles.sectionHeaderTotal}>{formatAmount(section.total, section.currency, language)}</Text>
             )}
           </View>
@@ -511,7 +515,7 @@ const VanLogScreen = ({ navigation }) => {
               <FeatureLoadState status={loadError} onRetry={fetchEntries} />
             ) : (
               <View style={styles.empty}>
-                <Text style={styles.emptyEmoji}>🧾</Text>
+                <Ionicons name="receipt-outline" size={36} color={THEME.secondary} />
                 <Text style={styles.emptyTitle}>
                   {hasActiveFilters ? t('vanLog.noEntriesFiltered') : t('vanLog.noEntries')}
                 </Text>
@@ -550,7 +554,7 @@ const VanLogScreen = ({ navigation }) => {
 
           return (
             <View style={rowStyle}>
-              <Text style={styles.entryIcon}>{CATEGORY_EMOJI[item.category] ?? '📍'}</Text>
+              <MaterialCommunityIcons name={expenseIcon(item.category)} size={22} color={THEME.paragraph} style={styles.entryIcon} />
               <TouchableOpacity
                 style={styles.entryBody}
                 activeOpacity={0.7}
@@ -586,7 +590,7 @@ const VanLogScreen = ({ navigation }) => {
                   </TouchableOpacity>
                 ) : null}
                 {item.itinerary?.title && !isGroupedByTrip ? (
-                  <Text style={styles.entryTrip} numberOfLines={1}>🧭 {item.itinerary.title}</Text>
+                  <Text style={styles.entryTrip} numberOfLines={1}>{item.itinerary.title}</Text>
                 ) : null}
                 <PendingSyncBadge item={item} />
               </TouchableOpacity>
@@ -602,7 +606,7 @@ const VanLogScreen = ({ navigation }) => {
                     accessibilityRole="button"
                     accessibilityLabel={t('vanLog.viewReceipt')}
                   >
-                    <Ionicons name="receipt-outline" size={16} color="#6b7280" />
+                    <Ionicons name="receipt-outline" size={16} color={THEME.secondary} />
                   </TouchableOpacity>
                 ) : null}
                 <TouchableOpacity
@@ -612,7 +616,7 @@ const VanLogScreen = ({ navigation }) => {
                   accessibilityRole="button"
                   accessibilityLabel={t('common.moreOptions')}
                 >
-                  <Ionicons name="ellipsis-vertical" size={16} color="#6b7280" />
+                  <Ionicons name="ellipsis-vertical" size={16} color={THEME.secondary} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -624,160 +628,149 @@ const VanLogScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   cachedBanner: {
     paddingVertical: 6, paddingHorizontal: 16,
-    backgroundColor: '#fef3c7',
+    backgroundColor: THEME.warningLight,
   },
-  cachedBannerText: { fontSize: 12, color: '#92400e', fontWeight: '600' },
+  cachedBannerText: { fontSize: TEXT.label, color: THEME.warningText, fontWeight: '600' },
 
   header: {
-    backgroundColor: '#fff',
-    borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
+    backgroundColor: THEME.page,
     paddingBottom: 10,
-    ...shadow(2, 0.05, 6, 2),
   },
   titleRow: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10,
   },
-  backBtn: { marginRight: 10, padding: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  title: { flex: 1, fontSize: 20, fontWeight: '800', color: '#111827' },
-  purpose: { fontSize: 13, color: '#6b7280', paddingHorizontal: 16, paddingTop: 6 },
+  backBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  title: { flexGrow: 1, maxWidth: '62%', fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
+  purpose: { fontSize: TEXT.small, color: THEME.secondary, paddingHorizontal: 16, paddingTop: 6 },
   newBtn: {
-    backgroundColor: '#B5501B', borderRadius: 999,
-    paddingVertical: 7, paddingHorizontal: 14,
+    flexShrink: 1, marginLeft: 8, backgroundColor: COLORS.primary, borderRadius: RADIUS.control,
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 14,
   },
-  newBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  newBtnText: { flexShrink: 1, textAlign: 'center', color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 
   // Plain text, not a colored banner: the total is context for the list,
   // not what people open this screen to do.
   listHeader: { gap: 10, paddingBottom: 4 },
   summary: { paddingHorizontal: 4, gap: 2 },
   summaryLabel: {
-    fontSize: 11, fontWeight: '700', color: '#6b7280',
+    fontSize: TEXT.label, fontWeight: '700', color: THEME.secondary,
     textTransform: 'uppercase', letterSpacing: 0.4,
   },
-  summaryValue: { fontSize: 26, fontWeight: '800', color: '#111827' },
-  tabs: { flexDirection: 'row', gap: 20, borderBottomWidth: 1, borderBottomColor: '#e5e7eb' },
-  tab: { paddingVertical: 8, marginBottom: -1, borderBottomWidth: 2, borderBottomColor: 'transparent' },
-  tabActive: { borderBottomColor: '#B5501B' },
-  tabLabel: { fontSize: 14, fontWeight: '600', color: '#6b7280' },
-  tabLabelActive: { color: '#B5501B' },
+  summaryValue: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
+  tabs: { flexDirection: 'row', gap: 20, borderBottomWidth: 1, borderBottomColor: THEME.line },
+  tab: { minHeight: TOUCH_SIZE, justifyContent: 'center', marginBottom: -1, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tabActive: { borderBottomColor: COLORS.accent },
+  tabLabel: { fontSize: TEXT.small, fontWeight: '600', color: THEME.secondary },
+  tabLabelActive: { color: COLORS.accent },
   budgetProgress: { gap: 6, paddingTop: 10 },
   budgetProgressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  budgetProgressValue: { fontSize: 13, fontWeight: '700', color: '#111827' },
-  budgetProgressFill: { backgroundColor: '#1A535C' },
-  budgetProgressFillOver: { backgroundColor: '#dc2626' },
-  budgetProgressNote: { fontSize: 12, fontWeight: '600', color: '#6b7280' },
-  budgetProgressNoteOver: { color: '#dc2626' },
+  budgetProgressValue: { fontSize: TEXT.small, fontWeight: '700', color: THEME.text },
+  budgetProgressFill: { backgroundColor: COLORS.accent },
+  budgetProgressFillOver: { backgroundColor: THEME.error },
+  budgetProgressNote: { fontSize: TEXT.label, fontWeight: '600', color: THEME.secondary },
+  budgetProgressNoteOver: { color: THEME.error },
   statsBlockTitle: {
-    fontSize: 11, fontWeight: '700', color: '#6b7280',
+    fontSize: TEXT.label, fontWeight: '700', color: THEME.secondary,
     textTransform: 'uppercase', letterSpacing: 0.4,
   },
 
   barRowTrack: {
     height: 8, borderRadius: 4,
-    backgroundColor: '#e5e7eb', overflow: 'hidden',
+    backgroundColor: THEME.line, overflow: 'hidden',
   },
-  barRowFill: { height: '100%', minWidth: 3, borderRadius: 4, backgroundColor: '#B5501B' },
+  barRowFill: { height: '100%', minWidth: 3, borderRadius: 4, backgroundColor: COLORS.accent },
 
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   toolbarBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingVertical: 7, paddingHorizontal: 12,
-    borderRadius: 999, borderWidth: 1, borderColor: '#e5e7eb', backgroundColor: '#fff',
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 12,
+    borderRadius: RADIUS.control, borderWidth: 1, borderColor: THEME.control, backgroundColor: THEME.surface,
   },
-  toolbarBtnActive: { borderColor: '#B5501B' },
-  toolbarBtnLabel: { fontSize: 13, fontWeight: '600', color: '#374151' },
-  toolbarBtnLabelActive: { color: '#B5501B' },
+  toolbarBtnActive: { borderColor: COLORS.accent },
+  toolbarBtnLabel: { fontSize: TEXT.small, fontWeight: '600', color: THEME.paragraph },
+  toolbarBtnLabelActive: { color: COLORS.accent },
   filterCount: {
-    minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 999,
-    backgroundColor: '#B5501B', alignItems: 'center', justifyContent: 'center',
+    minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center',
   },
-  filterCountText: { fontSize: 11, fontWeight: '700', color: '#fff' },
-  clearFilters: { fontSize: 12, color: '#dc2626', fontWeight: '600' },
+  filterCountText: { fontSize: TEXT.label, fontWeight: '700', color: '#fff' },
+  clearFilters: { fontSize: TEXT.label, color: THEME.error, fontWeight: '600' },
 
   segmented: {
     flexDirection: 'row', marginLeft: 'auto', padding: 2,
-    borderRadius: 999, backgroundColor: '#f1f5f9',
+    borderRadius: RADIUS.control, backgroundColor: THEME.surfaceMuted,
   },
-  segmentedBtn: { paddingVertical: 5, paddingHorizontal: 12, borderRadius: 999 },
-  segmentedBtnActive: { backgroundColor: '#fff', ...shadow(1, 0.1, 2, 1) },
-  segmentedLabel: { fontSize: 12, fontWeight: '600', color: '#6b7280' },
-  segmentedLabelActive: { color: '#C55A24' },
+  segmentedBtn: { minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10 },
+  segmentedBtnActive: { backgroundColor: THEME.surface },
+  segmentedLabel: { fontSize: TEXT.label, fontWeight: '600', color: THEME.secondary },
+  segmentedLabelActive: { color: COLORS.accent },
 
   filterPanel: {
     gap: 12, padding: 12,
-    backgroundColor: '#fff', borderRadius: 14,
-    borderWidth: 1, borderColor: '#e5e7eb',
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card,
   },
   filterGroup: { gap: 6 },
   filterGroupLabel: {
-    fontSize: 11, fontWeight: '700', color: '#6b7280',
+    fontSize: TEXT.label, fontWeight: '700', color: THEME.secondary,
     textTransform: 'uppercase', letterSpacing: 0.4,
   },
   chips: { gap: 8 },
-  chip: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingVertical: 5, paddingHorizontal: 10,
-    borderRadius: 999, borderWidth: 1.5, borderColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
-  },
-  chipActive: { borderColor: '#B5501B', backgroundColor: '#FFF0E8' },
-  chipEmoji: { fontSize: 12 },
-  chipLabel: { fontSize: 12, color: '#6b7280', fontWeight: '500' },
-  chipLabelActive: { color: '#B5501B', fontWeight: '600' },
+  chip: CHIP,
+  chipActive: CHIP_ON,
+  chipLabel: CHIP_TEXT,
+  chipLabelActive: CHIP_TEXT_ON,
 
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dateInput: {
-    flex: 1, borderWidth: 1.5, borderColor: '#e5e7eb', borderRadius: 10,
-    backgroundColor: '#f9fafb', paddingVertical: 8, paddingHorizontal: 10,
-    fontSize: 13, color: '#111827',
+    flex: 1, borderWidth: 1.5, borderColor: THEME.control, borderRadius: RADIUS.control,
+    backgroundColor: THEME.surface, paddingVertical: 8, paddingHorizontal: 10,
+    fontSize: TEXT.small, color: THEME.text,
   },
 
-  list: { padding: 12 },
+  list: { padding: 16, paddingTop: 8 },
 
   sectionHeader: {
     flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between',
     paddingHorizontal: 4, paddingTop: 14, paddingBottom: 8,
   },
   sectionHeaderLabel: {
-    fontSize: 12, fontWeight: '700', color: '#6b7280',
+    fontSize: TEXT.label, fontWeight: '700', color: THEME.secondary,
     textTransform: 'uppercase', letterSpacing: 0.4,
   },
-  sectionHeaderTotal: { fontSize: 13, fontWeight: '700', color: '#111827' },
+  sectionHeaderTotal: { fontSize: TEXT.small, fontWeight: '700', color: THEME.text },
 
   // Rows of one card per group, separated by hairlines, not one card per
   // entry: a log is scanned, so the amount gets its own column and each row
   // stays about one line tall.
   entry: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 10,
-    backgroundColor: '#fff', paddingVertical: 10, paddingHorizontal: 12,
-    borderTopWidth: 1, borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#e5e7eb',
+    backgroundColor: THEME.surface, paddingVertical: 10, paddingHorizontal: 12,
+    borderTopWidth: 1, borderTopColor: THEME.line,
   },
-  entryFirst: { borderTopLeftRadius: 12, borderTopRightRadius: 12 },
-  entryLast: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12, borderBottomWidth: 1 },
-  entryIcon: { width: 26, textAlign: 'center', fontSize: 20, lineHeight: 24 },
+  entryFirst: { borderTopWidth: 0, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card },
+  entryLast: { borderBottomLeftRadius: RADIUS.card, borderBottomRightRadius: RADIUS.card },
+  entryIcon: { width: 26, textAlign: 'center', fontSize: TEXT.section, lineHeight: 24 },
   entryBody: { flex: 1, minWidth: 0, gap: 1 },
-  entryTitle: { fontSize: 15, fontWeight: '600', color: '#111827', lineHeight: 24 },
-  entryDetails: { fontSize: 12, color: '#6b7280' },
-  entryNotes: { fontSize: 12, color: '#6b7280' },
+  entryTitle: { fontSize: TEXT.body, fontWeight: '600', color: THEME.text, lineHeight: 24 },
+  entryDetails: { fontSize: TEXT.label, color: THEME.secondary },
+  entryNotes: { fontSize: TEXT.label, color: THEME.secondary },
   entryNotesMeasure: { position: 'absolute', left: 0, right: 0, opacity: 0 },
-  entryNotesToggle: { fontSize: 12, fontWeight: '600', color: '#B5501B', marginTop: 2 },
-  entryTrip: { fontSize: 12, fontWeight: '600', color: '#1A535C', marginTop: 2 },
-  entryAmount: { fontSize: 15, fontWeight: '700', color: '#111827', lineHeight: 24 },
-  entryActions: { width: 28, alignItems: 'flex-end' },
-  entryActionBtn: { padding: 4 },
+  entryNotesToggle: { fontSize: TEXT.label, fontWeight: '600', color: COLORS.accent, marginTop: 2 },
+  entryTrip: { fontSize: TEXT.label, fontWeight: '600', color: COLORS.accent, marginTop: 2 },
+  entryAmount: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text, lineHeight: 24 },
+  entryActions: { marginVertical: -10, marginRight: -12 },
+  entryActionBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
 
   empty: { alignItems: 'center', paddingTop: 56, paddingHorizontal: 32 },
-  emptyEmoji: { fontSize: 40, marginBottom: 12 },
-  emptyTitle: { fontSize: 15, color: '#6b7280', textAlign: 'center' },
-  emptyLink: { fontSize: 14, color: '#B5501B', fontWeight: '600', marginTop: 10 },
-  emptyBtn: { backgroundColor: '#B5501B', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 20, marginTop: 16 },
-  emptyBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  emptyTitle: { fontSize: TEXT.body, color: THEME.secondary, textAlign: 'center' },
+  emptyLink: { fontSize: TEXT.small, color: COLORS.accent, fontWeight: '600', marginTop: 10 },
+  emptyBtn: { backgroundColor: COLORS.primary, borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 20, marginTop: 16 },
+  emptyBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 });
 
 export default VanLogScreen;

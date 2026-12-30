@@ -18,7 +18,7 @@ import { usePackingListProgress } from '../../hooks/usePackingListProgress';
 import { useRefetchAfterSync } from '../../offline/useOutbox';
 import { trackEvent } from '../../utils/analytics';
 import { cacheGet, cacheSet, packingListsCacheKey } from '../../utils/offlineCache';
-import { COLORS, shadow } from '../../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { TextLinesSkeleton } from '../../components/Skeleton';
 
 // Every list someone keeps (before driving off, a weekend, winter...), each
@@ -127,6 +127,9 @@ const PackingListsScreen = ({ navigation, route }) => {
     }
   };
 
+  // The empty screen has the button itself: never the same one twice.
+  const showsEmptyAction = !loading && !loadError && lists.length === 0;
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
@@ -138,7 +141,7 @@ const PackingListsScreen = ({ navigation, route }) => {
             accessibilityRole="button"
             accessibilityLabel={t('common.back')}
           >
-            <Text style={styles.backText}>←</Text>
+            <Ionicons name="chevron-back" size={24} color={THEME.text} />
           </TouchableOpacity>
           <View style={styles.headerTitles}>
             <Text style={styles.title}>{p('title')}</Text>
@@ -148,10 +151,12 @@ const PackingListsScreen = ({ navigation, route }) => {
               </Text>
             )}
           </View>
-          <TouchableOpacity style={styles.newBtn} onPress={openForm} accessibilityRole="button">
-            <Ionicons name={atFreeLimit ? 'sparkles' : 'add'} size={16} color="#fff" />
-            <Text style={styles.newBtnText}>{atFreeLimit ? t('tools.unlockMore') : p('newList')}</Text>
-          </TouchableOpacity>
+          {!showsEmptyAction && (
+            <TouchableOpacity style={styles.newBtn} onPress={openForm} accessibilityRole="button">
+              <Ionicons name={atFreeLimit ? 'sparkles' : 'add'} size={16} color="#fff" />
+              <Text style={styles.newBtnText}>{atFreeLimit ? t('tools.unlockMore') : p('newList')}</Text>
+            </TouchableOpacity>
+          )}
         </View>
         <Text style={styles.purpose}>{p('purpose')}</Text>
       </View>
@@ -176,7 +181,7 @@ const PackingListsScreen = ({ navigation, route }) => {
           <FeatureLoadState status={loadError} onRetry={fetchLists} />
         ) : lists.length === 0 ? (
           <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>🎒</Text>
+            <Ionicons name="checkbox-outline" size={36} color={THEME.secondary} />
             <Text style={styles.emptyText}>{p('noLists')}</Text>
             <TouchableOpacity style={styles.emptyBtn} onPress={openForm} accessibilityRole="button">
               <Text style={styles.newBtnText}>{p('newList')}</Text>
@@ -185,7 +190,6 @@ const PackingListsScreen = ({ navigation, route }) => {
         ) : (
           lists.map((list) => {
             const { itemCount, checkedCount } = progressOf(list);
-            const done = itemCount > 0 && checkedCount === itemCount;
             return (
               <TouchableOpacity key={list.id} style={styles.card} onPress={() => openList(list)} accessibilityRole="button">
                 <View style={styles.cardBody}>
@@ -196,11 +200,11 @@ const PackingListsScreen = ({ navigation, route }) => {
                   </Text>
                   {itemCount > 0 && (
                     <View style={styles.bar}>
-                      <View style={[styles.barFill, done && styles.barFillDone, { width: `${(checkedCount / itemCount) * 100}%` }]} />
+                      <View style={[styles.barFill, { width: `${(checkedCount / itemCount) * 100}%` }]} />
                     </View>
                   )}
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#9ca3af" />
+                <Ionicons name="chevron-forward" size={18} color={THEME.secondary} />
               </TouchableOpacity>
             );
           })
@@ -226,44 +230,40 @@ const PackingListsScreen = ({ navigation, route }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
   header: {
     paddingHorizontal: 16, paddingTop: 14, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.page,
   },
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  backBtn: { padding: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  headerTitles: { flex: 1 },
-  title: { fontSize: 20, fontWeight: '800', color: '#111827' },
-  usage: { fontSize: 12, color: '#6b7280', marginTop: 2 },
-  purpose: { fontSize: 13, color: '#6b7280', marginTop: 8 },
-  usageFull: { color: COLORS.primary, fontWeight: '600' },
+  headerRow: { flexDirection: 'row', alignItems: 'center' },
+  backBtn: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  headerTitles: { flexGrow: 1, maxWidth: '62%' },
+  title: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
+  usage: { fontSize: TEXT.label, color: THEME.secondary, marginTop: 2 },
+  purpose: { fontSize: TEXT.small, color: THEME.secondary, marginTop: 8 },
+  usageFull: { color: COLORS.accent, fontWeight: '600' },
   newBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: COLORS.primary, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14,
+    flexShrink: 1, marginLeft: 8, backgroundColor: COLORS.primary, borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 14,
   },
-  newBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  cachedBanner: { paddingVertical: 6, paddingHorizontal: 16, backgroundColor: '#fef3c7' },
-  cachedBannerText: { fontSize: 12, color: '#92400e', fontWeight: '600' },
+  newBtnText: { flexShrink: 1, textAlign: 'center', color: '#fff', fontWeight: '600', fontSize: TEXT.small },
+  cachedBanner: { paddingVertical: 6, paddingHorizontal: 16, backgroundColor: THEME.warningLight },
+  cachedBannerText: { fontSize: TEXT.label, color: THEME.warningText, fontWeight: '600' },
   scroll: { padding: 16, gap: 12 },
   card: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e5e7eb',
-    padding: 16, ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card,
+    padding: 16,
   },
   cardBody: { flex: 1, gap: 4 },
-  cardName: { fontSize: 16, fontWeight: '700', color: '#111827' },
-  cardMeta: { fontSize: 13, color: '#6b7280' },
-  cardTrip: { fontSize: 12, fontWeight: '600', color: COLORS.primary },
-  bar: { height: 6, borderRadius: 999, backgroundColor: '#f1f5f9', overflow: 'hidden', marginTop: 4 },
-  barFill: { height: '100%', borderRadius: 999, backgroundColor: COLORS.primary },
-  barFillDone: { backgroundColor: '#16a34a' },
+  cardName: { fontSize: TEXT.body, fontWeight: '700', color: THEME.text },
+  cardMeta: { fontSize: TEXT.small, color: THEME.secondary },
+  cardTrip: { fontSize: TEXT.label, fontWeight: '600', color: COLORS.accent },
+  bar: { height: 6, borderRadius: RADIUS.pill, backgroundColor: THEME.surfaceMuted, overflow: 'hidden', marginTop: 4 },
+  barFill: { height: '100%', borderRadius: RADIUS.pill, backgroundColor: COLORS.accent },
   empty: { alignItems: 'center', paddingTop: 48, paddingHorizontal: 24, gap: 12 },
-  emptyEmoji: { fontSize: 40 },
-  emptyText: { fontSize: 15, color: '#6b7280', textAlign: 'center', lineHeight: 21 },
-  emptyBtn: { backgroundColor: COLORS.primary, borderRadius: 999, paddingVertical: 12, paddingHorizontal: 22 },
+  emptyText: { fontSize: TEXT.body, color: THEME.secondary, textAlign: 'center', lineHeight: 21 },
+  emptyBtn: { backgroundColor: COLORS.primary, borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 22 },
 });
 
 export default PackingListsScreen;

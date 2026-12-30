@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text,
@@ -13,7 +14,7 @@ import {
 } from '@tobeatraveller/shared';
 import NotificationRow from '../../components/NotificationRow';
 import { NotificationRowSkeleton } from '../../components/Skeleton';
-import { shadow } from '../../utils/styles';
+import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 
 
 const NotificationsScreen = ({ navigation }) => {
@@ -62,7 +63,7 @@ const NotificationsScreen = ({ navigation }) => {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={t('common.back')}
         >
-          <Text style={styles.backText}>←</Text>
+          <Ionicons name="chevron-back" size={24} color={THEME.text} />
         </TouchableOpacity>
         <Text style={styles.title}>{t('notifications.title')}</Text>
         <View style={{ width: 40 }} />
@@ -74,19 +75,22 @@ const NotificationsScreen = ({ navigation }) => {
         </View>
       ) : error ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyIcon}>⚠️</Text>
+          <Ionicons name="alert-circle-outline" size={36} color={THEME.secondary} />
           <Text style={styles.emptyTitle}>{t('notifications.errorMsg')}</Text>
-          <TouchableOpacity style={styles.retryBtn} onPress={() => dispatch(openNotifications())}>
-            <Text style={styles.retryBtnText}>{t('common.retry')}</Text>
+          <TouchableOpacity style={styles.actionBtn} onPress={() => dispatch(openNotifications())}>
+            <Text style={styles.actionBtnText}>{t('common.retry')}</Text>
           </TouchableOpacity>
         </View>
       ) : notifications.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyIcon}>🔔</Text>
+          <Ionicons name="notifications-outline" size={36} color={THEME.secondary} />
           <Text style={styles.emptyTitle}>{t('notifications.noNotifications')}</Text>
           <Text style={styles.emptySub}>
             {t('notifications.noNotificationsDesc')}
           </Text>
+          <TouchableOpacity style={styles.actionBtn} onPress={() => navigation.navigate('Community')} accessibilityRole="button">
+            <Text style={styles.actionBtnText}>{t('home.seePeople')}</Text>
+          </TouchableOpacity>
         </View>
       ) : (
         <FlatList
@@ -94,11 +98,11 @@ const NotificationsScreen = ({ navigation }) => {
           keyExtractor={item => item.id}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#B5501B" />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={COLORS.primary} />}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.4}
           ListFooterComponent={loadingMore ? (
-            <ActivityIndicator style={{ marginVertical: 16 }} color="#B5501B" />
+            <ActivityIndicator style={{ marginVertical: 16 }} color={COLORS.accent} />
           ) : null}
           renderItem={({ item: n }) => n.heading ? (
             <Text style={styles.groupTitle} accessibilityRole="header">{n.heading}</Text>
@@ -112,35 +116,31 @@ const NotificationsScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: THEME.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingTop: 14, paddingBottom: 14,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1, borderBottomColor: '#e5e7eb',
-    ...shadow(2, 0.05, 6, 2),
+    backgroundColor: THEME.page,
   },
-  back: { width: 40, padding: 4 },
-  backText: { fontSize: 20, color: '#374151' },
-  title: { flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '800', color: '#111827' },
+  back: { width: TOUCH_SIZE, height: TOUCH_SIZE, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  title: { flex: 1, fontSize: TEXT.page, fontWeight: '700', color: THEME.text },
 
   list: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 },
 
   groupTitle: {
-    marginTop: 12, marginBottom: 6, fontSize: 12, fontWeight: '700',
-    letterSpacing: 0.5, textTransform: 'uppercase', color: '#6b7280',
+    marginTop: 12, marginBottom: 6, fontSize: TEXT.label, fontWeight: '700',
+    letterSpacing: 0.5, textTransform: 'uppercase', color: THEME.secondary,
   },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 8 },
-  emptyIcon: { fontSize: 48, marginBottom: 8 },
-  emptyTitle: { fontSize: 17, fontWeight: '700', color: '#111827', textAlign: 'center' },
-  emptySub: { fontSize: 13, color: '#6b7280', textAlign: 'center', lineHeight: 20 },
+  emptyTitle: { fontSize: TEXT.card, fontWeight: '700', color: THEME.text, textAlign: 'center' },
+  emptySub: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', lineHeight: 20 },
 
-  retryBtn: {
-    marginTop: 8, paddingVertical: 10, paddingHorizontal: 20,
-    borderRadius: 999, borderWidth: 1, borderColor: '#B5501B',
+  actionBtn: {
+    marginTop: 8, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 20,
+    borderRadius: RADIUS.control, borderWidth: 1, borderColor: COLORS.accent,
   },
-  retryBtnText: { color: '#B5501B', fontWeight: '700', fontSize: 14 },
+  actionBtnText: { color: COLORS.accent, fontWeight: '600', fontSize: TEXT.small },
 });
 
 export default NotificationsScreen;

@@ -14,6 +14,7 @@ jest.mock('expo-notifications', () => ({
 }));
 
 jest.mock('@tobeatraveller/shared', () => ({
+  ...jest.requireActual('../../../../shared/src/utils/constants/colors.js'),
   registerPushToken: jest.fn(),
   unregisterPushToken: jest.fn(),
 }));

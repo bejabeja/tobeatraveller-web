@@ -1,7 +1,7 @@
 import { Linking, StyleSheet, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { coverPhotoCredit } from '@tobeatraveller/shared';
-import { textShadow } from '../utils/styles';
+import { TEXT, textShadow } from '../utils/styles';
 
 const CoverCredit = ({ credit }) => {
   const { t } = useTranslation();
@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   credit: {
     marginTop: 10,
     color: 'rgba(255,255,255,0.8)',
-    fontSize: 11,
+    fontSize: TEXT.label,
     ...textShadow(1, 0.4, 2),
   },
 });

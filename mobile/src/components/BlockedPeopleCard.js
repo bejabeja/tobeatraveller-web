@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { getBlockedUsers, unblockUser } from '@tobeatraveller/shared';
-import { shadow } from '../utils/styles';
+import { RADIUS, TEXT, THEME, TOUCH_SIZE } from '../utils/styles';
 
 // The people the viewer has blocked, with a way to undo it: someone blocked
 // disappears from every list, so their profile cannot be found to unblock.
@@ -57,23 +57,22 @@ const BlockedPeopleCard = () => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12,
-    ...shadow(2, 0.06, 8, 2),
+    backgroundColor: THEME.surface, borderRadius: RADIUS.card, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12,
   },
   cardTitle: {
-    fontSize: 13, fontWeight: '700', color: '#6b7280',
+    fontSize: TEXT.small, fontWeight: '700', color: THEME.secondary,
     textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4,
   },
-  hint: { fontSize: 14, color: '#6b7280', paddingVertical: 8 },
+  hint: { fontSize: TEXT.small, color: THEME.secondary, paddingVertical: 8 },
   row: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12,
     minHeight: 48, paddingVertical: 10,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#e5e7eb',
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: THEME.line,
   },
   rowFirst: { borderTopWidth: 0 },
-  username: { flex: 1, fontSize: 15, color: '#111827' },
-  unblockBtn: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 14 },
-  unblockText: { fontSize: 14, fontWeight: '600', color: '#374151' },
+  username: { flex: 1, fontSize: TEXT.body, color: THEME.text },
+  unblockBtn: { borderWidth: 1, borderColor: THEME.control, borderRadius: RADIUS.control, minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 14 },
+  unblockText: { fontSize: TEXT.small, fontWeight: '600', color: THEME.paragraph },
   btnDisabled: { opacity: 0.5 },
 });
 
