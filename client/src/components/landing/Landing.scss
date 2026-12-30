@@ -646,48 +646,6 @@
     margin-top: var(--space-sm);
   }
 
-  &__steps {
-    display: grid;
-    gap: var(--space-lg);
-    margin: var(--space-lg) 0 0;
-    padding: 0;
-    list-style: none;
-
-    @media (min-width: 768px) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  &__step {
-    display: flex;
-    gap: var(--space-md);
-    color: var(--text-paragraph-color);
-
-    @media (min-width: 768px) {
-      flex-direction: column;
-    }
-  }
-
-  &__step-number {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: 2px solid var(--accent-color);
-    border-radius: 50%;
-    color: var(--accent-color);
-    font-size: var(--text-card);
-    font-weight: var(--weight-bold);
-  }
-
-  &__step-title {
-    font-size: var(--text-card);
-    font-weight: var(--weight-bold);
-    color: var(--text-color);
-  }
-
   &__closing {
     display: grid;
     overflow: hidden;

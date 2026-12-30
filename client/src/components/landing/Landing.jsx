@@ -9,11 +9,10 @@ import { EXPLORE_PATH } from "../../utils/exploreUrlState";
 import Notice from "../notice/Notice";
 import LandingDay from "./LandingDay";
 import LandingRoutes from "./LandingRoutes";
+import LandingStories from "./LandingStories";
 import LandingTools from "./LandingTools";
 import { useDayFacts } from "./useDayFacts";
 import "./Landing.scss";
-
-const STEPS = ["step1", "step2", "step3"];
 
 // The first day of a real route, over the photo of the van.
 const FirstDay = ({ route }) => {
@@ -72,24 +71,10 @@ const Landing = () => {
         </div>
       </section>
 
+      <LandingStories />
       <LandingRoutes vanTrips={vanTrips} />
       <LandingDay route={example.route} isLoading={isExampleLoading} />
       <LandingTools />
-
-      <section>
-        <h2 className="landing__heading">{t("landing.stepsTitle")}</h2>
-        <ol className="landing__steps">
-          {STEPS.map((step, index) => (
-            <li key={step} className="landing__step">
-              <span className="landing__step-number" aria-hidden="true">{index + 1}</span>
-              <div>
-                <h3 className="landing__step-title">{t(`landing.${step}Title`)}</h3>
-                <p>{t(`landing.${step}Text`)}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
 
       <section className="landing__closing">
         <div className="landing__closing-body">

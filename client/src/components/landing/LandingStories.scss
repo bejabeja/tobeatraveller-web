@@ -1,0 +1,511 @@
+.stories {
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-md);
+    max-width: 26rem;
+    margin: var(--space-md) 0 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 768px) {
+      gap: var(--space-lg);
+      max-width: 36rem;
+    }
+  }
+
+  &__open {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    width: 100%;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-lg);
+    background: none;
+    color: var(--text-color);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  // Orange around the one to watch next, as in any stories.
+  &__ring {
+    display: block;
+    padding: 3px;
+    border: 2.5px solid var(--control-border-color);
+    border-radius: calc(var(--radius-lg) + 5px);
+
+    &--next {
+      border-color: var(--primary-color);
+    }
+  }
+
+  &__cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--sand-color);
+    container-type: inline-size;
+
+    // The whole drawing is in em: it shrinks with its cover.
+    .story-scene {
+      padding: 0.9em 0.7em 0;
+      font-size: 8.2cqw;
+    }
+  }
+
+  &__play {
+    position: absolute;
+    bottom: 6%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent-color-dark);
+    color: var(--white-color);
+    transform: translateX(-50%);
+  }
+
+  &__name {
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    line-height: 1.3;
+    text-align: center;
+  }
+}
+
+// Drawn as it ends; the animations only say where each thing comes from.
+.story-scene {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  line-height: 1.3;
+  text-align: left;
+
+  &__photo {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 8em;
+    padding: 0.6em;
+    overflow: hidden;
+    border-radius: 0.8em;
+    background: var(--accent-color);
+    color: var(--white-color);
+
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 25% 50%;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgb(13 18 18 / 0%) 30%, rgb(13 18 18 / 80%) 100%);
+    }
+
+    strong {
+      position: relative;
+      z-index: 1;
+      font-size: 1.15em;
+      line-height: 1.15;
+    }
+  }
+
+  // Two states in the same place: the room is that of the bigger one.
+  &__swap {
+    position: relative;
+    display: grid;
+
+    > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  &__before {
+    opacity: 0;
+  }
+
+  &__copy {
+    font-weight: var(--weight-semibold);
+    color: var(--white-color);
+
+    .story-scene__before,
+    .story-scene__after {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3em;
+      padding: 0.6em 0.4em;
+      border-radius: 0.7em;
+      text-align: center;
+    }
+
+    .story-scene__before {
+      background: var(--primary-color);
+    }
+
+    .story-scene__after {
+      background: var(--accent-color);
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  &__touch {
+    place-self: center end;
+    width: 2em;
+    height: 2em;
+    margin-right: 0.6em;
+    border: 0.2em solid var(--white-color);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 35%);
+    opacity: 0;
+  }
+
+  &__card {
+    padding: 0.6em 0.7em;
+    border-radius: 0.6em;
+    background: var(--white-color);
+
+    &--row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5em;
+    }
+  }
+
+  &__day {
+    display: block;
+    font-size: 0.8em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-color);
+  }
+
+  &__total {
+    padding: 0.9em;
+    border-radius: 0.8em;
+    background: var(--accent-color);
+    color: var(--white-color);
+
+    strong {
+      font-size: 1.7em;
+      line-height: 1.2;
+    }
+  }
+
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+  }
+
+  &__box {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.3em;
+    height: 1.3em;
+    border-radius: 0.35em;
+    background: var(--accent-color);
+    color: var(--white-color);
+  }
+
+  &__check-name {
+    color: var(--text-secondary-color);
+    text-decoration: line-through;
+  }
+
+  &--playing {
+    .story-scene__touch {
+      animation: story-touch 900ms ease-out 700ms both;
+    }
+
+    .story-scene__before {
+      animation: story-leave 250ms ease-out 1300ms both;
+    }
+
+    .story-scene__after {
+      animation: story-appear 250ms ease-out 1300ms both;
+    }
+
+    .story-scene__card--late {
+      animation: story-rise 400ms ease-out 1900ms both;
+
+      + .story-scene__card--late {
+        animation-delay: 2300ms;
+      }
+    }
+
+    .story-scene__card--new {
+      animation: story-rise 400ms ease-out 800ms both;
+    }
+
+    .story-scene__box {
+      animation: story-tick 250ms ease-out both;
+    }
+
+    .story-scene__check-name {
+      animation: story-strike 250ms ease-out both;
+    }
+
+    @for $position from 1 through 5 {
+      .story-scene__check:nth-child(#{$position}) > * {
+        animation-delay: #{100ms + $position * 550ms};
+      }
+    }
+  }
+}
+
+// A phone on its side, and one too short for the drawing at its full size.
+$sideways: "(max-width: 1023px) and (max-height: 480px)";
+$short: "(max-height: 620px)";
+
+.story-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--space-sm) + env(safe-area-inset-top)) var(--page-gutter) calc(var(--space-lg) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--page-color);
+  color: var(--text-color);
+
+  @media (min-width: 768px) {
+    width: 420px;
+    height: min(720px, 100%);
+    padding: var(--space-md) var(--space-lg) var(--space-lg);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-floating);
+  }
+
+  // The drawing goes beside its text.
+  @media #{$sideways} {
+    display: grid;
+    grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr);
+    width: 100%;
+  }
+
+  &__backdrop {
+    // Above the bars fixed to the window (1500) and the cookie notice (1600).
+    z-index: 1700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 45%);
+
+    @media (min-width: 768px) {
+      padding: var(--space-lg);
+    }
+  }
+
+  &__progress {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-2xs);
+
+    @media #{$sideways} {
+      grid-column: span 2;
+    }
+  }
+
+  &__bar {
+    flex: 1;
+    height: 3px;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--control-border-color);
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    background: var(--accent-color);
+    transform-origin: left center;
+
+    &--upcoming {
+      transform: scaleX(0);
+    }
+
+    &--current {
+      animation: story-progress linear both;
+    }
+  }
+
+  &__header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: flex-start;
+  }
+
+  &__heading {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-paragraph-color);
+
+    // Always room for two lines, so the drawing does not jump from one story to the next.
+    p {
+      min-height: 3em;
+      line-height: 1.5;
+    }
+  }
+
+  &__title {
+    font-size: var(--text-section);
+    font-weight: var(--weight-bold);
+    line-height: 1.3;
+    color: var(--text-color);
+  }
+
+  &__control {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: none;
+    color: inherit;
+    font-size: 1.5rem;
+    cursor: pointer;
+
+    &:last-child {
+      margin-right: calc(-1 * var(--space-sm));
+    }
+  }
+
+  &__stage {
+    position: relative;
+    display: flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg) 0;
+    border-radius: var(--radius-lg);
+    background: var(--sand-color);
+
+    .story-scene {
+      width: 76%;
+      font-size: 1.125rem;
+
+      @media #{$short} {
+        font-size: 0.8125rem;
+      }
+    }
+
+    @media #{$short} {
+      padding: var(--space-sm) 0;
+    }
+
+    @media #{$sideways} {
+      grid-area: 2 / 2 / span 2;
+    }
+  }
+
+  // The sides of the drawing, wide enough to be touched without looking.
+  &__tap {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: flex;
+    align-items: center;
+    width: 40%;
+    padding: 0 var(--space-xs);
+    border: none;
+    border-radius: inherit;
+    background: none;
+    color: var(--text-paragraph-color);
+    font-size: 1.25rem;
+    cursor: pointer;
+
+    &--next {
+      inset: 0 0 0 auto;
+      justify-content: flex-end;
+      width: 60%;
+    }
+
+    &:disabled {
+      visibility: hidden;
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+
+  &__link {
+    flex-shrink: 0;
+    width: 100%;
+  }
+
+  &--paused * {
+    animation-play-state: paused !important;
+  }
+}
+
+@keyframes story-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes story-touch {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes story-leave {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes story-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes story-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1em);
+  }
+}
+
+@keyframes story-tick {
+  from {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--control-border-color);
+    color: transparent;
+  }
+}
+
+@keyframes story-strike {
+  from {
+    color: var(--text-color);
+    text-decoration-color: transparent;
+  }
+}
