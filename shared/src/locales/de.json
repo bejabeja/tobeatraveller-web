@@ -4,6 +4,10 @@
     "description": "Für das Leben im Van oder Wohnmobil: Sprit und Ausgaben notieren, Vorräte im Blick behalten, Routen mit KI planen und Reisen teilen."
   },
   "common": {
+    "skipToContent": "Zum Inhalt springen",
+    "mapLabel": "Karte. Dieselben Orte stehen auch als Text auf der Seite.",
+    "mapZoomIn": "Karte vergrößern",
+    "mapZoomOut": "Karte verkleinern",
     "undo": "Rückgängig",
     "selectOption": "Wähle eine Option",
     "save": "Speichern",
@@ -668,6 +672,21 @@
     },
     "signupsByCampaign": "Nach Kampagne",
     "signupsNoCampaign": "Ohne Kampagne",
+    "visitsTitle": "Besuche",
+    "visitsIntro": "Wie viele Menschen die Website besuchen und wie viele Konten erstellt werden. Vercel zählt ohne Cookies: Wer an einem anderen Tag wiederkommt, zählt erneut, und Personen mit Konto sind auch enthalten. Die Registrierungen enthalten auch die der App.",
+    "visitsVisitors": "Besucher",
+    "visitsSignups": "Registrierungen",
+    "visitsByReferrer": "Woher sie kommen",
+    "visitsDirect": "Direkt oder unbekannt",
+    "visitsOthers": "Andere",
+    "visitsUnknownDevice": "Unbekanntes Gerät",
+    "visitsNotConfigured": "Der Schlüssel zum Lesen der Vercel-Besuche fehlt. Füge VERCEL_ANALYTICS_TOKEN, VERCEL_ANALYTICS_PROJECT_ID und, falls das Projekt zu einem Team gehört, VERCEL_ANALYTICS_TEAM_ID zu den Variablen der API hinzu und veröffentliche sie erneut.",
+    "visitsRefused": "Vercel akzeptiert den Schlüssel, das Projekt oder das Team nicht, oder dein Tarif enthält diese Daten nicht. Prüfe die VERCEL_ANALYTICS-Variablen der API.",
+    "visitsDevices": {
+      "mobile": "Handy",
+      "desktop": "Computer",
+      "tablet": "Tablet"
+    },
     "limitPressureTitle": "Grenzen",
     "limitPressureIntro": "Wie viele kostenlose Mitglieder in jedem Werkzeug schon so viel haben, wie der kostenlose Plan erlauben würde. Nur Zahlen, um zu entscheiden, was hinter Premium kommt.",
     "limitPressureMembers": "Kostenlose Mitglieder: {{count}}",

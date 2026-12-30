@@ -4,6 +4,10 @@
     "description": "Para la vida en furgo o autocaravana: apunta gasolina y gastos, ten la despensa al día, planea rutas con IA y comparte tus viajes con otros vanlifers."
   },
   "common": {
+    "skipToContent": "Saltar al contenido",
+    "mapLabel": "Mapa. Los mismos lugares están escritos en la página.",
+    "mapZoomIn": "Acercar el mapa",
+    "mapZoomOut": "Alejar el mapa",
     "undo": "Deshacer",
     "selectOption": "Elige una opción",
     "save": "Guardar",
@@ -680,6 +684,21 @@
     },
     "signupsByCampaign": "Por campaña",
     "signupsNoCampaign": "Sin campaña",
+    "visitsTitle": "Visitas",
+    "visitsIntro": "Cuánta gente entra en la web y cuántas cuentas se crean. Lo cuenta Vercel, sin cookies: quien vuelve otro día cuenta otra vez, y quien ya tiene cuenta también está incluido. Las altas incluyen las de la app.",
+    "visitsVisitors": "Visitantes",
+    "visitsSignups": "Altas",
+    "visitsByReferrer": "Desde dónde llegan",
+    "visitsDirect": "Directo o desconocido",
+    "visitsOthers": "Otros",
+    "visitsUnknownDevice": "Dispositivo desconocido",
+    "visitsNotConfigured": "Falta la clave para leer las visitas de Vercel. Añade VERCEL_ANALYTICS_TOKEN, VERCEL_ANALYTICS_PROJECT_ID y, si el proyecto está en un equipo, VERCEL_ANALYTICS_TEAM_ID a las variables de la API y vuelve a publicarla.",
+    "visitsRefused": "Vercel no acepta la clave, el proyecto o el equipo configurados, o tu plan no incluye estos datos. Revisa las variables VERCEL_ANALYTICS de la API.",
+    "visitsDevices": {
+      "mobile": "Móvil",
+      "desktop": "Ordenador",
+      "tablet": "Tableta"
+    },
     "limitPressureTitle": "Límites",
     "limitPressureIntro": "Cuántos miembros gratis ya tienen en cada herramienta todo lo que permitiría el plan gratis. Solo recuentos, para decidir qué va detrás de Premium.",
     "limitPressureMembers": "Miembros gratis: {{count}}",

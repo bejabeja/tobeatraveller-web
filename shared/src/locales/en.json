@@ -4,6 +4,10 @@
     "description": "For life in a camper van or a motorhome: track fuel and costs, keep your pantry stocked, plan road trips with AI and share routes with other vanlifers."
   },
   "common": {
+    "skipToContent": "Skip to content",
+    "mapLabel": "Map. The same places are written on the page.",
+    "mapZoomIn": "Zoom in on the map",
+    "mapZoomOut": "Zoom out on the map",
     "undo": "Undo",
     "selectOption": "Choose an option",
     "save": "Save",
@@ -668,6 +672,21 @@
     },
     "signupsByCampaign": "By campaign",
     "signupsNoCampaign": "No campaign",
+    "visitsTitle": "Visits",
+    "visitsIntro": "How many people come to the web and how many accounts are created. Vercel counts them, without cookies: whoever comes back another day counts again, and people with an account are included too. Sign-ups include those of the app.",
+    "visitsVisitors": "Visitors",
+    "visitsSignups": "Sign-ups",
+    "visitsByReferrer": "Where they come from",
+    "visitsDirect": "Direct or unknown",
+    "visitsOthers": "Others",
+    "visitsUnknownDevice": "Unknown device",
+    "visitsNotConfigured": "The key to read Vercel's visits is missing. Add VERCEL_ANALYTICS_TOKEN, VERCEL_ANALYTICS_PROJECT_ID and, if the project is in a team, VERCEL_ANALYTICS_TEAM_ID to the API's variables and deploy it again.",
+    "visitsRefused": "Vercel does not accept the key, project or team that are set, or your plan does not include this data. Check the API's VERCEL_ANALYTICS variables.",
+    "visitsDevices": {
+      "mobile": "Phone",
+      "desktop": "Computer",
+      "tablet": "Tablet"
+    },
     "limitPressureTitle": "Limits",
     "limitPressureIntro": "How many free members already hold as much as the free plan would allow in each tool. Counts only, to decide what goes behind Premium.",
     "limitPressureMembers": "Free members: {{count}}",

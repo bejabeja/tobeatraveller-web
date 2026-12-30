@@ -4,16 +4,18 @@ import "leaflet/dist/leaflet.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MdOutlineFilterCenterFocus } from "react-icons/md";
-import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents, ZoomControl } from "react-leaflet";
 import { tripLines } from "./tripLines";
+import { createPinContent } from "../../map/createPinContent";
 import { spreadOverlappingPins } from "../../map/spreadOverlappingPins";
+import { useMapLabel } from "../../map/useMapLabel";
 
 const MOON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 
-const createStopIcon = (content, isNight = false) =>
+const createStopIcon = ({ drawing, name, isNight = false }) =>
   L.divIcon({
     className: "",
-    html: `<div class="map__stop${isNight ? " map__stop--night" : ""}">${content}</div>`,
+    html: createPinContent({ className: `map__stop${isNight ? " map__stop--night" : ""}`, drawing, name }),
     iconSize: [28, 28],
     iconAnchor: [14, 14],
     popupAnchor: [0, -16],
@@ -23,7 +25,7 @@ const createStopIcon = (content, isNight = false) =>
 const STOP_SPREAD = { overlapPx: 26, spreadPx: 15 };
 
 const STILL_MAP = {
-  dragging: false, zoomControl: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false,
+  dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false,
 };
 
 const LINE = { color: "#1E4E55", interactive: false };
@@ -51,6 +53,16 @@ const MapController = ({ coords, resetRef, refitsWhen }) => {
   return null;
 };
 
+// Leaflet only speaks English.
+const MapWords = () => {
+  const { t } = useTranslation();
+  useMapLabel();
+  useMapEvents({
+    popupopen: ({ popup }) => popup.getElement()?.querySelector(".leaflet-popup-close-button")?.setAttribute("aria-label", t("common.close")),
+  });
+  return null;
+};
+
 const StopMarkers = ({ stops, isStill, hasSeveralDays }) => {
   const { t } = useTranslation();
   const map = useMap();
@@ -58,18 +70,21 @@ const StopMarkers = ({ stops, isStill, hasSeveralDays }) => {
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
   const pins = spreadOverlappingPins(map, stops.map((stop) => ({ ...stop, lat: stop.position[0], lon: stop.position[1] })), zoom, STOP_SPREAD);
 
-  return pins.map(({ key, lat, lon, name, number, isNight }) => (
-    <Marker key={key} position={[lat, lon]} icon={createStopIcon(isNight ? MOON : number, isNight)} interactive={!isStill} keyboard={!isStill} alt={name}>
-      {!isStill && <Popup><strong>{hasSeveralDays ? `${t("itinerary.dayHeader", { n: number })} · ` : `${number}. `}{name}</strong></Popup>}
-    </Marker>
-  ));
+  return pins.map(({ key, lat, lon, name, number, isNight }) => {
+    const label = `${hasSeveralDays ? `${t("itinerary.dayHeader", { n: number })} · ` : `${number}. `}${name}`;
+    return (
+      <Marker key={key} position={[lat, lon]} icon={createStopIcon({ drawing: isNight ? MOON : number, name: isStill ? undefined : label, isNight })} interactive={!isStill} keyboard={!isStill}>
+        {!isStill && <Popup><strong>{label}</strong></Popup>}
+      </Marker>
+    );
+  });
 };
 
 // Where a trip goes, by the road that arrives at each place (`roads`) when it is known. The whole
 // one says which day each stop is of; that of a day (`isStill`, a picture that does not catch the
 // finger scrolling the page) numbers them as the list beside it.
 const Map = ({ location, places = [], roads, nightPlace, isStill = false }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const resetRef = useRef(null);
   const hasSeveralDays = new Set(places.map(({ dayNumber }) => dayNumber ?? 1)).size > 1;
 
@@ -89,15 +104,25 @@ const Map = ({ location, places = [], roads, nightPlace, isStill = false }) => {
 
   const positions = stops.map(({ position }) => position);
   const { roadLines, straightLines } = tripLines(stops);
+  // The form of a new trip only gives where it is.
+  const destinationName = placeName(location);
 
   return (
     <div className="map">
-      <MapContainer center={center} zoom={12} className="map__container" {...(isStill && STILL_MAP)}>
+      <MapContainer center={center} zoom={12} className="map__container" zoomControl={false} {...(isStill && STILL_MAP)}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
         />
+
+        {/* The picture of a day has its list below: read aloud, it would only repeat it. */}
+        {!isStill && (
+          <>
+            <MapWords />
+            <ZoomControl key={i18n.language} zoomInTitle={t("common.mapZoomIn")} zoomOutTitle={t("common.mapZoomOut")} />
+          </>
+        )}
 
         {straightLines.length > 0 && <Polyline positions={straightLines} pathOptions={STRAIGHT_LINE} />}
         {roadLines.length > 0 && <Polyline positions={roadLines} pathOptions={ROAD_LINE} attribution={ROADS_ATTRIBUTION} />}
@@ -105,8 +130,8 @@ const Map = ({ location, places = [], roads, nightPlace, isStill = false }) => {
         {stops.length > 0 ? (
           <StopMarkers stops={stops} isStill={isStill} hasSeveralDays={hasSeveralDays} />
         ) : (
-          <Marker position={center} icon={createStopIcon("")}>
-            <Popup>{placeName(location)}</Popup>
+          <Marker position={center} icon={createStopIcon({ drawing: "", name: destinationName })} interactive={Boolean(destinationName)} keyboard={Boolean(destinationName)}>
+            {destinationName && <Popup>{destinationName}</Popup>}
           </Marker>
         )}
 

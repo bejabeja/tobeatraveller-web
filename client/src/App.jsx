@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import "./App.scss";
@@ -10,6 +10,8 @@ import { OPEN_CALCULATOR_PATH, OPEN_CHECKLIST_PATH, OPEN_TOOL_PATHS } from "./ut
 import { SOCIAL_ROUTES_PATH } from "./utils/socialRoutesPath";
 import EmailVerificationBanner from "./components/emailVerification/EmailVerificationBanner";
 import Topbar from "./components/topbar/Topbar";
+import PageAnnouncer from "./components/pageAnnouncer/PageAnnouncer";
+import SkipLink from "./components/skipLink/SkipLink";
 import Spinner from "./components/spinner/Spinner";
 import InternalGuard from "./pages/InternalGuard";
 import PrivateLayout from "./pages/PrivateLayout";
@@ -32,6 +34,7 @@ import {
 import { useRenewPush } from "./hooks/useRenewPush";
 import { useOutboxSync } from "./offline/useOutbox";
 import { useCanonicalUrl } from "./hooks/useCanonicalUrl";
+import { useFocusOnNavigate } from "./hooks/useFocusOnNavigate";
 import { useScrollToTopOnNavigate } from "./hooks/useScrollToTopOnNavigate";
 import { identifyUser, initAnalyticsIfConsented } from "./utils/analytics";
 import { rememberCampaignFrom } from "./utils/campaignAttribution";
@@ -103,6 +106,7 @@ const InternalReports = lazyWithReload(() => import("./pages/internal/InternalRe
 const InternalFeedback = lazyWithReload(() => import("./pages/internal/InternalFeedback"));
 const InternalSignups = lazyWithReload(() => import("./pages/internal/InternalSignups"));
 const InternalEmails = lazyWithReload(() => import("./pages/internal/InternalEmails"));
+const InternalVisits = lazyWithReload(() => import("./pages/internal/InternalVisits"));
 const InternalLimits = lazyWithReload(() => import("./pages/internal/InternalLimits"));
 
 const App = () => {
@@ -119,6 +123,8 @@ const App = () => {
 
   useCanonicalUrl(location.pathname);
   useScrollToTopOnNavigate();
+  const mainRef = useRef(null);
+  useFocusOnNavigate(mainRef);
   // Countries marked as a visitor on a shared passport, saved once signed in.
   useSyncPendingDeclaredCountries(isAuthenticated ? userAuthenticated?.id : null);
   useSyncUserLanguage(isAuthenticated ? userAuthenticated?.id : null);
@@ -207,6 +213,8 @@ const App = () => {
 
   return (
     <div className={`App${showMarketingNav ? " App--marketing" : ""}`}>
+      <SkipLink targetRef={mainRef} />
+      <PageAnnouncer />
       <CustomToaster />
       <CookieConsentBanner />
       <div className={`side-content${isAuthRoute ? " side-content--hidden" : ""}`}>
@@ -215,7 +223,7 @@ const App = () => {
       <div className={`main-content${isAuthRoute ? " main-content--auth" : ""}`}>
         {isAuthenticated && !isAuthRoute && <Topbar />}
         {isAuthenticated && !isAuthRoute && <EmailVerificationBanner />}
-        <main className={`content${hasFooter ? " content--above-footer" : ""}`}>
+        <main ref={mainRef} tabIndex={-1} className={`content${hasFooter ? " content--above-footer" : ""}`}>
           {/* Outside the boundary that starts afresh on each address: a new Suspense always shows its
               fallback, so going to a page whose code had not arrived showed the generic skeleton and
               then the page's own. Kept across pages, the router's transition keeps the page on screen
@@ -299,6 +307,7 @@ const App = () => {
                       <Route path="feedback" element={<InternalFeedback />} />
                       <Route path="signups" element={<InternalSignups />} />
                       <Route path="emails" element={<InternalEmails />} />
+                      <Route path="visits" element={<InternalVisits />} />
                       <Route path="limits" element={<InternalLimits />} />
                     </Route>
                   </Route>

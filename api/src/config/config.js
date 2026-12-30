@@ -38,6 +38,11 @@ const config = {
     stripePriceIdAnnual: process.env.STRIPE_PRICE_ID_ANNUAL,
     stripeAutomaticTax: process.env.STRIPE_AUTOMATIC_TAX === 'true',
 
+    // To read the visits Vercel counts on the web; the team is only needed when the project is in one.
+    vercelAnalyticsToken: process.env.VERCEL_ANALYTICS_TOKEN,
+    vercelAnalyticsProjectId: process.env.VERCEL_ANALYTICS_PROJECT_ID,
+    vercelAnalyticsTeamId: process.env.VERCEL_ANALYTICS_TEAM_ID,
+
     // Off while every tool is free for everyone; turn it on once Stripe is set up.
     billingEnabled: process.env.BILLING_ENABLED === 'true',
 };

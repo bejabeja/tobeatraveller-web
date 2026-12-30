@@ -27,6 +27,7 @@ import { createBadgesRouter } from './src/routes/badgesRouter.js';
 import { createSitemapRouter } from './src/routes/sitemapRouter.js';
 import { createAppConfigRouter } from './src/routes/appConfigRouter.js';
 import { createLimitPressureRouter } from './src/routes/limitPressureRouter.js';
+import { createSiteVisitsRouter } from './src/routes/siteVisitsRouter.js';
 import { createVanLogsRouter } from './src/routes/vanLogsRouter.js';
 import { createSuppliesRouter } from './src/routes/suppliesRouter.js';
 import { createVanLevelsRouter } from './src/routes/vanLevelsRouter.js';
@@ -105,6 +106,7 @@ app.use('/og', createOgRouter());
 app.use('/', createSitemapRouter());
 app.use('/config', createAppConfigRouter());
 app.use('/limit-pressure', createLimitPressureRouter());
+app.use('/site-visits', createSiteVisitsRouter());
 app.use('/api', healthCheckRouter());
 
 Sentry.setupExpressErrorHandler(app);

@@ -19,6 +19,7 @@ const TABS = [
   { path: "referrals", labelKey: "admin.referralsTitle" },
   { path: "reports", labelKey: "admin.reportsTitle" },
   { path: "feedback", labelKey: "admin.feedbackTitle" },
+  { path: "visits", labelKey: "admin.visitsTitle" },
   { path: "signups", labelKey: "admin.signupsTitle" },
   { path: "limits", labelKey: "admin.limitPressureTitle" },
   { path: "emails", labelKey: "admin.emailsTitle", superadminOnly: true },

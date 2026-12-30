@@ -4,6 +4,10 @@
     "description": "Pour la vie en fourgon ou en camping-car : note carburant et dépenses, gère tes provisions, planifie des routes avec l'IA et partage tes voyages."
   },
   "common": {
+    "skipToContent": "Aller au contenu",
+    "mapLabel": "Carte. Les mêmes lieux sont écrits sur la page.",
+    "mapZoomIn": "Agrandir la carte",
+    "mapZoomOut": "Réduire la carte",
     "undo": "Annuler",
     "selectOption": "Choisis une option",
     "save": "Enregistrer",
@@ -680,6 +684,21 @@
     },
     "signupsByCampaign": "Par campagne",
     "signupsNoCampaign": "Sans campagne",
+    "visitsTitle": "Visites",
+    "visitsIntro": "Combien de personnes viennent sur le site et combien de comptes sont créés. Vercel les compte, sans cookies : qui revient un autre jour compte à nouveau, et les personnes qui ont un compte sont aussi incluses. Les inscriptions comprennent celles de l'app.",
+    "visitsVisitors": "Visiteurs",
+    "visitsSignups": "Inscriptions",
+    "visitsByReferrer": "D'où ils viennent",
+    "visitsDirect": "Direct ou inconnu",
+    "visitsOthers": "Autres",
+    "visitsUnknownDevice": "Appareil inconnu",
+    "visitsNotConfigured": "Il manque la clé pour lire les visites de Vercel. Ajoute VERCEL_ANALYTICS_TOKEN, VERCEL_ANALYTICS_PROJECT_ID et, si le projet est dans une équipe, VERCEL_ANALYTICS_TEAM_ID aux variables de l'API, puis publie-la à nouveau.",
+    "visitsRefused": "Vercel n'accepte pas la clé, le projet ou l'équipe configurés, ou ton forfait n'inclut pas ces données. Vérifie les variables VERCEL_ANALYTICS de l'API.",
+    "visitsDevices": {
+      "mobile": "Mobile",
+      "desktop": "Ordinateur",
+      "tablet": "Tablette"
+    },
     "limitPressureTitle": "Limites",
     "limitPressureIntro": "Combien de membres gratuits ont déjà dans chaque outil tout ce que le plan gratuit permettrait. Des chiffres seulement, pour décider ce qui passe derrière Premium.",
     "limitPressureMembers": "Membres gratuits : {{count}}",

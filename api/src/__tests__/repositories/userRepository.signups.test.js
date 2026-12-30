@@ -61,4 +61,14 @@ describe('UserRepository sign-up counts', () => {
             { source: null, medium: null, campaign: null, total: 2, recent: 0 },
         ]);
     });
+
+    it('counts the sign-ups of each day without the test accounts', async () => {
+        db.query.mockResolvedValueOnce({ rows: [{ day: '2026-10-20', total: '4' }] });
+
+        expect(await repo.countSignupsByDay(SINCE)).toEqual([{ day: '2026-10-20', total: 4 }]);
+
+        const [query, params] = db.query.mock.calls[0];
+        expect(query).toContain("role != 'test'");
+        expect(params).toEqual([SINCE]);
+    });
 });

@@ -146,6 +146,17 @@ export class UserRepository {
         }));
     }
 
+    // In UTC days, as Vercel counts the visits they are shown beside.
+    async countSignupsByDay(since) {
+        const result = await db.query(
+            `SELECT to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day, COUNT(*) AS total
+             FROM users WHERE role != 'test' AND created_at >= $1
+             GROUP BY day`,
+            [since]
+        );
+        return result.rows.map(row => ({ day: row.day, total: Number(row.total) }));
+    }
+
     async countSignupsByUserAgent(since) {
         const result = await db.query(
             `SELECT signup_user_agent, COUNT(*) AS total, COUNT(*) FILTER (WHERE created_at >= $1) AS recent

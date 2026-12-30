@@ -4,6 +4,10 @@
     "description": "Per a la vida en furgo o autocaravana: apunta benzina i despeses, tingues el rebost al dia, planeja rutes amb IA i comparteix viatges amb altres vanlifers."
   },
   "common": {
+    "skipToContent": "Vés al contingut",
+    "mapLabel": "Mapa. Els mateixos llocs estan escrits a la pàgina.",
+    "mapZoomIn": "Apropa el mapa",
+    "mapZoomOut": "Allunya el mapa",
     "undo": "Desfés",
     "selectOption": "Tria una opció",
     "save": "Desa",
@@ -680,6 +684,21 @@
     },
     "signupsByCampaign": "Per campanya",
     "signupsNoCampaign": "Sense campanya",
+    "visitsTitle": "Visites",
+    "visitsIntro": "Quanta gent entra al web i quants comptes es creen. Ho compta Vercel, sense galetes: qui torna un altre dia compta una altra vegada, i qui ja té compte també hi és inclòs. Les altes inclouen les de l'app.",
+    "visitsVisitors": "Visitants",
+    "visitsSignups": "Altes",
+    "visitsByReferrer": "Des d'on arriben",
+    "visitsDirect": "Directe o desconegut",
+    "visitsOthers": "Altres",
+    "visitsUnknownDevice": "Dispositiu desconegut",
+    "visitsNotConfigured": "Falta la clau per llegir les visites de Vercel. Afegeix VERCEL_ANALYTICS_TOKEN, VERCEL_ANALYTICS_PROJECT_ID i, si el projecte és en un equip, VERCEL_ANALYTICS_TEAM_ID a les variables de l'API i torna-la a publicar.",
+    "visitsRefused": "Vercel no accepta la clau, el projecte o l'equip configurats, o el teu pla no inclou aquestes dades. Revisa les variables VERCEL_ANALYTICS de l'API.",
+    "visitsDevices": {
+      "mobile": "Mòbil",
+      "desktop": "Ordinador",
+      "tablet": "Tauleta"
+    },
     "limitPressureTitle": "Límits",
     "limitPressureIntro": "Quants membres gratis ja tenen a cada eina tot el que permetria el pla gratis. Només recomptes, per decidir què va darrere de Premium.",
     "limitPressureMembers": "Membres gratis: {{count}}",

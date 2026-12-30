@@ -20,6 +20,18 @@
   display: none;
 }
 
+.skip-link {
+  position: fixed;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  // Over the bars, which stay on top of the maps.
+  z-index: 2000;
+
+  &:not(:focus) {
+    transform: translateY(calc(-100% - 2 * var(--space-xs)));
+  }
+}
+
 .content {
   flex: 1;
   min-width: 0;
@@ -27,6 +39,11 @@
   flex-direction: column;
   height: 100%;
   width: 100%;
+
+  // It takes the focus when the page changes: nothing to press, so nothing to show.
+  &:focus {
+    outline: none;
+  }
 
   // With the footer below it, the page starts a screen tall: the footer is then out of sight
   // while the content arrives, instead of in view and pushed down as it does.

@@ -337,6 +337,16 @@ body {
   to { transform: rotate(360deg); }
 }
 
+// Only for screen readers.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 // A fallback for everything a page did not style its own focus for: the
 // keyboard must always see where it is.
 :focus-visible {
