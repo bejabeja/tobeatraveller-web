@@ -92,7 +92,7 @@ export const changePasswordSchema = resetPasswordSchema.extend({
 export const TRIP_TITLE_MAX_LENGTH = 100;
 export const TRIP_DESCRIPTION_MAX_LENGTH = 1000;
 
-export const createItinerarySchema = z
+const itineraryFormSchema = z
     .object({
         imageUrl: z.string().optional(),
         title: z
@@ -175,7 +175,9 @@ export const createItinerarySchema = z
         isPublic: z.boolean().default(EXISTING_ITINERARY_VISIBILITY_FALLBACK),
 
         vehicleType: z.enum(VEHICLE_TYPES).nullable().optional(),
-    })
+    });
+
+export const createItinerarySchema = itineraryFormSchema
     .refine((data) => data.endDate >= data.startDate, {
         message: "validation.endBeforeStart",
         path: ["endDate"],
@@ -185,6 +187,9 @@ export const createItinerarySchema = z
         path: ["destination"]
     })
     ;
+
+// What can be changed of a route copied without an account.
+export const copiedTripSchema = itineraryFormSchema.pick({ title: true, budget: true, currency: true, places: true });
 
 export const CONTACT_NAME_MAX_LENGTH = 100;
 export const CONTACT_SUBJECT_MAX_LENGTH = 150;

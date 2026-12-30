@@ -962,12 +962,9 @@
     "stopCount_other": "{{count}} paradas",
     "stopCount_many": "{{count}} paradas",
     "goToDay": "Ir a un día",
-    "joinToSave": "Guárdala en tu cuenta",
-    "joinText": "Se guarda en tus viajes y puedes cambiar paradas, días y presupuesto. Es gratis.",
     "saveToMyTrips": "Guardar en mis viajes",
     "savedToMyTrips": "Guardada en tus viajes. Cámbiala como quieras: solo la ves tú.",
     "saveToMyTripsFailed": "No se ha podido guardar. Inténtalo de nuevo.",
-    "joinSaving": "Vas a guardar",
     "kmShort": "{{km}} km",
     "sharePreviewHint": "Así se verá al pegarlo en WhatsApp o Instagram.",
     "copyLink": "Copiar enlace",
@@ -2166,7 +2163,7 @@
     "s7Body": [
       "Usamos una única cookie de sesión para mantener tu sesión iniciada. Esta cookie es estrictamente necesaria para el funcionamiento del servicio y no requiere consentimiento según las normas de ePrivacy.",
       "Si aceptas las cookies analíticas en el aviso que aparece en tu primera visita, también cargamos PostHog para recopilar los datos analíticos descritos en la sección 4. PostHog no se carga hasta que aceptas, y puedes cambiar tu elección en cualquier momento desde \"Preferencias de cookies\" en el pie de página. No usamos cookies publicitarias ni píxeles de seguimiento. El recuento de visitas de Vercel (secciones 2 y 4) no usa cookies ni guarda nada en tu dispositivo, por lo que funciona también si rechazas.",
-      "Mientras creas un viaje, se guarda un borrador en tu propio navegador (no en nuestros servidores) para que no lo pierdas si cierras la página. Se elimina cuando publicas el viaje, cuando lo descartas, cuando cierras sesión y, en cualquier caso, a los 30 días. Este almacenamiento es estrictamente necesario para lo que has pedido al servicio, por lo que no requiere consentimiento.",
+      "Mientras creas un viaje o cambias una ruta que has copiado sin cuenta, se guarda un borrador en tu propio navegador (no en nuestros servidores) para que no lo pierdas si cierras la página. Se elimina cuando publicas el viaje, cuando lo descartas, cuando cierras sesión y, en cualquier caso, a los 30 días. Este almacenamiento es estrictamente necesario para lo que has pedido al servicio, por lo que no requiere consentimiento.",
       "Tus últimas búsquedas se guardan en tu propio navegador (no en nuestros servidores) para que puedas repetirlas. Se eliminan cuando las borras, cuando cierras sesión y, en cualquier caso, a los 30 días. Este almacenamiento solo sirve para lo que has pedido al servicio, por lo que no requiere consentimiento."
     ],
     "s8Title": "8. Seguridad de los datos",
@@ -3044,11 +3041,36 @@
     "privacy": "Privacidad",
     "index": "Índice"
   },
+  "tripDraft": {
+    "copy": "Copiar a mis viajes",
+    "continue": "Seguir con mi copia",
+    "copiedFrom": "Copiada de @{{name}} · Ya es tuya: cámbiala a tu gusto",
+    "yours": "Ya es tuya: cámbiala a tu gusto",
+    "hereOnly": "Borrador en este navegador.",
+    "saveIt": "Guárdalo en tu cuenta para no perderlo.",
+    "changeName": "Cambiar nombre",
+    "name": "Nombre del viaje",
+    "chooseDates": "Elegir fechas",
+    "budgetOf": "Presupuesto: {{amount}}",
+    "addBudget": "Poner presupuesto",
+    "save": "Guardar mi viaje",
+    "discard": "Descartar borrador",
+    "discardTitle": "¿Descartar este borrador?",
+    "discardText": "Se borrarán los cambios que has hecho. La ruta original sigue ahí.",
+    "alreadySavedTitle": "Ya tienes esta ruta en tus viajes",
+    "alreadySavedText": "Puedes cambiarla por este borrador o quedarte con la que ya tenías.",
+    "replaceSaved": "Cambiarla por el borrador",
+    "openSaved": "Ver la que ya tengo",
+    "joinTitle": "Crea tu cuenta gratis para no perder tu viaje",
+    "joinYours": "Tu versión",
+    "joinText": "Con tu cuenta lo tienes en cualquier móvil u ordenador, apuntas los gastos del viaje y puedes compartirlo.",
+    "joinNote": "Sin cuenta, el borrador solo está en este navegador. Si borras sus datos, se pierde."
+  },
   "guest": {
     "title": "¿Primera vez en ToBeATraveller?",
     "text": "App gratis para tu vida en furgo: rutas, gastos, agua y gas. Se instala desde la web.",
     "create": "Crear cuenta gratis",
-    "saveNote": "Gratis · Sin tienda de apps · Se guarda en tu cuenta"
+    "saveNote": "Sin registrarte · Cámbiala a tu gusto"
   },
   "social": {
     "title": "Lo que has visto en Instagram y TikTok",

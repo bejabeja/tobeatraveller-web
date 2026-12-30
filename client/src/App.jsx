@@ -73,6 +73,7 @@ const ProfileByHandle = lazyWithReload(() => import("./pages/profile/ProfileByHa
 const NotFound = lazyWithReload(() => import("./pages/error/NotFound"));
 const Itinerary = lazyWithReload(() => import("./pages/itinerary/Itinerary"));
 const TripComments = lazyWithReload(() => import("./pages/itinerary/TripComments"));
+const TripDraft = lazyWithReload(() => import("./pages/itinerary/draft/TripDraft"));
 const Follows = lazyWithReload(() => import("./pages/follows/Follows"));
 const Passport = lazyWithReload(() => import("./pages/passport/Passport"));
 const Recap = lazyWithReload(() => import("./pages/recap/Recap"));
@@ -245,6 +246,7 @@ const App = () => {
                 {/* /@username. One segment, so it also catches unknown addresses and says so. */}
                 <Route path="/:handle" element={<ProfileByHandle />} />
                 <Route path="/itinerary/:id" element={<Itinerary />} />
+                <Route path="/itinerary/:id/draft" element={<TripDraft />} />
                 <Route path="/itinerary/:id/comments" element={<TripComments />} />
                 <Route path="/profile/:id/followers" element={<Follows list="followers" />} />
                 <Route path="/profile/:id/following" element={<Follows list="following" />} />

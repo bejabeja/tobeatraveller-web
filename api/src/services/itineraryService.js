@@ -258,12 +258,11 @@ export class ItineraryService {
         }
     }
 
-    // A clone keeps the original trip's dates, and so doesn't stamp its
-    // country in the passport; new dates make it the user's own trip.
+    // A clone starts when the original trip did, and so doesn't stamp its country in the
+    // passport; a new date makes it the user's own trip. A day more or less does not.
     _keepsClonedDates(itinerary, itineraryData) {
         return Boolean(itinerary.clonedFromItineraryId)
-            && toCalendarDay(itinerary.startDate) === toCalendarDay(itineraryData.startDate)
-            && toCalendarDay(itinerary.endDate) === toCalendarDay(itineraryData.endDate);
+            && toCalendarDay(itinerary.startDate) === toCalendarDay(itineraryData.startDate);
     }
 
     // A trip saved without a cover gets a free photo of its destination; without one, it is saved

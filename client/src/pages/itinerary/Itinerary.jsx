@@ -23,7 +23,6 @@ import { ANALYTICS_EVENTS, TRIP_SHARE_SOURCES } from "../../utils/analyticsEvent
 import { optimizedImageUrl } from "../../utils/imageUrl.js";
 import { buildItineraryJsonLd } from "../../utils/jsonLd.js";
 import { DELETION_TOAST_OPTIONS } from "../../utils/toastOptions";
-import { takeTripToSave } from "../../utils/pendingTripSave";
 import { tripEditPath } from "../../utils/tripEditPath";
 import Error from "../error/Error.jsx";
 import NotFound from "../error/NotFound.jsx";
@@ -91,10 +90,6 @@ const Itinerary = () => {
   }, [id, loadAttempt]);
 
   const isMine = Boolean(itinerary) && authUser?.id === itinerary.userId;
-  // Asked to save it before signing in, and it turns out to be their own: there is nothing to save.
-  useEffect(() => {
-    if (isMine) takeTripToSave(itinerary.id);
-  }, [isMine, itinerary?.id]);
 
   const itineraryDescription = itinerary?.description
     || (itinerary && t("itinerary.metaDescriptionFallback", {
@@ -222,7 +217,7 @@ const Itinerary = () => {
         {!isMine && (
           <div className="itinerary__figures">
             <TripSummary itinerary={itinerary} />
-            {isTablet && <SaveTrip itinerary={itinerary} />}
+            {isTablet && <SaveTrip itinerary={itinerary} author={author} />}
           </div>
         )}
 

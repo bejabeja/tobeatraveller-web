@@ -27,7 +27,7 @@ const PlacesForm = ({
   category, numberOfTravellers, budget, currency,
   pace: controlledPace, setPace: setControlledPace,
   intention: controlledIntention, setIntention: setControlledIntention, onEstimatedBudget,
-  openPlaceIndex = null,
+  openPlaceIndex = null, withAI = true,
 }) => {
   const { t, i18n } = useTranslation();
   const f = (key, vars) => t(`itineraryForm.${key}`, vars);
@@ -313,7 +313,7 @@ const PlacesForm = ({
         {f("addDay", { day: maxDay + 1 })}
       </button>
 
-      {!aiShown && (
+      {withAI && !aiShown && (
         <button type="button" className="btn btn--link form__fill-with-ai" onClick={() => setAiShown(true)}>
           {t("planTrip.fillWithAI")}
         </button>

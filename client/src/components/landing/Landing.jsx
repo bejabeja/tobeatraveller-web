@@ -1,10 +1,12 @@
-import { IoMoonOutline } from "react-icons/io5";
+import { IoDocumentTextOutline, IoMoonOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { dayLeg, tripDays, placeName } from "@tobeatraveller/shared";
 import { useExampleRoute } from "../../hooks/useExampleRoute";
+import { useUnfinishedDraft } from "../../hooks/useUnfinishedDraft";
 import { useVanTrips } from "../../hooks/useVanTrips";
 import { EXPLORE_PATH } from "../../utils/exploreUrlState";
+import Notice from "../notice/Notice";
 import LandingDay from "./LandingDay";
 import LandingRoutes from "./LandingRoutes";
 import LandingTools from "./LandingTools";
@@ -37,10 +39,17 @@ const Landing = () => {
   const { t } = useTranslation();
   const vanTrips = useVanTrips();
   const example = useExampleRoute(vanTrips.trips[0]?.id);
+  const draft = useUnfinishedDraft();
   const isExampleLoading = example.isLoading || (vanTrips.isLoading && !example.route);
 
   return (
     <div className="section__container landing" data-readable>
+      {draft && (
+        <Notice kind="done" Icon={IoDocumentTextOutline}>
+          <span data-private>{t("home.draftLabel")}: {draft.name}.</span>{" "}
+          <Link to={draft.path} className="btn btn--link">{t("home.draftContinue")}</Link>
+        </Notice>
+      )}
       <section className="landing__hero">
         <div className="landing__intro">
           <h1 className="landing__title">{t("landing.title")}</h1>

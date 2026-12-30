@@ -962,12 +962,9 @@
     "stopCount_other": "{{count}} étapes",
     "stopCount_many": "{{count}} étapes",
     "goToDay": "Aller à un jour",
-    "joinToSave": "Enregistre-le dans ton compte",
-    "joinText": "Il est enregistré dans tes voyages et tu peux changer les étapes, les jours et le budget. C'est gratuit.",
     "saveToMyTrips": "Enregistrer dans mes voyages",
     "savedToMyTrips": "Enregistré dans tes voyages. Change-le comme tu veux : toi seul le vois.",
     "saveToMyTripsFailed": "Impossible de l'enregistrer. Réessaie.",
-    "joinSaving": "Tu vas enregistrer",
     "kmShort": "{{km}} km",
     "sharePreviewHint": "Voilà à quoi il ressemblera une fois collé dans WhatsApp ou Instagram.",
     "copyLink": "Copier le lien",
@@ -2166,7 +2163,7 @@
     "s7Body": [
       "Nous utilisons un seul cookie de session pour maintenir ta session ouverte. Ce cookie est strictement nécessaire au fonctionnement du service et ne requiert pas de consentement au titre de la réglementation ePrivacy.",
       "Si tu acceptes les cookies d'analyse dans le bandeau cookies affiché lors de ta première visite, nous chargeons également PostHog pour collecter les données d'analyse décrites à la section 4. PostHog n'est pas chargé tant que tu n'as pas accepté, et tu peux modifier ton choix à tout moment depuis « Préférences cookies » en bas de page. Nous n'utilisons ni cookies publicitaires ni pixels de suivi. Le comptage des visites de Vercel (sections 2 et 4) n'utilise pas de cookies et n'enregistre rien sur ton appareil ; il fonctionne donc aussi si tu refuses.",
-      "Pendant que tu crées un voyage, un brouillon est conservé dans ton propre navigateur (pas sur nos serveurs) afin que tu ne le perdes pas si tu fermes la page. Il est supprimé lorsque tu publies le voyage, lorsque tu l'abandonnes, lorsque tu te déconnectes et, dans tous les cas, au bout de 30 jours. Ce stockage est strictement nécessaire à ce que tu as demandé au service, il ne requiert donc pas de consentement.",
+      "Pendant que tu crées un voyage, ou que tu changes un itinéraire copié sans compte, un brouillon est conservé dans ton propre navigateur (pas sur nos serveurs) afin que tu ne le perdes pas si tu fermes la page. Il est supprimé lorsque tu publies le voyage, lorsque tu l'abandonnes, lorsque tu te déconnectes et, dans tous les cas, au bout de 30 jours. Ce stockage est strictement nécessaire à ce que tu as demandé au service, il ne requiert donc pas de consentement.",
       "Tes dernières recherches sont conservées dans ton propre navigateur (pas sur nos serveurs) pour que tu puisses les refaire. Elles sont supprimées quand tu les effaces, quand tu te déconnectes et, dans tous les cas, au bout de 30 jours. Ce stockage ne sert qu’à ce que tu as demandé au service et ne nécessite donc pas de consentement."
     ],
     "s8Title": "8. Sécurité des données",
@@ -3044,11 +3041,36 @@
     "privacy": "Confidentialité",
     "index": "Sommaire"
   },
+  "tripDraft": {
+    "copy": "Copier dans mes voyages",
+    "continue": "Continuer avec ma copie",
+    "copiedFrom": "Copié de @{{name}} · Il est à toi : change-le comme tu veux",
+    "yours": "Il est à toi : change-le comme tu veux",
+    "hereOnly": "Brouillon dans ce navigateur.",
+    "saveIt": "Enregistre-le dans ton compte pour ne pas le perdre.",
+    "changeName": "Changer le nom",
+    "name": "Nom du voyage",
+    "chooseDates": "Choisir les dates",
+    "budgetOf": "Budget : {{amount}}",
+    "addBudget": "Ajouter un budget",
+    "save": "Enregistrer mon voyage",
+    "discard": "Supprimer le brouillon",
+    "discardTitle": "Supprimer ce brouillon ?",
+    "discardText": "Tes changements seront effacés. L'itinéraire d'origine reste disponible.",
+    "alreadySavedTitle": "Cet itinéraire est déjà dans tes voyages",
+    "alreadySavedText": "Tu peux le remplacer par ce brouillon ou garder celui que tu avais.",
+    "replaceSaved": "Le remplacer par le brouillon",
+    "openSaved": "Voir celui que j'ai",
+    "joinTitle": "Crée ton compte gratuit pour ne pas perdre ton voyage",
+    "joinYours": "Ta version",
+    "joinText": "Avec ton compte, tu l'as sur n'importe quel téléphone ou ordinateur, tu notes les dépenses du voyage et tu peux le partager.",
+    "joinNote": "Sans compte, le brouillon est seulement dans ce navigateur. Si tu effaces ses données, il est perdu."
+  },
   "guest": {
     "title": "Première fois sur ToBeATraveller ?",
     "text": "Une appli gratuite pour ta vie en van : routes, dépenses, eau et gaz. Elle s'installe depuis le web.",
     "create": "Créer un compte gratuit",
-    "saveNote": "Gratuit · Sans app store · Enregistré dans ton compte"
+    "saveNote": "Sans inscription · Change-le comme tu veux"
   },
   "social": {
     "title": "Ce que tu as vu sur Instagram et TikTok",

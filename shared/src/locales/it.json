@@ -962,12 +962,9 @@
     "stopCount_other": "{{count}} tappe",
     "stopCount_many": "{{count}} tappe",
     "goToDay": "Vai a un giorno",
-    "joinToSave": "Salvalo nel tuo account",
-    "joinText": "Viene salvato nei tuoi viaggi e puoi cambiare tappe, giorni e budget. È gratis.",
     "saveToMyTrips": "Salva nei miei viaggi",
     "savedToMyTrips": "Salvato nei tuoi viaggi. Cambialo come vuoi: lo vedi solo tu.",
     "saveToMyTripsFailed": "Non è stato possibile salvarlo. Riprova.",
-    "joinSaving": "Stai per salvare",
     "kmShort": "{{km}} km",
     "sharePreviewHint": "Così si vedrà quando lo incolli su WhatsApp o Instagram.",
     "copyLink": "Copia link",
@@ -2166,7 +2163,7 @@
     "s7Body": [
       "Usiamo un solo cookie di sessione per mantenere l'accesso. Questo cookie è strettamente necessario al funzionamento del servizio e, secondo la normativa ePrivacy, non richiede consenso.",
       "Se accetti i cookie analitici nel banner dei cookie mostrato alla tua prima visita, carichiamo anche PostHog per raccogliere i dati analitici descritti nella sezione 4. PostHog non viene caricato finché non accetti, e puoi cambiare la tua scelta in qualsiasi momento da \"Preferenze cookie\" nel piè di pagina. Non usiamo cookie pubblicitari né pixel di tracciamento. Il conteggio delle visite di Vercel (sezioni 2 e 4) non usa cookie e non salva nulla sul tuo dispositivo, quindi funziona anche se rifiuti.",
-      "Mentre crei un viaggio, una bozza viene conservata nel tuo browser (non sui nostri server) per non perderla se chiudi la pagina. Viene eliminata quando pubblichi il viaggio, quando la scarti, quando esci dall'account e, in ogni caso, dopo 30 giorni. Questo archivio è strettamente necessario per ciò che hai chiesto al servizio, quindi non richiede il consenso.",
+      "Mentre crei un viaggio, o cambi un itinerario copiato senza account, una bozza viene conservata nel tuo browser (non sui nostri server) per non perderla se chiudi la pagina. Viene eliminata quando pubblichi il viaggio, quando la scarti, quando esci dall'account e, in ogni caso, dopo 30 giorni. Questo archivio è strettamente necessario per ciò che hai chiesto al servizio, quindi non richiede il consenso.",
       "Le tue ultime ricerche vengono salvate nel tuo browser (non sui nostri server) perché tu possa ripeterle. Vengono eliminate quando le cancelli, quando esci e, in ogni caso, dopo 30 giorni. Questa memorizzazione serve solo a ciò che hai chiesto al servizio, quindi non richiede consenso."
     ],
     "s8Title": "8. Sicurezza dei dati",
@@ -3044,11 +3041,36 @@
     "privacy": "Privacy",
     "index": "Indice"
   },
+  "tripDraft": {
+    "copy": "Copia nei miei viaggi",
+    "continue": "Continua con la mia copia",
+    "copiedFrom": "Copiato da @{{name}} · Ora è tuo: cambialo come vuoi",
+    "yours": "Ora è tuo: cambialo come vuoi",
+    "hereOnly": "Bozza in questo browser.",
+    "saveIt": "Salvala nel tuo account per non perderla.",
+    "changeName": "Cambia nome",
+    "name": "Nome del viaggio",
+    "chooseDates": "Scegli le date",
+    "budgetOf": "Budget: {{amount}}",
+    "addBudget": "Aggiungi un budget",
+    "save": "Salva il mio viaggio",
+    "discard": "Elimina bozza",
+    "discardTitle": "Eliminare questa bozza?",
+    "discardText": "Le modifiche che hai fatto andranno perse. L'itinerario originale resta disponibile.",
+    "alreadySavedTitle": "Hai già questo itinerario nei tuoi viaggi",
+    "alreadySavedText": "Puoi sostituirlo con questa bozza o tenere quello che avevi.",
+    "replaceSaved": "Sostituiscilo con la bozza",
+    "openSaved": "Vedi quello che ho",
+    "joinTitle": "Crea il tuo account gratis per non perdere il tuo viaggio",
+    "joinYours": "La tua versione",
+    "joinText": "Con il tuo account lo hai su qualsiasi telefono o computer, annoti le spese del viaggio e puoi condividerlo.",
+    "joinNote": "Senza account, la bozza è solo in questo browser. Se ne cancelli i dati, va persa."
+  },
   "guest": {
     "title": "Prima volta su ToBeATraveller?",
     "text": "Un'app gratuita per la tua vita in van: percorsi, spese, acqua e gas. Si installa dal web.",
     "create": "Crea un account gratis",
-    "saveNote": "Gratis · Senza app store · Si salva nel tuo account"
+    "saveNote": "Senza registrarti · Cambialo come vuoi"
   },
   "social": {
     "title": "Quello che hai visto su Instagram e TikTok",

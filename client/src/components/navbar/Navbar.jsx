@@ -29,10 +29,11 @@ import "./Navbar.scss";
 
 // One way to create a trip, by hand or with AI from its places step: no choice to make first.
 const CREATE_TRIP_PATH = "/create-itinerary";
+const COPIED_TRIP_PATH = /^\/itinerary\/[^/]+\/draft\/?$/;
 const SETTINGS_PATH = "/settings";
 
 // On a phone these pages start with their own greeting, way back, tabs or search, not with the logo.
-const PATHS_WITH_THEIR_OWN_TOP = /^\/(|notifications|settings|internal(\/[^/]+)?|invite|subscription|contact|create-itinerary|tools|van-log|supplies|life-diary|vehicle|packing-checklist(\/[^/]+)?|explore(\/people)?|@[^/]+|(friend-)?profile\/[^/]+(\/[^/]+)?)\/?$/;
+const PATHS_WITH_THEIR_OWN_TOP = /^\/(|notifications|settings|internal(\/[^/]+)?|invite|subscription|contact|create-itinerary|itinerary\/[^/]+\/draft|tools|van-log|supplies|life-diary|vehicle|packing-checklist(\/[^/]+)?|explore(\/people)?|@[^/]+|(friend-)?profile\/[^/]+(\/[^/]+)?)\/?$/;
 
 // The trips and people of Explore, and what opens from them.
 const EXPLORED_PATHS = /^\/(explore|search|itinerary\/(?!edit\/)|friend-profile\/|profile\/(?!edit\/)|@)/;
@@ -67,6 +68,9 @@ const Navbar = () => {
 
   // The landing has its own two ways on, and nothing else to move between.
   const isLanding = (isHomePage || location.pathname === SOCIAL_ROUTES_PATH) && !isAuthenticated;
+
+  // A copied route asks for the account itself, when saving it.
+  const asksForAccountItself = isLanding || COPIED_TRIP_PATH.test(location.pathname);
 
   // Signed out it stays: it is where the account is offered.
   const hidesPhoneBar = isAuthRoute || isSearchPage || (isAuthenticated && PATHS_WITH_THEIR_OWN_TOP.test(location.pathname));
@@ -107,7 +111,7 @@ const Navbar = () => {
               <div className="mobile-header__lang">
                 <LanguageSwitcher />
               </div>
-              {isLanding
+              {asksForAccountItself
                 ? <Link to="/login" className="mobile-header__login">{t("nav.login")}</Link>
                 : <Link to="/register" className="btn btn--primary mobile-header__register">{t(isBetaFree ? "nav.joinFree" : "nav.signUpShort")}</Link>}
             </div>

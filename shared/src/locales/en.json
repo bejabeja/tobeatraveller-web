@@ -942,12 +942,9 @@
     "stopCount_one": "{{count}} stop",
     "stopCount_other": "{{count}} stops",
     "goToDay": "Go to a day",
-    "joinToSave": "Save it to your account",
-    "joinText": "It is saved to your trips, and you can change stops, days and budget. It is free.",
     "saveToMyTrips": "Save to my trips",
     "savedToMyTrips": "Saved to your trips. Change it as you like: only you can see it.",
     "saveToMyTripsFailed": "It could not be saved. Please try again.",
-    "joinSaving": "You are saving",
     "kmShort": "{{km}} km",
     "sharePreviewHint": "This is how it will look when pasted in WhatsApp or Instagram.",
     "copyLink": "Copy link",
@@ -2133,7 +2130,7 @@
     "s7Body": [
       "We use a single session cookie to keep you logged in. This cookie is strictly necessary for the service to function and does not require consent under ePrivacy rules.",
       "If you accept analytics cookies in the cookie banner shown on your first visit, we also load PostHog to collect the analytics data described in section 4. PostHog does not load until you accept, and you can change your choice at any time from \"Cookie preferences\" in the footer. We do not use advertising cookies or tracking pixels. Vercel's visit count (sections 2 and 4) uses no cookies and stores nothing on your device, so it also works if you decline.",
-      "While you create a trip, a draft of it is kept in your own browser (not on our servers) so you do not lose it if you close the page. It is removed when you publish the trip, when you discard it, when you sign out, and in any case after 30 days. This storage is strictly necessary for what you asked the service to do, so it does not require consent.",
+      "While you create a trip, or change a route you copied without an account, a draft of it is kept in your own browser (not on our servers) so you do not lose it if you close the page. It is removed when you publish the trip, when you discard it, when you sign out, and in any case after 30 days. This storage is strictly necessary for what you asked the service to do, so it does not require consent.",
       "Your latest searches are kept in your own browser (not on our servers) so you can repeat them. They are deleted when you clear them, when you sign out and, in any case, after 30 days. This storage only serves what you asked of the service, so it does not require consent."
     ],
     "s8Title": "8. Data security",
@@ -2962,11 +2959,36 @@
     "privacy": "Privacy",
     "index": "Contents"
   },
+  "tripDraft": {
+    "copy": "Copy to my trips",
+    "continue": "Continue with my copy",
+    "copiedFrom": "Copied from @{{name}} · It is yours now: change it as you like",
+    "yours": "It is yours now: change it as you like",
+    "hereOnly": "Draft in this browser.",
+    "saveIt": "Save it to your account so you do not lose it.",
+    "changeName": "Change name",
+    "name": "Trip name",
+    "chooseDates": "Choose dates",
+    "budgetOf": "Budget: {{amount}}",
+    "addBudget": "Add a budget",
+    "save": "Save my trip",
+    "discard": "Discard draft",
+    "discardTitle": "Discard this draft?",
+    "discardText": "The changes you made will be deleted. The original route stays.",
+    "alreadySavedTitle": "You already have this route in your trips",
+    "alreadySavedText": "You can replace it with this draft or keep the one you had.",
+    "replaceSaved": "Replace it with the draft",
+    "openSaved": "See the one I have",
+    "joinTitle": "Create your free account so you do not lose your trip",
+    "joinYours": "Your version",
+    "joinText": "With your account you have it on any phone or computer, note what the trip costs and can share it.",
+    "joinNote": "Without an account, the draft is only in this browser. If you clear its data, it is lost."
+  },
   "guest": {
     "title": "First time on ToBeATraveller?",
     "text": "A free app for your van life: routes, expenses, water and gas. You install it from the web.",
     "create": "Create a free account",
-    "saveNote": "Free · No app store · Saved in your account"
+    "saveNote": "No sign-up · Change it as you like"
   },
   "social": {
     "title": "What you saw on Instagram and TikTok",

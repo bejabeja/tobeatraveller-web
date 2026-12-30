@@ -189,6 +189,15 @@ describe('ItineraryService', () => {
         expect(itinerariesRepository.update).toHaveBeenCalledWith('itin-1', expect.objectContaining({ clonedFromItineraryId: 'original-1' }));
       });
 
+      // Regression: adding a day to a saved route, without choosing dates, stamped its country in the passport.
+      it('stays a clone when it only lasts longer', async () => {
+        itinerariesRepository.findById.mockResolvedValue(clone());
+
+        await service.updateItinerary('itin-1', { ...baseUpdateData, startDate: '2026-05-01', endDate: '2026-05-11' }, null, [], 'user-1');
+
+        expect(itinerariesRepository.update).toHaveBeenCalledWith('itin-1', expect.objectContaining({ clonedFromItineraryId: 'original-1' }));
+      });
+
       // New dates mean the user is doing that trip themselves: from then on
       // it can stamp its country in their passport.
       it('becomes the user\'s own trip once they change its dates', async () => {

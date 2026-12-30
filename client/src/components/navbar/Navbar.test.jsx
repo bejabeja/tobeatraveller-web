@@ -135,6 +135,14 @@ describe("Navbar for whoever has no account", () => {
     expect(phoneHeader(container).getByRole("link", { name: /nav.joinFree|nav.signUpShort/ })).toHaveAttribute("href", "/register");
     expect(container.querySelector(".bottom-nav")).toBeInTheDocument();
   });
+
+  // Its own button already asks for the account: two orange ones, and this one lost the way back.
+  it("only offers to log in over a copied route", () => {
+    const { container } = renderAt("/itinerary/r1/draft");
+
+    expect(phoneHeader(container).getByRole("link", { name: "nav.login" })).toBeInTheDocument();
+    expect(phoneHeader(container).queryByRole("link", { name: /nav.joinFree|nav.signUpShort/ })).not.toBeInTheDocument();
+  });
 });
 
 describe("Navbar on a phone: the bar with the logo", () => {

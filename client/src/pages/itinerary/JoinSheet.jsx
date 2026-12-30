@@ -7,16 +7,16 @@ import { returnToState } from "../../utils/returnTo";
 import TripPreview from "./TripPreview";
 import "./JoinSheet.scss";
 
-// Saving without an account: the ways to get one, over the trip they were reading.
-const JoinSheet = ({ itinerary, onClose }) => {
+// Saving without an account: the ways to get one, over the trip they were changing.
+const JoinSheet = ({ itinerary, detail, onClose }) => {
   const { t } = useTranslation();
   const location = useLocation();
   const returnState = returnToState(location);
 
   return (
-    <Sheet title={t("itinerary.joinToSave")} onClose={onClose}>
-      <TripPreview itinerary={itinerary} caption={t("itinerary.joinSaving")} />
-      <p className="join-sheet__text">{t("itinerary.joinText")}</p>
+    <Sheet title={t("tripDraft.joinTitle")} onClose={onClose}>
+      <TripPreview itinerary={itinerary} caption={t("tripDraft.joinYours")} detail={detail} />
+      <p className="join-sheet__text">{t("tripDraft.joinText")}</p>
       <a className="join-sheet__google" href={googleSignInUrl({ returnTo: returnState.redirectTo })}>
         <GoogleLogo />
         {t("auth.continueWithGoogle")}
@@ -24,6 +24,7 @@ const JoinSheet = ({ itinerary, onClose }) => {
       <Link to="/register" state={returnState} className="btn btn--secondary join-sheet__email">
         {t("auth.continueWithEmail")}
       </Link>
+      <p className="join-sheet__note">{t("tripDraft.joinNote")}</p>
       <p className="join-sheet__login">
         {t("auth.alreadyHaveAccount")} <Link to="/login" state={returnState}>{t("auth.signIn")}</Link>
       </p>

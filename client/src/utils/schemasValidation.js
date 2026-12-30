@@ -6,6 +6,7 @@ export {
     resetPasswordSchema,
     changePasswordSchema,
     createItinerarySchema,
+    copiedTripSchema,
     contactSchema,
     vanLogEntrySchema,
     supplyItemSchema,

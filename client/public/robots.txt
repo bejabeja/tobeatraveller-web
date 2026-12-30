@@ -14,6 +14,7 @@ Disallow: /create-itinerary
 Disallow: /create-experience
 Disallow: /experience/edit/
 Disallow: /itinerary/edit/
+Disallow: /itinerary/*/draft
 Disallow: /profile/
 
 Sitemap: https://tobeatraveller.com/sitemap.xml

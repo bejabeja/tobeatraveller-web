@@ -1,4 +1,4 @@
-// The trip someone without an account wanted to save, kept while they create one: through Google
+// The copied route someone without an account wanted to save, noted while they create one: through Google
 // they leave the site and come back, so it cannot travel with the page's own state. In this tab
 // only, and not in the address, where a link could make someone's account act.
 const STORAGE_KEY = "pendingTripSave";

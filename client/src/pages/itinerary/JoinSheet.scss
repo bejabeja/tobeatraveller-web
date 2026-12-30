@@ -27,6 +27,12 @@
     min-height: 48px;
   }
 
+  &__note {
+    text-align: center;
+    font-size: var(--text-small);
+    color: var(--text-secondary-color);
+  }
+
   &__login {
     text-align: center;
     font-size: var(--text-small);

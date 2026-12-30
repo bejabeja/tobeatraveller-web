@@ -1,0 +1,19 @@
+.trip-draft {
+  display: flex;
+  flex-direction: column;
+
+  &__details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+
+    .btn {
+      width: auto;
+    }
+  }
+
+  &__discard {
+    align-self: flex-start;
+    width: auto;
+  }
+}

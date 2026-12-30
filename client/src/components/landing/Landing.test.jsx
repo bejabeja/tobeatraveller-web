@@ -15,6 +15,8 @@ jest.mock("../../utils/tripPlace", () => ({ tripPlace: ({ name }) => name }));
 jest.mock("../itineraries/map/TripMap", () => ({ places }) => <div>map: {places.map(({ name }) => name).join(", ")}</div>);
 jest.mock("../loadError/LoadError", () => ({ onRetry }) => <button type="button" onClick={onRetry}>retry</button>);
 jest.mock("../../hooks/useVanTrips", () => ({ useVanTrips: () => mockVanTrips }));
+let mockDraft = null;
+jest.mock("../../hooks/useUnfinishedDraft", () => ({ useUnfinishedDraft: () => mockDraft }));
 jest.mock("../../services/itinerary", () => ({ getItineraryById: jest.fn() }));
 
 import { getItineraryById } from "../../services/itinerary";
@@ -32,6 +34,7 @@ const renderLanding = () => render(<MemoryRouter><Landing /></MemoryRouter>);
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockDraft = null;
   mockVanTrips = { trips: [asturias], total: 28, isLoading: false, hasError: false, retry: jest.fn() };
   getItineraryById.mockResolvedValue({ ...asturias, places });
 });
@@ -93,4 +96,12 @@ it("adds up the sample expenses", async () => {
 
   const expenses = screen.getByRole("heading", { name: "landing.expensesTitle" }).closest("li");
   expect(within(expenses).getByText(/133,20/)).toBeInTheDocument();
+});
+
+it("offers to go on with the route they were changing", async () => {
+  mockDraft = { name: "Mi Asturias", path: "/itinerary/r1/draft" };
+  renderLanding();
+  await screen.findByText(/^map:/);
+
+  expect(screen.getByRole("link", { name: "home.draftContinue" })).toHaveAttribute("href", "/itinerary/r1/draft");
 });

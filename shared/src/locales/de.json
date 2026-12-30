@@ -942,12 +942,9 @@
     "stopCount_one": "{{count}} Stopp",
     "stopCount_other": "{{count}} Stopps",
     "goToDay": "Zu einem Tag",
-    "joinToSave": "In deinem Konto speichern",
-    "joinText": "Sie wird in deinen Reisen gespeichert, und du kannst Stopps, Tage und Budget ändern. Kostenlos.",
     "saveToMyTrips": "In meinen Reisen speichern",
     "savedToMyTrips": "In deinen Reisen gespeichert. Ändere sie, wie du willst: Nur du siehst sie.",
     "saveToMyTripsFailed": "Speichern nicht möglich. Bitte versuche es noch einmal.",
-    "joinSaving": "Du speicherst",
     "kmShort": "{{km}} km",
     "sharePreviewHint": "So sieht es aus, wenn du es in WhatsApp oder Instagram einfügst.",
     "copyLink": "Link kopieren",
@@ -2133,7 +2130,7 @@
     "s7Body": [
       "Wir verwenden ein einziges Sitzungscookie, damit du angemeldet bleibst. Dieses Cookie ist für die Funktion des Dienstes unbedingt erforderlich und benötigt nach den ePrivacy-Vorschriften keine Einwilligung.",
       "Wenn du im Cookie-Banner, das bei deinem ersten Besuch angezeigt wird, Analyse-Cookies akzeptierst, laden wir zusätzlich PostHog, um die in Abschnitt 4 beschriebenen Analysedaten zu erheben. PostHog wird erst geladen, wenn du zustimmst, und du kannst deine Auswahl jederzeit über „Cookie-Einstellungen“ in der Fußzeile ändern. Wir verwenden keine Werbe-Cookies oder Tracking-Pixel. Die Besucherzählung von Vercel (Abschnitte 2 und 4) verwendet keine Cookies und speichert nichts auf deinem Gerät. Sie funktioniert daher auch, wenn du ablehnst.",
-      "Während du eine Reise erstellst, wird ein Entwurf in deinem eigenen Browser gespeichert (nicht auf unseren Servern), damit du ihn nicht verlierst, wenn du die Seite schließt. Er wird gelöscht, wenn du die Reise veröffentlichst, wenn du ihn verwirfst, wenn du dich abmeldest und in jedem Fall nach 30 Tagen. Diese Speicherung ist für das, was du vom Dienst verlangt hast, unbedingt erforderlich und erfordert daher keine Einwilligung.",
+      "Während du eine Reise erstellst oder eine ohne Konto kopierte Route änderst, wird ein Entwurf in deinem eigenen Browser gespeichert (nicht auf unseren Servern), damit du ihn nicht verlierst, wenn du die Seite schließt. Er wird gelöscht, wenn du die Reise veröffentlichst, wenn du ihn verwirfst, wenn du dich abmeldest und in jedem Fall nach 30 Tagen. Diese Speicherung ist für das, was du vom Dienst verlangt hast, unbedingt erforderlich und erfordert daher keine Einwilligung.",
       "Deine letzten Suchen werden in deinem eigenen Browser gespeichert (nicht auf unseren Servern), damit du sie wiederholen kannst. Sie werden gelöscht, wenn du sie entfernst, wenn du dich abmeldest und in jedem Fall nach 30 Tagen. Diese Speicherung dient nur dem, was du vom Dienst verlangt hast, und erfordert daher keine Einwilligung."
     ],
     "s8Title": "8. Datensicherheit",
@@ -2962,11 +2959,36 @@
     "privacy": "Datenschutz",
     "index": "Inhalt"
   },
+  "tripDraft": {
+    "copy": "In meine Reisen kopieren",
+    "continue": "Mit meiner Kopie weitermachen",
+    "copiedFrom": "Kopiert von @{{name}} · Sie gehört jetzt dir: Ändere sie, wie du willst",
+    "yours": "Sie gehört jetzt dir: Ändere sie, wie du willst",
+    "hereOnly": "Entwurf in diesem Browser.",
+    "saveIt": "Speichere ihn in deinem Konto, damit du ihn nicht verlierst.",
+    "changeName": "Namen ändern",
+    "name": "Name der Reise",
+    "chooseDates": "Datum wählen",
+    "budgetOf": "Budget: {{amount}}",
+    "addBudget": "Budget eintragen",
+    "save": "Meine Reise speichern",
+    "discard": "Entwurf verwerfen",
+    "discardTitle": "Diesen Entwurf verwerfen?",
+    "discardText": "Deine Änderungen werden gelöscht. Die ursprüngliche Route bleibt erhalten.",
+    "alreadySavedTitle": "Diese Route ist schon in deinen Reisen",
+    "alreadySavedText": "Du kannst sie durch diesen Entwurf ersetzen oder deine bisherige behalten.",
+    "replaceSaved": "Durch den Entwurf ersetzen",
+    "openSaved": "Meine bisherige ansehen",
+    "joinTitle": "Erstelle dein kostenloses Konto, damit du deine Reise nicht verlierst",
+    "joinYours": "Deine Version",
+    "joinText": "Mit deinem Konto hast du sie auf jedem Handy oder Computer, notierst die Ausgaben der Reise und kannst sie teilen.",
+    "joinNote": "Ohne Konto ist der Entwurf nur in diesem Browser. Wenn du dessen Daten löschst, ist er weg."
+  },
   "guest": {
     "title": "Zum ersten Mal bei ToBeATraveller?",
     "text": "Eine kostenlose App für dein Vanlife: Routen, Ausgaben, Wasser und Gas. Du installierst sie direkt aus dem Web.",
     "create": "Kostenloses Konto erstellen",
-    "saveNote": "Kostenlos · Ohne App Store · In deinem Konto gespeichert"
+    "saveNote": "Ohne Anmeldung · Ändere sie, wie du willst"
   },
   "social": {
     "title": "Was du auf Instagram und TikTok gesehen hast",
