@@ -82,6 +82,7 @@ const Navbar = () => {
       {!hidesPhoneBar && (
         <header className={`mobile-header${isAuthenticated ? "" : " mobile-header--guest"}${isLanding ? " mobile-header--landing" : ""}`}>
           <Link to="/" className="logo">
+            <img src="/logo-mark.svg" alt="ToBeATraveller" className="logo__mark" width="26" height="26" />
             <img src="/logo.svg" alt="ToBeATraveller" className="logo__full" height="28" />
           </Link>
           {/* Desktop gets notifications as a sidebar nav-item; the mobile

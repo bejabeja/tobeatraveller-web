@@ -63,15 +63,16 @@
   --weight-semibold: 600;
   --weight-bold: 700;
 
-  --space-2xs: 0.25rem;
-  --space-xs: 0.5rem;
-  --space-sm: 0.75rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2.5rem;
+  // They stop growing when the reader makes the text of the browser bigger, to leave it the width.
+  --space-2xs: min(0.25rem, 4px);
+  --space-xs: min(0.5rem, 8px);
+  --space-sm: min(0.75rem, 12px);
+  --space-md: min(1rem, 16px);
+  --space-lg: min(1.5rem, 24px);
+  --space-xl: min(2.5rem, 40px);
 
   --content-width: 1040px;
-  --page-gutter: 1.25rem;
+  --page-gutter: min(1.25rem, 20px);
   --section-gap: var(--space-lg);
 
   // Small for small buttons, medium for buttons and fields, large for cards,
@@ -147,6 +148,17 @@ html {
   --app-bar-height: 0px;
   // The same for the bar fixed to the bottom (the phone's bottom nav).
   --app-bottom-bar-height: 0px;
+  // The button of the bar that takes its place in some pages, and the line under it.
+  --bar-button-height: 48px;
+  --bar-note-height: 1.75rem;
+}
+
+// Where the text of a button can take two lines (see .btn).
+@media (max-width: 22.4375em) {
+  :root {
+    --bar-button-height: max(54px, 3.375rem);
+    --bar-note-height: 3.25rem;
+  }
 }
 
 @media (max-width: 767px) {
@@ -196,6 +208,7 @@ body {
   border-radius: var(--radius-md);
   cursor: pointer;
   text-decoration: none;
+  text-align: center;
   white-space: nowrap;
   line-height: 1.2;
   width: fit-content;
@@ -203,8 +216,8 @@ body {
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 
   // On the narrowest phones, or with the text made bigger, a long label takes two lines
-  // instead of going past the edge.
-  @media (max-width: 359px) {
+  // instead of going past the edge. In em, which counts the size of the text (359 px at the usual one).
+  @media (max-width: 22.4375em), (min-width: 768px) and (max-width: 40em) {
     padding-inline: 0.7em;
     white-space: normal;
   }

@@ -78,6 +78,7 @@
 
 .follow-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-sm) 0;
@@ -88,11 +89,12 @@
 
   .btn {
     flex-shrink: 0;
+    margin-left: auto;
   }
 
   &__person {
     display: flex;
-    flex: 1;
+    flex: 1 1 8rem;
     align-items: center;
     gap: var(--space-sm);
     min-width: 0;

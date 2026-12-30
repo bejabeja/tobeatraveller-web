@@ -66,6 +66,12 @@
   &__stats {
     display: flex;
     gap: var(--space-xl);
+
+    // Text at twice its size: one below the other.
+    @media (max-width: 16.5em) {
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
   }
 
   &__stat {

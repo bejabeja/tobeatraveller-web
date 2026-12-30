@@ -110,7 +110,7 @@
     align-items: center;
     text-align: center;
     gap: 1rem;
-    padding: 2rem 1.75rem;
+    padding: var(--space-lg);
     background: var(--white-color);
     border-radius: var(--radius-lg);
   }
@@ -135,6 +135,7 @@
 
   &__guest-banner-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 0.6rem;
   }

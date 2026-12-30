@@ -1,7 +1,7 @@
 // ── Responsive ────────────────────────────────────────────────────────────────
 
 // Very small screens (< 380px): 2-col category grid
-@media (max-width: 380px) {
+@media (max-width: 23.75em) {
   .cexp__cat-grid {
     grid-template-columns: repeat(2, 1fr);
   }

@@ -13,7 +13,7 @@
   // phones instead of one tall strip.
   @media (max-width: 599px) {
     gap: 0.75rem;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(8.75rem, 100%), 1fr));
   }
 }
 
@@ -162,7 +162,7 @@
   background: var(--white-color);
 
   .user-card {
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: center;
     gap: var(--space-sm);
     border-radius: 0;
@@ -184,6 +184,7 @@
 
     &__link {
       display: grid;
+      flex: 1 1 8rem;
       grid-template-columns: 48px minmax(0, 1fr);
       column-gap: var(--space-sm);
       min-width: 0;
@@ -212,7 +213,7 @@
 
     & .user-card__follow {
       width: auto;
-      margin: 0;
+      margin: 0 0 0 auto;
       flex-shrink: 0;
       font-size: var(--text-small);
     }

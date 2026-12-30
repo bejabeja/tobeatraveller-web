@@ -6,6 +6,10 @@
     grid-template-columns: 1fr 1fr;
     gap: var(--space-xs);
 
+    @media (max-width: 16.5em) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     > button {
       flex-direction: column;
       justify-content: center;

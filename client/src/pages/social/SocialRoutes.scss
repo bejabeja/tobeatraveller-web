@@ -1,7 +1,7 @@
 // On a phone the account is always offered, where the bottom bar would be.
 @media (max-width: 767px) {
   body:has(.social-routes__join) {
-    --app-bottom-bar-height: calc(48px + 1.75rem + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
+    --app-bottom-bar-height: calc(var(--bar-button-height) + var(--bar-note-height) + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
 
     .bottom-nav {
       display: none;
@@ -43,6 +43,11 @@
   &__join {
     flex-shrink: 0;
     text-align: center;
+
+    // A tablet with the text made bigger.
+    @media (min-width: 768px) and (max-width: 40em) {
+      flex-shrink: 1;
+    }
 
     .btn {
       min-height: 48px;

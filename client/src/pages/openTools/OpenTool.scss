@@ -181,6 +181,11 @@
     align-items: end;
     gap: var(--space-sm);
 
+    // Text at twice its size: one below the other.
+    @media (max-width: 16.5em) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     @media (min-width: 768px) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--space-md);
@@ -234,8 +239,8 @@
   }
 
   &__cost-parts {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
+    display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--space-sm);
     margin-top: var(--space-sm);

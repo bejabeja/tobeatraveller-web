@@ -82,7 +82,9 @@
     background: none;
     color: var(--text-secondary-color);
     font: inherit;
-    font-size: var(--text-label);
+    // As tall as the quarters beside it.
+    font-size: min(var(--text-label), 18px);
+    line-height: 1.2;
     cursor: pointer;
 
     span {

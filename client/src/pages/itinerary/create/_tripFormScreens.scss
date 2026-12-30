@@ -2,7 +2,7 @@
 // its buttons take the place of the bottom bar.
 @media (max-width: 767px) {
   body:has(.edit-trip) {
-    --app-bottom-bar-height: calc(48px + 2 * var(--space-sm) + 1px);
+    --app-bottom-bar-height: calc(var(--bar-button-height) + 2 * var(--space-sm) + 1px);
 
     .bottom-nav {
       display: none;

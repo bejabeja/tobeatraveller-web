@@ -173,6 +173,7 @@
 
   &__actions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-xs);
 
     .btn {
@@ -181,7 +182,7 @@
   }
 
   &__actions &__main {
-    flex: 1;
+    flex: 1 1 7rem;
     max-width: 280px;
   }
 

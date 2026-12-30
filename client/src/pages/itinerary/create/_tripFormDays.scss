@@ -35,10 +35,15 @@
     align-items: end;
 
     // Room for a whole date on the narrowest phones.
-    @media (max-width: 389px) {
+    @media (max-width: 24.3125em) {
       .input__field[type="date"] {
         padding-inline: var(--space-xs);
       }
+    }
+
+    // Text at twice its size: one below the other.
+    @media (max-width: 16.5em) {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 

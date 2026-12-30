@@ -24,6 +24,12 @@
     white-space: nowrap;
     cursor: pointer;
 
+    @media (max-width: 22.4375em) {
+      padding: var(--space-2xs);
+      line-height: 1.2;
+      white-space: normal;
+    }
+
     &--selected {
       background: var(--white-color);
       font-weight: var(--weight-semibold);

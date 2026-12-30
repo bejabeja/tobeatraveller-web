@@ -9,11 +9,11 @@
 
   // What sits on that bar, such as the cookie notice, leaves the buttons free.
   body:has(.plan-trip-page__footer) {
-    --app-bottom-bar-height: calc(48px + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
+    --app-bottom-bar-height: calc(var(--bar-button-height) + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
   }
 
   body:has(.ai-plan .plan-trip-page__footer) {
-    --app-bottom-bar-height: calc(2 * 48px + var(--space-xs) + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
+    --app-bottom-bar-height: calc(2 * var(--bar-button-height) + var(--space-xs) + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
   }
 }
 
@@ -134,6 +134,14 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: end;
     gap: var(--space-sm);
+  }
+}
+
+// Text at twice its size: one below the other.
+@media (max-width: 16.5em) {
+  .ai-plan .ai-plan__row,
+  .trip-basics .trip-basics__row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -1,7 +1,7 @@
 // On a phone it is a task of its own: saving takes the place of the bottom bar.
 @media (max-width: 767px) {
   body:has(.edit-profile) {
-    --app-bottom-bar-height: calc(48px + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
+    --app-bottom-bar-height: calc(var(--bar-button-height) + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom));
 
     .bottom-nav {
       display: none;
