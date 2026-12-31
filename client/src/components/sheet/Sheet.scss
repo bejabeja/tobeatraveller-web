@@ -103,6 +103,8 @@
 
   &__footer {
     display: flex;
+    // With big text, the buttons go one under the other instead of past the edge.
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--space-xs);
     flex-shrink: 0;

@@ -16,7 +16,7 @@
   flex-shrink: 0;
 }
 
-// Beside the language and the way to sign up, there is no room for it whole on a narrow phone.
+// Beside the way to sign up and the menu, there is no room for it whole on a narrow phone.
 .mobile-header--guest .logo__full {
   @media (max-width: 25em) {
     height: 22px;
@@ -260,15 +260,6 @@
   }
 }
 
-// Shared by the marketing top nav (anonymous, desktop/tablet) and the mobile
-// header (anonymous, <768px, see .mobile-header__lang): a plain class rather
-// than nested under .marketing-navbar since it's the only way to switch
-// language on mobile web, which otherwise had none at all.
-
-.mobile-header__lang {
-  width: fit-content;
-}
-
 .nav-section {
   display: flex;
   flex-direction: column;
@@ -446,7 +437,7 @@
   cursor: pointer;
 }
 
-// Signed out: the logo to the left, the language and sign-up to the right.
+// Signed out: the logo to the left, sign-up and the menu to the right.
 .mobile-header--guest {
   justify-content: space-between;
   padding: 0 1rem;
@@ -479,6 +470,11 @@
   @media (max-width: 22.4375em) {
     padding: 0 0.6em;
     white-space: nowrap;
+  }
+
+  // Text at twice its size: it is in the menu too, which has to stay in sight.
+  @media (max-width: 16.5em) {
+    display: none;
   }
 }
 

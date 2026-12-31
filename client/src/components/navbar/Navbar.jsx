@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GoHome, GoSignIn } from "react-icons/go";
 import {
   IoAddOutline,
@@ -15,6 +15,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ADMIN_ROLES, selectBillingConfirmedOn, selectUnreadCount } from "@tobeatraveller/shared";
 import AddSheet from "./AddSheet";
+import GuestMenu from "./GuestMenu";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { selectIsAuthenticated } from "../../store/auth/authSelectors";
 import { selectMe, selectMyItineraries } from "../../store/user/userInfoSelectors";
@@ -34,7 +35,7 @@ const COPIED_TRIP_PATH = /^\/itinerary\/[^/]+\/draft\/?$/;
 const SETTINGS_PATH = "/settings";
 
 // On a phone these pages start with their own greeting, way back, tabs or search, not with the logo.
-const PATHS_WITH_THEIR_OWN_TOP = /^\/(|notifications|settings|internal(\/[^/]+)?|invite|subscription|contact|create-itinerary|itinerary\/[^/]+\/draft|tools|van-log|supplies|life-diary|vehicle|packing-checklist(\/[^/]+)?|explore(\/people)?|@[^/]+|(friend-)?profile\/[^/]+(\/[^/]+)?)\/?$/;
+const PATHS_WITH_THEIR_OWN_TOP = /^\/(|notifications|settings|internal(\/[^/]+)?|invite|subscription|contact|create-itinerary|itinerary\/[^/]+\/draft|tools|van-log|supplies|life-diary|vehicle|packing-checklist(\/[^/]+)?|explore(\/people)?|search|@[^/]+|(friend-)?profile\/[^/]+(\/[^/]+)?)\/?$/;
 
 // The trips and people of Explore, and what opens from them.
 const EXPLORED_PATHS = /^\/(explore|search|itinerary\/(?!edit\/)|friend-profile\/|profile\/(?!edit\/)|@)/;
@@ -52,9 +53,11 @@ const Navbar = () => {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const isTablet = useIsTablet();
 
+  // Going back with it open changes the page under it, and this bar stays.
+  useEffect(() => setIsAdding(false), [location]);
+
   const isAuthRoute = ["/login", "/register"].includes(location.pathname);
   const isHomePage = location.pathname === "/";
-  const isSearchPage = location.pathname === SEARCH_PATH;
 
   const isOnATool = [TOOLS_PATH, ...ROAD_TOOLS.map(({ to }) => to)].some((path) => location.pathname.startsWith(path));
 
@@ -74,11 +77,11 @@ const Navbar = () => {
   const asksForAccountItself = isLanding || OPEN_TOOL_PATHS.includes(location.pathname) || COPIED_TRIP_PATH.test(location.pathname);
 
   // Signed out it stays: it is where the account is offered.
-  const hidesPhoneBar = isAuthRoute || isSearchPage || (isAuthenticated && PATHS_WITH_THEIR_OWN_TOP.test(location.pathname));
+  const hidesPhoneBar = isAuthRoute || (isAuthenticated && PATHS_WITH_THEIR_OWN_TOP.test(location.pathname));
 
   return (
     <>
-      {/* Mobile: fixed top header. The search has its own box in its place. */}
+      {/* Mobile: fixed top header */}
       {!hidesPhoneBar && (
         <header className={`mobile-header${isAuthenticated ? "" : " mobile-header--guest"}${isLanding ? " mobile-header--landing" : ""}`}>
           <Link to="/" className="logo">
@@ -102,20 +105,12 @@ const Navbar = () => {
               )}
             </Link>
           )}
-          {/* Anonymous visitors have no sidebar/marketing-nav on mobile web
-              (both hidden below 768px), so without this the language switch
-              added to the marketing nav wasn't reachable here at all. */}
-          {/* Signed out on a phone there was no way to sign up but the URL.
-              Beside the language, with the logo to the left: centred, the
-              logo left no room for both on a narrow phone. */}
           {!isAuthenticated && (
             <div className="mobile-header__guest-actions">
-              <div className="mobile-header__lang">
-                <LanguageSwitcher />
-              </div>
               {asksForAccountItself
                 ? <Link to="/login" state={returnToState(location)} className="mobile-header__login">{t("nav.login")}</Link>
                 : <Link to="/register" className="btn btn--outline btn--sm mobile-header__register">{t(isBetaFree ? "nav.joinFree" : "nav.signUpShort")}</Link>}
+              <GuestMenu />
             </div>
           )}
         </header>

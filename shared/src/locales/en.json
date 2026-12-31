@@ -962,7 +962,7 @@
     "aboutKm": "about {{km}} km",
     "dayByDay": "Day by day",
     "sleep": "Sleep",
-    "sleepAt": "You sleep at {{place}}",
+    "sleepAt": "Overnight: {{place}}",
     "stopCount_one": "{{count}} stop",
     "stopCount_other": "{{count}} stops",
     "goToDay": "Go to a day",

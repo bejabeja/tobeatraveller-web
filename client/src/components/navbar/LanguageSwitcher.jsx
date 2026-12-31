@@ -6,8 +6,7 @@ import { APP_LANGUAGES, toAppLanguage } from "@tobeatraveller/shared";
 import "./LanguageSwitcher.scss";
 
 // Self-contained so it can be mounted several times at once without cross-talk: in the
-// marketing top nav, in the mobile header (<768px, see .mobile-header__lang), and on the
-// account pages, which have no menu.
+// marketing top nav and on the account pages. On a phone the language is in GuestMenu.
 const LanguageSwitcher = () => {
   const { t, i18n } = useTranslation();
   const location = useLocation();

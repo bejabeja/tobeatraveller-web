@@ -1,8 +1,9 @@
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { APP_TOUR_FEATURES } from '@tobeatraveller/shared';
+import { APP_TOUR_FEATURES, selectIsAuthenticated } from '@tobeatraveller/shared';
 import { COLORS, RADIUS, TEXT, THEME, TOUCH_SIZE } from '../../utils/styles';
 import { FEATURE_ICONS } from '../../utils/contentIcons';
 
@@ -12,6 +13,7 @@ import { FEATURE_ICONS } from '../../utils/contentIcons';
 const BetaPlans = ({ navigation }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const isAuthenticated = useSelector(selectIsAuthenticated);
 
   return (
     <View style={styles.container}>
@@ -37,6 +39,11 @@ const BetaPlans = ({ navigation }) => {
           <Text style={styles.title}>{t('subscription.betaTitle')}</Text>
           <Text style={styles.subtitle}>{t('subscription.betaSubtitle')}</Text>
           <Text style={styles.founderPerk}>{t('subscription.betaFounderPerk')}</Text>
+          {!isAuthenticated && (
+            <TouchableOpacity style={styles.joinBtn} onPress={() => navigation.navigate('Register')} accessibilityRole="button">
+              <Text style={styles.joinBtnText}>{t('nav.joinFree')}</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         <Text style={styles.tourTitle}>{t('home.showcaseTitle')}</Text>
@@ -76,6 +83,11 @@ const styles = StyleSheet.create({
   title: { fontSize: TEXT.page, fontWeight: '700', color: THEME.text, textAlign: 'center', marginBottom: 8 },
   subtitle: { fontSize: TEXT.small, color: THEME.secondary, textAlign: 'center', lineHeight: 20, paddingHorizontal: 8 },
   founderPerk: { fontSize: TEXT.small, fontWeight: '600', color: COLORS.accent, textAlign: 'center', lineHeight: 20, paddingHorizontal: 8, marginTop: 10 },
+  joinBtn: {
+    minHeight: TOUCH_SIZE, justifyContent: 'center', paddingHorizontal: 24, marginTop: 20,
+    borderRadius: RADIUS.control, backgroundColor: COLORS.primary,
+  },
+  joinBtnText: { color: '#fff', fontWeight: '600', fontSize: TEXT.small },
 
   tourTitle: { fontSize: TEXT.card, fontWeight: '700', color: THEME.text, textAlign: 'center', marginTop: 8 },
   feature: {

@@ -1,6 +1,8 @@
 import { IoChevronBackOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { useIsPhone } from "../../hooks/useScreen";
+import GuestMenu from "../../components/navbar/GuestMenu";
 import LanguageSwitcher from "../../components/navbar/LanguageSwitcher";
 import "./Auth.scss";
 
@@ -9,6 +11,7 @@ import "./Auth.scss";
 // email in it, which screen recordings must not show.
 const AuthPage = ({ title, subtitle, isSubtitlePrivate = false, back, children }) => {
   const { t } = useTranslation();
+  const isPhone = useIsPhone();
 
   return (
     <section className="auth">
@@ -20,7 +23,7 @@ const AuthPage = ({ title, subtitle, isSubtitlePrivate = false, back, children }
               <IoChevronBackOutline aria-hidden="true" />
             </Link>
           )}
-          <div className="auth__lang"><LanguageSwitcher /></div>
+          <div className="auth__menu">{isPhone ? <GuestMenu offersAccount={false} /> : <LanguageSwitcher />}</div>
         </div>
         <div className="auth__content">
           <Link to="/" className="auth__logo">

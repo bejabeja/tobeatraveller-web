@@ -1,0 +1,61 @@
+.guest-menu {
+  &__button {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    // Its lines end where the page does, not its touch area.
+    margin-right: -10px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-color);
+    font-size: min(1.625rem, 32px);
+    cursor: pointer;
+  }
+
+  &__pages {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li + li {
+      border-top: 1px solid var(--border-color);
+    }
+  }
+
+  &__page {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    min-height: 52px;
+    padding: var(--space-xs) 0;
+    color: var(--text-color);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+
+    svg {
+      flex-shrink: 0;
+      color: var(--text-secondary-color);
+    }
+
+    &[aria-current="page"] {
+      color: var(--accent-color);
+    }
+  }
+
+  &__label {
+    margin-bottom: var(--space-xs);
+    color: var(--text-secondary-color);
+    font-size: var(--text-small);
+  }
+
+  &__languages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+}

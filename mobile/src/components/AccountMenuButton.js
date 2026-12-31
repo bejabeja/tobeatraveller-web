@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +30,7 @@ const GUEST_SIGN_IN_ITEMS = [
 ];
 
 const GUEST_INFO_ITEMS = [
+  { screen: 'Subscription', icon: 'sparkles-outline', labelKey: 'footer.plans' },
   { screen: 'Terms', icon: 'document-text-outline', labelKey: 'legalTerms.documentTitle' },
   { screen: 'PrivacyPolicy', icon: 'shield-checkmark-outline', labelKey: 'legalPrivacy.documentTitle' },
   { screen: 'Contact', icon: 'help-circle-outline', labelKey: 'settings.contactUs' },
@@ -37,7 +38,7 @@ const GUEST_INFO_ITEMS = [
 
 // Everything that is not a tab, reachable from the first two screens: the tools,
 // the plan and the settings, instead of living inside the profile.
-// Without a session only what needs no account is offered: signing in, the language and the legal pages.
+// Without a session only what needs no account is offered: signing in, the language, the plans and the legal pages.
 const AccountMenuButton = ({ navigation, color = THEME.paragraph, style, isGuest = false }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -81,41 +82,44 @@ const AccountMenuButton = ({ navigation, color = THEME.paragraph, style, isGuest
                 <Ionicons name="close" size={22} color={THEME.secondary} />
               </TouchableOpacity>
             </View>
-            {isGuest ? (
-              <>
-                <Text style={styles.guestValue}>{t('guestPrompt.menuValue')}</Text>
-                {GUEST_SIGN_IN_ITEMS.map(renderItem)}
-                <View style={styles.divider} />
-                <TouchableOpacity style={styles.item} onPress={() => setLanguagesOpen(openNow => !openNow)} accessibilityRole="button" accessibilityState={{ expanded: languagesOpen }}>
-                  <Ionicons name="language-outline" size={22} color={THEME.paragraph} />
-                  <Text style={styles.itemText}>{t('settings.language')}</Text>
-                  <Text style={styles.itemValue}>{currentLanguage?.flag} {currentLanguage?.name}</Text>
-                  <Ionicons name={languagesOpen ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.secondary} />
-                </TouchableOpacity>
-                {languagesOpen && APP_LANGUAGES.map(({ code, flag, name }) => (
-                  <TouchableOpacity
-                    key={code}
-                    style={styles.languageOption}
-                    onPress={() => { changeLanguage(code); setLanguagesOpen(false); }}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: code === currentLanguageCode }}
-                  >
-                    <Text style={[styles.languageText, code === currentLanguageCode && styles.languageTextSelected]}>{flag} {name}</Text>
-                    {code === currentLanguageCode && <Ionicons name="checkmark" size={18} color={COLORS.accent} />}
+            {/* With the languages open it does not fit on a small phone. */}
+            <ScrollView style={styles.body}>
+              {isGuest ? (
+                <>
+                  <Text style={styles.guestValue}>{t('guestPrompt.menuValue')}</Text>
+                  {GUEST_SIGN_IN_ITEMS.map(renderItem)}
+                  <View style={styles.divider} />
+                  <TouchableOpacity style={styles.item} onPress={() => setLanguagesOpen(openNow => !openNow)} accessibilityRole="button" accessibilityState={{ expanded: languagesOpen }}>
+                    <Ionicons name="language-outline" size={22} color={THEME.paragraph} />
+                    <Text style={styles.itemText}>{t('settings.language')}</Text>
+                    <Text style={styles.itemValue}>{currentLanguage?.flag} {currentLanguage?.name}</Text>
+                    <Ionicons name={languagesOpen ? 'chevron-up' : 'chevron-down'} size={18} color={THEME.secondary} />
                   </TouchableOpacity>
-                ))}
-                {GUEST_INFO_ITEMS.map(renderItem)}
-              </>
-            ) : (
-              <>
-                <Text style={styles.section}>{t('home.yourTools')}</Text>
-                {TOOLS.map(renderItem)}
-                <View style={styles.divider} />
-                {ACCOUNT_ITEMS.map((item) => renderItem(
-                  item.screen === 'Subscription' && isBetaFree ? { ...item, labelKey: 'nav.subscriptionBeta' } : item
-                ))}
-              </>
-            )}
+                  {languagesOpen && APP_LANGUAGES.map(({ code, flag, name }) => (
+                    <TouchableOpacity
+                      key={code}
+                      style={styles.languageOption}
+                      onPress={() => { changeLanguage(code); setLanguagesOpen(false); }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: code === currentLanguageCode }}
+                    >
+                      <Text style={[styles.languageText, code === currentLanguageCode && styles.languageTextSelected]}>{flag} {name}</Text>
+                      {code === currentLanguageCode && <Ionicons name="checkmark" size={18} color={COLORS.accent} />}
+                    </TouchableOpacity>
+                  ))}
+                  {GUEST_INFO_ITEMS.map(renderItem)}
+                </>
+              ) : (
+                <>
+                  <Text style={styles.section}>{t('home.yourTools')}</Text>
+                  {TOOLS.map(renderItem)}
+                  <View style={styles.divider} />
+                  {ACCOUNT_ITEMS.map((item) => renderItem(
+                    item.screen === 'Subscription' && isBetaFree ? { ...item, labelKey: 'nav.subscriptionBeta' } : item
+                  ))}
+                </>
+              )}
+            </ScrollView>
           </Pressable>
         </Pressable>
       </Modal>
@@ -126,7 +130,9 @@ const AccountMenuButton = ({ navigation, color = THEME.paragraph, style, isGuest
 const styles = StyleSheet.create({
   button: { padding: 4 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
+  body: { flexGrow: 0 },
   sheet: {
+    maxHeight: '90%',
     backgroundColor: THEME.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20,
     paddingHorizontal: 16, paddingTop: 16,
     ...shadow(8, 0.15, 16, 0),

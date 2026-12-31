@@ -981,7 +981,7 @@
     "aboutKm": "unos {{km}} km",
     "dayByDay": "Itinerario día a día",
     "sleep": "Dormir",
-    "sleepAt": "Duermes en {{place}}",
+    "sleepAt": "Para dormir: {{place}}",
     "stopCount_one": "{{count}} parada",
     "stopCount_other": "{{count}} paradas",
     "stopCount_many": "{{count}} paradas",

@@ -4,8 +4,10 @@ import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
 import { isNotFoundError } from "@tobeatraveller/shared";
+import GuestMenu from "../../components/navbar/GuestMenu";
 import Comments from "../../components/itineraries/comments/Comments";
 import { useGoBack } from "../../hooks/useGoBack";
+import { useIsPhone } from "../../hooks/useScreen";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { getItineraryById } from "../../services/itinerary";
 import { selectIsAuthenticated } from "../../store/auth/authSelectors";
@@ -19,6 +21,7 @@ const TripComments = () => {
   const { t } = useTranslation();
   const { id } = useParams();
   const isAuthenticated = useSelector(selectIsAuthenticated);
+  const isPhone = useIsPhone();
   const goBack = useGoBack(`/itinerary/${id}`);
   const [itinerary, setItinerary] = useState(null);
   const [error, setError] = useState(null);
@@ -52,6 +55,7 @@ const TripComments = () => {
                 <IoChevronBackOutline aria-hidden="true" />
               </button>
               <h1 className="trip-comments__title">{t("comments.title")} · {count}</h1>
+              {isPhone && !isAuthenticated && <GuestMenu />}
             </div>
             <Link to={`/itinerary/${itinerary.id}`} className="trip-comments__trip">{itinerary.title}</Link>
           </header>

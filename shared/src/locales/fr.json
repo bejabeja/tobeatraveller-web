@@ -981,7 +981,7 @@
     "aboutKm": "environ {{km}} km",
     "dayByDay": "Jour par jour",
     "sleep": "Dormir",
-    "sleepAt": "Nuit à {{place}}",
+    "sleepAt": "Nuit : {{place}}",
     "stopCount_one": "{{count}} étape",
     "stopCount_other": "{{count}} étapes",
     "stopCount_many": "{{count}} étapes",

@@ -6,6 +6,7 @@ import { formatTripDates, ownCoverPhotoUrl, showsTripDates } from "@tobeatravell
 import { getVehicleTypeIcon } from "../../assets/icons";
 import CoverCredit from "../../components/coverCredit/CoverCredit";
 import HeroCarousel from "../../components/itineraries/HeroCarousel";
+import GuestMenu from "../../components/navbar/GuestMenu";
 import TripActionsMenu from "../../components/itineraries/TripActionsMenu";
 import { useGoBack } from "../../hooks/useGoBack";
 import { useLike } from "../../hooks/useLike";
@@ -62,6 +63,7 @@ const TripHero = ({ itinerary, author, isMine, saveRef, onShare, onReport, onDup
             : [{ key: "report", label: t("report.button"), Icon: IoFlagOutline, onSelect: onReport }]}
         />
       )}
+      {isPhone && !isAuthenticated && <GuestMenu className="action-icon-btn" />}
     </div>
   );
 
@@ -78,7 +80,13 @@ const TripHero = ({ itinerary, author, isMine, saveRef, onShare, onReport, onDup
       <div className="itinerary__hero-back">
         {isPhone && !isAuthenticated ? (
           // From a link there is nothing to go back to: whose page it is, and the way in.
-          <Link to="/" className="itinerary__hero-logo"><img src="/logo.svg" alt="ToBeATraveller" height="26" /></Link>
+          <Link to="/" className="itinerary__hero-logo">
+            <picture>
+              {/* Beside the buttons there is no room for it whole on most phones. */}
+              <source media="(max-width: 26.5em)" srcSet="/logo-mark.svg" />
+              <img src="/logo.svg" alt="ToBeATraveller" height="26" />
+            </picture>
+          </Link>
         ) : (
           <button type="button" className="action-icon-btn" onClick={goBack} title={t("common.back")} aria-label={t("common.back")}>
             <IoArrowBackOutline />

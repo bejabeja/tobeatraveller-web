@@ -1,14 +1,15 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useNavigate } from "react-router-dom";
 
 let mockAuthenticated;
 
 let mockBillingOn = false;
 let mockRole = "user";
+const mockChangeLanguage = jest.fn();
 jest.mock("react-redux", () => ({
   useSelector: (selector) => selector(),
 }));
-jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es", changeLanguage: jest.fn() } }) }));
+jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "es", changeLanguage: mockChangeLanguage } }) }));
 jest.mock("../../store/auth/authSelectors", () => ({ selectIsAuthenticated: () => mockAuthenticated }));
 jest.mock("../../store/user/userInfoSelectors", () => ({ selectMe: () => (mockAuthenticated ? { id: "u1", username: "tbat", role: mockRole } : null), selectMyItineraries: () => [{ id: "mine" }] }));
 jest.mock("@tobeatraveller/shared", () => ({
@@ -145,10 +146,68 @@ describe("Navbar for whoever has no account", () => {
   });
 });
 
+describe("Navbar on a phone: the menu for whoever has no account", () => {
+  beforeEach(() => { mockAuthenticated = false; });
+
+  const openMenuAt = (path) => {
+    const { container } = render(<MemoryRouter initialEntries={[path]}><Navbar /></MemoryRouter>);
+    fireEvent.click(within(container.querySelector(".mobile-header")).getByRole("button", { name: "nav.menu" }));
+    return within(screen.getByRole("dialog"));
+  };
+
+  // Regression: the plans could only be reached from the footer, and the home had no menu.
+  it.each(["/", "/explore", "/search", "/subscription", "/itinerary/r1/draft"])("leads from %s to every page", (path) => {
+    const menu = openMenuAt(path);
+
+    const pages = within(menu.getByRole("navigation")).getAllByRole("link").map((link) => link.getAttribute("href"));
+    expect(pages).toEqual(["/explore", "/subscription", "/checklist", "/calculadora", "/contact"]);
+    expect(menu.getByRole("link", { name: "nav.login" })).toHaveAttribute("href", "/login");
+    expect(menu.getByRole("link", { name: "nav.createAccountBtn" })).toHaveAttribute("href", "/register");
+  });
+
+  it("closes on going to a page", () => {
+    fireEvent.click(openMenuAt("/").getByRole("link", { name: "footer.plans" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("changes the language", () => {
+    fireEvent.click(openMenuAt("/").getByRole("button", { name: "Català" }));
+
+    expect(mockChangeLanguage).toHaveBeenCalledWith("ca");
+  });
+
+  it("is not there with an account, which has its own", () => {
+    mockAuthenticated = true;
+    render(<MemoryRouter initialEntries={["/terms"]}><Navbar /></MemoryRouter>);
+
+    expect(screen.queryByRole("button", { name: "nav.menu" })).not.toBeInTheDocument();
+  });
+});
+
+const GoBack = () => {
+  const navigate = useNavigate();
+  return <button type="button" onClick={() => navigate(-1)}>go back</button>;
+};
+
+// Regression: with the gesture to go back, the window stayed open over the page before.
+describe("Navbar on a phone: going back with a window open", () => {
+  it.each([["the menu", false, "nav.menu"], ["what to add", true, "nav.add"]])("closes %s", (_name, signedIn, button) => {
+    mockAuthenticated = signedIn;
+    render(<MemoryRouter initialEntries={["/terms", "/itinerary/r1"]} initialIndex={1}><Navbar /><GoBack /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: button }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("go back"));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
 describe("Navbar on a phone: the bar with the logo", () => {
   const phoneHeader = (path) => render(<MemoryRouter initialEntries={[path]}><Navbar /></MemoryRouter>).container.querySelector(".mobile-header");
 
-  it.each(["/", "/notifications", "/explore", "/explore/people", "/@jane", "/profile/u1", "/profile/u1/followers", "/profile/u1/passport", "/profile/edit/u1", "/settings", "/invite", "/subscription", "/contact", "/tools", "/van-log", "/supplies", "/life-diary", "/vehicle", "/packing-checklist", "/packing-checklist/l1"])("leaves %s its own top when signed in", (path) => {
+  it.each(["/", "/notifications", "/explore", "/explore/people", "/search", "/@jane", "/profile/u1", "/profile/u1/followers", "/profile/u1/passport", "/profile/edit/u1", "/settings", "/invite", "/subscription", "/contact", "/tools", "/van-log", "/supplies", "/life-diary", "/vehicle", "/packing-checklist", "/packing-checklist/l1"])("leaves %s its own top when signed in", (path) => {
     mockAuthenticated = true;
 
     expect(phoneHeader(path)).not.toBeInTheDocument();

@@ -1,5 +1,6 @@
 let mockUser = { id: 'user-1', isPremium: false, isTrialEligible: true };
 let mockBillingEnabled = true;
+let mockAuthenticated = true;
 let mockAppConfigLoaded = true;
 
 jest.mock('@react-navigation/native', () => {
@@ -22,7 +23,7 @@ jest.mock('@tobeatraveller/shared', () => ({
   ...jest.requireActual('../../../../shared/src/utils/formatLocale.js'),
   ...jest.requireActual('../../../../shared/src/utils/subscriptionView.js'),
   ...jest.requireActual('../../../../shared/src/utils/analyticsEvents.js'),
-  selectIsAuthenticated: () => true,
+  selectIsAuthenticated: () => mockAuthenticated,
   selectBillingEnabled: () => mockBillingEnabled,
   selectAppConfigLoaded: () => mockAppConfigLoaded,
   selectMe: () => mockUser,
@@ -50,6 +51,7 @@ const eventsNamed = (name) => trackEvent.mock.calls.filter(([event]) => event ==
 beforeEach(() => {
   mockUser = { id: 'user-1', isPremium: false, isTrialEligible: true };
   mockBillingEnabled = true;
+  mockAuthenticated = true;
   mockAppConfigLoaded = true;
 });
 
@@ -568,6 +570,20 @@ describe('while billing is off (public beta)', () => {
     jest.clearAllMocks();
     mockBillingEnabled = false;
     getMySubscription.mockResolvedValue(null);
+  });
+
+  // Regression: the guest menu leads here, where there was nothing to do next.
+  it('lets whoever has no account create one, and only them', async () => {
+    await renderBeta();
+    expect(screen.queryByText('nav.joinFree')).toBeNull();
+    screen.unmount();
+
+    mockAuthenticated = false;
+    const navigation = { navigate: jest.fn(), goBack: jest.fn() };
+    render(<SubscriptionScreen navigation={navigation} />);
+    fireEvent.press(screen.getByText('nav.joinFree'));
+
+    expect(navigation.navigate).toHaveBeenCalledWith('Register');
   });
 
   it('says it is free right now with everything included', async () => {

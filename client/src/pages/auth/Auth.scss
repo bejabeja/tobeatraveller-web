@@ -22,7 +22,7 @@
     padding: var(--space-xs) var(--page-gutter) calc(var(--space-xl) + env(safe-area-inset-bottom));
   }
 
-  // There is no menu on these pages: without the language here, someone whose browser is in
+  // The top menu is not on these pages: without the language here, someone whose browser is in
   // another one has no way to read them in theirs.
   &__bar {
     display: flex;
@@ -30,7 +30,7 @@
     min-height: 44px;
   }
 
-  &__lang {
+  &__menu {
     width: fit-content;
     margin-left: auto;
   }

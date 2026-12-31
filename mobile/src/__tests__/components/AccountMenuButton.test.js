@@ -74,16 +74,17 @@ describe('without a session', () => {
     expect(screen.getByText('guestPrompt.menuValue')).toBeTruthy();
   });
 
-  it('offers no tool, plan, settings or feedback, which need an account', () => {
+  it('offers no tool, settings or feedback, which need an account', () => {
     renderGuestMenu();
 
-    ['nav.vanLog', 'nav.supplies', 'nav.subscription', 'referral.accountCardTitle', 'feedback.entry', 'nav.settings']
+    ['nav.vanLog', 'nav.supplies', 'referral.accountCardTitle', 'feedback.entry', 'nav.settings']
       .forEach((label) => expect(screen.queryByText(label)).toBeNull());
   });
 
   it.each([
     ['nav.login', 'Login'],
     ['nav.createAccountBtn', 'Register'],
+    ['footer.plans', 'Subscription'],
     ['legalTerms.documentTitle', 'Terms'],
     ['legalPrivacy.documentTitle', 'PrivacyPolicy'],
     ['settings.contactUs', 'Contact'],
