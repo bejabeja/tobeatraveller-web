@@ -1,0 +1,2615 @@
+[
+  {
+    "number": 28,
+    "account": "tobeatraveller_costas",
+    "title": "5 Days on the Costa Cálida by Van: Calblanque, Cartagena and Águilas",
+    "description": "Murcia's coast by van, from the salt pans of the Mar Menor to the coves of Águilas, about 190 km. Autumn is a good time: the sea keeps the warmth of the summer and the beaches empty out. Calblanque is a protected park where you can't sleep in a van, so the route moves between campsites on the coast.",
+    "locationName": "Costa Cálida",
+    "locationLabel": "Costa Cálida, Murcia, Spain",
+    "latitude": 37.60483,
+    "longitude": -1.15929,
+    "countryCode": "ES",
+    "startDate": "2026-10-10",
+    "endDate": "2026-10-14",
+    "totalDays": 5,
+    "budget": 350,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Playa_en_Calblanque.jpg/1280px-Playa_en_Calblanque.jpg",
+    "photoCredit": {
+      "author": "I HQ",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Playa_en_Calblanque.jpg"
+    },
+    "spanish": {
+      "title": "5 días por la Costa Cálida en furgo: Calblanque, Cartagena y Águilas",
+      "locationName": "Costa Cálida",
+      "description": "La costa de Murcia en furgo, de las salinas del Mar Menor a las calas de Águilas, unos 190 km. El otoño es buen momento: el mar guarda el calor del verano y las playas se vacían. Calblanque es un parque protegido donde no se puede dormir en furgo, así que la ruta va de camping en camping por la costa.",
+      "locationLabel": "Costa Cálida, Murcia, España"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "nature",
+        "title": "San Pedro del Pinatar Salt Pans",
+        "label": "San Pedro del Pinatar, Murcia, Spain",
+        "latitude": 37.83337,
+        "longitude": -0.763811,
+        "description": "Salt pans between two seas, with flamingos most of the year. The path along the old windmills is flat and easy.",
+        "spanish": {
+          "title": "Salinas de San Pedro del Pinatar",
+          "description": "Salinas entre dos mares, con flamencos casi todo el año. El paseo junto a los molinos viejos es llano y fácil."
+        }
+      },
+      {
+        "day": 1,
+        "category": "monument",
+        "title": "Cabo de Palos Lighthouse",
+        "label": "Cabo de Palos, Cartagena, Spain",
+        "latitude": 37.634689,
+        "longitude": -0.690265,
+        "description": "A tall lighthouse on the rocks and a small harbour below. Try caldero, the local rice cooked in fish stock.",
+        "spanish": {
+          "title": "Faro de Cabo de Palos",
+          "description": "Un faro alto sobre las rocas y un puerto pequeño a sus pies. Prueba el caldero, el arroz de la zona hecho con caldo de pescado."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Campsite near Cabo de Palos",
+        "label": "Cabo de Palos, Cartagena, Spain",
+        "latitude": 37.628973,
+        "longitude": -0.74434,
+        "description": "Day 1: about 55 km. Two nights in the same spot, so you can leave everything set up.",
+        "spanish": {
+          "title": "Camping cerca de Cabo de Palos",
+          "description": "Día 1: unos 55 km. Dos noches en el mismo sitio, así puedes dejarlo todo montado."
+        }
+      },
+      {
+        "day": 2,
+        "category": "beach",
+        "title": "Calblanque",
+        "label": "Parque Regional de Calblanque, Cartagena, Spain",
+        "latitude": 37.606627,
+        "longitude": -0.746747,
+        "description": "Golden beaches, fossil dunes and not one building. In July and August cars can't go in by day and a bus takes you down; on weekends in spring and early autumn they let cars in only until it is full, so go early.",
+        "spanish": {
+          "title": "Calblanque",
+          "description": "Playas doradas, dunas fósiles y ni un edificio. En julio y agosto no dejan entrar en coche de día y te baja un autobús; los fines de semana de primavera y principios de otoño solo entran coches hasta que se llena, así que ve pronto."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Campsite near Cabo de Palos",
+        "label": "Cabo de Palos, Cartagena, Spain",
+        "latitude": 37.628973,
+        "longitude": -0.74434,
+        "description": "Day 2: about 14 km there and back. Second night in the same spot.",
+        "spanish": {
+          "title": "Camping cerca de Cabo de Palos",
+          "description": "Día 2: unos 14 km ida y vuelta. Segunda noche en el mismo sitio."
+        }
+      },
+      {
+        "day": 3,
+        "category": "monument",
+        "title": "Roman Theatre of Cartagena",
+        "label": "Cartagena, Murcia, Spain",
+        "latitude": 37.59961,
+        "longitude": -0.984166,
+        "description": "A Roman theatre that spent centuries hidden under the houses of the old town. Leave the van by the harbour and walk.",
+        "spanish": {
+          "title": "Teatro Romano de Cartagena",
+          "description": "Un teatro romano que pasó siglos escondido bajo las casas del casco antiguo. Deja la furgo cerca del puerto y ve andando."
+        }
+      },
+      {
+        "day": 3,
+        "category": "beach",
+        "title": "Bolnuevo",
+        "label": "Bolnuevo, Mazarrón, Spain",
+        "latitude": 37.565666,
+        "longitude": -1.306699,
+        "description": "A long beach with coves to the west, reached along a track. Good for a late swim.",
+        "spanish": {
+          "title": "Bolnuevo",
+          "description": "Una playa larga con calas hacia el oeste, a las que se llega por una pista. Buena para el último baño del día."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Campsite in Bolnuevo",
+        "label": "Bolnuevo, Mazarrón, Spain",
+        "latitude": 37.562959,
+        "longitude": -1.302647,
+        "description": "Day 3: about 70 km. Fill up with water and empty here.",
+        "spanish": {
+          "title": "Camping en Bolnuevo",
+          "description": "Día 3: unos 70 km. Carga agua y vacía aquí."
+        }
+      },
+      {
+        "day": 4,
+        "category": "nature",
+        "title": "Bolnuevo Erosions",
+        "label": "Bolnuevo, Mazarrón, Spain",
+        "latitude": 37.564807,
+        "longitude": -1.313688,
+        "description": "Yellow sandstone carved by wind and water into mushrooms, right across from the beach. Best in the first light.",
+        "spanish": {
+          "title": "Erosiones de Bolnuevo",
+          "description": "Arenisca amarilla que el viento y el agua han tallado en forma de setas, justo enfrente de la playa. Mejor con la primera luz."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Águilas",
+        "label": "Águilas, Murcia, Spain",
+        "latitude": 37.409963,
+        "longitude": -1.580492,
+        "description": "A fishing town between two bays, with fish straight from the boats in the bars by the harbour.",
+        "spanish": {
+          "title": "Águilas",
+          "description": "Un pueblo pescador entre dos bahías, con pescado recién traído en los bares del puerto."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Campsite near Águilas",
+        "label": "Águilas, Murcia, Spain",
+        "latitude": 37.392119,
+        "longitude": -1.60996,
+        "description": "Day 4: about 45 km.",
+        "spanish": {
+          "title": "Camping cerca de Águilas",
+          "description": "Día 4: unos 45 km."
+        }
+      },
+      {
+        "day": 5,
+        "category": "monument",
+        "title": "Castle of San Juan de las Águilas",
+        "label": "Águilas, Murcia, Spain",
+        "latitude": 37.401362,
+        "longitude": -1.579635,
+        "description": "Climb to the castle for the view over both bays.",
+        "spanish": {
+          "title": "Castillo de San Juan de las Águilas",
+          "description": "Sube al castillo para ver las dos bahías."
+        }
+      },
+      {
+        "day": 5,
+        "category": "beach",
+        "title": "La Carolina Beach",
+        "label": "Águilas, Murcia, Spain",
+        "latitude": 37.37629,
+        "longitude": -1.628315,
+        "description": "Day 5: about 11 km. One of the Cuatro Calas, four coves of fine sand by the border with Almería, to end the route with a swim.",
+        "spanish": {
+          "title": "Playa de la Carolina",
+          "description": "Día 5: unos 11 km. Una de las Cuatro Calas, de arena fina, casi en el límite con Almería, para acabar la ruta con un baño."
+        }
+      }
+    ]
+  },
+  {
+    "number": 29,
+    "account": "tobeatraveller_costas",
+    "title": "6 Days on the Costa Brava by Van: Tossa de Mar to Cap de Creus",
+    "description": "Pine trees down to the water, white fishing villages and medieval towns a few kilometres inland, about 180 km by van. Go in June or September: in July and August the coves fill up early and the campsites need booking. Many towns on this coast ban sleeping in a van on the street, so the route goes from campsite to campsite.",
+    "locationName": "Costa Brava",
+    "locationLabel": "Costa Brava, Girona, Spain",
+    "latitude": 42.017844,
+    "longitude": 3.124975,
+    "countryCode": "ES",
+    "startDate": "2026-06-06",
+    "endDate": "2026-06-11",
+    "totalDays": 6,
+    "budget": 550,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Calella_de_Palafrugell_-_53619347398.jpg/1280px-Calella_de_Palafrugell_-_53619347398.jpg",
+    "photoCredit": {
+      "author": "Jorge Franganillo",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Calella_de_Palafrugell_-_53619347398.jpg"
+    },
+    "spanish": {
+      "title": "6 días por la Costa Brava en furgo: de Tossa de Mar al Cap de Creus",
+      "locationName": "Costa Brava",
+      "description": "Pinos hasta el agua, pueblos blancos de pescadores y villas medievales a pocos kilómetros del mar, unos 180 km en furgo. Ve en junio o en septiembre: en julio y agosto las calas se llenan pronto y hay que reservar camping. Muchos pueblos de esta costa prohíben dormir en furgo en la calle, así que la ruta va de camping en camping.",
+      "locationLabel": "Costa Brava, Girona, España"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "monument",
+        "title": "Tossa de Mar Old Town",
+        "label": "Tossa de Mar, Girona, Spain",
+        "latitude": 41.716774,
+        "longitude": 2.934032,
+        "description": "A walled old town on a headland over the beach. Walk up to the lighthouse for the view.",
+        "spanish": {
+          "title": "Vila Vella de Tossa de Mar",
+          "description": "Un casco antiguo amurallado sobre la playa. Sube andando hasta el faro para ver las vistas."
+        }
+      },
+      {
+        "day": 1,
+        "category": "city",
+        "title": "Sant Feliu de Guíxols",
+        "label": "Sant Feliu de Guíxols, Girona, Spain",
+        "latitude": 41.783883,
+        "longitude": 3.028319,
+        "description": "The road from Tossa is one bend after another above the sea: slow, narrow and beautiful.",
+        "spanish": {
+          "title": "Sant Feliu de Guíxols",
+          "description": "La carretera desde Tossa es una curva tras otra sobre el mar: lenta, estrecha y preciosa."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Campsite near Platja d'Aro",
+        "label": "Platja d'Aro, Girona, Spain",
+        "latitude": 41.805905,
+        "longitude": 3.0631,
+        "description": "Day 1: about 30 km.",
+        "spanish": {
+          "title": "Camping cerca de Platja d'Aro",
+          "description": "Día 1: unos 30 km."
+        }
+      },
+      {
+        "day": 2,
+        "category": "city",
+        "title": "Calella de Palafrugell",
+        "label": "Calella de Palafrugell, Girona, Spain",
+        "latitude": 41.889723,
+        "longitude": 3.180592,
+        "description": "White arches and boats on the sand. Take the coastal path to Llafranc, about half an hour each way.",
+        "spanish": {
+          "title": "Calella de Palafrugell",
+          "description": "Arcos blancos y barcas en la arena. Haz el camino de ronda hasta Llafranc, una media hora por trayecto."
+        }
+      },
+      {
+        "day": 2,
+        "category": "beach",
+        "title": "Aiguablava",
+        "label": "Begur, Girona, Spain",
+        "latitude": 41.93407,
+        "longitude": 3.216087,
+        "description": "Clear, shallow water between pines. The road down is steep and parking is scarce: go early or late.",
+        "spanish": {
+          "title": "Aiguablava",
+          "description": "Agua clara y poco profunda entre pinos. La bajada es empinada y hay poco sitio para aparcar: ve pronto o tarde."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Campsite near Begur",
+        "label": "Begur, Girona, Spain",
+        "latitude": 41.941206,
+        "longitude": 3.199219,
+        "description": "Day 2: about 40 km.",
+        "spanish": {
+          "title": "Camping cerca de Begur",
+          "description": "Día 2: unos 40 km."
+        }
+      },
+      {
+        "day": 3,
+        "category": "city",
+        "title": "Pals",
+        "label": "Pals, Girona, Spain",
+        "latitude": 41.970989,
+        "longitude": 3.146037,
+        "description": "A medieval village of golden stone over the rice fields.",
+        "spanish": {
+          "title": "Pals",
+          "description": "Un pueblo medieval de piedra dorada sobre los arrozales."
+        }
+      },
+      {
+        "day": 3,
+        "category": "city",
+        "title": "Peratallada",
+        "label": "Peratallada, Girona, Spain",
+        "latitude": 41.977814,
+        "longitude": 3.089882,
+        "description": "A moat cut into the rock and arcaded streets. Leave the van at the car park outside.",
+        "spanish": {
+          "title": "Peratallada",
+          "description": "Un foso excavado en la roca y calles con soportales. Deja la furgo en el aparcamiento de fuera."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Campsite in L'Estartit",
+        "label": "L'Estartit, Girona, Spain",
+        "latitude": 42.052286,
+        "longitude": 3.190534,
+        "description": "Day 3: about 35 km. Opposite are the Medes Islands, a marine reserve loved by divers.",
+        "spanish": {
+          "title": "Camping en L'Estartit",
+          "description": "Día 3: unos 35 km. Enfrente están las islas Medes, una reserva marina muy querida por los buceadores."
+        }
+      },
+      {
+        "day": 4,
+        "category": "monument",
+        "title": "Ruins of Empúries",
+        "label": "L'Escala, Girona, Spain",
+        "latitude": 42.133158,
+        "longitude": 3.118219,
+        "description": "A Greek and then Roman city beside the beach, the door by which both came into the peninsula.",
+        "spanish": {
+          "title": "Ruinas de Empúries",
+          "description": "Una ciudad griega y luego romana junto a la playa, por donde ambas entraron en la península."
+        }
+      },
+      {
+        "day": 4,
+        "category": "nature",
+        "title": "Aiguamolls de l'Empordà",
+        "label": "Castelló d'Empúries, Girona, Spain",
+        "latitude": 42.2247,
+        "longitude": 3.0923,
+        "description": "Marshes with storks, herons and hides by the path. Bring mosquito repellent.",
+        "spanish": {
+          "title": "Aiguamolls de l'Empordà",
+          "description": "Marismas con cigüeñas, garzas y observatorios junto al camino. Lleva repelente de mosquitos."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Campsite near Roses",
+        "label": "Roses, Girona, Spain",
+        "latitude": 42.266374,
+        "longitude": 3.163726,
+        "description": "Day 4: about 50 km. Fill up with water before the cape.",
+        "spanish": {
+          "title": "Camping cerca de Roses",
+          "description": "Día 4: unos 50 km. Carga agua antes de subir al cabo."
+        }
+      },
+      {
+        "day": 5,
+        "category": "city",
+        "title": "Cadaqués",
+        "label": "Cadaqués, Girona, Spain",
+        "latitude": 42.289348,
+        "longitude": 3.275216,
+        "description": "The white village of Dalí, at the end of a road full of bends. The streets are too tight for a van: use the car park at the entrance.",
+        "spanish": {
+          "title": "Cadaqués",
+          "description": "El pueblo blanco de Dalí, al final de una carretera llena de curvas. Las calles son demasiado estrechas para una furgo: usa el aparcamiento de la entrada."
+        }
+      },
+      {
+        "day": 5,
+        "category": "monument",
+        "title": "Dalí House in Portlligat",
+        "label": "Portlligat, Cadaqués, Spain",
+        "latitude": 42.293265,
+        "longitude": 3.286009,
+        "description": "The fishermen's huts that Dalí turned into his home. Visits are in small groups and only with a booking.",
+        "spanish": {
+          "title": "Casa de Dalí en Portlligat",
+          "description": "Las barracas de pescadores que Dalí convirtió en su casa. Se visita en grupos pequeños y solo con reserva."
+        }
+      },
+      {
+        "day": 5,
+        "category": "camping",
+        "title": "Campsite in Cadaqués",
+        "label": "Cadaqués, Girona, Spain",
+        "latitude": 42.292628,
+        "longitude": 3.282885,
+        "description": "Day 5: about 19 km.",
+        "spanish": {
+          "title": "Camping en Cadaqués",
+          "description": "Día 5: unos 19 km."
+        }
+      },
+      {
+        "day": 6,
+        "category": "nature",
+        "title": "Cap de Creus",
+        "label": "Cap de Creus, Cadaqués, Spain",
+        "latitude": 42.318913,
+        "longitude": 3.315917,
+        "description": "Day 6: about 7 km. The easternmost point of mainland Spain, a moon of dark rock shaped by the north wind. Motorhomes can't use this road, and from June to September it is closed to all cars by day: leave the van in Cadaqués and go up by bus.",
+        "spanish": {
+          "title": "Cap de Creus",
+          "description": "Día 6: unos 7 km. El punto más al este de la España peninsular, una luna de roca oscura esculpida por la tramontana. Las autocaravanas no pueden subir por esta carretera, y de junio a septiembre se cierra de día a todos los coches: deja la furgo en Cadaqués y sube en autobús."
+        }
+      }
+    ]
+  },
+  {
+    "number": 30,
+    "account": "tobeatraveller_espana",
+    "title": "5 Days from the Ebro Delta to Matarraña by Van: Rice Fields and Stone Villages",
+    "description": "From rice fields at sea level to the limestone of Els Ports and the villages of Matarraña, about 260 km and hardly any traffic. In spring the paddies are flooded and turn into mirrors. The delta is a natural park with rules on where to park at night, so sleep at campsites and marked areas.",
+    "locationName": "Ebro Delta and Matarraña",
+    "locationLabel": "Ebro Delta and Matarraña, Spain",
+    "latitude": 40.805891,
+    "longitude": 0.458958,
+    "countryCode": "ES",
+    "startDate": "2026-05-09",
+    "endDate": "2026-05-13",
+    "totalDays": 5,
+    "budget": 350,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Espa%C3%B1a_21.jpg/1280px-Espa%C3%B1a_21.jpg",
+    "photoCredit": {
+      "author": "Gargarapalvin",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Espa%C3%B1a_21.jpg"
+    },
+    "spanish": {
+      "title": "5 días del Delta del Ebro al Matarraña en furgo: arrozales y pueblos de piedra",
+      "locationName": "Delta del Ebro y Matarraña",
+      "description": "De los arrozales a nivel del mar a la caliza de Els Ports y los pueblos del Matarraña, unos 260 km y casi sin tráfico. En primavera inundan los campos de arroz y parecen espejos. El delta es un parque natural con normas sobre dónde pasar la noche, así que duerme en campings y áreas señalizadas.",
+      "locationLabel": "Delta del Ebro y Matarraña, España"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "nature",
+        "title": "Riumar and the Mouth of the Ebro",
+        "label": "Riumar, Deltebre, Spain",
+        "latitude": 40.726643,
+        "longitude": 0.836848,
+        "description": "Dunes, a wooden walkway and the river meeting the sea. Boats leave from here to the mouth.",
+        "spanish": {
+          "title": "Riumar y la desembocadura del Ebro",
+          "description": "Dunas, una pasarela de madera y el río llegando al mar. Desde aquí salen barcos hasta la desembocadura."
+        }
+      },
+      {
+        "day": 1,
+        "category": "nature",
+        "title": "Punta del Fangar",
+        "label": "Deltebre, Tarragona, Spain",
+        "latitude": 40.784641,
+        "longitude": 0.760075,
+        "description": "A tongue of sand with a lighthouse alone in the middle. You walk along the shore; in the breeding season part of it is closed for the birds.",
+        "spanish": {
+          "title": "Punta del Fangar",
+          "description": "Una lengua de arena con un faro solo en medio. Se camina por la orilla; en época de cría cierran una parte por las aves."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Campsite in the Ebro Delta",
+        "label": "Deltebre, Tarragona, Spain",
+        "latitude": 40.720917,
+        "longitude": 0.850553,
+        "description": "Day 1: about 40 km. Mosquito nets on the windows, you will be glad of them.",
+        "spanish": {
+          "title": "Camping en el Delta del Ebro",
+          "description": "Día 1: unos 40 km. Pon las mosquiteras en las ventanas, lo agradecerás."
+        }
+      },
+      {
+        "day": 2,
+        "category": "city",
+        "title": "Poblenou del Delta",
+        "label": "Poblenou del Delta, Amposta, Spain",
+        "latitude": 40.645791,
+        "longitude": 0.687172,
+        "description": "Low white houses between canals. Rent bikes: everything is flat.",
+        "spanish": {
+          "title": "Poblenou del Delta",
+          "description": "Casas blancas y bajas entre canales. Alquila bicis: todo es llano."
+        }
+      },
+      {
+        "day": 2,
+        "category": "nature",
+        "title": "La Tancada Lagoon",
+        "label": "Amposta, Tarragona, Spain",
+        "latitude": 40.64639,
+        "longitude": 0.756884,
+        "description": "Flamingos feeding at a few metres from the road.",
+        "spanish": {
+          "title": "Laguna de la Tancada",
+          "description": "Flamencos comiendo a pocos metros de la carretera."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Campsite near La Ràpita",
+        "label": "La Ràpita, Tarragona, Spain",
+        "latitude": 40.595115,
+        "longitude": 0.570376,
+        "description": "Day 2: about 60 km. La Ràpita is known for its prawns.",
+        "spanish": {
+          "title": "Camping cerca de La Ràpita",
+          "description": "Día 2: unos 60 km. La Ràpita es conocida por sus langostinos."
+        }
+      },
+      {
+        "day": 3,
+        "category": "monument",
+        "title": "La Suda Castle in Tortosa",
+        "label": "Tortosa, Tarragona, Spain",
+        "latitude": 40.815313,
+        "longitude": 0.524139,
+        "description": "A castle over the old town and the river. You can walk around the outside for free.",
+        "spanish": {
+          "title": "Castillo de la Suda en Tortosa",
+          "description": "Un castillo sobre el casco antiguo y el río. El paseo por fuera es gratis."
+        }
+      },
+      {
+        "day": 3,
+        "category": "city",
+        "title": "Horta de Sant Joan",
+        "label": "Horta de Sant Joan, Tarragona, Spain",
+        "latitude": 40.95549,
+        "longitude": 0.315402,
+        "description": "The hill village where a young Picasso spent long stays; its houses and the mountain behind appear in his paintings.",
+        "spanish": {
+          "title": "Horta de Sant Joan",
+          "description": "El pueblo en lo alto donde Picasso pasó temporadas de joven; sus casas y la montaña de detrás salen en sus cuadros."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Campsite near Horta de Sant Joan",
+        "label": "Arnes, Tarragona, Spain",
+        "latitude": 40.92013,
+        "longitude": 0.266817,
+        "description": "Day 3: about 80 km.",
+        "spanish": {
+          "title": "Camping cerca de Horta de Sant Joan",
+          "description": "Día 3: unos 80 km."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Beceite",
+        "label": "Beceite, Teruel, Spain",
+        "latitude": 40.830833,
+        "longitude": 0.182441,
+        "description": "A village of old paper mills, with pools in the river. Close by is the Parrizal gorge, with walkways over the water: book your entry online.",
+        "spanish": {
+          "title": "Beceite",
+          "description": "Un pueblo de antiguos molinos de papel, con pozas en el río. Al lado está el Parrizal, un barranco con pasarelas sobre el agua: reserva la entrada por internet."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Valderrobres",
+        "label": "Valderrobres, Teruel, Spain",
+        "latitude": 40.8733,
+        "longitude": 0.1547,
+        "description": "A stone bridge, a gate and a castle on top: one of the best-kept old towns in Aragon.",
+        "spanish": {
+          "title": "Valderrobres",
+          "description": "Un puente de piedra, un portal y un castillo arriba: uno de los cascos antiguos mejor conservados de Aragón."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Campsite near Beceite",
+        "label": "Beceite, Teruel, Spain",
+        "latitude": 40.827224,
+        "longitude": 0.183263,
+        "description": "Day 4: about 35 km.",
+        "spanish": {
+          "title": "Camping cerca de Beceite",
+          "description": "Día 4: unos 35 km."
+        }
+      },
+      {
+        "day": 5,
+        "category": "city",
+        "title": "La Fresneda",
+        "label": "La Fresneda, Teruel, Spain",
+        "latitude": 40.928428,
+        "longitude": 0.067363,
+        "description": "A steep main street with arcades and hardly anyone in it.",
+        "spanish": {
+          "title": "La Fresneda",
+          "description": "Una calle mayor en cuesta, con soportales y casi nadie."
+        }
+      },
+      {
+        "day": 5,
+        "category": "city",
+        "title": "Calaceite",
+        "label": "Calaceite, Teruel, Spain",
+        "latitude": 41.016666,
+        "longitude": 0.189182,
+        "description": "Day 5: about 45 km. Golden stone, balconies and olive oil to take home, to end the route.",
+        "spanish": {
+          "title": "Calaceite",
+          "description": "Día 5: unos 45 km. Piedra dorada, balcones y aceite para llevarte a casa, para acabar la ruta."
+        }
+      }
+    ]
+  },
+  {
+    "number": 31,
+    "account": "tobeatraveller_espana",
+    "title": "5 Days in Cantabria by Van: Santillana, San Vicente and Fuente Dé",
+    "description": "Cliffs, stone towns and a road up a gorge to the foot of the Picos de Europa, about 160 km from Santander. September has mild weather and quiet beaches; bring a raincoat all year round. In Spain a van may park overnight where parking is allowed, as long as nothing comes out of it, but many towns on the coast ban it: check the signs or use campsites and camper areas.",
+    "locationName": "Cantabria",
+    "locationLabel": "Cantabria, Spain",
+    "latitude": 43.319561,
+    "longitude": -4.29966,
+    "countryCode": "ES",
+    "startDate": "2026-09-12",
+    "endDate": "2026-09-16",
+    "totalDays": 5,
+    "budget": 450,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Playa_de_San_Vicente_de_la_Barquera.jpg/1280px-Playa_de_San_Vicente_de_la_Barquera.jpg",
+    "photoCredit": {
+      "author": "Nacho Castejón Martínez",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Playa_de_San_Vicente_de_la_Barquera.jpg"
+    },
+    "spanish": {
+      "title": "5 días por Cantabria en furgo: Santillana, San Vicente y Fuente Dé",
+      "locationName": "Cantabria",
+      "description": "Acantilados, villas de piedra y una carretera por un desfiladero hasta el pie de los Picos de Europa, unos 160 km desde Santander. En septiembre hace buen tiempo y las playas están tranquilas; lleva chubasquero todo el año. En España una furgo puede pasar la noche aparcada donde se permite aparcar, siempre que no saque nada, pero muchos pueblos de la costa lo prohíben: mira las señales o usa campings y áreas.",
+      "locationLabel": "Cantabria, España"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "nature",
+        "title": "Cabo Mayor Lighthouse",
+        "label": "Santander, Cantabria, Spain",
+        "latitude": 43.490326,
+        "longitude": -3.790565,
+        "description": "Start with the sea breaking under the lighthouse, a few minutes from the centre of Santander.",
+        "spanish": {
+          "title": "Faro de Cabo Mayor",
+          "description": "Empieza con el mar rompiendo bajo el faro, a pocos minutos del centro de Santander."
+        }
+      },
+      {
+        "day": 1,
+        "category": "nature",
+        "title": "Costa Quebrada",
+        "label": "Liencres, Piélagos, Spain",
+        "latitude": 43.471981,
+        "longitude": -3.924389,
+        "description": "Layers of rock standing on end in the sea. Best at low tide and at sunset.",
+        "spanish": {
+          "title": "Costa Quebrada",
+          "description": "Capas de roca de pie dentro del mar. Mejor con marea baja y al atardecer."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Campsite in Santillana del Mar",
+        "label": "Santillana del Mar, Cantabria, Spain",
+        "latitude": 43.3938,
+        "longitude": -4.11298,
+        "description": "Day 1: about 40 km. You can walk into the old town from here.",
+        "spanish": {
+          "title": "Camping en Santillana del Mar",
+          "description": "Día 1: unos 40 km. Desde aquí se puede ir andando al casco antiguo."
+        }
+      },
+      {
+        "day": 2,
+        "category": "city",
+        "title": "Santillana del Mar",
+        "label": "Santillana del Mar, Cantabria, Spain",
+        "latitude": 43.390651,
+        "longitude": -4.108048,
+        "description": "Cobbled streets and a Romanesque church. Go before ten, before the coaches.",
+        "spanish": {
+          "title": "Santillana del Mar",
+          "description": "Calles empedradas y una colegiata románica. Ve antes de las diez, antes de que lleguen los autobuses."
+        }
+      },
+      {
+        "day": 2,
+        "category": "monument",
+        "title": "Altamira Museum",
+        "label": "Santillana del Mar, Cantabria, Spain",
+        "latitude": 43.377406,
+        "longitude": -4.122397,
+        "description": "The cave is closed to almost everyone, but the museum has a full-size copy of its painted ceiling.",
+        "spanish": {
+          "title": "Museo de Altamira",
+          "description": "La cueva está cerrada a casi todo el mundo, pero el museo tiene una copia a tamaño real del techo pintado."
+        }
+      },
+      {
+        "day": 2,
+        "category": "monument",
+        "title": "El Capricho de Gaudí",
+        "label": "Comillas, Cantabria, Spain",
+        "latitude": 43.383683,
+        "longitude": -4.292696,
+        "description": "One of the few buildings by Gaudí outside Catalonia, covered in ceramic sunflowers.",
+        "spanish": {
+          "title": "El Capricho de Gaudí",
+          "description": "Uno de los pocos edificios de Gaudí fuera de Cataluña, cubierto de girasoles de cerámica."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Campsite in Comillas",
+        "label": "Comillas, Cantabria, Spain",
+        "latitude": 43.387736,
+        "longitude": -4.283809,
+        "description": "Day 2: about 25 km.",
+        "spanish": {
+          "title": "Camping en Comillas",
+          "description": "Día 2: unos 25 km."
+        }
+      },
+      {
+        "day": 3,
+        "category": "beach",
+        "title": "Oyambre Beach",
+        "label": "Valdáliga, Cantabria, Spain",
+        "latitude": 43.394009,
+        "longitude": -4.33587,
+        "description": "A wide beach in a natural park, with waves good for learning to surf.",
+        "spanish": {
+          "title": "Playa de Oyambre",
+          "description": "Una playa ancha en un parque natural, con olas buenas para aprender a surfear."
+        }
+      },
+      {
+        "day": 3,
+        "category": "city",
+        "title": "San Vicente de la Barquera",
+        "label": "San Vicente de la Barquera, Cantabria, Spain",
+        "latitude": 43.38318,
+        "longitude": -4.40027,
+        "description": "A castle, a long bridge over the estuary and, on clear days, the Picos de Europa behind.",
+        "spanish": {
+          "title": "San Vicente de la Barquera",
+          "description": "Un castillo, un puente largo sobre la ría y, los días claros, los Picos de Europa detrás."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Campsite in San Vicente de la Barquera",
+        "label": "San Vicente de la Barquera, Cantabria, Spain",
+        "latitude": 43.388146,
+        "longitude": -4.386785,
+        "description": "Day 3: about 16 km. Fill up with water before the mountains.",
+        "spanish": {
+          "title": "Camping en San Vicente de la Barquera",
+          "description": "Día 3: unos 16 km. Carga agua antes de la montaña."
+        }
+      },
+      {
+        "day": 4,
+        "category": "monument",
+        "title": "Church of Santa María de Lebeña",
+        "label": "Lebeña, Cantabria, Spain",
+        "latitude": 43.215335,
+        "longitude": -4.590535,
+        "description": "A tiny church over a thousand years old, at the end of the Hermida gorge. The road through it is narrow, between walls of rock.",
+        "spanish": {
+          "title": "Iglesia de Santa María de Lebeña",
+          "description": "Una iglesia pequeña con más de mil años, al final del desfiladero de la Hermida. La carretera que lo cruza es estrecha, entre paredes de roca."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Potes",
+        "label": "Potes, Cantabria, Spain",
+        "latitude": 43.153683,
+        "longitude": -4.623428,
+        "description": "The capital of Liébana, with bridges and wooden balconies. Try cocido lebaniego, the local chickpea stew.",
+        "spanish": {
+          "title": "Potes",
+          "description": "La capital de Liébana, con puentes y balcones de madera. Prueba el cocido lebaniego."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Campsite near Potes",
+        "label": "Potes, Cantabria, Spain",
+        "latitude": 43.154457,
+        "longitude": -4.644391,
+        "description": "Day 4: about 55 km.",
+        "spanish": {
+          "title": "Camping cerca de Potes",
+          "description": "Día 4: unos 55 km."
+        }
+      },
+      {
+        "day": 5,
+        "category": "nature",
+        "title": "Fuente Dé Cable Car",
+        "label": "Fuente Dé, Camaleño, Spain",
+        "latitude": 43.148797,
+        "longitude": -4.808756,
+        "description": "Day 5: about 20 km. A cable car that climbs 750 metres in a few minutes to the high Picos. Go early or book ahead, and take a jacket even in summer. It closes in strong wind and some weeks for maintenance: check before driving up.",
+        "spanish": {
+          "title": "Teleférico de Fuente Dé",
+          "description": "Día 5: unos 20 km. Un teleférico que sube 750 metros en pocos minutos hasta lo alto de los Picos. Ve pronto o reserva, y lleva chaqueta incluso en verano. Cierra con viento fuerte y algunas semanas por mantenimiento: míralo antes de subir."
+        }
+      }
+    ]
+  },
+  {
+    "number": 32,
+    "account": "tobeatraveller_norte",
+    "title": "5 Days on the Basque Coast by Van: Hondarribia to Gaztelugatxe",
+    "description": "Fishing harbours, surf beaches and cliffs that tell millions of years, about 210 km from the French border to Bermeo. The distances are short, so there is time to eat well: pintxos, grilled fish and txakoli, the white wine of this coast. The towns are small and tight: leave the van at the camper areas and campsites and walk.",
+    "locationName": "Basque Coast",
+    "locationLabel": "Basque Country, Spain",
+    "latitude": 43.36701,
+    "longitude": -2.28813,
+    "countryCode": "ES",
+    "startDate": "2026-06-20",
+    "endDate": "2026-06-24",
+    "totalDays": 5,
+    "budget": 500,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/86._Gaztelugatxe.jpg/1280px-86._Gaztelugatxe.jpg",
+    "photoCredit": {
+      "author": "Wolffoxylady",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:86._Gaztelugatxe.jpg"
+    },
+    "spanish": {
+      "title": "5 días por la costa vasca en furgo: de Hondarribia a Gaztelugatxe",
+      "locationName": "Costa Vasca",
+      "description": "Puertos pesqueros, playas de surf y acantilados que cuentan millones de años, unos 210 km desde la frontera francesa hasta Bermeo. Las distancias son cortas y queda tiempo para comer bien: pintxos, pescado a la brasa y txakoli, el vino blanco de esta costa. Los pueblos son pequeños y estrechos: deja la furgo en las áreas y campings y ve andando.",
+      "locationLabel": "País Vasco, España"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "city",
+        "title": "Hondarribia",
+        "label": "Hondarribia, Gipuzkoa, Spain",
+        "latitude": 43.362447,
+        "longitude": -1.791431,
+        "description": "A walled old town and a quarter of fishermen's houses in bright colours, looking across the water at France.",
+        "spanish": {
+          "title": "Hondarribia",
+          "description": "Un casco antiguo amurallado y un barrio de pescadores de colores vivos, mirando a Francia al otro lado del agua."
+        }
+      },
+      {
+        "day": 1,
+        "category": "nature",
+        "title": "Mount Jaizkibel",
+        "label": "Jaizkibel, Hondarribia, Spain",
+        "latitude": 43.345265,
+        "longitude": -1.855971,
+        "description": "The road climbs over the sea with both coasts in view.",
+        "spanish": {
+          "title": "Monte Jaizkibel",
+          "description": "La carretera sube sobre el mar, con las dos costas a la vista."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Campsite in San Sebastián",
+        "label": "San Sebastián, Gipuzkoa, Spain",
+        "latitude": 43.304149,
+        "longitude": -2.045676,
+        "description": "Day 1: about 35 km. A bus goes down to the city, so the van can stay here.",
+        "spanish": {
+          "title": "Camping en San Sebastián",
+          "description": "Día 1: unos 35 km. Un autobús baja a la ciudad, así que la furgo se queda aquí."
+        }
+      },
+      {
+        "day": 2,
+        "category": "beach",
+        "title": "La Concha",
+        "label": "San Sebastián, Gipuzkoa, Spain",
+        "latitude": 43.317701,
+        "longitude": -1.986368,
+        "description": "Walk the bay to the Peine del Viento, the iron sculptures of Chillida among the waves, and have pintxos in the old town.",
+        "spanish": {
+          "title": "Playa de la Concha",
+          "description": "Recorre la bahía hasta el Peine del Viento, las esculturas de hierro de Chillida entre las olas, y cena de pintxos en la Parte Vieja."
+        }
+      },
+      {
+        "day": 2,
+        "category": "city",
+        "title": "Getaria",
+        "label": "Getaria, Gipuzkoa, Spain",
+        "latitude": 43.304456,
+        "longitude": -2.203737,
+        "description": "The birthplace of Elcano, the first to sail around the world. The smell of grilled fish fills the harbour.",
+        "spanish": {
+          "title": "Getaria",
+          "description": "El pueblo de Elcano, el primero en dar la vuelta al mundo. En el puerto huele a pescado a la brasa."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Campsite in Zarautz",
+        "label": "Zarautz, Gipuzkoa, Spain",
+        "latitude": 43.28661,
+        "longitude": -2.154317,
+        "description": "Day 2: about 40 km. Below is one of the longest beaches of the Basque coast, a classic for surfing. The campsite only opens in summer, from mid-June to early September.",
+        "spanish": {
+          "title": "Camping en Zarautz",
+          "description": "Día 2: unos 40 km. Debajo está una de las playas más largas de la costa vasca, un clásico del surf. El camping solo abre en verano, de mediados de junio a principios de septiembre."
+        }
+      },
+      {
+        "day": 3,
+        "category": "nature",
+        "title": "Zumaia Flysch",
+        "label": "Zumaia, Gipuzkoa, Spain",
+        "latitude": 43.300158,
+        "longitude": -2.260675,
+        "description": "Thin layers of rock, like the pages of a book, falling into the sea. Check the tide table: at low tide you can walk on them.",
+        "spanish": {
+          "title": "Flysch de Zumaia",
+          "description": "Capas finas de roca, como hojas de un libro, cayendo al mar. Mira la tabla de mareas: con marea baja se puede caminar por ellas."
+        }
+      },
+      {
+        "day": 3,
+        "category": "city",
+        "title": "Mutriku",
+        "label": "Mutriku, Gipuzkoa, Spain",
+        "latitude": 43.3072,
+        "longitude": -2.3853,
+        "description": "A harbour town with sea pools to swim in, out of the waves.",
+        "spanish": {
+          "title": "Mutriku",
+          "description": "Un pueblo marinero con piscinas de agua de mar para bañarse sin olas."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Campsite near Mutriku",
+        "label": "Mutriku, Gipuzkoa, Spain",
+        "latitude": 43.317345,
+        "longitude": -2.402369,
+        "description": "Day 3: about 40 km.",
+        "spanish": {
+          "title": "Camping cerca de Mutriku",
+          "description": "Día 3: unos 40 km."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Lekeitio",
+        "label": "Lekeitio, Bizkaia, Spain",
+        "latitude": 43.363708,
+        "longitude": -2.505997,
+        "description": "At low tide a path comes out of the water and takes you to the island. Look at the time it closes.",
+        "spanish": {
+          "title": "Lekeitio",
+          "description": "Con marea baja sale del agua un camino que te lleva a la isla. Mira a qué hora se cierra."
+        }
+      },
+      {
+        "day": 4,
+        "category": "nature",
+        "title": "Oma Forest",
+        "label": "Kortezubi, Bizkaia, Spain",
+        "latitude": 43.329296,
+        "longitude": -2.622067,
+        "description": "Trees painted by the artist Agustín Ibarrola, which only make sense from certain points. Entry needs a booking.",
+        "spanish": {
+          "title": "Bosque de Oma",
+          "description": "Árboles pintados por el artista Agustín Ibarrola, que solo cobran sentido desde ciertos puntos. Hay que reservar la entrada."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Campsite near Mundaka",
+        "label": "Mundaka, Bizkaia, Spain",
+        "latitude": 43.395101,
+        "longitude": -2.67861,
+        "description": "Day 4: about 55 km. Mundaka is famous for its left-hand wave.",
+        "spanish": {
+          "title": "Camping cerca de Mundaka",
+          "description": "Día 4: unos 55 km. Mundaka es famosa por su ola de izquierdas."
+        }
+      },
+      {
+        "day": 5,
+        "category": "monument",
+        "title": "San Juan de Gaztelugatxe",
+        "label": "Bermeo, Bizkaia, Spain",
+        "latitude": 43.44741,
+        "longitude": -2.784829,
+        "description": "Day 5: about 35 km. A hermitage on a rock in the sea, at the end of a stone bridge and more than 200 steps. In high season you need a free ticket, booked online.",
+        "spanish": {
+          "title": "San Juan de Gaztelugatxe",
+          "description": "Día 5: unos 35 km. Una ermita sobre una roca en el mar, al final de un puente de piedra y más de 200 escalones. En temporada alta hace falta una entrada gratuita, que se reserva por internet."
+        }
+      }
+    ]
+  },
+  {
+    "number": 33,
+    "account": "tobeatraveller_espana",
+    "title": "6 Days in Extremadura by Van: Jerte Valley, Monfragüe and Mérida",
+    "description": "Cherry trees in blossom, vultures over the Tagus and Roman ruins, about 480 km through one of the quietest corners of Spain. Go in spring: the Jerte valley turns white for a few days between late March and early April, and in summer it is far too hot. In Spain a van may park overnight where parking is allowed, as long as nothing comes out of it; inside Monfragüe National Park it is not allowed.",
+    "locationName": "Extremadura",
+    "locationLabel": "Extremadura, Spain",
+    "latitude": 39.561621,
+    "longitude": -6.080697,
+    "countryCode": "ES",
+    "startDate": "2026-04-04",
+    "endDate": "2026-04-09",
+    "totalDays": 6,
+    "budget": 400,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/El_Salto_del_Gitano.jpg/1280px-El_Salto_del_Gitano.jpg",
+    "photoCredit": {
+      "author": "Joan Vega",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:El_Salto_del_Gitano.jpg"
+    },
+    "spanish": {
+      "title": "6 días por Extremadura en furgo: valle del Jerte, Monfragüe y Mérida",
+      "locationName": "Extremadura",
+      "description": "Cerezos en flor, buitres sobre el Tajo y ruinas romanas, unos 480 km por uno de los rincones más tranquilos de España. Ve en primavera: el valle del Jerte se pone blanco unos días entre finales de marzo y principios de abril, y en verano hace demasiado calor. En España una furgo puede pasar la noche aparcada donde se permite aparcar, siempre que no saque nada; dentro del Parque Nacional de Monfragüe no está permitido.",
+      "locationLabel": "Extremadura, España"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "city",
+        "title": "Plasencia",
+        "label": "Plasencia, Cáceres, Spain",
+        "latitude": 40.029819,
+        "longitude": -6.090234,
+        "description": "Two cathedrals joined into one and a lively main square, good for a first round of tapas.",
+        "spanish": {
+          "title": "Plasencia",
+          "description": "Dos catedrales unidas en una y una plaza Mayor con mucha vida, buena para las primeras tapas."
+        }
+      },
+      {
+        "day": 1,
+        "category": "nature",
+        "title": "Jerte Valley",
+        "label": "Cabezuela del Valle, Cáceres, Spain",
+        "latitude": 40.202264,
+        "longitude": -5.811913,
+        "description": "Terraces of cherry trees on both sides of the valley. The date of the blossom changes each year: check before you set off.",
+        "spanish": {
+          "title": "Valle del Jerte",
+          "description": "Bancales de cerezos a los dos lados del valle. La fecha de la floración cambia cada año: míralo antes de salir."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Campsite in the Jerte Valley",
+        "label": "Jerte, Cáceres, Spain",
+        "latitude": 40.20793,
+        "longitude": -5.768904,
+        "description": "Day 1: about 45 km.",
+        "spanish": {
+          "title": "Camping en el valle del Jerte",
+          "description": "Día 1: unos 45 km."
+        }
+      },
+      {
+        "day": 2,
+        "category": "nature",
+        "title": "Los Pilones",
+        "label": "Garganta de los Infiernos, Jerte, Spain",
+        "latitude": 40.201089,
+        "longitude": -5.754191,
+        "description": "Pools that the river has carved into the granite, about an hour and a half on foot. The water is very cold.",
+        "spanish": {
+          "title": "Los Pilones",
+          "description": "Pozas que el río ha tallado en el granito, a una hora y media andando. El agua está muy fría."
+        }
+      },
+      {
+        "day": 2,
+        "category": "monument",
+        "title": "Monastery of Yuste",
+        "label": "Cuacos de Yuste, Cáceres, Spain",
+        "latitude": 40.114001,
+        "longitude": -5.737771,
+        "description": "Where the emperor Charles V came to spend the last year and a half of his life.",
+        "spanish": {
+          "title": "Monasterio de Yuste",
+          "description": "Donde el emperador Carlos V vino a pasar su último año y medio de vida."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Campsite in La Vera",
+        "label": "Jarandilla de la Vera, Cáceres, Spain",
+        "latitude": 40.137657,
+        "longitude": -5.667018,
+        "description": "Day 2: about 65 km. La Vera is the home of smoked paprika: buy a tin.",
+        "spanish": {
+          "title": "Camping en La Vera",
+          "description": "Día 2: unos 65 km. La Vera es la tierra del pimentón ahumado: llévate una lata."
+        }
+      },
+      {
+        "day": 3,
+        "category": "nature",
+        "title": "Salto del Gitano",
+        "label": "Parque Nacional de Monfragüe, Cáceres, Spain",
+        "latitude": 39.8283,
+        "longitude": -6.0578,
+        "description": "Hundreds of griffon vultures nest on this rock over the Tagus. Bring binoculars and stay a while.",
+        "spanish": {
+          "title": "Salto del Gitano",
+          "description": "Cientos de buitres leonados crían en esta roca sobre el Tajo. Lleva prismáticos y quédate un rato."
+        }
+      },
+      {
+        "day": 3,
+        "category": "monument",
+        "title": "Monfragüe Castle",
+        "label": "Parque Nacional de Monfragüe, Cáceres, Spain",
+        "latitude": 39.828127,
+        "longitude": -6.051552,
+        "description": "The vultures pass at the height of your eyes from the tower.",
+        "spanish": {
+          "title": "Castillo de Monfragüe",
+          "description": "Desde la torre los buitres pasan a la altura de los ojos."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Campsite near Monfragüe",
+        "label": "Malpartida de Plasencia, Cáceres, Spain",
+        "latitude": 39.943809,
+        "longitude": -6.084028,
+        "description": "Day 3: about 95 km. Turn off the lights: this is a very good sky for stars.",
+        "spanish": {
+          "title": "Camping cerca de Monfragüe",
+          "description": "Día 3: unos 95 km. Apaga las luces: es un cielo muy bueno para ver estrellas."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Trujillo",
+        "label": "Trujillo, Cáceres, Spain",
+        "latitude": 39.460593,
+        "longitude": -5.881585,
+        "description": "Palaces built with the money of the conquistadors, storks on every tower and a castle above.",
+        "spanish": {
+          "title": "Trujillo",
+          "description": "Palacios hechos con el dinero de los conquistadores, cigüeñas en cada torre y un castillo arriba."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Cáceres Old Town",
+        "label": "Cáceres, Spain",
+        "latitude": 39.4745,
+        "longitude": -6.3714,
+        "description": "A walled city of towers and palaces with not one shop sign. Walk it at night, when it is lit.",
+        "spanish": {
+          "title": "Casco antiguo de Cáceres",
+          "description": "Una ciudad amurallada de torres y palacios, sin un solo cartel. Recórrela de noche, iluminada."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Campsite in Cáceres",
+        "label": "Cáceres, Spain",
+        "latitude": 39.489337,
+        "longitude": -6.412418,
+        "description": "Day 4: about 165 km.",
+        "spanish": {
+          "title": "Camping en Cáceres",
+          "description": "Día 4: unos 165 km."
+        }
+      },
+      {
+        "day": 5,
+        "category": "nature",
+        "title": "Los Barruecos",
+        "label": "Malpartida de Cáceres, Spain",
+        "latitude": 39.425253,
+        "longitude": -6.494375,
+        "description": "Round granite boulders by a lake, with storks nesting on top of them.",
+        "spanish": {
+          "title": "Los Barruecos",
+          "description": "Bolos de granito junto a una laguna, con cigüeñas anidando encima."
+        }
+      },
+      {
+        "day": 5,
+        "category": "camping",
+        "title": "Camper area in Mérida",
+        "label": "Mérida, Badajoz, Spain",
+        "latitude": 38.925708,
+        "longitude": -6.356093,
+        "description": "Day 5: about 100 km.",
+        "spanish": {
+          "title": "Área de autocaravanas en Mérida",
+          "description": "Día 5: unos 100 km."
+        }
+      },
+      {
+        "day": 6,
+        "category": "monument",
+        "title": "Roman Theatre of Mérida",
+        "label": "Mérida, Badajoz, Spain",
+        "latitude": 38.915312,
+        "longitude": -6.33834,
+        "description": "Day 6: about 4 km. A Roman theatre where plays are still put on in summer. One ticket covers most of the ruins in the city, enough for a whole day.",
+        "spanish": {
+          "title": "Teatro Romano de Mérida",
+          "description": "Día 6: unos 4 km. Un teatro romano donde en verano se sigue haciendo teatro. Una entrada conjunta sirve para casi todas las ruinas de la ciudad, y dan para un día entero."
+        }
+      }
+    ]
+  },
+  {
+    "number": 34,
+    "account": "tobeatraveller_montanas",
+    "title": "5 Days in Teruel by Van: Albarracín, the Maestrazgo and Morella",
+    "description": "Walled villages, empty roads and night skies among the darkest in Spain, about 280 km from Albarracín to Morella. Late spring is ideal: most of the route runs at around 1,000 metres or higher, where the nights are cold and it can snow well into April. Petrol stations and shops are few and far between: fill up when you can.",
+    "locationName": "Teruel",
+    "locationLabel": "Teruel and Morella, Spain",
+    "latitude": 40.407091,
+    "longitude": -0.767937,
+    "countryCode": "ES",
+    "startDate": "2026-05-23",
+    "endDate": "2026-05-27",
+    "totalDays": 5,
+    "budget": 350,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Albarracin_%2838065401951%29.jpg/1280px-Albarracin_%2838065401951%29.jpg",
+    "photoCredit": {
+      "author": "Jocelyn Erskine-Kellie from London, UK",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Albarracin_(38065401951).jpg"
+    },
+    "spanish": {
+      "title": "5 días por Teruel en furgo: Albarracín, el Maestrazgo y Morella",
+      "locationName": "Teruel",
+      "description": "Pueblos amurallados, carreteras vacías y cielos de los más oscuros de España, unos 280 km de Albarracín a Morella. El final de la primavera es ideal: casi toda la ruta va a unos 1.000 metros o más, donde las noches son frías y puede nevar hasta bien entrado abril. Hay pocas gasolineras y tiendas: llena cuando puedas.",
+      "locationLabel": "Teruel y Morella, España"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "monument",
+        "title": "Mudéjar Towers of Teruel",
+        "label": "Teruel, Spain",
+        "latitude": 40.342007,
+        "longitude": -1.108024,
+        "description": "Towers of brick and green tiles, a World Heritage Site. You can climb the one of El Salvador.",
+        "spanish": {
+          "title": "Torres mudéjares de Teruel",
+          "description": "Torres de ladrillo y azulejo verde, Patrimonio de la Humanidad. A la de El Salvador se puede subir."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Campsite in Albarracín",
+        "label": "Albarracín, Teruel, Spain",
+        "latitude": 40.412352,
+        "longitude": -1.427606,
+        "description": "Day 1: about 40 km. Two nights here: the village is within walking distance.",
+        "spanish": {
+          "title": "Camping en Albarracín",
+          "description": "Día 1: unos 40 km. Dos noches aquí: al pueblo se va andando."
+        }
+      },
+      {
+        "day": 2,
+        "category": "city",
+        "title": "Albarracín",
+        "label": "Albarracín, Teruel, Spain",
+        "latitude": 40.407283,
+        "longitude": -1.444279,
+        "description": "Pink houses hanging over the river and walls that climb the hill. Go up along them at the end of the day.",
+        "spanish": {
+          "title": "Albarracín",
+          "description": "Casas rosadas colgadas sobre el río y murallas que trepan por el monte. Sube por ellas al final del día."
+        }
+      },
+      {
+        "day": 2,
+        "category": "nature",
+        "title": "Rodeno Pine Forest",
+        "label": "Albarracín, Teruel, Spain",
+        "latitude": 40.3838,
+        "longitude": -1.433,
+        "description": "Red rock among pines, prehistoric paintings and one of the best places in Europe for bouldering.",
+        "spanish": {
+          "title": "Pinares de Rodeno",
+          "description": "Roca roja entre pinos, pinturas rupestres y uno de los mejores sitios de Europa para hacer búlder."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Campsite in Albarracín",
+        "label": "Albarracín, Teruel, Spain",
+        "latitude": 40.412352,
+        "longitude": -1.427606,
+        "description": "Day 2: about 12 km there and back. Second night in the same spot.",
+        "spanish": {
+          "title": "Camping en Albarracín",
+          "description": "Día 2: unos 12 km ida y vuelta. Segunda noche en el mismo sitio."
+        }
+      },
+      {
+        "day": 3,
+        "category": "city",
+        "title": "Rubielos de Mora",
+        "label": "Rubielos de Mora, Teruel, Spain",
+        "latitude": 40.190203,
+        "longitude": -0.651166,
+        "description": "Stone mansions with wooden eaves and iron balconies, almost without cars.",
+        "spanish": {
+          "title": "Rubielos de Mora",
+          "description": "Casonas de piedra con aleros de madera y balcones de forja, casi sin coches."
+        }
+      },
+      {
+        "day": 3,
+        "category": "city",
+        "title": "Mora de Rubielos",
+        "label": "Mora de Rubielos, Teruel, Spain",
+        "latitude": 40.251574,
+        "longitude": -0.753392,
+        "description": "A huge Gothic castle over a small village.",
+        "spanish": {
+          "title": "Mora de Rubielos",
+          "description": "Un castillo gótico enorme sobre un pueblo pequeño."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Camper area in Mora de Rubielos",
+        "label": "Mora de Rubielos, Teruel, Spain",
+        "latitude": 40.253814,
+        "longitude": -0.750426,
+        "description": "Day 3: about 110 km.",
+        "spanish": {
+          "title": "Área de autocaravanas en Mora de Rubielos",
+          "description": "Día 3: unos 110 km."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Cantavieja",
+        "label": "Cantavieja, Teruel, Spain",
+        "latitude": 40.525272,
+        "longitude": -0.406213,
+        "description": "The capital of the Maestrazgo, on the edge of a cliff. The road here has many bends and few cars.",
+        "spanish": {
+          "title": "Cantavieja",
+          "description": "La capital del Maestrazgo, al borde de un precipicio. La carretera hasta aquí tiene muchas curvas y pocos coches."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Mirambel",
+        "label": "Mirambel, Teruel, Spain",
+        "latitude": 40.586722,
+        "longitude": -0.342474,
+        "description": "A complete ring of walls and a gate with lattices of plaster and clay.",
+        "spanish": {
+          "title": "Mirambel",
+          "description": "Un anillo de murallas completo y un portal con celosías de yeso y barro."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Camper area in Morella",
+        "label": "Morella, Castellón, Spain",
+        "latitude": 40.623979,
+        "longitude": -0.091596,
+        "description": "Day 4: about 120 km.",
+        "spanish": {
+          "title": "Área de autocaravanas en Morella",
+          "description": "Día 4: unos 120 km."
+        }
+      },
+      {
+        "day": 5,
+        "category": "monument",
+        "title": "Morella Castle",
+        "label": "Morella, Castellón, Spain",
+        "latitude": 40.6196,
+        "longitude": -0.1003,
+        "description": "Day 5: about 2 km. A walled town around a rock with a castle on top, seen from kilometres away. Leave the van outside the walls.",
+        "spanish": {
+          "title": "Castillo de Morella",
+          "description": "Día 5: unos 2 km. Una ciudad amurallada alrededor de una roca con un castillo encima, que se ve desde kilómetros. Deja la furgo fuera de las murallas."
+        }
+      }
+    ]
+  },
+  {
+    "number": 35,
+    "account": "tobeatraveller_montanas",
+    "title": "5 Days in Navarre by Van: Bardenas Reales, Olite and the Irati Forest",
+    "description": "From a desert to one of the largest beech forests in Europe in a single trip, about 350 km. Late October is the best moment: Irati turns red and gold and the Bardenas are no longer an oven. You can't sleep inside the Bardenas park, so the route sleeps in the towns nearby.",
+    "locationName": "Navarre",
+    "locationLabel": "Navarre, Spain",
+    "latitude": 42.590903,
+    "longitude": -1.38233,
+    "countryCode": "ES",
+    "startDate": "2026-10-24",
+    "endDate": "2026-10-28",
+    "totalDays": 5,
+    "budget": 400,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Bardenas_-_Castildetierra.jpg/1280px-Bardenas_-_Castildetierra.jpg",
+    "photoCredit": {
+      "author": "Jean-Christophe BENOIST",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bardenas_-_Castildetierra.jpg"
+    },
+    "spanish": {
+      "title": "5 días por Navarra en furgo: Bardenas Reales, Olite y la Selva de Irati",
+      "locationName": "Navarra",
+      "description": "De un desierto a uno de los hayedos más grandes de Europa en un solo viaje, unos 350 km. Finales de octubre es el mejor momento: Irati se pone rojo y dorado y las Bardenas ya no son un horno. Dentro del parque de las Bardenas no se puede dormir, así que la ruta duerme en los pueblos de alrededor.",
+      "locationLabel": "Navarra, España"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "nature",
+        "title": "Castildetierra",
+        "label": "Bardenas Reales, Navarre, Spain",
+        "latitude": 42.210195,
+        "longitude": -1.515804,
+        "description": "The clay chimney that is the image of the Bardenas. The loop of the Bardena Blanca is a dirt road of about 34 km: drive it slowly, and not after rain.",
+        "spanish": {
+          "title": "Castildetierra",
+          "description": "La chimenea de arcilla que es la imagen de las Bardenas. La vuelta a la Bardena Blanca es una pista de unos 34 km: ve despacio, y no después de llover."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Camper area in Arguedas",
+        "label": "Arguedas, Navarre, Spain",
+        "latitude": 42.172276,
+        "longitude": -1.589624,
+        "description": "Day 1: about 11 km, plus the loop through the park. Visits to the park end an hour before nightfall.",
+        "spanish": {
+          "title": "Área de autocaravanas en Arguedas",
+          "description": "Día 1: unos 11 km, más la vuelta por el parque. Las visitas al parque acaban una hora antes de anochecer."
+        }
+      },
+      {
+        "day": 2,
+        "category": "monument",
+        "title": "Royal Palace of Olite",
+        "label": "Olite, Navarre, Spain",
+        "latitude": 42.481728,
+        "longitude": -1.649341,
+        "description": "A castle of towers and galleries, home of the kings of Navarre, in a town of wine cellars.",
+        "spanish": {
+          "title": "Palacio Real de Olite",
+          "description": "Un castillo de torres y galerías, casa de los reyes de Navarra, en un pueblo de bodegas."
+        }
+      },
+      {
+        "day": 2,
+        "category": "city",
+        "title": "Ujué",
+        "label": "Ujué, Navarre, Spain",
+        "latitude": 42.506158,
+        "longitude": -1.499409,
+        "description": "A fortified church on top of a hill and migas, fried breadcrumbs, in its restaurants.",
+        "spanish": {
+          "title": "Ujué",
+          "description": "Una iglesia fortaleza en lo alto de un cerro, y migas de pastor en sus restaurantes."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Campsite in Olite",
+        "label": "Olite, Navarre, Spain",
+        "latitude": 42.480777,
+        "longitude": -1.674461,
+        "description": "Day 2: about 80 km.",
+        "spanish": {
+          "title": "Camping en Olite",
+          "description": "Día 2: unos 80 km."
+        }
+      },
+      {
+        "day": 3,
+        "category": "nature",
+        "title": "Foz de Lumbier",
+        "label": "Lumbier, Navarre, Spain",
+        "latitude": 42.632204,
+        "longitude": -1.301802,
+        "description": "A gorge you walk through along the bed of an old railway, with two tunnels: take a torch. Vultures circle above.",
+        "spanish": {
+          "title": "Foz de Lumbier",
+          "description": "Una hoz que se cruza a pie por la vía de un tren antiguo, con dos túneles: lleva linterna. Arriba dan vueltas los buitres."
+        }
+      },
+      {
+        "day": 3,
+        "category": "city",
+        "title": "Ochagavía",
+        "label": "Ochagavía, Navarre, Spain",
+        "latitude": 42.906438,
+        "longitude": -1.0902,
+        "description": "Stone houses, steep roofs and a bridge: the gateway to Irati.",
+        "spanish": {
+          "title": "Ochagavía",
+          "description": "Casas de piedra, tejados empinados y un puente: la puerta de Irati."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Campsite in Ochagavía",
+        "label": "Ochagavía, Navarre, Spain",
+        "latitude": 42.900176,
+        "longitude": -1.092086,
+        "description": "Day 3: about 125 km. Nights are cold in autumn: check the heating before you go up.",
+        "spanish": {
+          "title": "Camping en Ochagavía",
+          "description": "Día 3: unos 125 km. En otoño las noches son frías: revisa la calefacción antes de subir."
+        }
+      },
+      {
+        "day": 4,
+        "category": "nature",
+        "title": "Irati Forest",
+        "label": "Casas de Irati, Ochagavía, Spain",
+        "latitude": 42.988894,
+        "longitude": -1.105201,
+        "description": "Paths of every length under the beeches. The road is narrow and climbs over a pass: go early, as on autumn weekends the car park fills up.",
+        "spanish": {
+          "title": "Selva de Irati",
+          "description": "Senderos de todas las longitudes bajo las hayas. La carretera es estrecha y sube un puerto: ve pronto, que los fines de semana de otoño el aparcamiento se llena."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Campsite near Roncesvalles",
+        "label": "Auritz/Burguete, Navarre, Spain",
+        "latitude": 42.972264,
+        "longitude": -1.351725,
+        "description": "Day 4: about 85 km.",
+        "spanish": {
+          "title": "Camping cerca de Roncesvalles",
+          "description": "Día 4: unos 85 km."
+        }
+      },
+      {
+        "day": 5,
+        "category": "monument",
+        "title": "Roncesvalles",
+        "label": "Orreaga/Roncesvalles, Navarre, Spain",
+        "latitude": 43.009529,
+        "longitude": -1.319844,
+        "description": "Where many pilgrims start the Camino de Santiago, with a Gothic church among the mountains.",
+        "spanish": {
+          "title": "Roncesvalles",
+          "description": "Donde muchos peregrinos empiezan el Camino de Santiago, con una iglesia gótica entre montañas."
+        }
+      },
+      {
+        "day": 5,
+        "category": "city",
+        "title": "Pamplona",
+        "label": "Pamplona, Navarre, Spain",
+        "latitude": 42.816815,
+        "longitude": -1.642762,
+        "description": "Day 5: about 55 km. Walls to walk along and pintxos in Calle Estafeta, to end the route.",
+        "spanish": {
+          "title": "Pamplona",
+          "description": "Día 5: unos 55 km. Murallas para pasear y pintxos en la calle Estafeta, para acabar la ruta."
+        }
+      }
+    ]
+  },
+  {
+    "number": 36,
+    "account": "tobeatraveller_costas",
+    "title": "5 Days on the Costa de la Luz by Van: Cádiz, Vejer and Tarifa",
+    "description": "Long Atlantic beaches, white villages and Africa on the horizon, about 200 km from Sanlúcar to Tarifa. September is the best month: warm sea and fewer people. Look at the wind before choosing a beach, as the levante can blow for days. The coast fines vans that sleep where it is not allowed, above all around Tarifa, so use the campsites.",
+    "locationName": "Costa de la Luz",
+    "locationLabel": "Costa de la Luz, Cádiz, Spain",
+    "latitude": 36.399922,
+    "longitude": -5.95154,
+    "countryCode": "ES",
+    "startDate": "2026-09-19",
+    "endDate": "2026-09-23",
+    "totalDays": 5,
+    "budget": 400,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Duna_de_Bolonia%2C_Cadiz_%28Spain%29_%2817236644491%29.jpg/1280px-Duna_de_Bolonia%2C_Cadiz_%28Spain%29_%2817236644491%29.jpg",
+    "photoCredit": {
+      "author": "Carlos ZGZ from Paris, France",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Duna_de_Bolonia,_Cadiz_(Spain)_(17236644491).jpg"
+    },
+    "spanish": {
+      "title": "5 días por la Costa de la Luz en furgo: Cádiz, Vejer y Tarifa",
+      "locationName": "Costa de la Luz",
+      "description": "Playas largas del Atlántico, pueblos blancos y África en el horizonte, unos 200 km de Sanlúcar a Tarifa. Septiembre es el mejor mes: el mar está templado y hay menos gente. Mira el viento antes de elegir playa, que el levante puede soplar varios días. En esta costa multan a quien duerme en furgo donde no se puede, sobre todo cerca de Tarifa, así que usa los campings.",
+      "locationLabel": "Costa de la Luz, Cádiz, España"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "city",
+        "title": "Sanlúcar de Barrameda",
+        "label": "Sanlúcar de Barrameda, Cádiz, Spain",
+        "latitude": 36.788167,
+        "longitude": -6.352654,
+        "description": "Prawns and a glass of manzanilla on the river bank, with Doñana on the other side.",
+        "spanish": {
+          "title": "Sanlúcar de Barrameda",
+          "description": "Langostinos y manzanilla a la orilla del río, con Doñana enfrente."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Campsite in El Puerto de Santa María",
+        "label": "El Puerto de Santa María, Cádiz, Spain",
+        "latitude": 36.588828,
+        "longitude": -6.238419,
+        "description": "Day 1: about 25 km. A boat crosses the bay to Cádiz, so the van can stay here.",
+        "spanish": {
+          "title": "Camping en El Puerto de Santa María",
+          "description": "Día 1: unos 25 km. Un barco cruza la bahía hasta Cádiz, así que la furgo se queda aquí."
+        }
+      },
+      {
+        "day": 2,
+        "category": "city",
+        "title": "Cádiz",
+        "label": "Cádiz, Spain",
+        "latitude": 36.528952,
+        "longitude": -6.295318,
+        "description": "An old city almost surrounded by sea. Fried fish at the market and sunset at La Caleta.",
+        "spanish": {
+          "title": "Cádiz",
+          "description": "Una ciudad antigua casi rodeada de mar. Pescaíto frito en el mercado y atardecer en La Caleta."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Campsite in Conil",
+        "label": "Conil de la Frontera, Cádiz, Spain",
+        "latitude": 36.287945,
+        "longitude": -6.091478,
+        "description": "Day 2: about 65 km.",
+        "spanish": {
+          "title": "Camping en Conil",
+          "description": "Día 2: unos 65 km."
+        }
+      },
+      {
+        "day": 3,
+        "category": "beach",
+        "title": "Roche Coves",
+        "label": "Conil de la Frontera, Cádiz, Spain",
+        "latitude": 36.298308,
+        "longitude": -6.143766,
+        "description": "Small coves under ochre cliffs, sheltered when the levante blows.",
+        "spanish": {
+          "title": "Calas de Roche",
+          "description": "Calas pequeñas bajo acantilados ocres, resguardadas cuando sopla levante."
+        }
+      },
+      {
+        "day": 3,
+        "category": "city",
+        "title": "Vejer de la Frontera",
+        "label": "Vejer de la Frontera, Cádiz, Spain",
+        "latitude": 36.251937,
+        "longitude": -5.967049,
+        "description": "One of the most beautiful white villages in Cádiz, on top of a hill. Park below and walk up.",
+        "spanish": {
+          "title": "Vejer de la Frontera",
+          "description": "Uno de los pueblos blancos más bonitos de Cádiz, en lo alto de una colina. Aparca abajo y sube andando."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Campsite in Los Caños de Meca",
+        "label": "Los Caños de Meca, Barbate, Spain",
+        "latitude": 36.188322,
+        "longitude": -6.013832,
+        "description": "Day 3: about 45 km. Next to Cape Trafalgar, for the sunset.",
+        "spanish": {
+          "title": "Camping en Los Caños de Meca",
+          "description": "Día 3: unos 45 km. Al lado del cabo de Trafalgar, para el atardecer."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Zahara de los Atunes",
+        "label": "Zahara de los Atunes, Cádiz, Spain",
+        "latitude": 36.136115,
+        "longitude": -5.845594,
+        "description": "Kilometres of beach and bluefin tuna cooked in every way.",
+        "spanish": {
+          "title": "Zahara de los Atunes",
+          "description": "Kilómetros de playa y atún rojo cocinado de todas las formas."
+        }
+      },
+      {
+        "day": 4,
+        "category": "beach",
+        "title": "Bolonia Dune",
+        "label": "Bolonia, Tarifa, Spain",
+        "latitude": 36.088816,
+        "longitude": -5.787389,
+        "description": "A dune over 30 metres high beside the sea. Next to it are the ruins of Baelo Claudia, a Roman city that lived from tuna.",
+        "spanish": {
+          "title": "Duna de Bolonia",
+          "description": "Una duna de más de 30 metros junto al mar. Al lado están las ruinas de Baelo Claudia, una ciudad romana que vivía del atún."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Campsite near Tarifa",
+        "label": "Tarifa, Cádiz, Spain",
+        "latitude": 36.069158,
+        "longitude": -5.680824,
+        "description": "Day 4: about 45 km.",
+        "spanish": {
+          "title": "Camping cerca de Tarifa",
+          "description": "Día 4: unos 45 km."
+        }
+      },
+      {
+        "day": 5,
+        "category": "city",
+        "title": "Tarifa",
+        "label": "Tarifa, Cádiz, Spain",
+        "latitude": 36.011678,
+        "longitude": -5.60281,
+        "description": "The southern tip of mainland Europe, between two seas, with kites in the air almost every day.",
+        "spanish": {
+          "title": "Tarifa",
+          "description": "El extremo sur de la Europa continental, entre dos mares, con cometas en el aire casi todos los días."
+        }
+      },
+      {
+        "day": 5,
+        "category": "nature",
+        "title": "Mirador del Estrecho",
+        "label": "Tarifa, Cádiz, Spain",
+        "latitude": 36.053784,
+        "longitude": -5.550426,
+        "description": "Day 5: about 19 km. Morocco looks close enough to touch, only 14 km away at the narrowest point.",
+        "spanish": {
+          "title": "Mirador del Estrecho",
+          "description": "Día 5: unos 19 km. Marruecos parece que se puede tocar: está a solo 14 km en el punto más estrecho."
+        }
+      }
+    ]
+  },
+  {
+    "number": 37,
+    "account": "tobeatraveller_montanas",
+    "title": "5 Days in the Alpujarras by Van: Granada, Capileira and Guadix",
+    "description": "White villages hanging from the south side of Sierra Nevada, with flat roofs and water running through the streets, about 210 km around the range. In May there is still snow on the peaks and flowers below. The roads are narrow and full of bends: fine for a van, slow for a large motorhome. Sierra Nevada is a national park, so sleep at campsites and marked areas.",
+    "locationName": "Alpujarras",
+    "locationLabel": "Alpujarras, Granada, Spain",
+    "latitude": 37.099811,
+    "longitude": -3.299767,
+    "countryCode": "ES",
+    "startDate": "2026-05-02",
+    "endDate": "2026-05-06",
+    "totalDays": 5,
+    "budget": 350,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Capileira_Vistas.jpg/1280px-Capileira_Vistas.jpg",
+    "photoCredit": {
+      "author": "Cgbpict",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Capileira_Vistas.jpg"
+    },
+    "spanish": {
+      "title": "5 días por las Alpujarras en furgo: Granada, Capileira y Guadix",
+      "locationName": "Alpujarras",
+      "description": "Pueblos blancos colgados de la cara sur de Sierra Nevada, con terrados planos y agua corriendo por las calles, unos 210 km alrededor de la sierra. En mayo aún hay nieve arriba y flores abajo. Las carreteras son estrechas y con muchas curvas: bien para una furgo, lentas para una autocaravana grande. Sierra Nevada es parque nacional, así que duerme en campings y áreas señalizadas.",
+      "locationLabel": "Alpujarras, Granada, España"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "monument",
+        "title": "Alhambra",
+        "label": "Granada, Spain",
+        "latitude": 37.176055,
+        "longitude": -3.58811,
+        "description": "Buy the tickets weeks ahead: they sell out. Then cross to the Albaicín to see it from the other side. After the earthquakes of August 2026 some part may be closed: check before you go.",
+        "spanish": {
+          "title": "Alhambra",
+          "description": "Compra las entradas con semanas de antelación: se agotan. Luego cruza al Albaicín para verla desde enfrente. Tras los terremotos de agosto de 2026 puede haber alguna zona cerrada: míralo antes de ir."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Campsite near Granada",
+        "label": "Granada, Spain",
+        "latitude": 37.12449,
+        "longitude": -3.586436,
+        "description": "Day 1: about 9 km. Go into the city by bus: cameras control who drives into the centre.",
+        "spanish": {
+          "title": "Camping cerca de Granada",
+          "description": "Día 1: unos 9 km. Ve a la ciudad en autobús: hay cámaras que controlan quién entra en coche al centro."
+        }
+      },
+      {
+        "day": 2,
+        "category": "city",
+        "title": "Lanjarón",
+        "label": "Lanjarón, Granada, Spain",
+        "latitude": 36.918114,
+        "longitude": -3.480156,
+        "description": "The gateway to the Alpujarras, a spa town known for its water. Fill your bottles at the fountains.",
+        "spanish": {
+          "title": "Lanjarón",
+          "description": "La puerta de las Alpujarras, un pueblo de balneario conocido por su agua. Llena las botellas en las fuentes."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Campsite in Órgiva",
+        "label": "Órgiva, Granada, Spain",
+        "latitude": 36.903922,
+        "longitude": -3.438749,
+        "description": "Day 2: about 50 km. The last big supermarkets before going up.",
+        "spanish": {
+          "title": "Camping en Órgiva",
+          "description": "Día 2: unos 50 km. Los últimos supermercados grandes antes de subir."
+        }
+      },
+      {
+        "day": 3,
+        "category": "city",
+        "title": "Pampaneira",
+        "label": "Pampaneira, Granada, Spain",
+        "latitude": 36.9403,
+        "longitude": -3.3611,
+        "description": "The first of the three villages of the Poqueira ravine. Woven rugs hang at the doors of the shops.",
+        "spanish": {
+          "title": "Pampaneira",
+          "description": "El primero de los tres pueblos del barranco de Poqueira. En las puertas de las tiendas cuelgan jarapas."
+        }
+      },
+      {
+        "day": 3,
+        "category": "city",
+        "title": "Capileira",
+        "label": "Capileira, Granada, Spain",
+        "latitude": 36.9617,
+        "longitude": -3.3592,
+        "description": "The highest of the three, with paths into the ravine and the peaks behind.",
+        "spanish": {
+          "title": "Capileira",
+          "description": "El más alto de los tres, con senderos hacia el barranco y las cumbres detrás."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Campsite in Pitres",
+        "label": "Pitres, Granada, Spain",
+        "latitude": 36.932771,
+        "longitude": -3.332997,
+        "description": "Day 3: about 30 km.",
+        "spanish": {
+          "title": "Camping en Pitres",
+          "description": "Día 3: unos 30 km."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Trevélez",
+        "label": "Trevélez, Granada, Spain",
+        "latitude": 37.002398,
+        "longitude": -3.266599,
+        "description": "One of the highest villages in Spain, at almost 1,500 metres, where hams cure in the mountain air.",
+        "spanish": {
+          "title": "Trevélez",
+          "description": "Uno de los pueblos más altos de España, a casi 1.500 metros, donde los jamones se curan con el aire de la sierra."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Yegen",
+        "label": "Yegen, Granada, Spain",
+        "latitude": 36.982708,
+        "longitude": -3.118729,
+        "description": "The village where the English writer Gerald Brenan lived and wrote about the Alpujarras.",
+        "spanish": {
+          "title": "Yegen",
+          "description": "El pueblo donde vivió el escritor inglés Gerald Brenan, que contó cómo era la vida en las Alpujarras."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Campsite in Laroles",
+        "label": "Laroles, Nevada, Spain",
+        "latitude": 37.011469,
+        "longitude": -3.011424,
+        "description": "Day 4: about 65 km, all of it on slow mountain roads.",
+        "spanish": {
+          "title": "Camping en Laroles",
+          "description": "Día 4: unos 65 km, todos por carreteras lentas de montaña."
+        }
+      },
+      {
+        "day": 5,
+        "category": "nature",
+        "title": "Puerto de la Ragua",
+        "label": "Puerto de la Ragua, Granada, Spain",
+        "latitude": 37.113363,
+        "longitude": -3.029857,
+        "description": "A pass at 2,000 metres that crosses to the north side. In winter it can be closed by snow.",
+        "spanish": {
+          "title": "Puerto de la Ragua",
+          "description": "Un puerto a 2.000 metros que cruza a la cara norte. En invierno puede cerrarse por la nieve."
+        }
+      },
+      {
+        "day": 5,
+        "category": "monument",
+        "title": "La Calahorra Castle",
+        "label": "La Calahorra, Granada, Spain",
+        "latitude": 37.183418,
+        "longitude": -3.065641,
+        "description": "A castle with round towers alone on a bare hill, with Sierra Nevada behind.",
+        "spanish": {
+          "title": "Castillo de La Calahorra",
+          "description": "Un castillo de torres redondas solo en un cerro pelado, con Sierra Nevada detrás."
+        }
+      },
+      {
+        "day": 5,
+        "category": "city",
+        "title": "Guadix Cave Quarter",
+        "label": "Guadix, Granada, Spain",
+        "latitude": 37.2957,
+        "longitude": -3.1352,
+        "description": "Day 5: about 55 km. Houses dug into the clay, with white chimneys coming out of the ground, to end the route.",
+        "spanish": {
+          "title": "Barrio de las Cuevas de Guadix",
+          "description": "Día 5: unos 55 km. Casas excavadas en la arcilla, con chimeneas blancas que salen del suelo, para acabar la ruta."
+        }
+      }
+    ]
+  },
+  {
+    "number": 38,
+    "account": "tobeatraveller_espana",
+    "title": "5 Days in La Rioja and Soria by Van: Wineries, Glacial Lakes and a Canyon",
+    "description": "Vineyards at harvest time, monasteries, a glacial lake and a canyon full of vultures, about 320 km between two regions that few people join in one trip. In early October the vines turn red. Wineries need booking, and it is better if the driver leaves the tasting for the night, back at the campsite.",
+    "locationName": "La Rioja and Soria",
+    "locationLabel": "La Rioja and Soria, Spain",
+    "latitude": 42.08242,
+    "longitude": -2.824403,
+    "countryCode": "ES",
+    "startDate": "2026-10-03",
+    "endDate": "2026-10-07",
+    "totalDays": 5,
+    "budget": 400,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Elvillar_-_Vi%C3%B1edo_01.jpg/1280px-Elvillar_-_Vi%C3%B1edo_01.jpg",
+    "photoCredit": {
+      "author": "Basotxerri",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elvillar_-_Vi%C3%B1edo_01.jpg"
+    },
+    "spanish": {
+      "title": "5 días por La Rioja y Soria en furgo: bodegas, lagunas glaciares y un cañón",
+      "locationName": "La Rioja y Soria",
+      "description": "Viñas en plena vendimia, monasterios, una laguna glaciar y un cañón lleno de buitres, unos 320 km entre dos tierras que poca gente une en un viaje. A principios de octubre las viñas se ponen rojas. Las bodegas se visitan con reserva, y quien conduce hará mejor en dejar la cata para la noche, ya en el camping.",
+      "locationLabel": "La Rioja y Soria, España"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "city",
+        "title": "Laguardia",
+        "label": "Laguardia, Álava, Spain",
+        "latitude": 42.542984,
+        "longitude": -2.580537,
+        "description": "A walled village over the vineyards, with cellars dug under almost every house.",
+        "spanish": {
+          "title": "Laguardia",
+          "description": "Un pueblo amurallado sobre las viñas, con bodegas excavadas debajo de casi todas las casas."
+        }
+      },
+      {
+        "day": 1,
+        "category": "city",
+        "title": "Haro",
+        "label": "Haro, La Rioja, Spain",
+        "latitude": 42.576892,
+        "longitude": -2.846677,
+        "description": "The station quarter gathers several historic wineries next to each other, so you can go from one to the next on foot.",
+        "spanish": {
+          "title": "Haro",
+          "description": "El barrio de la Estación junta varias bodegas históricas, una al lado de la otra, y se va de una a otra andando."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Campsite in Haro",
+        "label": "Haro, La Rioja, Spain",
+        "latitude": 42.57797,
+        "longitude": -2.856548,
+        "description": "Day 1: about 30 km.",
+        "spanish": {
+          "title": "Camping en Haro",
+          "description": "Día 1: unos 30 km."
+        }
+      },
+      {
+        "day": 2,
+        "category": "city",
+        "title": "Santo Domingo de la Calzada",
+        "label": "Santo Domingo de la Calzada, La Rioja, Spain",
+        "latitude": 42.440671,
+        "longitude": -2.953639,
+        "description": "A stop on the Camino de Santiago with a live hen and cockerel inside the cathedral, because of an old legend.",
+        "spanish": {
+          "title": "Santo Domingo de la Calzada",
+          "description": "Una parada del Camino de Santiago con una gallina y un gallo vivos dentro de la catedral, por una leyenda antigua."
+        }
+      },
+      {
+        "day": 2,
+        "category": "monument",
+        "title": "Monasteries of San Millán: Yuso and Suso",
+        "label": "San Millán de la Cogolla, La Rioja, Spain",
+        "latitude": 42.325878,
+        "longitude": -2.865673,
+        "description": "In these monasteries, some of the first words in Spanish were written. Yuso, the one below, can be visited with a guide. Suso, up the hill, is under repair until late spring 2027: ask at Yuso whether there are visits.",
+        "spanish": {
+          "title": "Monasterios de San Millán: Yuso y Suso",
+          "description": "En estos monasterios se escribieron algunas de las primeras palabras en español. Yuso, el de abajo, se visita con guía. Suso, el de arriba, está en obras hasta el final de la primavera de 2027: pregunta en Yuso si hay visitas."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Camper area in Ventosa",
+        "label": "Ventosa, La Rioja, Spain",
+        "latitude": 42.401145,
+        "longitude": -2.627065,
+        "description": "Day 2: about 70 km.",
+        "spanish": {
+          "title": "Área de autocaravanas en Ventosa",
+          "description": "Día 2: unos 70 km."
+        }
+      },
+      {
+        "day": 3,
+        "category": "monument",
+        "title": "Monastery of Valvanera",
+        "label": "Anguiano, La Rioja, Spain",
+        "latitude": 42.230898,
+        "longitude": -2.870663,
+        "description": "A monastery lost in the mountains, up the valley of the Najerilla. The road beside the river is a pleasure to drive.",
+        "spanish": {
+          "title": "Monasterio de Valvanera",
+          "description": "Un monasterio perdido en la sierra, valle del Najerilla arriba. La carretera junto al río es un gusto de conducir."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Campsite near Vinuesa",
+        "label": "Vinuesa, Soria, Spain",
+        "latitude": 41.92711,
+        "longitude": -2.76196,
+        "description": "Day 3: about 110 km. From here on, pine forests in every direction.",
+        "spanish": {
+          "title": "Camping cerca de Vinuesa",
+          "description": "Día 3: unos 110 km. A partir de aquí, pinares en todas direcciones."
+        }
+      },
+      {
+        "day": 4,
+        "category": "nature",
+        "title": "Laguna Negra",
+        "label": "Vinuesa, Soria, Spain",
+        "latitude": 41.999107,
+        "longitude": -2.84732,
+        "description": "A dark glacial lake under walls of granite. On busy days you leave the van below and go up by bus or on foot.",
+        "spanish": {
+          "title": "Laguna Negra",
+          "description": "Una laguna glaciar oscura bajo paredes de granito. Los días de mucha gente dejas la furgo abajo y subes en autobús o andando."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Camper area in Hontoria del Pinar",
+        "label": "Hontoria del Pinar, Burgos, Spain",
+        "latitude": 41.833056,
+        "longitude": -3.052817,
+        "description": "Day 4: about 70 km.",
+        "spanish": {
+          "title": "Área de autocaravanas en Hontoria del Pinar",
+          "description": "Día 4: unos 70 km."
+        }
+      },
+      {
+        "day": 5,
+        "category": "nature",
+        "title": "Río Lobos Canyon",
+        "label": "Ucero, Soria, Spain",
+        "latitude": 41.751723,
+        "longitude": -3.068268,
+        "description": "An easy walk along the river to a Templar hermitage and a huge cave, with vultures on the walls.",
+        "spanish": {
+          "title": "Cañón del Río Lobos",
+          "description": "Un paseo fácil junto al río hasta una ermita templaria y una cueva enorme, con buitres en las paredes."
+        }
+      },
+      {
+        "day": 5,
+        "category": "city",
+        "title": "El Burgo de Osma",
+        "label": "El Burgo de Osma, Soria, Spain",
+        "latitude": 41.586871,
+        "longitude": -3.067425,
+        "description": "Day 5: about 45 km. A cathedral, a street of arcades and roast lamb, to end the route.",
+        "spanish": {
+          "title": "El Burgo de Osma",
+          "description": "Día 5: unos 45 km. Una catedral, una calle con soportales y cordero asado, para acabar la ruta."
+        }
+      }
+    ]
+  },
+  {
+    "number": 39,
+    "account": "tobeatraveller_costas",
+    "title": "5 Days in the Algarve by Van: Tavira to Lagos in Winter Sun",
+    "description": "The Algarve in winter is another place: mild days, empty beaches and almond trees in blossom, about 250 km from near the Spanish border to Lagos. Many people from the north of Europe spend months here in their motorhomes, so there are plenty of campsites and service areas. On the coast, sleeping in a van outside them is not allowed, and the police do check.",
+    "locationName": "Algarve",
+    "locationLabel": "Algarve, Portugal",
+    "latitude": 37.169165,
+    "longitude": -8.160667,
+    "countryCode": "PT",
+    "startDate": "2026-02-14",
+    "endDate": "2026-02-18",
+    "totalDays": 5,
+    "budget": 350,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Ponta_da_Piedade_%2849174016398%29.jpg/1280px-Ponta_da_Piedade_%2849174016398%29.jpg",
+    "photoCredit": {
+      "author": "Otávio Nogueira from Fortaleza, BR",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ponta_da_Piedade_(49174016398).jpg"
+    },
+    "spanish": {
+      "title": "5 días por el Algarve en furgo: de Tavira a Lagos con sol de invierno",
+      "locationName": "Algarve",
+      "description": "El Algarve en invierno es otro sitio: días suaves, playas vacías y almendros en flor, unos 250 km desde cerca de la frontera española hasta Lagos. Mucha gente del norte de Europa pasa aquí meses en autocaravana, así que sobran campings y áreas de servicio. En la costa no se puede dormir en furgo fuera de ellos, y la policía lo controla.",
+      "locationLabel": "Algarve, Portugal"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "city",
+        "title": "Tavira",
+        "label": "Tavira, Algarve, Portugal",
+        "latitude": 37.126249,
+        "longitude": -7.649912,
+        "description": "White houses with four-sided roofs on both banks of a river. Perhaps the prettiest town in the Algarve.",
+        "spanish": {
+          "title": "Tavira",
+          "description": "Casas blancas con tejados a cuatro aguas a los dos lados de un río. Quizá el pueblo más bonito del Algarve."
+        }
+      },
+      {
+        "day": 1,
+        "category": "beach",
+        "title": "Praia do Barril",
+        "label": "Santa Luzia, Tavira, Portugal",
+        "latitude": 37.073693,
+        "longitude": -7.686971,
+        "description": "A footbridge crosses to the island, and a small train takes you to the beach, where hundreds of old anchors stand in the dunes. If it is not running in winter, it is a flat walk of just over 1 km.",
+        "spanish": {
+          "title": "Praia do Barril",
+          "description": "Un puente peatonal cruza a la isla y un trenecito te lleva a la playa, donde cientos de anclas viejas descansan en las dunas. Si en invierno no funciona, es un paseo llano de poco más de 1 km."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Campsite in Fuseta",
+        "label": "Fuseta, Olhão, Portugal",
+        "latitude": 37.05347,
+        "longitude": -7.74452,
+        "description": "Day 1: about 17 km.",
+        "spanish": {
+          "title": "Camping en Fuseta",
+          "description": "Día 1: unos 17 km."
+        }
+      },
+      {
+        "day": 2,
+        "category": "local_tip",
+        "title": "Olhão Market",
+        "label": "Olhão, Algarve, Portugal",
+        "latitude": 37.02373,
+        "longitude": -7.840559,
+        "description": "Two red-brick halls on the waterfront, one of them full of fish. On Saturdays the farmers come too.",
+        "spanish": {
+          "title": "Mercado de Olhão",
+          "description": "Dos naves de ladrillo rojo junto al agua, una llena de pescado. Los sábados vienen también los agricultores."
+        }
+      },
+      {
+        "day": 2,
+        "category": "nature",
+        "title": "Ria Formosa",
+        "label": "Ria Formosa, Faro, Portugal",
+        "latitude": 37.043404,
+        "longitude": -7.998473,
+        "description": "Lagoons, salt pans and thousands of birds in winter, with flat paths to walk or cycle.",
+        "spanish": {
+          "title": "Ria Formosa",
+          "description": "Lagunas, salinas y miles de aves en invierno, con caminos llanos para andar o ir en bici."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Campsite near Albufeira",
+        "label": "Albufeira, Algarve, Portugal",
+        "latitude": 37.105264,
+        "longitude": -8.251209,
+        "description": "Day 2: about 75 km.",
+        "spanish": {
+          "title": "Camping cerca de Albufeira",
+          "description": "Día 2: unos 75 km."
+        }
+      },
+      {
+        "day": 3,
+        "category": "nature",
+        "title": "Praia da Marinha",
+        "label": "Lagoa, Algarve, Portugal",
+        "latitude": 37.089768,
+        "longitude": -8.41271,
+        "description": "Arches and stacks of golden rock. From here the Seven Hanging Valleys path follows the cliff to Benagil.",
+        "spanish": {
+          "title": "Praia da Marinha",
+          "description": "Arcos y torres de roca dorada. Desde aquí el sendero de los Siete Valles Colgantes sigue el acantilado hasta Benagil."
+        }
+      },
+      {
+        "day": 3,
+        "category": "monument",
+        "title": "Silves Castle",
+        "label": "Silves, Algarve, Portugal",
+        "latitude": 37.191055,
+        "longitude": -8.438359,
+        "description": "A castle of red sandstone over the old Moorish capital, among orange groves.",
+        "spanish": {
+          "title": "Castillo de Silves",
+          "description": "Un castillo de arenisca roja sobre la antigua capital árabe, entre naranjos."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Campsite near Alvor",
+        "label": "Alvor, Portimão, Portugal",
+        "latitude": 37.134324,
+        "longitude": -8.588597,
+        "description": "Day 3: about 65 km. Walk the wooden path over the dunes and the estuary.",
+        "spanish": {
+          "title": "Camping cerca de Alvor",
+          "description": "Día 3: unos 65 km. Recorre la pasarela de madera sobre las dunas y la ría."
+        }
+      },
+      {
+        "day": 4,
+        "category": "nature",
+        "title": "Fóia",
+        "label": "Monchique, Algarve, Portugal",
+        "latitude": 37.3146,
+        "longitude": -8.5929,
+        "description": "The highest point of the Algarve, at 902 metres. On a clear day you see both coasts.",
+        "spanish": {
+          "title": "Fóia",
+          "description": "El punto más alto del Algarve, a 902 metros. Los días claros se ven las dos costas."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Campsite in Lagos",
+        "label": "Lagos, Algarve, Portugal",
+        "latitude": 37.093872,
+        "longitude": -8.671423,
+        "description": "Day 4: about 90 km.",
+        "spanish": {
+          "title": "Camping en Lagos",
+          "description": "Día 4: unos 90 km."
+        }
+      },
+      {
+        "day": 5,
+        "category": "nature",
+        "title": "Ponta da Piedade",
+        "label": "Lagos, Algarve, Portugal",
+        "latitude": 37.079195,
+        "longitude": -8.667784,
+        "description": "Day 5: about 2 km. Caves, arches and green water at the foot of a long stairway. Come at sunrise, before the boats.",
+        "spanish": {
+          "title": "Ponta da Piedade",
+          "description": "Día 5: unos 2 km. Cuevas, arcos y agua verde al pie de una escalera larga. Ven al amanecer, antes que los barcos."
+        }
+      }
+    ]
+  },
+  {
+    "number": 40,
+    "account": "tobeatraveller_norte",
+    "title": "6 Days in the Douro and Serra da Estrela by Van: Vineyards and Mountains",
+    "description": "Terraces of vines down to the river, prehistoric engravings and the highest mountains of mainland Portugal, about 500 km from Amarante to the Serra da Estrela. Late September is harvest time and the valley is at its most alive. The roads of the Douro are narrow and steep: take them slowly. For the night, use campsites and motorhome service areas (ASA).",
+    "locationName": "Douro and Serra da Estrela",
+    "locationLabel": "Northern Portugal",
+    "latitude": 40.812317,
+    "longitude": -7.595168,
+    "countryCode": "PT",
+    "startDate": "2026-09-26",
+    "endDate": "2026-10-01",
+    "totalDays": 6,
+    "budget": 450,
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Terraced_vineyards_and_the_Douro_river.jpg/1280px-Terraced_vineyards_and_the_Douro_river.jpg",
+    "photoCredit": {
+      "author": "Michael Kovnick",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Terraced_vineyards_and_the_Douro_river.jpg"
+    },
+    "spanish": {
+      "title": "6 días por el Duero y la Serra da Estrela en furgo: viñedos y montaña",
+      "locationName": "Duero y Serra da Estrela",
+      "description": "Bancales de viña hasta el río, grabados prehistóricos y las montañas más altas del Portugal continental, unos 500 km de Amarante a la Serra da Estrela. A finales de septiembre es la vendimia y el valle está más vivo que nunca. Las carreteras del Duero son estrechas y empinadas: tómatelas con calma. Para dormir, usa campings y áreas de servicio para autocaravanas (ASA).",
+      "locationLabel": "Norte de Portugal"
+    },
+    "stops": [
+      {
+        "day": 1,
+        "category": "city",
+        "title": "Amarante",
+        "label": "Amarante, Porto, Portugal",
+        "latitude": 41.268852,
+        "longitude": -8.078066,
+        "description": "A stone bridge, a monastery and cakes with a very funny shape in the shop windows.",
+        "spanish": {
+          "title": "Amarante",
+          "description": "Un puente de piedra, un monasterio y unos dulces con una forma muy graciosa en los escaparates."
+        }
+      },
+      {
+        "day": 1,
+        "category": "camping",
+        "title": "Campsite in Amarante",
+        "label": "Amarante, Porto, Portugal",
+        "latitude": 41.281496,
+        "longitude": -8.069099,
+        "description": "Day 1: about 2 km. By the river, a walk away from the bridge.",
+        "spanish": {
+          "title": "Camping en Amarante",
+          "description": "Día 1: unos 2 km. Junto al río, a un paseo del puente."
+        }
+      },
+      {
+        "day": 2,
+        "category": "monument",
+        "title": "Sanctuary of Lamego",
+        "label": "Lamego, Viseu, Portugal",
+        "latitude": 41.091674,
+        "longitude": -7.816634,
+        "description": "A baroque stairway of more than 600 steps, with tiles on every landing. A road goes up too.",
+        "spanish": {
+          "title": "Santuario de Lamego",
+          "description": "Una escalinata barroca de más de 600 peldaños, con azulejos en cada descanso. También sube una carretera."
+        }
+      },
+      {
+        "day": 2,
+        "category": "camping",
+        "title": "Motorhome area in Peso da Régua",
+        "label": "Peso da Régua, Portugal",
+        "latitude": 41.155583,
+        "longitude": -7.780128,
+        "description": "Day 2: about 70 km.",
+        "spanish": {
+          "title": "Área de autocaravanas en Peso da Régua",
+          "description": "Día 2: unos 70 km."
+        }
+      },
+      {
+        "day": 3,
+        "category": "city",
+        "title": "Pinhão",
+        "label": "Pinhão, Alijó, Portugal",
+        "latitude": 41.19105,
+        "longitude": -7.545998,
+        "description": "The road from Régua runs beside the river, one of the most beautiful in Portugal. The station at Pinhão is covered in tiles of the harvest.",
+        "spanish": {
+          "title": "Pinhão",
+          "description": "La carretera desde Régua va junto al río y es de las más bonitas de Portugal. La estación de Pinhão está cubierta de azulejos de la vendimia."
+        }
+      },
+      {
+        "day": 3,
+        "category": "nature",
+        "title": "São Leonardo de Galafura",
+        "label": "Galafura, Peso da Régua, Portugal",
+        "latitude": 41.172641,
+        "longitude": -7.672339,
+        "description": "The Douro in one look, with the river between terraces.",
+        "spanish": {
+          "title": "São Leonardo de Galafura",
+          "description": "El Duero de un vistazo, con el río entre bancales."
+        }
+      },
+      {
+        "day": 3,
+        "category": "camping",
+        "title": "Campsite in Vila Real",
+        "label": "Vila Real, Portugal",
+        "latitude": 41.302735,
+        "longitude": -7.73627,
+        "description": "Day 3: about 90 km. Fill up with water and empty here.",
+        "spanish": {
+          "title": "Camping en Vila Real",
+          "description": "Día 3: unos 90 km. Carga agua y vacía aquí."
+        }
+      },
+      {
+        "day": 4,
+        "category": "monument",
+        "title": "Côa Museum",
+        "label": "Vila Nova de Foz Côa, Guarda, Portugal",
+        "latitude": 41.07991,
+        "longitude": -7.112269,
+        "description": "Animals engraved on open-air rocks more than 20,000 years ago. The visits to the valley go in off-road cars: book ahead.",
+        "spanish": {
+          "title": "Museo del Côa",
+          "description": "Animales grabados en rocas al aire libre hace más de 20.000 años. Al valle se va en todoterreno con guía: reserva antes."
+        }
+      },
+      {
+        "day": 4,
+        "category": "city",
+        "title": "Marialva",
+        "label": "Marialva, Mêda, Portugal",
+        "latitude": 40.912,
+        "longitude": -7.229527,
+        "description": "A ruined castle and a village almost empty inside its walls.",
+        "spanish": {
+          "title": "Marialva",
+          "description": "Un castillo en ruinas y un pueblo casi vacío dentro de sus murallas."
+        }
+      },
+      {
+        "day": 4,
+        "category": "camping",
+        "title": "Campsite in Gouveia",
+        "label": "Gouveia, Portugal",
+        "latitude": 40.491003,
+        "longitude": -7.571221,
+        "description": "Day 4: about 200 km. Two nights in the same spot, at the foot of the Serra da Estrela.",
+        "spanish": {
+          "title": "Camping en Gouveia",
+          "description": "Día 4: unos 200 km. Dos noches en el mismo sitio, al pie de la Serra da Estrela."
+        }
+      },
+      {
+        "day": 5,
+        "category": "nature",
+        "title": "Covão d'Ametade",
+        "label": "Manteigas, Guarda, Portugal",
+        "latitude": 40.328892,
+        "longitude": -7.588732,
+        "description": "Birches by a stream at the head of the Zêzere glacial valley, a perfect U.",
+        "spanish": {
+          "title": "Covão d'Ametade",
+          "description": "Abedules junto a un arroyo en la cabecera del valle glaciar del Zêzere, una U perfecta."
+        }
+      },
+      {
+        "day": 5,
+        "category": "camping",
+        "title": "Campsite in Gouveia",
+        "label": "Gouveia, Portugal",
+        "latitude": 40.491003,
+        "longitude": -7.571221,
+        "description": "Day 5: about 100 km. Second night in the same spot.",
+        "spanish": {
+          "title": "Camping en Gouveia",
+          "description": "Día 5: unos 100 km. Segunda noche en el mismo sitio."
+        }
+      },
+      {
+        "day": 6,
+        "category": "nature",
+        "title": "Torre",
+        "label": "Serra da Estrela, Portugal",
+        "latitude": 40.3219,
+        "longitude": -7.613,
+        "description": "Day 6: about 40 km. The highest point of mainland Portugal, at 1,993 metres. Buy the creamy sheep's cheese of the sierra, to end the route.",
+        "spanish": {
+          "title": "Torre",
+          "description": "Día 6: unos 40 km. El punto más alto del Portugal continental, a 1.993 metros. Compra el queso cremoso de oveja de la sierra, para acabar la ruta."
+        }
+      }
+    ]
+  }
+]
