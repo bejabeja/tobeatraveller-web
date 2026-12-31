@@ -5,6 +5,7 @@ import "./App.scss";
 import CookieConsentBanner from "./components/cookieConsent/CookieConsentBanner";
 import Footer from "./components/footer/Footer";
 import Navbar from "./components/navbar/Navbar";
+import { useUnreadCountRefresh } from "./hooks/useUnreadCountRefresh";
 import { useIsPhone } from "./hooks/useScreen";
 import { OPEN_CALCULATOR_PATH, OPEN_CHECKLIST_PATH, OPEN_TOOL_PATHS } from "./utils/openToolPaths";
 import { SOCIAL_ROUTES_PATH } from "./utils/socialRoutesPath";
@@ -158,20 +159,7 @@ const App = () => {
     dispatch(clearError());
   }, [dispatch, location]);
 
-  // Poll unread notification count every 30s and on tab focus
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    dispatch(refreshUnreadCount());
-    const interval = setInterval(() => dispatch(refreshUnreadCount()), 30_000);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") dispatch(refreshUnreadCount());
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [dispatch, isAuthenticated]);
+  useUnreadCountRefresh(isAuthenticated);
 
   const { skip: skipCelebration } = celebrations;
   useEffect(() => {
